@@ -3,15 +3,15 @@
 // pro každý zdroj a na zařízení si nenecháváme adresy ani jména. Jméno
 // si pamatujeme jen u vodopádů.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove, zMapy } from './prostor.js?v=e771c251';
-import { atributyBudovy, plocha } from './zastavba.js?v=e771c251';
-import { regionOSM, servery } from './osm-budovy.js?v=e771c251';
-import { najdi } from './oblasti.js?v=e771c251';
-import { nacti } from './snimky.js?v=e771c251';
-import { zarizeni, pripojMista } from './mista-data.js?v=e771c251';
-import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=e771c251';
-import { jmenoMista, omezVybaveni } from './ulice.js?v=e771c251';
-import { lhuta } from './sit.js?v=e771c251';
+import { metry, meze, vBudove, zMapy } from './prostor.js?v=7eec9d6c';
+import { atributyBudovy, plocha } from './zastavba.js?v=7eec9d6c';
+import { regionOSM, servery } from './osm-budovy.js?v=7eec9d6c';
+import { najdi } from './oblasti.js?v=7eec9d6c';
+import { nacti } from './snimky.js?v=7eec9d6c';
+import { zarizeni, pripojMista } from './mista-data.js?v=7eec9d6c';
+import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=7eec9d6c';
+import { jmenoMista, omezVybaveni } from './ulice.js?v=7eec9d6c';
+import { lhuta } from './sit.js?v=7eec9d6c';
 
 const sport=new Set(['pitch','track','stadium','sports_centre','sports_hall','ice_rink','playground','tennis','marina']);
 const hranice=new Set(['school','kindergarten','industrial','cemetery','allotments','garden','orchard']);
@@ -99,9 +99,13 @@ export function sportEsri(o,j) {
   return vysledek;
 }
 
+// Servery dobrovolníků se stejnými daty OpenStreetMap. Každý občas vypadne na
+// celé hodiny, další proto dostane dotaz, jen když ty před ním selžou nebo mlčí.
+export const SERVERY_OSM=['overpass.openstreetmap.fr','overpass.private.coffee','overpass-api.de'];
+
 // Menší obdélník okolo přistání pro skutečná oplocení a průchody.
-// Jedna žádost, nejvýš 1 800 prvků a žádné opakování při výpadku.
-export function urlOkraje(bod) {
+// Jedna žádost, nejvýš 1 800 prvků. Stejného serveru se neptáme podruhé.
+export function urlOkraje(bod,server=SERVERY_OSM[0]) {
   const box=ramec(bod,580), siri=ramec(bod,1150);
   if(!box) return;
   const [x,y,a,b]=box;
@@ -122,7 +126,7 @@ export function urlOkraje(bod) {
     ');out geom qt 197;node[highway=street_lamp];out qt 165;node[amenity=waste_basket];out qt 48;'+
     'node[man_made=chimney];out qt 8;'+
     '(way[building~"^(church|cathedral|basilica|chapel|mosque|synagogue|temple)$"];way[building]["building:architecture"];);out tags center qt 34;'+voda;
-  return 'https://overpass.openstreetmap.fr/api/interpreter?data='+encodeURIComponent(q);
+  return 'https://'+server+'/api/interpreter?data='+encodeURIComponent(q);
 }
 
 export function okrajeOSM(o,j) {
@@ -326,6 +330,23 @@ export function staniVT(buf,sour) {
   return seznam;
 }
 
+// Výsledek prvního pokusu, který vyjde. Další začne po chybě nebo po tichu.
+function postupne(pokusy,ticho=1600) {
+  return new Promise((ok,chyba)=>{
+    let dalsi=0,bezi=0,cas;
+    (function zkus(){
+      clearTimeout(cas);
+      if(dalsi===pokusy.length) return;
+      const pokus=pokusy[dalsi++];
+      bezi++;
+      if(dalsi<pokusy.length) cas=setTimeout(zkus,ticho);
+      pokus().then(v=>{clearTimeout(cas);ok(v);},e=>{
+        if(--bezi || dalsi<pokusy.length) zkus(); else chyba(e);
+      });
+    })();
+  });
+}
+
 export async function podrobneArealy(bod,atlas,okraje=true) {
   const cas=lhuta(3050);
   const metriky={};
@@ -339,7 +360,8 @@ export async function podrobneArealy(bod,atlas,okraje=true) {
   try {
     const d=dlazdiceStani(bod);
     const vysledky=await Promise.allSettled([
-      dotaz(okraje && urlOkraje(bod),1120000,'application/json','detailyOSM',async b=>okrajeOSM(bod,JSON.parse(await b.text()))),
+      okraje && urlOkraje(bod) && postupne(SERVERY_OSM.map(s=>()=>dotaz(urlOkraje(bod,s),1120000,'application/json','detailyOSM',
+        async b=>okrajeOSM(bod,JSON.parse(await b.text()))))),
       (async()=>dotaz(urlSport(bod,najdi((await atlas)?.staty,bod)),650000,'application/json','sportEsri',
         async b=>sportEsri(bod,JSON.parse(await b.text()))))(),
       d && dotaz(d.url,1250000,'application/vnd.mapbox-vector-tile','versatiles',async b=>staniVT(await b.arrayBuffer(),d.sour))

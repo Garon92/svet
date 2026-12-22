@@ -1,8 +1,8 @@
 // Jednotky jsou metry. Zeměpisné body, rozměry a zdroje viz docs/planeta-pamatky.md.
 // Worker připraví pouze polohu a podklad. Trojrozměrný model vznikne jednou pro celý výřez.
-import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=e771c251';
-import { pripravZed } from './velka-zed.js?v=e771c251';
-import { PARK } from './puda.js?v=e771c251';
+import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=7eec9d6c';
+import { pripravZed } from './velka-zed.js?v=7eec9d6c';
+import { PARK } from './puda.js?v=7eec9d6c';
 
 const stavby = [
   { id: 'eiffel', nazev: 'Eiffelova věž', bod: [2.294479, 48.858296], a: 62.5, b: 62.5, h: 330, uhel: .716,
@@ -26,11 +26,11 @@ const stavby = [
   { id: 'kristus', model: 'kristus', nazev: 'Kristus Spasitel', bod: [-43.210463, -22.951917], a: 8, b: 7, h: 38, celo: 81,
     rovina: [-14, 14, -10, 40], okraj: 3, prechod: 18, vrchol: 704, nizkeDomy: 160, pokryv: 102,
     popis: 'Socha na hoře Corcovado měří 30 metrů a stojí na osmimetrovém podstavci. Její rozpažené ruce jsou od sebe 28 metrů.' },
-  { id: 'stonehenge', model: 'stonehenge', nazev: 'Stonehenge', bod: [-1.826205, 51.178861], a: 16, b: 16, h: 6.6, celo: 180, pokryv: 30, park: 190,
+  { id: 'stonehenge', model: 'stonehenge', nazev: 'Stonehenge', bod: [-1.826205, 51.178861], a: 16, b: 16, h: 6.6, celo: 180, pokryv: 30, park: 190, louka: true,
     popis: 'Obří kameny tu lidé postavili asi před 4 500 lety. O letním slunovratu vychází slunce v ose kruhu.' },
-  { id: 'kukulkan', model: 'kukulkan', nazev: 'Kukulkánova pyramida', bod: [-88.568641, 20.682989], a: 34, b: 36, h: 30, celo: 201.7, odkud: 21.7, pokryv: 30, park: 170,
+  { id: 'kukulkan', model: 'kukulkan', nazev: 'Kukulkánova pyramida', bod: [-88.568641, 20.682989], a: 34, b: 36, h: 30, celo: 201.7, odkud: 21.7, pokryv: 30, park: 170, louka: true,
     popis: 'Na každé straně vede nahoru 91 schodů. S posledním stupněm u chrámu jich je 365 jako dní v roce.' },
-  { id: 'moai', model: 'moai', nazev: 'Ahu Tongariki', bod: [-109.276965, -27.125788], a: 55.5, b: 10, h: 10.5, celo: 301, pokryv: 30, park: 120,
+  { id: 'moai', model: 'moai', nazev: 'Ahu Tongariki', bod: [-109.276965, -27.125788], a: 55.5, b: 10, h: 10.5, celo: 301, pokryv: 30, park: 120, louka: true,
     vysky: [6.5, 7.3, 8, 7.1, 7, 6.8, 6.6, 6.9, 6.6, 6, 8.7, 5.8, 6.4, 6.4, 6.1], pukao: [13],
     popis: 'Patnáct soch moai stojí zády k moři. V roce 1960 je odnesla vlna tsunami, v devadesátých letech je lidé znovu postavili.' },
   { id: 'pokladnice', model: 'pokladnice', nazev: 'Pokladnice v Petře', bod: [35.451555, 30.322085], a: 46, b: 36, h: 40, celo: 69,
@@ -101,6 +101,8 @@ export function upravPodklad(data) {
     if (popis.nizkeDomy) for (const d of data.buildings) if (d.p.some(([px, pz]) => Math.hypot(px - x, pz - z) < popis.nizkeDomy)) d.h = Math.min(d.h, 4.5);
     (data.bezStromu ||= []).push(kolem(m, 6));
     if (popis.rovina) data.bezStromu.push(kolem({ ...m, pudorys: rovina }, 2));
+    // Kolem kamenů a soch je ve skutečnosti holá louka, ne městský park.
+    if (popis.louka) data.bezStromu.push(kolem(m, popis.park));
     // Zábrany by zakryly podnož i výhled od místa přistání a hráč by k modelu nedošel.
     if (popis.model) (data.bezPlotu ||= []).push(kolem(m, 45), kolem({ ...m, pudorys: rovina }, 4));
     // Odebrat i úlomky půdorysů rozdělených na hranici mapových dlaždic.

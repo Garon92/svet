@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
     p.on('request', (r) => {
       // MapLibre po návratu na glóbus žádá vlastní světový přehled (úrovně 0–3).
       // Pro výřez hry jsou výšky na úrovni 5–13 včetně hor a vektory od úrovně 11.
-      const doplnek = ['overpass.openstreetmap.fr','tiles.versatiles.org'].includes(new URL(r.url()).hostname) ||
+      const doplnek = ['overpass.openstreetmap.fr','overpass.private.coffee','overpass-api.de','tiles.versatiles.org'].includes(new URL(r.url()).hostname) ||
         /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|tiles\.maps\.eox\.at|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
         r.url().startsWith('https://storage.googleapis.com/earthenginepartners-hansen/GLCLU') ||
         r.url().startsWith('https://ags.cuzk.gov.cz/') ||
@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
         r.url().startsWith('https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/') ||
         /^https:\/\/storage\.googleapis\.com\/download\/storage\/v1\/b\/(open-buildings-temporal-data|climate-and-sustainability)\//.test(r.url()) ||
         (r.url().startsWith('https://api.open-meteo.com/') && r.url().includes('cloud_cover'));
-      if (doplnek || (/^https:\/\/(tiles\.openfreemap\.org\/planet|s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\/(?:[5-9]|1\d)\/)/.test(r.url()) && r.resourceType() === 'fetch')) mapa.push(r.url());
+      if (doplnek || (/^https:\/\/(tiles\.openfreemap\.org\/planet|(?:s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium|tiles\.mapterhorn\.com)\/(?:[5-9]|1\d)\/)/.test(r.url()) && r.resourceType() === 'fetch')) mapa.push(r.url());
     });
     await p.goto(zaklad + '?test=1', { waitUntil: 'domcontentloaded' });
     await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });

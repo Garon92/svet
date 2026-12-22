@@ -117,7 +117,7 @@ Složka `data/` má 33,1 MB v 69 souborech a složkách. Největší:
 
 | Soubor | Velikost |
 | --- | ---: |
-| `data/planeta/` (9 souborů) | 7,4 MB |
+| `data/planeta/` (9 souborů) | 7,5 MB |
 | `data/dejiny/` (20 souborů) | 5,1 MB |
 | `data/staty.json` | 3,2 MB |
 | `data/reky_vse.json` | 2,5 MB |

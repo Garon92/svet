@@ -75,8 +75,13 @@ float bezOdstinu=0.;
 #else
   float druhPudy=kryt.x+.25*(stred.r-.5);
   vrstvaSkenu=svah>.52 ? 3. : dlazba>.46 ? 7. : pisek>.48 ? 2. : druhPudy<-.41 ? 1. : 0.;
+  // Skálu promítneme ze strany, ke které je nejvíc obrácená. Pevná rovina by
+  // na některých svazích natáhla sken do šikmých čar.
+  vec3 vProstoru=vec3(sourSkenu.x,misto.y,sourSkenu.y), poX=dFdx(vProstoru), poY=dFdy(vProstoru);
+  vec3 smerSkaly=abs(kolmice)+vec3(.16*(stred.r-.5),0.,.16*(stred.b-.5));
+  int osaSkaly=smerSkaly.y>max(smerSkaly.x,smerSkaly.z) ? 1 : smerSkaly.x>smerSkaly.z ? 0 : 2;
   if(vrstvaSkenu==3.){
-    sourSkenu=vec2(dot(sourSkenu,vec2(.6,.8)),misto.y*.96+dot(sourSkenu,vec2(.33,-.24)));
+    sourSkenu=osaSkaly==1 ? vProstoru.xz : osaSkaly==0 ? vProstoru.zy : vProstoru.xy;
     metrySkenu=3.7;
   }else if(vrstvaSkenu==7.){
     metrySkenu=2.65; vahaSkenu*=.58;
@@ -87,9 +92,22 @@ float bezOdstinu=0.;
   }
   vahaSkenu*=(1.-poprasek)*(1.-.53*pole)*(1.-.45*bilaZem);
   bezOdstinu=bilaZem;
+  if(vrstvaSkenu==3.){
+    // Jediný sken má lišejník a růžovou žulu. Na poušti ani na sněhu nerostou.
+    float bila=smoothstep(.42,.64,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));
+    bezOdstinu=max(.6,max(bila,bilaZem));
+    vahaSkenu*=1.-.6*bila;
+  }
 #endif
 sourSkenu/=metrySkenu;
 vec2 dxSkenu=dFdx(sourSkenu), dySkenu=dFdy(sourSkenu);
+#ifndef STAVBY
+  // Na rozhraní dvou průmětů by rozdíl souřadnic vybral rozmazanou úroveň.
+  if(vrstvaSkenu==3.){
+    dxSkenu=(osaSkaly==1 ? poX.xz : osaSkaly==0 ? poX.zy : poX.xy)/metrySkenu;
+    dySkenu=(osaSkaly==1 ? poY.xz : osaSkaly==0 ? poY.zy : poY.xy)/metrySkenu;
+  }
+#endif
 if(vahaSkenu>.002){
   vec3 odraz=textureGrad(skenyPovrchu,vec3(sourSkenu,vrstvaSkenu*2.),dxSkenu,dySkenu).rgb;
   vec3 slozky=textureGrad(skenyPovrchu,vec3(sourSkenu,vrstvaSkenu*2.+1.),dxSkenu,dySkenu).rgb;

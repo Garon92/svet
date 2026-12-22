@@ -1,4 +1,4 @@
-import { omez, povrch } from './prostor.js?v=e771c251';
+import { omez, povrch } from './prostor.js?v=7eec9d6c';
 
 // Vzdálenost uzlu sítě od skutečné hrany vody. Při zpracování obrysu
 // ignorujeme nové hrany vzniklé pouhým ořezem na mapovou dlaždici.
@@ -80,7 +80,7 @@ export function upravBreh(data,kod){
         } else zed[i]=omez(okoli*.79,.42,6.1);
         vyska++;
       }
-    }else if(h[i]>0 && h[i]<12 && !meta?.dmr5g){
+    }else if(h[i]>0 && h[i]<12 && !meta?.dmr5g && !meta?.laser){
       const cil=hrana ? omez(okoli,h[i]-.7,h[i]+.7) : vzd*sklon, sila=omez((1.42-breh[i]/step)*1.6,0,.91);
       h[i]=Math.max(.13,h[i]+sila*(cil-h[i]));
     }

@@ -1,4 +1,4 @@
-import { vytvorDlazdici, overDlazdici, pripojDlazdici } from './fotodlazdice.js?v=e771c251';
+import { vytvorDlazdici, overDlazdici, pripojDlazdici } from './fotodlazdice.js?v=7eec9d6c';
 
 // Vybereme podklady před změnou výšek domů a úpravami terénu pod silnicemi.
 // U funkcí mapových vrstev pošleme malou mřížku místo celého atlasu.

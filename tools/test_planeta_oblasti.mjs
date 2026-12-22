@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Color, ShaderLib } from '../assets/vendor/three-187/three.module.js';
-import { atlas, lesVTundre, najdi, oblast } from '../assets/planeta/oblasti.js';
+import { atlas, jeKrida, lesVTundre, najdi, oblast } from '../assets/planeta/oblasti.js';
 import { strom, materialPovrchu } from '../assets/planeta/povrchy.js';
 import { postavDomy } from '../assets/planeta/domy.js';
 
@@ -136,4 +136,11 @@ test('Společný materiál mění noční osvětlení bez nového programu pro k
   assert.equal(shader.uniforms.okenice.value, true);
   assert.match(shader.fragmentShader, /totalEmissiveRadiance \+=/);
   mat.dispose();
+});
+
+test('Bílé křídové útesy mají jen skutečná křídová pobřeží', () => {
+  for (const bod of [[1.37,51.13],[.156,50.754],[.195,49.707],[-1.59,50.662],[13.66,54.573],[12.553,54.968],[-.08,54.116]])
+    assert.ok(jeKrida(bod),String(bod));
+  for (const bod of [[-9.431,52.966],[25.4,36.4],[-.1276,51.507],[2.35,48.86],[14.42,50.09],[-9.5,38.78]])
+    assert.ok(!jeKrida(bod),String(bod));
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three-187/three.module.js';
-import { doplnDruhy, podilPalem, druhStromu, typLouky, shluky, korunaNaPlazi } from '../assets/planeta/skladba.js';
+import { doplnDruhy, podilPalem, druhStromu, typLouky, sirsiZastavba, shluky, korunaNaPlazi } from '../assets/planeta/skladba.js';
 import { strom, trava, podStromy } from '../assets/planeta/vegetace.js';
 import { prekazky } from '../assets/planeta/prekazky.js';
 import { trsPodrostu } from '../assets/planeta/podrost.js';
@@ -51,6 +51,12 @@ test('Vysoká louka i menší ostrůvky podrostu závisejí na využití okolí'
   assert.equal(typLouky(30,LOUKA,0),2);
   assert.equal(typLouky(30,0,1),1);
   assert.equal(typLouky(30,0,6),0);
+  // Městský parčík s ulicemi kolem má krátký trávník, louka za vesnicí ne.
+  const n=41,kod=new Uint8Array(n*n).fill(30),stred=20*n+20;
+  assert.equal(typLouky(30,LOUKA,0,sirsiZastavba(kod,n,stred)),2);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(Math.max(Math.abs(i-20),Math.abs(j-20))>8)kod[j*n+i]=50;
+  assert.equal(typLouky(30,LOUKA,0,sirsiZastavba(kod,n,stred)),0);
+  assert.equal(sirsiZastavba(kod,n,0),8);
   for(const u of [PARK,ZAHRADA,HRISTE,BYDLENI])assert.equal(typLouky(30,u,0),0);
   for(const t of [40,41,50,60,70,80,101,102])assert.equal(typLouky(t,0,0),0);
   const hodnoty=Array.from({length:600},(_,j)=>shluky(j-420,137+j));

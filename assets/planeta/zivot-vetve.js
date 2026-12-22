@@ -1,4 +1,4 @@
-import { stavebnice } from './zivot-modely.js?v=e771c251';
+import { stavebnice } from './zivot-modely.js?v=7eec9d6c';
 
 // Lokální souřadnice větve. Osa −Z od kmene, rovná část pro úchop
 // prstů měří 1,62 m. Větev zůstává na místě i po vzletu ptáka.

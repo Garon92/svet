@@ -1,6 +1,6 @@
-import { meze, vBudove, omez } from './prostor.js?v=e771c251';
-import { hracky, dotykHracek, doplnHriste } from './detska-hriste.js?v=e771c251';
-import { misto, osy } from './sport.js?v=e771c251';
+import { meze, vBudove, omez } from './prostor.js?v=7eec9d6c';
+import { hracky, dotykHracek, doplnHriste } from './detska-hriste.js?v=7eec9d6c';
+import { misto, osy } from './sport.js?v=7eec9d6c';
 
 const velikosti={...hracky,stanek:[3.1,2.35],stolky:[2.3,2.3],zavora:[4.2,.6],zabrana:[1.85,.56],zahony:[2.4,1.45],
   metro:[4.8,2.94],majak:[5,5],benzin:[16,9],odpad:[2.9,1.14],kolotoc:[9,9],volnyPad:[4.2,4.2],pout:[7,1.1]};
@@ -79,6 +79,8 @@ export function rozmisteniMist(data,domy,ctx,dil,zapis,detska=data.hriste||[]){
     const {druh,x,z}=a;
     const y=teren(x,z);
     if(!Number.isFinite(y) || Math.max(Math.abs(x),Math.abs(z))>1240)return;
+    // Slunečník ani stánek nesmí hned po přistání zakrýt výhled.
+    if(data.dopad && ['stolky','trh','stanek'].includes(druh) && Math.hypot(x-data.spawn[0],z-data.spawn[1])<9)return;
     const vodni=druh==='majak' || druh==='kolo';
     if(!vodni && !a.pudorys && (y<=0 || voda?.(x,z)>.06))return;
     if(!vodni && !a.pudorys && druh!=='metro' && strecha(x,z)>y+.38)return;

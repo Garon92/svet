@@ -1,9 +1,9 @@
 // Skutečné vodopády. Mapa výšek útes rozmaže do svahu a řeka by po něm jen
 // sklouzla. Podle hrany z mapy proto vrátíme skále svislou stěnu, soutěsce
 // dno a před stěnu postavíme padající vodu. Kreslí ji vodopady-kresba.js.
-import { omez, povrch, uvnitr, meze, zMapy } from './prostor.js?v=e771c251';
-import { sezona, smerSlunce } from './obdobi.js?v=e771c251';
-import { VODOPADY, POPISY } from './vodopady-data.js?v=e771c251';
+import { omez, povrch, uvnitr, meze, zMapy } from './prostor.js?v=7eec9d6c';
+import { sezona, smerSlunce } from './obdobi.js?v=7eec9d6c';
+import { VODOPADY, POPISY } from './vodopady-data.js?v=7eec9d6c';
 
 const G = 9.81, TOK = 3, NEJVIC = 30;
 // Výš než tři sta metrů nad zem hráč nevyletí.
@@ -160,33 +160,53 @@ function vytesejStupen(data,s,puvodni,spad) {
 // nad ním. Výšková mapa bývá proti skutečnosti kousek posunutá, proto se
 // u vodopádu se známou výškou podíváme i vedle.
 function zMapyOSM(data,{x,z,nazev,vyska,sirka},zeme) {
+  const spad = (x,z,smer) => {
+    const s = Math.sin(smer), c = -Math.cos(smer);
+    return zeme(x-14*s,z-14*c)-(zeme(x+22*s,z+22*c)+zeme(x+38*s,z+38*c))/2;
+  };
+  const smery = Array.from({length:24},(_,i)=>i*Math.PI/12);
   const svah = (x,z) => {
     let nej = 0, smer = 0;
-    for (let a=0;a<360;a+=15) {
-      const s = Math.sin(a*Math.PI/180), c = -Math.cos(a*Math.PI/180);
-      const spad = zeme(x-14*s,z-14*c)-(zeme(x+22*s,z+22*c)+zeme(x+38*s,z+38*c))/2;
-      if (spad>nej) { nej = spad; smer = a*Math.PI/180; }
-    }
+    for (const a of smery) { const s = spad(x,z,a); if (s>nej) { nej = s; smer = a; } }
     return [nej,smer,x,z];
   };
+  const okolo = fn => { for (let r=16;r<=96;r+=16) for (let a=0;a<360;a+=30) fn(x+r*Math.sin(a*Math.PI/180),z-r*Math.cos(a*Math.PI/180),1-r/190); };
   const dost = Math.max(2.2,(vyska||0)*.16);
   let kde = svah(x,z), nejlepsi = kde[0];
-  if (vyska && kde[0]<dost) for (let r=16;r<=96;r+=16) for (let a=0;a<360;a+=30) {
-    const jinde = svah(x+r*Math.sin(a*Math.PI/180),z-r*Math.cos(a*Math.PI/180)), cena = jinde[0]*(1-r/190);
+  if (vyska && kde[0]<dost) okolo((a,b,blizko) => {
+    const jinde = svah(a,b), cena = jinde[0]*blizko;
     if (cena>nejlepsi) { nejlepsi = cena; kde = jinde; }
-  }
-  let [nej,smer,x0,z0] = kde;
-  if (nej<dost) return;
-  const v = omez(vyska||nej*1.25,2.5,400), nx = Math.sin(smer), nz = -Math.cos(smer), tx = -nz, tz = nx, dosah = omez(v*1.1,24,130);
+  });
+  if (kde[0]<dost) return;
+  const v = omez(vyska||kde[0]*1.25,2.5,400), dosah = omez(v*1.1,24,130);
   if (vyska) {
     // Na rozmazaném svahu posuneme hranu níž, aby pod ní zbyla celá výška.
-    const skok = o => {
-      const y = d => zeme(x0+nx*(o+d),z0+nz*(o+d)), pata = Math.min(y(dosah),y(dosah*.8));
-      return Math.min(v,y(-nadHranou(y,pata,v))-pata);
+    const podHranou = ([,smer,x0,z0]) => {
+      const nx = Math.sin(smer), nz = -Math.cos(smer), skoky = [0,8,16,24,32,40,48].map(o => {
+        const y = d => zeme(x0+nx*(o+d),z0+nz*(o+d)), pata = Math.min(y(dosah),y(dosah*.8));
+        return Math.min(v,y(-nadHranou(y,pata,v))-pata);
+      }), nejvic = Math.max(...skoky);
+      return [nejvic,8*skoky.findIndex(s=>s>=nejvic*.95)];
     };
-    const skoky = [0,8,16,24,32,40,48].map(skok), o = 8*skoky.findIndex(s=>s>=Math.max(...skoky)*.95);
-    x0 += nx*o; z0 += nz*o;
+    let [skok,o] = podHranou(kde);
+    if (skok<v*.5) {
+      // Nejprudší svah míří do vedlejší rokle, ne tam, kam padá řeka.
+      const n = data.size, c = (n-1)/2, mokro = (a,b) => jeVoda(data.cover[Math.round(a/data.step)+c+n*(Math.round(b/data.step)+c)]);
+      let nej = skok;
+      const zkus = (a,b,blizko) => {
+        for (const smer of smery) {
+          const s = spad(a,b,smer);
+          if (s<dost) continue;
+          const [jiny,posun] = podHranou([s,smer,a,b]), reka = mokro(a-14*Math.sin(smer),b+14*Math.cos(smer)) || mokro(a-26*Math.sin(smer),b+26*Math.cos(smer));
+          const cena = jiny*blizko*(reka ? 1 : .7);
+          if (cena>nej) { nej = cena; kde = [s,smer,a,b]; o = posun; }
+        }
+      };
+      zkus(x,z,1); okolo(zkus);
+    }
+    kde[2] += Math.sin(kde[1])*o; kde[3] -= Math.cos(kde[1])*o;
   }
+  const [nej,smer,x0,z0] = kde, nx = Math.sin(smer), nz = -Math.cos(smer), tx = -nz, tz = nx;
   let w = omez(sirka||2.4+Math.sqrt(v)*.75,2,60), stred = 0, reka = false;
   if (!sirka) for (const t of [8,16,24,34,46]) {
     // Hrana sahá od břehu k břehu, ale jen tam, kde se pod ní svah láme.
@@ -436,8 +456,11 @@ export function postavVodopady(data,teren,voda) {
         if (k<.06) continue;
         // Dole hustá sprška, nad ní čím dál řidší oblak.
         for (let o=0;o<(kusu<5 ? 9 : 3);o++) {
-          const vrstva = o%3, r = omez(Math.max(vyska*(.12+.09*vrstva),kusu<5 ? 0 : roztec*(.4+.2*vrstva)),1.4,72), stranou = ((o*.618+i*.37)%1-.5)*sirka/kusu;
-          mlha.push(pata[j][0]+b[j].nx*r*.4+b[j].tx*stranou,pata[j][1],pata[j][2]+b[j].nz*r*.4+b[j].tz*stranou,r,
+          const vrstva = o%3, r = omez(Math.max(vyska*(.12+.09*vrstva),kusu<5 ? 0 : roztec*(.4+.2*vrstva)),1.4,72);
+          // Tenký pramen se rozpráší do stran a oblak leží na svahu pod ním.
+          const stranou = ((o*.618+i*.37)%1-.5)*Math.max(sirka/kusu,uzky ? r*1.3 : 0), ven = r*(uzky ? .2 : .4);
+          const mx = pata[j][0]+b[j].nx*ven+b[j].tx*stranou, mz = pata[j][2]+b[j].nz*ven+b[j].tz*stranou;
+          mlha.push(mx,Math.min(pata[j][1],plocha(mx,mz)),mz,r,
             vyska*(v.kanon ? 1.9 : .5)*[.24,.62,1.3][vrstva]+1.5,4.5+r*.2+vrstva*2.4,((i*7+o*3)*.618+cislo*.37)%1,k*[.95,.6,v.kanon ? .4 : .2][vrstva]);
         }
       }
@@ -525,7 +548,8 @@ export function vyhlidkaVodopadu(data,teren,{ stavba, voda },odkud=[0,0]) {
         }
         if (volno) videt += w;
       }
-      const skore = videt/vaha*1.6-Math.abs(Math.log(m/1.25))*.22-Math.abs(a)/90*.22-(vzlet ? .34 : 0)-.42*stromu;
+      // Z velké dálky je široký vodopád nízký proužek, to je lepší začít ve vzduchu.
+      const skore = videt/vaha*1.6-Math.log(m/1.25)*(m>1.25 ? .5 : -.22)-Math.abs(a)/90*.22-(vzlet ? .34 : 0)-.42*stromu;
       if (skore>nej) { nej = skore; start = { x, z, vzlet, oko, videt:videt/vaha }; }
     }
   }

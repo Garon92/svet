@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vychoziste, obrysStavby } from '../assets/planeta/vychoziste.js';
+import { vychoziste, mimoKoleje, naHore, obrysStavby } from '../assets/planeta/vychoziste.js';
 import { jmenoMista, jmenaStaveb, jmenoStavby, nejblizsiPopis, polarniNazev } from '../assets/planeta/ulice.js';
 import { indexBudov, uvnitr } from '../assets/planeta/prostor.js';
 
@@ -33,6 +33,39 @@ test('Vysokou věž ukáže z dálky a zvedne pohled, z nízkého domu neodejde 
   assert.ok(dumek.vzdalenost<25,`dům ${dumek.vzdalenost}`);
   assert.ok(vez.sklon>.05 && vez.sklon<=.24);
   assert.ok(Math.abs(dumek.sklon+.075)<1e-6);
+});
+
+test('Z kolejiště přejde na nejbližší chodník, u tramvaje zůstane', () => {
+  // Koleje vedou k severu v zářezu hlubokém pět metrů, za zdí je ulice.
+  const trasa=podtrida=>(x,z)=>Math.abs(x)<9 ? {koleje:true,podtrida,w:3} : Math.abs(x-19)<2 ? {w:3,trida:'path'} : Math.abs(x+19)<5 ? {w:9} : undefined;
+  const mapa={teren:x=>Math.abs(x)<10?5:10,typ:()=>50};
+  const m=mimoKoleje([0,0],svet([dum(-40,-40,-26,40,9,10)],{...mapa,trasa:trasa('rail')}));
+  assert.ok(Math.abs(m.x-19)<2.5 && Math.abs(m.z)<10,JSON.stringify(m));
+  assert.equal(mimoKoleje([0,0],svet([],{...mapa,trasa:trasa('tram')})),undefined);
+  assert.equal(mimoKoleje([19,0],svet([],{...mapa,trasa:trasa('rail')})),undefined);
+  // Uprostřed vody s železničním mostem není kam ustoupit.
+  assert.equal(mimoKoleje([0,0],svet([],{teren:x=>Math.abs(x)<9?5:-3,typ:()=>80,trasa:trasa('rail')})),undefined);
+});
+
+test('Kousek pod vrcholem začne na něm, na úbočí ani v mírném svahu ne', () => {
+  // Kužel s vrcholem 30 m na východ, sklon 42 stupňů.
+  const hora=(sklon=.9)=>(x,z)=>3000-sklon*Math.hypot(x-30,z);
+  const m=naHore([0,0],svet([],{teren:hora()}));
+  assert.ok(Math.hypot(m.x-30,m.z)<5 && m.vrchol,JSON.stringify(m));
+  assert.equal(naHore([0,0],svet([],{teren:hora(.2)})),undefined,'mírný kopec');
+  // Pod chatou na vrcholu zůstane start, kde byl.
+  assert.ok(!naHore([0,0],svet([dum(20,-9,40,9,8,3000)],{teren:hora()}))?.vrchol);
+  // Rovný svah bez vrcholu: 45 stupňů a nikde nic lepšího.
+  assert.equal(naHore([0,0],svet([],{teren:x=>2000+x})),undefined);
+});
+
+test('Ze skalní stěny přejde na nejbližší římsu, ne do vody ani na trať', () => {
+  // Stěna 56 stupňů stoupá k severu, od 24. do 60. metru ji přerušuje rovná římsa.
+  const teren=(_x,z)=>{ const d=-z; return 500+1.5*(d<24 ? d : d<60 ? 24 : d-36); };
+  const m=naHore([0,0],svet([],{teren}));
+  assert.ok(m.z<-26 && m.z>-60 && Math.abs(m.x)<20,JSON.stringify(m));
+  assert.equal(naHore([0,0],svet([],{teren,typ:(_x,z)=>z<-20?80:60})),undefined);
+  assert.equal(naHore([0,0],svet([],{teren,trasa:(_x,z)=>z<-20?{koleje:true}:undefined})),undefined);
 });
 
 test('Místo není v domě, na vodě, za jinou budovou ani v lese', () => {

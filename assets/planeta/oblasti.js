@@ -1,7 +1,7 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=e771c251';
-import { lhuta } from './sit.js?v=e771c251';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=7eec9d6c';
+import { lhuta } from './sit.js?v=7eec9d6c';
 
 let cteni;
 export function atlas() {
@@ -169,6 +169,16 @@ function dopravaNaPobrezi(vrstva,bod) {
   }
   return nej<=8000**2 ? stat:null;
 }
+
+// Bílé křídové útesy: západ, jih, východ, sever. Družice je shora skoro nevidí,
+// mapa pokryvu je má za obyčejnou skálu.
+const krida = [
+  [1.17, 51.07, 1.42, 51.2], [1.29, 51.33, 1.46, 51.4], [-.12, 50.72, .3, 50.83], [-1.61, 50.64, -1.47, 50.69],
+  [-1.12, 50.65, -1.05, 50.68], [-1.95, 50.63, -1.91, 50.65], [-2.36, 50.6, -2.2, 50.64], [-.21, 54.09, -.06, 54.16],
+  [.1, 49.64, .45, 49.79], [.45, 49.74, .9, 49.91], [.9, 49.86, 1.45, 50.12], [1.67, 50.9, 1.74, 50.96],
+  [12.5, 54.93, 12.57, 55], [12.42, 55.24, 12.48, 55.34], [13.58, 54.52, 13.7, 54.61], [13.4, 54.66, 13.46, 54.7],
+];
+export const jeKrida = ([lon, lat]) => krida.some(([z, j, v, s]) => lon >= z && lon <= v && lat >= j && lat <= s);
 
 export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [lon, lat] = bod;

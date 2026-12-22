@@ -137,7 +137,9 @@ Jde o fotografie typů povrchu. Nezachycují konkrétní ulici ani konkrétní f
 [Generátor](../tools/priprav_planeta_povrchy.mjs) očekává rozbalené sady 1K-JPG
 v jednom adresáři a ImageMagick s podporou WebP. Do dvou vrstev pro každý
 povrch balí odchylku od průměrného odstínu s okolním zastíněním, normálu
-a drsnost. [Společný soubor](../data/planeta/povrchy.bin) má asi 680 kB.
+a drsnost. Průměr červené, zelené i modré odchylky musí vyjít stejně. Starší
+verze generátoru to nedodržela, asfalt byl proto fialový a písek nažloutlý.
+[Společný soubor](../data/planeta/povrchy.bin) má asi 700 kB.
 Používá se i v režimu bez internetu. Při výpadku zůstane procedurální materiál.
 
 ```sh

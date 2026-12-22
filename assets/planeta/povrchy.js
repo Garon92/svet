@@ -1,11 +1,11 @@
-import { N, prameny, osvetli } from './horizont.js?v=e771c251';
-import { povetrnost, jemnyRelief } from './materialy.js?v=e771c251';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=e771c251';
-import { texturaTerenu } from './podlozi.js?v=e771c251';
-import { fasada } from './fasada.js?v=e771c251';
-import { sOparem } from './opar.js?v=e771c251';
-import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=e771c251';
-import { prazdneSnimky } from './letecky.js?v=e771c251';
+import { N, prameny, osvetli } from './horizont.js?v=7eec9d6c';
+import { povetrnost, jemnyRelief } from './materialy.js?v=7eec9d6c';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=7eec9d6c';
+import { texturaTerenu } from './podlozi.js?v=7eec9d6c';
+import { fasada } from './fasada.js?v=7eec9d6c';
+import { sOparem } from './opar.js?v=7eec9d6c';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=7eec9d6c';
+import { prazdneSnimky } from './letecky.js?v=7eec9d6c';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -70,8 +70,8 @@ if (svah>.001 || misto.y > snih-100.) {
     float zarez=1.-smoothstep(.008,.075,abs(fract(vrstva)-.5));
     float lom=1.-smoothstep(.014,.092,abs(fract(.25*stena.x+2.35*pas+.08*stena.y)-.5));
     float mokro=1.-smoothstep(.14,2.1,misto.y+.47*(pas-.5));
-    vec3 stenaBrehu=mix(vec3(.115,.101,.092),vec3(.54,.467,.36),.24*makro.g+.53*pas+.23*trhlina);
-    stenaBrehu*=1.-.47*mokro-(.32*zarez+.29*lom)*(1.-smoothstep(27.,164.,dal));
+    vec3 stenaBrehu=mix(mix(vec3(.115,.101,.092),vec3(.51,.5,.45),krida),mix(vec3(.54,.467,.36),vec3(.93,.92,.87),krida),.24*makro.g+.53*pas+.23*trhlina);
+    stenaBrehu*=1.-(.47-.2*krida)*mokro-(.32*zarez+.29*lom)*(1.-smoothstep(27.,164.,dal));
     kamen=mix(kamen,stenaBrehu,odkrytaSkala*.72);
   }
   diffuseColor.rgb = mix(diffuseColor.rgb,kamen,svah);
@@ -175,7 +175,7 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
 
 // Snímek už osvětlené a stinné svahy obsahuje. Sklon proto zdálky
 // rozhoduje o světle jen zpola, jinak by se stíny počítaly dvakrát.
-const stinyFota = `normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.5*vahaFota*smoothstep(15.,60.,dal)));`;
+const stinyFota = `normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.5*vahaFota*(1.-strme)*smoothstep(15.,60.,dal)));`;
 
 export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: domy ? T.DoubleSide : T.FrontSide });
@@ -195,6 +195,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     shader.uniforms.posun = { value: new T.Vector2(...(oblast.posun || [0, 0])) };
     shader.uniforms.noc = noc;
     shader.uniforms.tonUlice = { value:new T.Vector4(...(oblast.snimky?.barevnost || [0,0,0,0])) };
+    shader.uniforms.krida = { value: oblast?.krida ? 1 : 0 };
     shader.uniforms.snih = { value: oblast?.snihNadHladinou ?? 4800 };
     shader.uniforms.evropa = { value: ['stred','sever'].includes(oblast?.region) };
     shader.uniforms.okenice = { value: ['monzun', 'stredomori', 'atlantik'].includes(oblast?.region) };
@@ -226,14 +227,16 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       uniform vec3 tonPisku;
       uniform vec2 posun, pocasiZeme;
       uniform bool okenice, evropa;
+      uniform float krida;
       ${sum}
       ${prameny}
-      ${domy ? snimky : cteniZeme}
+      ${domy ? snimky : cteniZeme+kresbaSkal}
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       float dal=length(vViewPosition);
       float mapaLesku=0.;
       float vahaFota=0.;
+      float strme=0.;
       ${domy ? fasada+snimekStaveb : zem}
       ${povrchSkenu}
       // Plynulý přechod k původním materiálům mimo dosah kamer.
@@ -259,4 +262,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=e771c251';
+export { strom } from './vegetace.js?v=7eec9d6c';

@@ -1,6 +1,6 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=e771c251';
-import { ORTOFOTA } from './ortofota.js?v=e771c251';
+import { stavPodkladu, zdrojVysek } from './podklady.js?v=7eec9d6c';
+import { ORTOFOTA } from './ortofota.js?v=7eec9d6c';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -110,7 +110,7 @@ export function panel(d, akce, misto, hrat, signal) {
     $('start strong').textContent = $('misto strong').textContent = m.nazev;
     $('start p').textContent = 'Připravujeme krajinu…';
     $('start [data-zp=mista]').hidden = true;
-    $('zdroje').textContent = (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
+    $('zdroje').textContent = (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL' + (m.id === 'online' ? '' : ' · Mapzen · ESA');
     rychle=false;
     rezim = posledni = undefined;
     zprava.hidden = true;
@@ -261,7 +261,7 @@ export function panel(d, akce, misto, hrat, signal) {
       $('misto strong').textContent = m.nazev;
       $('podklady span').textContent = stavPodkladu(zaklad.data).text;
       $('zdroje').textContent = zaklad.data.meta?.zaloha ? 'Přehled · NOAA ETOPO · Natural Earth · © RESOLVE 2017' :
-        (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
+        (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · ' + zdrojVysek(zaklad.data.meta) + (m.id === 'online' ? '' : ' · ESA');
       const { meta, oblast } = zaklad.data;
       if (meta?.vida) $('zdroje').textContent += ' · © VIDA';
       if (meta?.osmBudovy) $('zdroje').textContent += ' · Esri';

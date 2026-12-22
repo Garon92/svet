@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=e771c251';
+import { omez } from './prostor.js?v=7eec9d6c';
 
 // Herní odhad teploty pro konkrétní místo a denní dobu. Vstupem je
 // teplota vzduchu z počasí, pokud je k dispozici. Jinak používáme pásmo,

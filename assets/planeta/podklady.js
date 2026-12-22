@@ -1,4 +1,4 @@
-import { omez, vBudove } from './prostor.js?v=e771c251';
+import { omez, vBudove } from './prostor.js?v=7eec9d6c';
 
 // Pokrytí dat není měření přesnosti. Ani všechny načtené dlaždice nezaručí,
 // že mapa obsahuje každou cestu nebo že je na ní správná výška domu.
@@ -8,6 +8,13 @@ export function stavPodkladu({ meta }) {
   if (meta?.vectorLoaded < meta?.vectorTiles || meta?.maska) return { text: 'V mapě jsou mezery', duvod: 'Část mapy chybí. Třeba cesta může vypadat, jako by najednou končila.' };
   if (meta?.limited || meta?.domy?.vynechano || meta?.cesty?.vynechano) return { text: 'Zjednodušená mapa', duvod: 'Některé podrobnosti jsme vynechali, aby se hra nezpomalila.' };
   return { text: 'Mapa a odhady', duvod: 'I na podrobné mapě můžou chybět domy a cesty.' };
+}
+
+// Mapterhorn skládá národní měření a Copernicus GLO-30, Mapzen je jeho záloha.
+export const ODKAZ_VYSEK = 'https://mapterhorn.com/attribution';
+export function zdrojVysek(meta) {
+  if (!meta?.mapterhorn) return 'Mapzen';
+  return meta.mapzen ? 'Mapterhorn · Mapzen' : 'Mapterhorn';
 }
 
 export function puvodVysky(d) {

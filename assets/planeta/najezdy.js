@@ -12,7 +12,7 @@ export function najezdy(data,navazani,h,zem) {
   if(!navazani.length)return;
   const {roads,size:n,step,heights,cover,pasBrehu,meta}=data,stred=(n-1)/2;
   const mapa=new Map(),od=Math.floor;
-  const presne=meta?.dmr5g || meta?.usgs3dep;
+  const presne=meta?.dmr5g || meta?.laser || meta?.usgs3dep;
   // Výhradně skutečné pokračování horní cesty s odpovídajícím směrem.
   // Konce na hraně dlaždice bez příjezdu a odbočky na schody vynecháme.
   for(const a of navazani) {

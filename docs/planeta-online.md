@@ -42,7 +42,7 @@ node tools/test_planeta_online.mjs
 
 ## Co je v mapě a co hra odhaduje
 
-- [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/) poskytují reliéf. Worker čte PNG Terrarium stejně jako [atlas](../assets/vyska.js). Hodnoty pod −500 m omezujeme na tuto mez, aby poškozené pixely pod vodou nedeformovaly pobřeží. Mezi středy sousedních pixelů interpoluje výšku do sítě 321 × 321 bodů s krokem 8 m. Ze stejných PNG vzniká pro vzdálený horizont druhá síť `data.dalka` se 161 × 161 body po 64 m. Uchovává metry nad mořem a mimo stažené dlaždice hodnotu `NaN`. Podrobnost měření závisí na [zdroji, oblasti a úrovni přiblížení](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md). Platí [licence příslušných podkladů](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Ověřeno 20. 12. 2026.
+- [Skutečný tvar terénu](planeta-vyskopis.md) dodává Mapterhorn, jeho zálohou jsou [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/). Worker čte obrázky Terrarium stejně jako [atlas](../assets/vyska.js). Hodnoty pod −500 m omezujeme na tuto mez, aby poškozené pixely pod vodou nedeformovaly pobřeží. Mezi středy sousedních pixelů interpoluje výšku do sítě 321 × 321 bodů s krokem 8 m. Ze stejných dlaždic vzniká pro vzdálený horizont druhá síť `data.dalka` se 161 × 161 body po 64 m. Uchovává metry nad mořem a mimo stažené dlaždice hodnotu `NaN`. Podrobnost měření závisí na [zdroji, oblasti a úrovni přiblížení](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md). Platí [licence příslušných podkladů](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Ověřeno 20. 12. 2026.
 - [OpenFreeMap](https://openfreemap.org/), [© OpenMapTiles](https://openmaptiles.org/docs/schema/) a [© přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright) dodávají vektorovou mapu. Při vstupu se čte [TileJSON](https://tiles.openfreemap.org/planet) s označením aktuálního vydání. Data OSM podléhají [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Postup zpracování](../assets/planeta/online.js) je veřejný, úpravy mapových dat jsou k dispozici za stejných podmínek ODbL 1.0. Schéma OpenMapTiles má licenci CC BY. Prohlížeč pro zobrazení konkrétního místa posílá poskytovatelům čísla dlaždic. Nespouští hromadný sběr okolních měst. Viz [podmínky OpenFreeMap](https://openfreemap.org/tos/).
 - [Domy, dvory a průchody](planeta-budovy.md) mohou být na okrajích dlaždic rozdělené.
   Původní mapu doplňují [podrobnosti budov](planeta-podrobnosti.md) a [snímky](planeta-snimky.md).
@@ -73,6 +73,8 @@ Nevyjadřuje skutečné hloubky, průtok nebo přesný tvar hrází. Potoky už�
 sítě mohou chybět. [Testy](../tools/test_planeta_spad.mjs) ověřují i most, pohyb a oddělené nádrže.
 
 ## Moře ve výškopisu
+
+Tato kapitola platí pro záložní výšky. Hlavní zdroj [má moře srovnané](planeta-vyskopis.md).
 
 Moře má ve hře výšku nula. V dlaždicích Mapzen má u pobřeží často jinou, a tak by
 z laguny trčely skály nebo by město stálo na útesu. Následující opravy proběhnou dřív,
@@ -113,7 +115,7 @@ mřížky se liší v mediánu o 0,3 m, v 95 % bodů nejvýš o metr a nejvíc o
 ## Dohled na hory
 
 [Obzor](../assets/planeta/obzor.js) navazuje na okraj místní sítě v každém jejím vrcholu.
-Za ní používáme dvě další úrovně výškopisu Mapzen. Vnitřní přehled má 193 × 193
+Za ní používáme dvě hrubší úrovně téhož výškopisu. Vnitřní přehled má 193 × 193
 vzorků po 64 m a vnější 257 × 257 po 320 m. To je rozteč herní sítě, skutečné
 rozlišení se mění se zeměpisnou šířkou a dostupným podkladem. Přehledy sahají
 přibližně 6 a 41 km od středu výřezu v každém světovém směru. Hornatý obzor
@@ -162,6 +164,9 @@ kam dítě ukázalo.
 - Hráč nestojí v lese, na kolejích ani na široké silnici a kamera má místo i za jeho zády.
 - Místo není u plotu a žádný plot nestojí v cestě výhledu.
 - Když je před stavbou jen úzká ulička, hra hráče otočí tam, kde má nejvíc místa. Počítá i s hradbami a s místem pro kameru za zády.
+- Kdo trefí prudký svah těsně pod vrcholem, začne na vrcholu, pokud je do 60 metrů. Ze skalní stěny ho hra
+  přesune na nejbližší římsu do 90 metrů. Když žádná není, zůstane na místě a dívá se vlastníma očima.
+- Ploty, které hra jen odhaduje, nestojí blíž než 14 metrů od startu. Ploty zakreslené v mapě zůstanou.
 - U [slavných staveb](planeta-pamatky.md#kde-se-přistane) stačí dopadnout do 45 metrů od nich. Hra je ukáže z nejhezčí strany a na Čínské zdi postaví hráče rovnou na ochoz.
 
 Výběr běží ve vlákně, které připravuje krajinu, ještě před výsadbou stromů a parkováním. Ty pak místo
@@ -184,27 +189,28 @@ Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
 
 | Fáze | Rozpočet | Při výpadku |
 | --- | --- | --- |
-| Výšková mapa | 1 až 4 PNG, do 1,2 MB, lhůta 4 s | Místo neúplné sítě se použije světový přehled. Totéž platí, když prohlížeč neumí ve workeru přečíst PNG. |
-| Okolní reliéf | Dva přehledy po 1 až 4 PNG, celkem do 1,25 MB, lhůta 2,35 s | Nedostupný pás se vynechá, místní výšky zůstanou. |
+| Výšková mapa | 1 až 4 dlaždice, do 2,6 MB, lhůta 4 s | Zeptá se záložní služby (do 1,25 MB). Když selžou obě nebo prohlížeč neumí ve workeru přečíst obrázek, použije se světový přehled. |
+| Okolní reliéf | Dva přehledy po 1 až 4 dlaždicích, každý do 2,6 MB, lhůta 2,35 s, stejná záloha | Nedostupný pás se vynechá, místní výšky zůstanou. |
 | Obrys moře v okolí | 1 až 4 PBF pro každý přehled, celkem do 1,5 MB, lhůta 2,35 s, jen u míst s výškou pod 70 m | Okolí zůstane podle výškopisu. |
 | Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, lhůta 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
 | Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají mosty a objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
 
 Lhůta platí pro službu, která mlčí. [Hlídá ji](../assets/planeta/sit.js) jeden společný modul pro všechny
 mapové vrstvy: dokud do vlákna přitékají ze sítě jakákoli data, čeká se dál, nejvýš 16 vteřin. Skončí se
-až po 0,7 vteřiny ticha. Dřív měla každá vrstva pevné asi tři vteřiny a na připojení 10 Mb/s zůstalo Tokio
-i New York bez domů, ulic a stromů. Teď se tam přistává 11 až 15 vteřin a krajina je úplná. Na 100 Mb/s
+až po 0,7 vteřiny ticha. Dřív měla každá vrstva pevné asi tři vteřiny. Na připojení 10 Mb/s pak Tokiu
+a New Yorku chyběly výšky stromů a barvy ze snímků, někdy i všechny domy a ulice. Teď se tam přistává
+11 až 15 vteřin a krajina je úplná. Na 100 Mb/s
 trvá start jako dřív, kolem pěti vteřin. Po osmi vteřinách čekání to hra řekne. Měřeno přes místní proxy,
 která linku rovnoměrně dělí mezi spojení, 22. 12. 2026.
 
-Výšková a vektorová mapa se stahují po sobě. Na každou jdou nejvýše čtyři souběžné požadavky. Okolní reliéf se načítá souběžně s vektorovou mapou. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.
+Výšková a vektorová mapa se stahují zároveň, na vektorovou jdou nejvýše čtyři souběžné požadavky. Okolní reliéf a podrobnosti přijdou na řadu, až dorazí výšky z nejbližšího okolí. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.
 
-Když část vektorové mapy chybí a terén dosahuje k hladině moře nebo níže, hra si zkusí z místního přehledu vzít masku vody (limit 2,5 s). Maska odliší suchou proláklinu od jezera a oceánu jen v místech chybějících dlaždic. Zachová výšky Mapzen a nastaví `meta.maska`. Malá jezera mohou v hrubé masce chybět. Pokud chybí i přehled, zbývá odhad podle výšky vůči moři. Při úplné online mapě se přehled nenačítá.
+Když část vektorové mapy chybí a terén dosahuje k hladině moře nebo níže, hra si zkusí z místního přehledu vzít masku vody (limit 2,5 s). Maska odliší suchou proláklinu od jezera a oceánu jen v místech chybějících dlaždic. Zachová výšky a nastaví `meta.maska`. Malá jezera mohou v hrubé masce chybět. Pokud chybí i přehled, zbývá odhad podle výšky vůči moři. Při úplné online mapě se přehled nenačítá.
 
 Překrývající se výřezy sdílejí [mezipaměť atlasu](../sw.js) pro nejvýše 500 dlaždic. Index TileJSON
 je v ní nejvýše 15 minut podle `Cache-Control` poskytovatele. Identifikátor vydání je součástí adresy
 každé vektorové dlaždice. Počet zásahů do této mezipaměti udává `meta.cacheHits`. Do limitu bajtů se
-počítají i tyto odpovědi. `meta.zaloha` rozliší místní přehled od výšek Mapzen, `meta.led` upozorní na modelované kry.
+počítají i tyto odpovědi. `meta.zaloha` rozliší místní přehled od stažených výšek, `meta.mapterhorn` a `meta.mapzen` jejich zdroj, `meta.laser` národní měření, `meta.led` upozorní na modelované kry.
 
 Když se nepodaří dekódovat PNG nebo PBF, hra odstraní vadnou dlaždici ze sdílené mezipaměti. Při příštím přistání ji může stáhnout znovu, sousední platné dlaždice zůstanou k dispozici.
 

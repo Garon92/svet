@@ -23,6 +23,7 @@ ZDROJE = [
     ('Přírodní podklad (NASA GIBS)', 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/3/2/4.jpeg', None),
     ('Noc (NASA Black Marble)', 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/3/2/4.png', None),
     ('Výšky terénu (AWS Terrarium)', 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/3/4/2.png', None),
+    ('Tvar hor (Mapterhorn)', 'https://tiles.mapterhorn.com/3/4/2.webp', None),
     ('Podrobná mapa (OpenFreeMap)', 'https://tiles.openfreemap.org/planet', 'tiles'),
     ('Wikipedie (souhrny)', 'https://cs.wikipedia.org/api/rest_v1/page/summary/Praha', 'extract'),
     ('Wikimedia Commons (fotky)', 'https://commons.wikimedia.org/w/api.php?action=query&format=json&list=geosearch&gscoord=50.087%7C14.421&gsradius=1000&gslimit=1&gsnamespace=6', 'geosearch'),
@@ -45,6 +46,8 @@ PODMINKY = [
     ('Podrobná mapa (OpenFreeMap)', 'https://openfreemap.org/', 'there are no limits on the number of map views or requests'),
     ('Radar (RainViewer)', 'https://www.rainviewer.com/api.html', 'The API is free for personal or educational use'),
     ('Rádia (Radio Browser)', 'https://api.radio-browser.info/', 'completely free and open source'),
+    ('Tvar hor (Mapterhorn)', 'https://mapterhorn.com/faq/', 'for commercial and non-commercial purposes'),
+    ('Tvar hor – ukládání (Mapterhorn)', 'https://mapterhorn.com/faq/', 'offline storage and caching is in accordance'),
     ('Poloha ISS (wheretheiss.at)', 'https://wheretheiss.at/w/developer', 'limited to roughly 1 per second'),
 ]
 

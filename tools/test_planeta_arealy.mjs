@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   obrys, urlSport, urlOkraje, dlazdiceStani, staniVT, zDlazdice, sportEsri,
-  okrajeOSM, podrobneArealy, pripojArealy
+  okrajeOSM, podrobneArealy, pripojArealy, SERVERY_OSM
 } from '../assets/planeta/arealy-data.js';
 import { mola, rozmisteni, vykresliArealy } from '../assets/planeta/arealy.js';
 import { rozmisteniPlotu, kolizePlotu, predzahradky } from '../assets/planeta/oploceni.js';
@@ -167,6 +167,25 @@ test('Chyba dvou podkladů nevyřadí třetí a žádný dotaz neposílá cookie
   assert(volani.every(t=>t.options.credentials==='omit'));
 });
 
+test('Při výpadku mapového serveru se hra zeptá dalšího, jinak stačí jediný dotaz',async t=>{
+  const plot=JSON.stringify({elements:[{id:1,...cesta([[-5,20],[5,20]],{barrier:'fence'})}]}), ok=()=>new Response(plot,{headers:{'content-type':'application/json'}});
+  const html=()=>new Response('<html>Error: runtime error</html>',{headers:{'content-type':'text/html'}});
+  const mlci=(_,{signal})=>new Promise((_,ne)=>signal.addEventListener('abort',()=>ne(signal.reason)));
+  for(const [jmeno,odpovedi,dotazu] of [['vše v pořádku',[ok],1],['první selže',[()=>{throw new TypeError('Failed to fetch');},ok],2],
+    ['první mlčí, druhý vrátí chybu',[mlci,html,ok],3],['nikdo neodpoví',[mlci,html,()=>new Response('',{status:502})],3]]){
+    const osloveni=[];
+    t.mock.method(globalThis,'fetch',async(url,volby)=>{
+      const i=SERVERY_OSM.indexOf(new URL(url).hostname);
+      if(i<0) throw new Error('Jiná služba');
+      osloveni.push(i);
+      return odpovedi[i](url,volby);
+    });
+    const a=await podrobneArealy(puvod,Promise.resolve({}));
+    assert.deepEqual(osloveni,[...Array(dotazu).keys()],jmeno);
+    assert.equal(a.pole.length,odpovedi.includes(ok)?1:0,jmeno);
+  }
+});
+
 test('Výřez omezuje geometrii na vlastní dlaždici a nepřebije přesnější druh sportu',()=>{
   const vrstva=prvky=>({length:prvky.length,feature:i=>prvky[i],extent:100});
   const prvek=(typ,trida,p)=>({type:typ,properties:{class:trida},loadGeometry:()=>[p.map(([x,y])=>({x,y}))]});
@@ -265,6 +284,18 @@ test('Odhadovaná hranice pozemku neblokuje pohyb ani nekopíruje šev dlaždice
   assert(!useky.some(b=>b.a[1]*b.b[1]<0));
   assert.equal(d.plotoveUseky.length,0);
   assert(!kolizePlotu(d.plotoveUseky)?.(16,6,5,.25));
+});
+
+test('Odhadnutý plot nestojí u místa přistání, zakreslený v mapě zůstane',()=>{
+  const spawn=[0,34], daleko=b=>Math.hypot((b.a[0]+b.b[0])/2-spawn[0],(b.a[1]+b.b[1])/2-spawn[1]);
+  const odhad=svet(),mapa=svet(),a=[],b=[];
+  odhad.spawn=mapa.spawn=spawn;
+  odhad.hranicePozemku=[obrys('school',[obdelnik(120,60)])];
+  rozmisteniPlotu(odhad,[],volno,(x,z,q)=>a.push(q));
+  assert(a.length>10 && a.every(q=>q.odhad && daleko(q)>10),'odhadnutý plot stojí hráči před očima');
+  mapa.ploty=[{p:[[-60,30],[60,30]],druh:'fence'}];
+  rozmisteniPlotu(mapa,[],volno,(x,z,q)=>b.push(q));
+  assert(b.some(q=>!q.odhad && daleko(q)<8));
 });
 
 test('Předzahrádka patří jen k nízkému domu, ponechá otevřený přístup z ulice',()=>{

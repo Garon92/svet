@@ -6,7 +6,7 @@ Hra vybírá vrstvy podle místa přistání. Mapové obrysy, dopočítané vý�
 
 | Co hra zjišťuje | Přednostní zdroj | Kde získá náhradní údaj |
 | --- | --- | --- |
-| Nadmořská výška terénu | V Česku DMR 5G, ve většině USA Mapzen, jinde podle pokrytí GEM-15 DTM | Mapzen Terrain Tiles, při výpadku [místní reliéf](planeta-online.md) |
+| Nadmořská výška terénu | V Česku DMR 5G, v zemích s národním měřením [Mapterhorn](planeta-vyskopis.md), jinde podle pokrytí GEM-15 DTM | Copernicus GLO-30 z Mapterhornu, pak Mapzen Terrain Tiles, při výpadku [místní reliéf](planeta-online.md) |
 | Půdorysy budov | OpenFreeMap podle OpenStreetMap | V oblastech mimo evropský výřez doplnění z VIDA |
 | Počet nadzemních podlaží | Tam, kde lze přiřadit budovu, český RSO a značky OSM | V ostatních případech odhad podle výšky a typu budovy |
 | Výška střechy | Přímá výška v mapě, v Česku poté rozdíl DMP OK a DMR 5G | Známý počet podlaží, podle pokrytí Open Buildings Temporal, průměr GHSL, okolní stavby a model podle typu domu |
@@ -66,6 +66,8 @@ Bod musí ležet v půdorysu mimo dvůr. Při více kandidátech má přednost v
 ## Terén mimo Česko
 
 ### USA a Portoriko
+
+Tato část platí, když hra v USA použije záložní dlaždice místo [Mapterhornu](planeta-vyskopis.md).
 
 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) v USA kombinují několik [zdrojů výškopisu](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md), včetně [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services), dříve National Elevation Dataset (NED). [Podmínky a poděkování poskytovatelům](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Zaokrouhlení v síti ani výsledné herní metry nevyjadřují přesnost měření.
 

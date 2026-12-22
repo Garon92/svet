@@ -153,6 +153,16 @@ test('Posunuté okolí klesne také, moře zůstane rovné a ostrov nezmizí', (
   assert.ok(Math.abs(v(p, -3840, 896) - 90) < 9, `ostrov ${v(p, -3840, 896)}`);
 });
 
+test('Posunutý přehled ze zálohy nepohne správnými výškami ve výřezu', () => {
+  const origin = NUUK, g = geoid(...origin);
+  const data = misto(origin, { blizko: daleko, predhuri: (x, z) => daleko(x, z) + g }), h = data.heights.slice(), d = data.dalka.slice();
+  usadMore(data, false);
+  assert.equal(zmeneno(h, data.heights), 0);
+  assert.equal(zmeneno(d, data.dalka), 0);
+  assert.equal(data.meta.posunMore, undefined);
+  for (const [x, z] of [[-2560, 0], [3200, 640]]) assert.ok(Math.abs(v(data.predhuri, x, z) - daleko(x, z)) < 1, `${x},${z}: ${v(data.predhuri, x, z)}`);
+});
+
 test('Šum nad mořem nevytvoří skály, skutečný ostrov ho přežije', () => {
   const origin = NUUK, g = geoid(...origin);
   const skalka = (x, z) => Math.hypot(x + 3200, z - 3200) < 180 ? 40 : 0;

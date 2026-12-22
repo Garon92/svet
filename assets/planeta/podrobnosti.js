@@ -1,16 +1,16 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=e771c251';
-import { ceskeBudovy } from './rso.js?v=e771c251';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=e771c251';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=e771c251';
-import { openBuildings } from './open-buildings.js?v=e771c251';
-import { chm } from './chm.js?v=e771c251';
-import { gem15 } from './gem.js?v=e771c251';
-import { atlas, najdi } from './oblasti.js?v=e771c251';
-import { meze, vBudove } from './prostor.js?v=e771c251';
-import { plocha } from './zastavba.js?v=e771c251';
-import { srovnejPodklady } from './vodni-plochy.js?v=e771c251';
-import { lhuta } from './sit.js?v=e771c251';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=7eec9d6c';
+import { ceskeBudovy } from './rso.js?v=7eec9d6c';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=7eec9d6c';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=7eec9d6c';
+import { openBuildings } from './open-buildings.js?v=7eec9d6c';
+import { chm } from './chm.js?v=7eec9d6c';
+import { gem15 } from './gem.js?v=7eec9d6c';
+import { atlas, najdi } from './oblasti.js?v=7eec9d6c';
+import { meze, vBudove } from './prostor.js?v=7eec9d6c';
+import { plocha } from './zastavba.js?v=7eec9d6c';
+import { srovnejPodklady } from './vodni-plochy.js?v=7eec9d6c';
+import { lhuta } from './sit.js?v=7eec9d6c';
 
 const vrstvy = new WeakMap();
 
@@ -29,7 +29,9 @@ export function oblastNED([lon,lat],staty) {
   return !staty && lat>=33 && (lat<41 || lon< -95 && lat<49) && (lon< -75 || lat>=39);
 }
 
-async function svetovyTeren(origin,signal,uspora) {
+async function svetovyTeren(origin,signal,uspora,mereni) {
+  // Národní měření už je v základní mapě výšek a nemá v horách díry.
+  if (mereni) return;
   const [lon,lat]=origin;
   if (lon>=-161 && lon<=-65.1 && lat>=17.8 && lat<=49.4) {
     const {staty}=await atlas();
@@ -38,7 +40,7 @@ async function svetovyTeren(origin,signal,uspora) {
   if (!uspora && !signal.aborted) return gem15(origin,signal);
 }
 
-export async function podrobnosti(origin, uspora=false, jenKoruny=false) {
+export async function podrobnosti(origin, uspora=false, jenKoruny=false, mereni=false) {
   const nav=globalThis.navigator;
   if (nav?.onLine===false || nav?.connection?.saveData) return;
   // Údaje poskytují jen některé prohlížeče. Nehlášený údaj výkon neomezí.
@@ -50,7 +52,7 @@ export async function podrobnosti(origin, uspora=false, jenKoruny=false) {
     const vysledky=await Promise.allSettled([
       !jenKoruny && (cesko ? ceskyVyskopis(origin,uspora) : !uspora && openBuildings(origin,cas.signal)),
       !jenKoruny && cesko && ceskeBudovy(origin,cas.signal),
-      !jenKoruny && !cesko && svetovyTeren(origin,cas.signal,uspora),
+      !jenKoruny && !cesko && svetovyTeren(origin,cas.signal,uspora,mereni),
       chm(origin,cas.signal,uspora),
     ]);
     const aktivni=vysledky.map(v=>v.value).filter(Boolean);
@@ -73,12 +75,47 @@ function blend(a,n) {
   }
 }
 
+// GEM-15 nemá údaje pod sněhem, ve stínu skal, na vodě a pod vysokými domy.
+// Díru zaplní základní výšky posunuté o rozdíl obou modelů na jejím okraji.
+// Rozdíl přechází mezi okraji plynule, na hraně díry proto nevznikne schod.
+export function zaplnDiry(zaklad, h, ok, n) {
+  const patra=[];
+  let d=new Float32Array(h.length), v=new Float32Array(h.length), m=n;
+  for (let i=0;i<h.length;i++) if (ok[i]) { d[i]=h[i]-zaklad[i]; v[i]=1; }
+  while (m>1 && v.includes(0)) {
+    const p=(m+1)>>1, D=new Float32Array(p*p), V=new Float32Array(p*p);
+    for (let i=0;i<d.length;i++) {
+      const k=(Math.floor(i/m)>>1)*p+(i%m>>1);
+      D[k]+=d[i]*v[i]; V[k]+=v[i];
+    }
+    for (let k=0;k<D.length;k++) if (V[k]) { D[k]/=V[k]; V[k]=1; }
+    patra.push([d,v,m]);
+    d=D; v=V; m=p;
+  }
+  for (let k=patra.length-1;k>=0;k--) {
+    const [D,V,M]=patra[k], kraj=c=>Math.max(0,Math.min(m-1,c));
+    for (let i=0;i<D.length;i++) {
+      if (V[i]) continue;
+      const x=(i%M-.5)/2, y=(Math.floor(i/M)-.5)/2, a=Math.floor(x), b=Math.floor(y), s=x-a, t=y-b;
+      const cti=(p,q)=>d[kraj(q)*m+kraj(p)];
+      D[i]=(1-t)*((1-s)*cti(a,b)+s*cti(a+1,b))+t*((1-s)*cti(a,b+1)+s*cti(a+1,b+1));
+    }
+    d=D; m=M;
+  }
+  // Několik průměrů srovná stopu čtverců, ze kterých se výplň skládala.
+  for (let p=0;p<6;p++) for (let i=n+1;i<d.length-n-1;i++) {
+    if (!ok[i] && i%n && i%n!==n-1) d[i]=(d[i-1]+d[i+1]+d[i-n]+d[i+n])/4;
+  }
+  return d;
+}
+
 export function zpresniTeren(data, jemne) {
   if (!jemne || data.meta?.zaloha) return;
   vrstvy.set(data,jemne);
   data.meta.podrobnostiBajty = jemne.bajty;
   if (jemne.plnaCHM) data.meta.plnaCHM=true;
-  if (jemne.usgs3dep) data.meta.usgs3dep=true;
+  // Spojení s výškopisem USGS mají jen záložní dlaždice Mapzen.
+  if (jemne.usgs3dep && !data.meta.mapterhorn) data.meta.usgs3dep=true;
   if (!jemne.teren) return;
   const {size:n,step,heights} = data;
   const h=new Float32Array(heights.length), ok=new Uint8Array(h.length);
@@ -88,9 +125,15 @@ export function zpresniTeren(data, jemne) {
     if (Number.isFinite(v)) { h[i]=v; ok[i]=8; }
   }
   if (!ok.some(Boolean)) return;
-  if(jemne.gem && ok.includes(0)) srovnejPodklady(data,h,ok);
-  if (ok.includes(0)) blend(ok,n);
-  for (let i=0;i<h.length;i++) heights[i]+=(h[i]-heights[i])*ok[i]/8;
+  if (jemne.gem) {
+    if (ok.includes(0)) srovnejPodklady(data,h,ok);
+    const rozdil=zaplnDiry(heights,h,ok,n);
+    // Hladina moře zůstává v nule, jezero se posune i s břehy.
+    for (let i=0;i<h.length;i++) if (ok[i] || data.cover?.[i]!==81) heights[i]+=rozdil[i];
+  } else {
+    if (ok.includes(0)) blend(ok,n);
+    for (let i=0;i<h.length;i++) heights[i]+=(h[i]-heights[i])*ok[i]/8;
+  }
   if (jemne.gem) data.meta.gem15=true;
   else data.meta.dmr5g=true;
 }

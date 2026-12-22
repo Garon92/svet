@@ -114,6 +114,8 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
 - České názvy památek UNESCO: seznamy světového dědictví na [české Wikipedii](https://cs.wikipedia.org/) (CC BY-SA).
 - Výškový model pro 3D terén, reliéf, mapu Česka s výškami, výškový profil a „Kde jsem?“:
   [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/). Východ a západ Slunce: rovnice NOAA.
+- Tvar terénu v Živé planetě: [Mapterhorn](https://mapterhorn.com/) skládá volné národní výškopisy a Copernicus GLO-30
+  ([seznam zdrojů a licencí](https://mapterhorn.com/attribution)), podrobně v [popisu výšek](docs/planeta-vyskopis.md).
 - Fotky a texty se načítají živě z Wikimedia Commons, Wikipedie a iNaturalist; u každé fotky je uveden autor a licence.
 - Vlajky: [flagcdn.com](https://flagcdn.com/) (public domain).
 - Knihovny: [MapLibre GL JS](https://maplibre.org/) 6.18.0 (BSD-3), [d3-geo](https://d3js.org/d3-geo) 3.1.1 (ISC),

@@ -1,5 +1,5 @@
-import { omez, uvnitr } from './prostor.js?v=e771c251';
-import { plocha } from './zastavba.js?v=e771c251';
+import { omez, uvnitr } from './prostor.js?v=7eec9d6c';
+import { plocha } from './zastavba.js?v=7eec9d6c';
 
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 const vzd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -86,6 +86,9 @@ export function rozmisteniPlotu(data,domy,{teren,voda,uCesty,strecha,okoli,typ},
     }
   }
   const obsazeno=(x,z)=>znamky.has(klic(x,z));
+  // Odhadnutý plot nesmí stát mezi kamerou a hráčem ani ve výhledu po přistání.
+  const [sx,sz]=data.spawn||[Infinity,Infinity];
+  const uStartu=(x,z)=>(x-sx)**2+(z-sz)**2<196;
   const mapovane=new Set();
   const vysledek={plotyMapa:0,plotyOdhad:0};
   let prace=92000,primyPlot;
@@ -141,7 +144,7 @@ export function rozmisteniPlotu(data,domy,{teren,voda,uCesty,strecha,okoli,typ},
         const u=x(j+.5),v=z(j+.5),y=teren(u,v);
         const branka=!!vstup(u,v);
         const vynechat=j===n || Math.max(Math.abs(u),Math.abs(v))>1130 || (otevrit && Math.abs(j+.5-n/2)*l/n<1.55)
-          || y<=.06 || voda?.(u,v)>0 || data.bezPlotu?.some(p=>uvnitr(p,u,v)) || (odhad && (obsazeno(u,v)||mapovane.has(klic(u,v))))
+          || y<=.06 || voda?.(u,v)>0 || data.bezPlotu?.some(p=>uvnitr(p,u,v)) || (odhad && (obsazeno(u,v)||mapovane.has(klic(u,v))||uStartu(u,v)))
           || (zavrit && primyPlot?.has(klic(u,v))) || soubezne(u,v)
           || strecha(u,v,y,.4)>y+.14 || branka;
         if(!vynechat && od<0)zacatekBrany=bylaBrana;

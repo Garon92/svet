@@ -293,14 +293,16 @@ function bezBlizka(data, posun) {
   return rozdily.length>=60 && q(serad(rozdily),.5)<Math.max(3,.3*Math.abs(posun));
 }
 
-export function usadMore(data) {
+// Bližší okolí může být ze správného zdroje, i když přehled zastoupila záloha.
+export function usadMore(data, blizke = true) {
   const { origin:[lon,lat], size, step, heights:h, cover, dalka, predhuri, pohori, meta } = data, geo = geoid(lon,lat);
   if(!cover || meta.zaloha || Math.abs(geo)<2.5 || !(lat>59.4 || lon<-129 || lon>155)) return;
-  const posun = posunSouse(data,geo), prehled = posunPrehledu(data,geo,posun);
+  const posun = blizke ? posunSouse(data,geo) : 0, prehled = posunPrehledu(data,geo,posun);
   if(prehled) {
     posunPrehled(predhuri.pole,prehled);
     ocistiMore(predhuri.pole,pohori);
   }
+  if(!blizke) return;
   const puvodni = h.slice();
   if(Math.abs(posun)>=1) {
     if(cover.includes(81) || posun>0) posunDily(data,posun);

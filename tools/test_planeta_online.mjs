@@ -9,7 +9,7 @@ import { pridejKry } from '../assets/planeta/relief.js';
 const puvodni = globalThis.fetch;
 const dotazy = [];
 const ulozene = new Map();
-let chyba, vodniPlochy, vyska = 128, jehly = false, prehled = 0, bezPrehledu = false;
+let chyba, chybi, vodniPlochy, vyska = 128, jehly = false, prehled = 0, bezPrehledu = false;
 globalThis.caches = {
   async match(url, { cacheName }) {
     assert.equal(cacheName, 'globus-dlazdice');
@@ -27,27 +27,30 @@ globalThis.fetch = async (url) => {
   }
   dotazy.push(url);
   if (chyba?.(url)) throw new Error('Zkouška výpadku');
+  if (chybi?.(url)) return new Response('Tile not found', { status: 404 });
   if (url === 'https://tiles.openfreemap.org/planet') {
     return Response.json({ tiles: [url + '/v1/{z}/{x}/{y}.pbf'] }, { headers: { 'cache-control': 'public, max-age=120' } });
   }
-  // Service worker ukládá i opakovaně použitelné úspěšné PNG a PBF.
-  const r = new Response(url.endsWith('.png') ? new Uint8Array([1]) : new Uint8Array(vodniPlochy && vOkoli(url) ? dlazdiceVody(url) : 0));
+  // Service worker ukládá i opakovaně použitelné úspěšné obrázky a PBF.
+  const r = new Response(url.endsWith('.png') ? new Uint8Array([1]) : url.endsWith('.webp') ? new Uint8Array([2]) : new Uint8Array(vodniPlochy && vOkoli(url) ? dlazdiceVody(url) : 0));
   ulozene.set(url, r.clone());
   return r;
 };
 globalThis.createImageBitmap = async (blob) => {
-  if (new Uint8Array(await blob.arrayBuffer())[0] !== 1) throw new Error('Poškozené PNG');
-  return { width: 256, height: 256, close() {} };
+  const [druh] = new Uint8Array(await blob.arrayBuffer());
+  if (druh !== 1 && druh !== 2) throw new Error('Poškozený obrázek');
+  return { width: 256 * druh, height: 256 * druh, close() {} };
 };
 globalThis.OffscreenCanvas = class {
   getContext() { return this; }
   drawImage() {}
-  getImageData() {
-    const data = new Uint8Array(512 * 512 * 4);
+  getImageData(x0, y0, sirka, delka) {
+    assert.ok(sirka === delka && [256, 512].includes(sirka));
+    const data = new Uint8Array(sirka * delka * 4);
     const pixel = [128 + (vyska >> 8), vyska & 255, 0, 255]; // Terrarium
     for (let i = 0; i < data.length; i += 4) data.set(pixel, i);
     // Každý čtyřicátý bod má tři kilometry.
-    if (jehly) for (let y = 20; y < 512; y += 40) for (let x = 20; x < 512; x += 40) data.set([139, 184, 0, 255], (x + 512 * y) * 4);
+    if (jehly) for (let y = 20; y < delka; y += 40) for (let x = 20; x < sirka; x += 40) data.set([139, 184, 0, 255], (x + sirka * y) * 4);
     return { data };
   }
 };
@@ -56,7 +59,7 @@ afterEach(() => {
   jehly = bezPrehledu = false;
   dotazy.length = 0;
   ulozene.clear();
-  chyba = vodniPlochy = null;
+  chyba = chybi = vodniPlochy = null;
 });
 after(() => {
   globalThis.fetch = puvodni;
@@ -237,7 +240,9 @@ test('Výpadek výšek vrátí lokální reliéf, bez dostupných vektorů zůst
   const a = await online([14.42, 50.08]);
   assert.ok(a.meta.zaloha && a.heights.every(v => v > 100 && v < 600));
   assert.equal(a.dalka, undefined);
-  assert.ok(dotazy.length && dotazy.every(url => url.endsWith('.png')));
+  // Hlavní i záložní výšky selhaly, náhradní krajina přesto nic dalšího nestahuje.
+  for (const sluzba of ['tiles.mapterhorn.com', 'elevation-tiles-prod']) assert.ok(dotazy.some(url => url.includes(sluzba)));
+  assert.ok(!a.buildings.length && !a.roads.length && !a.meta.vectorTiles && !a.meta.mapzen);
   chyba = url => !url.endsWith('.png');
   const b = await online([14.42, 50.08]);
   assert.ok(!b.meta.zaloha && b.meta.limited && b.heights.every(v => v === 128));
@@ -279,19 +284,24 @@ test('Jeden chybějící PBF, opakovaný let a opětovné použití indexu i dla
 
 test('Chybné PNG a PBF v mezipaměti nahradí příští přistání bez stažení platných sousedů', async () => {
   const bod = [.02197265625, .02197265];
-  await online(bod);
-  for (const pripona of ['.png', '.pbf']) {
-    const url = [...ulozene.keys()].find(u => u.endsWith(pripona));
+  for (const pripona of ['.png', '.webp', '.pbf']) {
+    ulozene.clear();
+    chyba = pripona === '.png' ? url => url.endsWith('.webp') : null;
+    await online(bod);
+    const url = [...ulozene.keys()].find(u => u.endsWith(pripona) && (pripona === '.pbf' || u.includes(pripona === '.png' ? '/13/' : '/12/')));
     ulozene.set(url, new Response(new Uint8Array([15])));
     dotazy.length = 0;
     const vadna = await online(bod);
-    assert.ok(vadna.meta.limited);
+    // Bez hlavních výšek stačí záložní, bez obojích zůstane jen hrubá mapa.
+    assert.equal(vadna.meta.limited, pripona !== '.webp');
     assert.equal(vadna.meta.zaloha, pripona === '.png');
+    assert.equal(!!vadna.meta.mapzen, pripona === '.webp');
     assert.ok(!ulozene.has(url));
-    assert.deepEqual(dotazy, []);
+    assert.ok(!dotazy.includes(url));
+    dotazy.length = 0;
     const zdrava = await online(bod);
     assert.ok(!zdrava.meta.limited && !zdrava.meta.zaloha);
-    assert.deepEqual(dotazy, [url]);
+    assert.deepEqual(dotazy.filter(u => u.endsWith(pripona)), [url]);
   }
 });
 
@@ -301,11 +311,11 @@ test('Přehledy mají rozumný rozsah i na datové hranici, výpadek smí postih
     assert.ok(m.tiles.length<=4);
     assert.ok(m.tiles.some(t=>t.x===0) && m.tiles.some(t=>t.x===2**m.zoom-1));
   }
-  chyba = url => url.includes('/terrarium/8/');
+  chyba = url => /terrarium\/8\/|mapterhorn\.com\/7\//.test(url);
   const data = await online([14.42,50.08]);
   assert.ok(!data.meta.zaloha && !data.pohori && data.predhuri);
   assert.ok(data.predhuri.pole.every(v=>v===128) && data.heights.every(v=>v===128));
-  assert.ok(dotazy.filter(url=>url.endsWith('.png')).length<=12);
+  assert.ok(dotazy.filter(url=>/png$|webp$/.test(url)).length<=16);
   const polar = await online([179.9,87]);
   assert.ok(polar.meta.zaloha && polar.pohori.pole.every(Number.isFinite));
 });

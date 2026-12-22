@@ -208,3 +208,12 @@ test('Velká čínská zeď vede po hřebeni, věžemi se dá projít a začín�
     assert.ok(zem.strop(u, v, h) - h > 2.5, 'průchod věží: strop');
   }
 });
+
+test('Kolem soch a kamenů zůstane holá louka, v zahradě Tádž Mahalu stromy ano', () => {
+  for (const [bod, holo] of [[[-109.276965,-27.125788],true],[[-1.826205,51.178861],true],[[-88.568641,20.682989],true],[[78.042088,27.175023],false]]) {
+    const data = oblast(bod);
+    upravPodklad(data);
+    const m = data.pamatky[0], x = m.x + m.a + 60, z = m.z;
+    assert.equal(data.bezStromu.some(p => uvnitr(p, x, z)), holo, m.nazev);
+  }
+});

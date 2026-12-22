@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { relativniBarva } from './priprav_planeta_povrchy.mjs';
 import { upravPokryv, maskaZahrad, zelen, krytina, vyuziti, BYDLENI, ZAHRADA, AREAL, SAD, LOUKA, PARK, HRISTE } from '../assets/planeta/puda.js';
 import { cetnost, rozestupy } from '../assets/planeta/koruny.js';
 import { trsPodrostu } from '../assets/planeta/podrost.js';
@@ -199,6 +200,19 @@ test('Město vyrovná falešnou vyvýšeninu pod stavbou a zachová DMR i sklon'
   for(let i=0;i<d.heights.length;i++) d.heights[i]=5+.5*(i%23);
   terenMesta(d);
   blizko(d.heights[c],10.5);
+});
+
+test('Sken povrchu nemění odstín, nese jen rozdíl od svého průměru',()=>{
+  const albedo=Buffer.alloc(3*4096), ao=Buffer.alloc(3*4096,255);
+  for(let i=0;i<4096;i++){
+    const s=40*Math.sin(i*.37)+12*Math.sin(i*2.1);
+    albedo.set([96+s,82+s*.9,70+s*.7].map(Math.round),3*i);
+  }
+  const b=relativniBarva(albedo,ao), prumer=[0,0,0], odchylka=[0,0,0];
+  for(let i=0;i<b.length;i++) prumer[i%3]+=b[i]/4096;
+  for(let i=0;i<b.length;i++) odchylka[i%3]+=Math.abs(b[i]-prumer[i%3])/4096;
+  assert.ok(prumer.every(v=>Math.abs(v-128)<1),`průměry ${prumer.map(v=>v.toFixed(1))}`);
+  assert.ok(odchylka[2]<odchylka[1]*1.05,'modrá nesmí kolísat víc než zelená');
 });
 
 test('Atlas povrchů má osm dvojic snímků, rozpoznatelnou hlavičku a omezenou velikost',()=>{

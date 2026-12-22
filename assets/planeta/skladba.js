@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=e771c251';
-import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=e771c251';
+import { omez } from './prostor.js?v=7eec9d6c';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=7eec9d6c';
 
 // Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
 // od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy
@@ -49,12 +49,13 @@ export function korunaNaPlazi(x,z,vzd,presna,koruna) {
 
 // Výška bylin závisí na užívání nejbližšího pozemku. Třicítka ve
 // WorldCover zahrnuje jak městský trávník, tak vysokou louku u lesa.
-export function typLouky(t,u,okoli) {
+// V parčíku mezi domy trávu sekají, i když ji mapa vede jako louku.
+export function typLouky(t,u,okoli,mesto=0) {
   if([ZAHRADA,PARK,BYDLENI,AREAL,HRISTE].includes(u) || t===41)return 0;
   if(u===LES || t===90 || t===95)return 2;
   if(t===20)return 2;
   if(t!==30)return 0;
-  if(okoli>=3)return 0;
+  if(okoli>=3 || mesto>=5)return 0;
   return u===LOUKA || okoli===0?2:1;
 }
 
@@ -62,6 +63,18 @@ export function sousedniZastavba(kod,n,k) {
   let pocet=0;
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
     const t=kod[k+2*(i+j*n)];
+    if(t===50 || t===102)pocet++;
+  }
+  return pocet;
+}
+
+// Kolik z 24 bodů čtvrti do 80 metrů je zastavěných nebo dlážděných.
+export function sirsiZastavba(kod,n,k) {
+  const x=k%n,z=(k-x)/n;
+  let pocet=0;
+  for(let i=-10;i<=10;i+=5)for(let j=-10;j<=10;j+=5){
+    if(!i && !j || x+i<0 || x+i>=n || z+j<0 || z+j>=n)continue;
+    const t=kod[k+i+j*n];
     if(t===50 || t===102)pocet++;
   }
   return pocet;

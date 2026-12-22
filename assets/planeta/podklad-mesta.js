@@ -219,7 +219,7 @@ function pricnySklon({size:n,step,roads,heights:h,cover},a,b) {
 
 export function terenMesta(data) {
   const {size:n,heights:h,cover,meta,buildings}=data;
-  if (!meta || meta.dmr5g || meta.zaloha || !buildings.length || !cover) return;
+  if (!meta || meta.dmr5g || meta.laser || meta.zaloha || !buildings.length || !cover) return;
   const {m,domy}=maskaMesta(data),src=new Float32Array(h);
   const b=new Float32Array(h.length), d=new Float32Array(h.length);
   if(meta.spad) for(let i=0;i<h.length;i++) if(cover[i]===80) src[i]=0;

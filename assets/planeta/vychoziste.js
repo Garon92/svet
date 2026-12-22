@@ -1,7 +1,7 @@
 // Kdo z glóbu trefí střechu, stál by na ní a stavbu by neviděl. Postavíme ho na
 // volnou zem opodál, čelem k ní a tak daleko, aby se mu vešla do obrazu. Místo
 // hledá worker ještě před výsadbou a parkováním, které ho pak nechají volné.
-import { meze, uvnitr, omez } from './prostor.js?v=e771c251';
+import { meze, uvnitr, omez } from './prostor.js?v=7eec9d6c';
 
 const OCI = 1.6, KROK = 3, DOSAH = 420, SMERU = 48, NEJVETSI = 60000;
 const stupne = u => u * 180 / Math.PI;
@@ -21,6 +21,59 @@ export function obrysStavby(domy, celky, [x, z]) {
     if (!uvnitr(p, x, z)) continue;
     const s = plocha(p);
     if (s > m2 && s < NEJVETSI) { nej = p; m2 = s; }
+  }
+  return nej;
+}
+
+// Kdo z glóbu trefí kolejiště, začne vedle něj. Nejbližší rovné místo, kde
+// nejezdí vlaky ani auta, bývá nástupiště, chodník nebo ulice nad zářezem.
+export function mimoKoleje([px, pz], { teren, strecha, typ, trasa, plot = () => false }) {
+  const vlak = (x, z) => { const t = trasa(x, z); return t?.koleje && t.podtrida !== 'tram'; };
+  if (!vlak(px, pz)) return;
+  let nej, cena = Infinity;
+  for (let r = 5; r <= 180 && r < cena; r += 2.5) for (let i = 0; i < 32; i++) {
+    const x = px + r * Math.sin(i * Math.PI / 16), z = pz - r * Math.cos(i * Math.PI / 16), h = teren(x, z);
+    if (!(h > 0) || typ(x, z) === 80 || strecha(x, z) > h || plot(x, z, 1.2)) continue;
+    const okoli = [...Array(8).keys()].map(k => [x + 3.4 * Math.cos(k * Math.PI / 4), z + 3.4 * Math.sin(k * Math.PI / 4)]);
+    if (okoli.some(([a, c]) => vlak(a, c) || Math.abs(teren(a, c) - h) > 1.3 || strecha(a, c) > teren(a, c))) continue;
+    const cesta = trasa(x, z);
+    // Mostu ani vozovce se vyhneme, dlažba a cesta mají přednost před trávou.
+    if (cesta?.most) continue;
+    const c = r + (cesta ? cesta.w >= 4.5 ? 14 : 0 : [50, 102].includes(typ(x, z)) ? 5 : 11);
+    if (c < cena) { cena = c; nej = { x, z }; }
+  }
+  return nej;
+}
+
+// Kdo z glóbu trefí horu pár metrů pod vrcholem, postaví se rovnou na něj.
+// Z prudkého svahu ho přesuneme na nejbližší římsu, jinak by kamera uvázla ve
+// skále a místo výhledu by byla vidět jen stěna.
+export function naHore([px, pz], { teren, strecha, typ, trasa, plot = () => false }) {
+  const sklon = (x, z, d = 4) => Math.hypot(teren(x + d, z) - teren(x - d, z), teren(x, z + d) - teren(x, z - d)) / (2 * d);
+  const kolem = (x, z, r, i, n) => [x + r * Math.sin(i * 2 * Math.PI / n), z - r * Math.cos(i * 2 * Math.PI / n)];
+  const volno = (x, z) => {
+    const h = teren(x, z), cesta = trasa(x, z);
+    return h > 0 && typ(x, z) !== 80 && strecha(x, z) <= h && !cesta?.koleje && !cesta?.most && !plot(x, z, 1.2);
+  };
+  if (!(teren(px, pz) > 0)) return;
+  const prudky = sklon(px, pz);
+  if (prudky < .3) return;
+
+  let vrch = [px, pz], v = teren(px, pz);
+  for (let r = 4; r <= 60; r += 4) for (let i = 0; i < 24; i++) {
+    const p = kolem(px, pz, r, i, 24), h = teren(...p);
+    if (h > v) { v = h; vrch = p; }
+  }
+  const nejvys = [70, 110, 160].every(r => Array.from({ length: 16 }, (_, i) => i)
+    .every(i => teren(...kolem(...vrch, r, i, 16)) < v - .12 * r));
+  if (nejvys && volno(...vrch)) return { x: vrch[0], z: vrch[1], vrchol: true };
+
+  if (prudky < .7) return;
+  let nej, cena = 60 * prudky;
+  for (let r = 4; r <= 90 && .4 * r < cena; r += 4) for (let i = 0; i < 32; i++) {
+    const [x, z] = kolem(px, pz, r, i, 32), s = sklon(x, z);
+    const c = .4 * r + 60 * s + 14 * sklon(x, z, 12);
+    if (s < .5 && c < cena && volno(x, z)) { cena = c; nej = { x, z }; }
   }
   return nej;
 }
