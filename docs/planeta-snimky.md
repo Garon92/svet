@@ -122,8 +122,8 @@ a zlepšení je vidět z výšky a na obzoru.
 
 ### Letní mozaika a výpadek služby
 
-Snímky pro celý svět dodává jediná služba a 22. 12. 2026 asi deset minut neodpovídala.
-Krajina za výřezem by při takovém výpadku přišla o skutečné barvy. Druhým zdrojem je proto
+Snímky pro celý svět dodává jediná služba a 22. 12. 2026 dopoledne dvakrát na několik minut
+přestala odpovídat. Krajina za výřezem by při takovém výpadku přišla o skutečné barvy. Druhým zdrojem je proto
 [EOxCloudless](https://cloudless.eox.at), mozaika snímků stejné družice z let 2016 a 2017.
 Její kresba je asi třikrát měkčí a tmavá místa mají modrý závoj, zato je letní
 a bez děr. Hra ji používá [ve dvou případech](../assets/planeta/letni-mozaika.js):
@@ -270,6 +270,7 @@ do scény se přidají, až dorazí.
 | --- | ---: | ---: | ---: |
 | Dlaždice Ortofota ČR | 97, v úsporném režimu 25 | 240 kB | 1,7–3,2 MB, u hranice 3,4 MB |
 | Družicové snímky | 2 | 620 kB | 0,5–0,9 MB |
+| Letní snímky v horách, kde je na hlavních sníh | 2 | 620 kB | navíc 0,4–0,6 MB |
 
 - Služba ČÚZK z čísel dlaždic pozná okolí o straně 393 m, ve kterém hráč stojí.
   Při chůzi se sada dlaždic mění jen na hraně tohoto čtverce.
