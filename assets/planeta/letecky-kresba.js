@@ -4,6 +4,7 @@ export const snimky = `
 uniform sampler2D snimekVyrezu, snimekOkoli, snimekDetailu, platnostVyrezu, platnostOkoli, platnostDetailu;
 uniform vec4 mistoVyrezu, mistoOkoli, mistoDetailu, oknoVyrezu, oknoOkoli, oknoDetailu;
 uniform float silaSnimku, jasMista;
+uniform vec3 ladeniSnimku;
 struct Snimek { vec3 ostre, tlumene; float vaha, bod; };
 // Mozaika má n × n dlaždic po 256 bodech. Průhledná místa jsou nulová
 // ve všech kanálech, podíl barvy a krytí proto vrátí barvu bez tmavého lemu.
@@ -16,7 +17,8 @@ void ctiMozaiku(inout Snimek s, sampler2D obraz, sampler2D platnost, float n, ve
   if(kraj<=0.) return;
   // Sílu sousední dlaždice bereme jen uvnitř okna, za ním už leží jiné místo.
   vec2 stred=clamp(t,okno.xy+.5,okno.zw-.5)/n;
-  float v=smoothstep(0.,okraj,kraj)*smoothstep(.75,1.,textureLod(platnost,stred,0.).r);
+  vec2 p=textureLod(platnost,stred,0.).rg;
+  float v=smoothstep(0.,okraj,kraj)*smoothstep(.75,1.,p.r);
   if(v<.004) return;
   vec2 dx=bx*m.z, dy=by*m.z;
   vec4 o=textureGrad(obraz,t/n,dx/n,dy/n);
@@ -28,7 +30,8 @@ void ctiMozaiku(inout Snimek s, sampler2D obraz, sampler2D platnost, float n, ve
     s.tlumene+=r.rgb/max(r.a,.02)*v;
   }
   s.vaha+=v;
-  s.bod+=v/(256.*m.z);
+  // Dlaždice zvětšená z hrubší úrovně má body úměrně větší.
+  s.bod+=v*(1.+3.*p.g)/(256.*m.z);
 }
 // Součet vážených barev na skutečnou barvu, bez příměsi černé na okraji.
 void srovnej(inout Snimek s){ if(s.vaha>.001) { s.ostre/=s.vaha; s.tlumene/=s.vaha; s.bod/=s.vaha; } }
@@ -37,13 +40,13 @@ float odstup(Snimek s){ return 1.+2.6*smoothstep(.9,2.6,s.bod); }
 Snimek snimekMista(vec2 b, bool zblizka, bool hruba){
   vec2 bx=dFdx(b), by=dFdy(b);
   Snimek s=Snimek(vec3(0.),vec3(0.),0.,0.);
-  // Mimo Česko žádné ortofoto není.
+  // Většina světa žádný volný letecký snímek nemá.
   if(silaSnimku<.004) return s;
   ctiMozaiku(s,snimekDetailu,platnostDetailu,6.,mistoDetailu,oknoDetailu,b,bx,by,.42,zblizka);
   ctiMozaiku(s,snimekOkoli,platnostOkoli,6.,mistoOkoli,oknoOkoli,b,bx,by,.36,zblizka);
   ctiMozaiku(s,snimekVyrezu,platnostVyrezu,8.,mistoVyrezu,oknoVyrezu,b,bx,by,.3,hruba);
   srovnej(s);
-  s.ostre*=jasMista; s.tlumene*=jasMista;
+  s.ostre*=jasMista*ladeniSnimku; s.tlumene*=jasMista*ladeniSnimku;
   s.vaha*=silaSnimku;
   return s;
 }
@@ -62,14 +65,21 @@ vec3 odrazivost(vec4 c){
   return mix(v*vec3(.514,.523,.58),vec3(.8,.84,.9),smoothstep(.84,1.,min(v.r,min(v.g,v.b))));
 }
 vec2 naObraze(vec4 m, vec2 b){ return m.xy+b*m.z+vec2(0.,b.y*b.y*m.w); }
+// Krytí 84 % má bod, který mapa pokryvu označuje jako vodu.
+float platny(float kryti){ return smoothstep(.45,.8,kryti); }
+float vodaMapy(float kryti){ return (1.-smoothstep(.88,.97,kryti))*smoothstep(.7,.8,kryti); }
 `;
 const cteniDruzice = `
+// Podíl vody v posledním přečteném bodu.
+float vodni=0.;
 vec4 druziceMista(sampler2D obraz, vec4 m, float sila, vec2 b){
   vec2 u=naObraze(m,b), k=min(u,1.-u);
   float v=sila*smoothstep(0.,.07,min(k.x,k.y));
+  vodni=0.;
   if(v<.004) return vec4(0.);
   vec4 c=textureGrad(obraz,u,dFdx(b)*m.z,dFdy(b)*m.z);
-  return vec4(odrazivost(c)*jasMista,v*smoothstep(.5,.97,c.a));
+  vodni=vodaMapy(c.a);
+  return vec4(odrazivost(c)*jasMista,v*platny(c.a));
 }
 // Roční mozaika v horách obsahuje i zimní sníh. Pod čarou trvalého sněhu
 // ho mimo zimu nahradí barva okolní země. Spodní mez závisí na zeměpisné
@@ -151,13 +161,14 @@ uniform sampler2D snimekVyrezu, platnostVyrezu, snimekVnitrni;
 uniform vec4 mistoVyrezu, oknoVyrezu, mistoVnitrni;
 uniform vec2 silaDruzice;
 uniform float silaSnimku, jasMista;
+uniform vec3 ladeniSnimku;
 varying vec4 tonKoruny;
 // Bod družice má dvanáct metrů, je to průměr korun, mezer i stínů. Jas proto
 // trochu zvedneme a modrou, kterou zesiluje opar, bereme jen zčásti.
 vec4 korunaZDruzice(vec2 b){
   vec2 u=mistoVnitrni.xy+b*mistoVnitrni.z+vec2(0.,b.y*b.y*mistoVnitrni.w), k=min(u,1.-u);
   vec4 c=textureLod(snimekVnitrni,u,1.5);
-  float v=silaDruzice.x*smoothstep(0.,.07,min(k.x,k.y))*smoothstep(.5,.97,c.a);
+  float v=silaDruzice.x*smoothstep(0.,.07,min(k.x,k.y))*smoothstep(.45,.8,c.a);
   c.rgb*=vec3(.514,.523,.58)*jasMista/max(.02,c.a);
   vec3 podil=c.rgb/vec3(.107,.16,.052);
   float jas=clamp(1.2*dot(podil.rg,vec2(.21,.79)),.4,1.2), zelen=smoothstep(-.04,.06,(c.g-c.r)/max(.01,c.r+c.g));
@@ -173,7 +184,7 @@ vec4 barvaKoruny(vec2 b){
     float v=silaSnimku*smoothstep(.75,1.,textureLod(platnostVyrezu,clamp(t,oknoVyrezu.xy+.5,oknoVyrezu.zw-.5)/8.,0.).r);
     vec4 c=textureLod(snimekVyrezu,t/8.,1.);
     v*=smoothstep(.5,.97,c.a);
-    c.rgb*=jasMista/max(.02,c.a);
+    c.rgb*=ladeniSnimku*jasMista/max(.02,c.a);
     // Kde snímek ukazuje střechu nebo cestu, je kmen vedle. Tam jen ztlumíme jas.
     float zelen=smoothstep(-.03,.035,(c.g-max(c.r,c.b))/max(.02,c.r+c.g+c.b));
     vec3 podil=clamp(c.rgb/vec3(.107,.16,.052),.3,2.6);
@@ -199,20 +210,24 @@ export const barvaVody = `
 uniform sampler2D snimekVyrezu, platnostVyrezu;
 uniform vec4 mistoVyrezu, oknoVyrezu;
 uniform float silaSnimku;
+uniform vec3 ladeniSnimku;
 ${druzice}
 vec4 barvaVody(vec2 b){
   vec4 c=vec4(0.);
+  float siroka=0.;
   vec2 u=naObraze(mistoVnitrni,b), k=min(u,1.-u);
   float v=silaDruzice.x*smoothstep(0.,.07,min(k.x,k.y));
   if(v>.004){
     vec4 z=textureLod(snimekVnitrni,u,1.5);
-    c=vec4(odrazivost(z),v*smoothstep(.5,.97,z.a));
+    c=vec4(odrazivost(z),v*platny(z.a));
+    // Širokou řeku a moře barví družice stejně tady i za výřezem.
+    siroka=c.a*vodaMapy(textureLod(snimekVnitrni,u,2.5).a);
   }
   vec2 t=naObraze(mistoVyrezu,b), q=min(t-oknoVyrezu.xy,oknoVyrezu.zw-t);
   if(silaSnimku>.004 && min(q.x,q.y)>0.){
     vec4 z=textureLod(snimekVyrezu,t/8.,2.5);
     v=silaSnimku*smoothstep(.75,1.,textureLod(platnostVyrezu,clamp(t,oknoVyrezu.xy+.5,oknoVyrezu.zw-.5)/8.,0.).r)*smoothstep(.5,.97,z.a);
-    c=vec4(mix(c.rgb,z.rgb/max(.02,z.a),c.a>0.?v:1.),max(c.a,v));
+    c=vec4(mix(c.rgb,z.rgb*ladeniSnimku/max(.02,z.a),c.a>0.?v*(1.-siroka):1.),max(c.a,v));
   }
   float l=dot(c.rgb,vec3(.2126,.7152,.0722));
   return vec4(c.rgb*clamp(l,.014,.1)/max(.002,l),c.a);
@@ -227,13 +242,14 @@ export const snimekObzoru = {
 uniform sampler2D snimekVyrezu;
 uniform vec4 mistoVyrezu;
 uniform float silaSnimku;
+uniform vec3 ladeniSnimku;
 varying vec3 ziskDruzice;
 ${druzice}
 vec4 pomerSnimku(vec2 b){
   vec2 t=naObraze(mistoVyrezu,b)/8.;
   vec4 o=textureLod(snimekVyrezu,t,7.), d=textureLod(snimekVnitrni,naObraze(mistoVnitrni,b),5.);
   if(o.a<.5 || d.a<.5) return vec4(0.);
-  return vec4(clamp(o.rgb/o.a/max(vec3(.012),odrazivost(d)),.45,2.2),1.);
+  return vec4(clamp(o.rgb*ladeniSnimku/o.a/max(vec3(.012),odrazivost(d)),.45,2.2),1.);
 }
 `,
   zapis: `
@@ -260,7 +276,9 @@ vec4 krajina=vec4(0.);
 float hladina=0., bezSnehu=0.;
 {
   vec4 v=druziceMista(snimekVnejsi,mistoVnejsi,silaDruzice.y,hora.xz);
+  float zMapy=vodni;
   vec4 u=druziceMista(snimekVnitrni,mistoVnitrni,silaDruzice.x,hora.xz);
+  zMapy=mix(zMapy,vodni,v.a>0.?u.a:1.);
   krajina=vec4(mix(v.rgb,u.rgb,v.a>0.?u.a:1.),max(v.a,u.a));
   float vyska=hora.y+dot(hora.xz,hora.xz)/12742000.+more.x;
   float soucet=max(.01,krajina.r+krajina.g+krajina.b), jas=soucet/jasMista;
@@ -279,7 +297,9 @@ float hladina=0., bezSnehu=0.;
   // vodou i ony, stín na příkrém svahu ne.
   float tmava=1.-smoothstep(.02,.045,dot(krajina.rgb,vec3(.2126,.7152,.0722)));
   float hluboka=tmava*max(podMorem*smoothstep(-.06,0.,azur),more.y*smoothstep(.06,.16,modra)*smoothstep(.975,.99,sklonHor)*(1.-smoothstep(50.,80.,vyska)));
-  hladina=krajina.a*max(max(voda*max(rovne,podMorem),hluboka),melcina*rovne);
+  // Mapa pokryvu pozná i kalnou řeku. Prudký svah je chyba výškopisu.
+  zMapy*=max(smoothstep(.93,.985,sklonHor),podMorem);
+  hladina=krajina.a*max(max(max(voda*max(rovne,podMorem),hluboka),melcina*rovne),zMapy);
   bezSnehu=zasnezeno(krajina.rgb,hora.y,sezonaHor.z,max(rovne,1.-smoothstep(40.,90.,hora.y-mezeSnehu.z)));
   krajina.rgb=mix(krajina.rgb,odrazivost(podSnehem)*jasMista,bezSnehu*podSnehem.a);
   krajina.a*=1.-bezSnehu*(1.-podSnehem.a);
@@ -287,7 +307,7 @@ float hladina=0., bezSnehu=0.;
   vec2 b=hora.xz;
   Snimek o=Snimek(vec3(0.),vec3(0.),0.,0.);
   if(silaSnimku>.004) { ctiMozaiku(o,snimekVyrezu,platnostVyrezu,8.,mistoVyrezu,oknoVyrezu,b,dFdx(b),dFdy(b),.34,false); srovnej(o); }
-  krajina=vec4(mix(krajina.rgb,o.ostre*jasMista,krajina.a>0.?o.vaha*silaSnimku:1.),max(krajina.a,o.vaha*silaSnimku));
+  krajina=vec4(mix(krajina.rgb,o.ostre*jasMista*ladeniSnimku,krajina.a>0.?o.vaha*silaSnimku*(1.-zMapy):1.),max(krajina.a,o.vaha*silaSnimku));
   bezSnehu*=1.-o.vaha*silaSnimku;
   krajina.rgb=mix(krajina.rgb,hlubinaMore,hladina*max(podMorem,max(uMore,hluboka)*more.y)*(1.-smoothstep(.012,.05,dot(krajina.rgb,vec3(.2126,.7152,.0722)))));
   krajina=vec4(mix(krajina.rgb,hlubinaMore,otevrene),max(krajina.a,otevrene));

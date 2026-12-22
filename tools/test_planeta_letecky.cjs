@@ -1,11 +1,12 @@
 // Skutečné snímky ve hře, ověřené na umělých dlaždicích: poloha, barva,
 // výpadky služeb a přechod do sousedního výřezu. Cizí snímky test nestahuje.
-//   PLANETA_URL=http://127.0.0.1:8000/ node tools/test_planeta_letecky.cjs [kriz|barvy|voda|jezero|snih|vypadky|odpojeni|hranice|svet|cesta]
+//   PLANETA_URL=http://127.0.0.1:8000/ node tools/test_planeta_letecky.cjs [kriz|zdroje|barvy|voda|jezero|snih|vypadky|odpojeni|hranice|svet|cesta]
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { prohlizec, stranka, pristan, opust, postav, kolmo } = require('./planeta-zaber.cjs');
 
 const POLE = [14.2722, 48.9697], TELC = [15.4537, 49.1841], ULURU = [131.0369, -25.3444], QUEENSTOWN = [168.6616, -45.0312], NICE = [7.267, 43.694], UYUNI = [-67.49, -20.13], ZERMATT = [7.7491, 46.0207];
+const NITRA = [18.0667, 48.3300], UTAH = [-110.105, 37.003], HODONIN = [17.1080, 48.8390];
 const RAD = Math.PI / 180, STUPEN = 111320;
 // Výpočet nezávislý na kódu hry: dlaždice → metry od místa přistání.
 const rohDlazdice = (z, x, y, [lon, lat]) => {
@@ -18,20 +19,20 @@ async function kreslic(b) {
   const p = await b.newPage();
   await p.setContent('<title>dlaždice</title>');
   await p.evaluate(() => {
-    window.kresli = async ({ x0, z0, x1, z1, krize = [], ctvrtiny, zrno, hranice, zaklad = 'rgb(118,126,92)' }) => {
-      const c = new OffscreenCanvas(256, 256), g = c.getContext('2d');
-      g.fillStyle = zaklad; g.fillRect(0, 0, 256, 256);
-      if (ctvrtiny) ctvrtiny.forEach((b, i) => { g.fillStyle = `rgb(${b})`; g.fillRect(i % 2 * 128, Math.floor(i / 2) * 128, 128, 128); });
-      g.setTransform(256 / (x1 - x0), 0, 0, 256 / (z1 - z0), -x0 * 256 / (x1 - x0), -z0 * 256 / (z1 - z0));
+    window.kresli = async ({ x0, z0, x1, z1, krize = [], ctvrtiny, zrno, hranice, png, bodu = 256, zaklad = 'rgb(118,126,92)' }) => {
+      const c = new OffscreenCanvas(bodu, bodu), g = c.getContext('2d');
+      g.fillStyle = zaklad; g.fillRect(0, 0, bodu, bodu);
+      if (ctvrtiny) ctvrtiny.forEach((b, i) => { g.fillStyle = `rgb(${b})`; g.fillRect(i % 2 * bodu / 2, Math.floor(i / 2) * bodu / 2, bodu / 2, bodu / 2); });
+      g.setTransform(bodu / (x1 - x0), 0, 0, bodu / (z1 - z0), -x0 * bodu / (x1 - x0), -z0 * bodu / (z1 - z0));
       g.fillStyle = 'rgb(214,30,190)';
       for (const k of krize) { g.fillRect(k.x - k.r, k.z - k.s, 2 * k.r, 2 * k.s); g.fillRect(k.x - k.s, k.z - k.r, 2 * k.s, 2 * k.r); }
       if (zrno) {
-        const o = g.getImageData(0, 0, 256, 256);
+        const o = g.getImageData(0, 0, bodu, bodu);
         for (let i = 0; i < o.data.length; i++) if (i % 4 < 3) o.data[i] += (i * 7919 % 101 / 50 - 1) * zrno;
         g.putImageData(o, 0, 0);
       }
       if (hranice != null) g.clearRect(hranice, z0, 1e6, z1 - z0);
-      const b = new Uint8Array(await (await c.convertToBlob({ type: hranice == null ? 'image/jpeg' : 'image/png', quality: .95 })).arrayBuffer());
+      const b = new Uint8Array(await (await c.convertToBlob({ type: hranice == null && !png ? 'image/jpeg' : 'image/png', quality: .95 })).arrayBuffer());
       let s = ''; for (const v of b) s += String.fromCharCode(v);
       return btoa(s);
     };
@@ -40,20 +41,41 @@ async function kreslic(b) {
 }
 const jpeg = { contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } };
 
-// Odpovědi všech tří služeb řídí test. Zapisuje i adresy, na které se hra ptá.
-// Záložní letní mozaika bez vlastní odpovědi neexistuje.
-async function sluzby(kontext, kresli, bod, { dlazdice, druzice, zaloha }) {
-  const dotazy = [];
-  await kontext.route('**/ORTOFOTO_WM/MapServer/tile/**', async r => {
-    const [z, y, x] = r.request().url().match(/tile\/(\d+)\/(\d+)\/(\d+)/).slice(1).map(Number);
-    dotazy.push({ z, x, y });
-    const o = await dlazdice({ z, x, y });
+// Adresy úřadů ze seznamu hry: zdroj a dlaždice, nebo čtverec několika dlaždic
+// od mapového serveru. Jiná žádost stejnému úřadu dlaždici nemá.
+async function rozborAdres() {
+  const { ORTOFOTA } = await import('../assets/planeta/ortofota.js'), OBVOD = 2 * Math.PI * 6378137;
+  const tvary = Object.entries(ORTOFOTA).map(([id, { url }]) => [id, new RegExp('^' + url.replace(/[.*+?^$()|[\]\\]/g, '\\$&')
+    .replace(/\{([xyz])\}/g, '(?<$1>\\d+)').replace('{-y}', '(?<odspodu>\\d+)').replace('{box}', '(?<box>[-\\d.,]+)').replace('{bodu}', '(?<bodu>\\d+)').replace(/\{bodu\}/g, '\\d+') + '$')]);
+  const hostitele = new Set(Object.values(ORTOFOTA).flatMap(o => [o.url, o.vyrez].filter(Boolean)).map(u => new URL(u.replace(/[{}]/g, '')).hostname));
+  return { jejich: u => hostitele.has(u.hostname), rozeber(url) {
+    for (const [zdroj, tvar] of tvary) {
+      const g = tvar.exec(url)?.groups;
+      if (!g) continue;
+      if (!g.box) { const z = +g.z; return { zdroj, z, x: +g.x, y: g.odspodu ? 2 ** z - 1 - g.odspodu : +g.y, strana: 1 }; }
+      const [x0, , x1, y1] = g.box.split(',').map(Number), strana = g.bodu / 256, presne = Math.log2(OBVOD * strana / (x1 - x0));
+      const z = Math.round(presne), k = OBVOD / 2 ** z, x = (x0 + OBVOD / 2) / k, y = (OBVOD / 2 - y1) / k;
+      if ([presne, x, y, strana].every(v => Math.abs(v - Math.round(v)) < .01)) return { zdroj, z, x: Math.round(x), y: Math.round(y), strana };
+    }
+  } };
+}
+
+// Odpovědi všech služeb řídí test. Zapisuje i adresy, na které se hra ptá.
+// Záložní letní mozaika ani mapa vody bez vlastní odpovědi neexistují.
+async function sluzby(kontext, kresli, bod, { dlazdice, druzice, zaloha, voda }) {
+  const dotazy = [], { jejich, rozeber } = await rozborAdres();
+  await kontext.route(jejich, async r => {
+    const d = rozeber(r.request().url());
+    if (!d) return r.abort('failed').catch(() => {});
+    dotazy.push(d);
+    const o = await dlazdice(d);
     if (o === 'chyba') return r.abort('failed').catch(() => {});
     if (typeof o === 'number') return r.fulfill({ status: o, body: '' }).catch(() => {});
-    const [x0, z0] = rohDlazdice(z, x + (o.posun || 0), y, bod), [x1, z1] = rohDlazdice(z, x + (o.posun || 0) + 1, y + 1, bod);
-    await r.fulfill({ ...jpeg, ...(o.hranice == null ? {} : { contentType: 'image/png' }), body: await kresli({ x0, z0, x1, z1, ...o }) }).catch(() => {});
+    const { z, y, strana } = d, x = d.x + (o.posun || 0), [x0, z0] = rohDlazdice(z, x, y, bod), [x1, z1] = rohDlazdice(z, x + strana, y + strana, bod);
+    await r.fulfill({ ...jpeg, ...(o.hranice == null ? {} : { contentType: 'image/png' }), body: await kresli({ x0, z0, x1, z1, bodu: strana * 256, ...o }) }).catch(() => {});
   });
   await kontext.route('**/titiler.terrascope.be/**', async r => {
+    if (/worldcover-map-/.test(r.request().url())) return (voda ? r.fulfill({ ...jpeg, contentType: 'image/png', body: await voda() }) : r.abort('failed')).catch(() => {});
     // Starší malý odběr barev pro mapu povrchu zůstává bez náhrady.
     if (!/height=(512|1024)/.test(r.request().url())) return r.abort('failed').catch(() => {});
     dotazy.push({ druzice: r.request().url() });
@@ -141,6 +163,38 @@ const zkousky = {
     console.log('kříž · posunutá sada dlaždic se pozná');
   },
 
+  // Mimo Česko: mapový server posílá čtyři dlaždice v jednom obrázku a hrubší
+  // zdroj se zvětšuje. Poloha musí sedět stejně a hra se nesmí ptát zbytečně.
+  async zdroje(b, kresli) {
+    for (const [nazev, bod, zdroj, krize, presnost, urovne] of [
+      ['čtveřice, Slovensko', NITRA, 'sk', [[70, -60], [-80, 50], [120, 90], [-120, -110], [60, 130], [-150, 40]].map(([x, z]) => ({ x, z, r: 16, s: 2 })), .5, [15, 17, 18]],
+      ['hrubší zdroj, Utah', UTAH, 'us', [[210, -190], [-230, 170], [250, 240], [-200, -260], [90, 280]].map(([x, z]) => ({ x, z, r: 40, s: 7 })), 1.2, [15, 16]],
+    ]) {
+      let dotazy;
+      const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, bod, { dlazdice: () => ({ krize }) }); } });
+      await pristan(p, bod);
+      const { y, strop } = await postav(p);
+      await p.waitForTimeout(1500);
+      const volne = await volno(p, krize.map(k => [k.x, k.z]), 24), vyber = krize.filter(k => volne.some(([x, z]) => x === k.x && z === k.z));
+      await p.waitForFunction(() => document.getElementById('zp').mereni.letecky.stav === 'hotovo');
+      const odchylky = await najdi(p, await kolmo(p, 1000, Math.max(250, strop - y + 60), 4096), 1000, vyber), nejvic = Math.max(...odchylky.map(v => v ? Math.hypot(...v) : Infinity));
+      const stav = await p.evaluate(() => ({ ...document.getElementById('zp').mereni.letecky, zdroje: document.querySelector('.zp-zdroje').textContent }));
+      console.log('zdroje ·', nazev, '· míst', vyber.length, '· největší odchylka', nejvic.toFixed(2), 'm · dotazů', dotazy.filter(d => d.z).length, '· dlaždic', stav.dlazdic, '·', stav.zdroje);
+      assert.ok(vyber.length >= 3, 'Málo volných míst: ' + vyber.length);
+      assert.ok(nejvic < presnost, 'Kříž je jinde: ' + JSON.stringify(odchylky));
+      assert.deepEqual([...new Set(dotazy.filter(d => d.z).map(d => d.zdroj))], [zdroj]);
+      assert.deepEqual([...new Set(dotazy.filter(d => d.z).map(d => d.z))].sort(), urovne);
+      // Tutéž dlaždici si zvlášť vezme země a zvlášť střechy, podruhé z mezipaměti.
+      const pocty = {};
+      for (const d of dotazy) if (d.z) { const k = [d.z, d.x, d.y].join(); pocty[k] = (pocty[k] || 0) + 1; }
+      assert.ok(Math.max(...Object.values(pocty)) <= 2, 'Hra se na stejný obrázek ptá opakovaně');
+      assert.ok(Object.keys(pocty).length < stav.dlazdic * .7, 'Dotazů je zbytečně moc: ' + Object.keys(pocty).length);
+      assert.ok(!stav.chyb);
+      assert.deepEqual(p.chyby, []);
+      await kontext.close();
+    }
+  },
+
   // Čtyři odstíny v každé dlaždici. Hra je nesmí přebarvit, jen osvětlit.
   async barvy(b, kresli) {
     const ctvrtiny = [[96, 112, 62], [150, 96, 74], [168, 166, 158], [122, 100, 74]];
@@ -205,7 +259,7 @@ const zkousky = {
     }) });
     for (const [nazev, dlazdice, druzice, ceka, zaloha] of [
       ['vše selže', () => 500, () => 503, { chyb: [61, 97], dlazdic: 0 }],
-      ['každá třetí selže', ({ x, y }) => (x + y) % 3 ? {} : 'chyba', (_, j) => j],
+      ['každá třetí selže', ({ x, y }) => (x + y) % 3 ? {} : 'chyba', (_, j) => j, { dlazdic: [64, 65], chyb: [32, 33] }],
       ['odpověď až po startu', async () => { await stav.brana; return {}; }, async (_, j) => { await stav.brana; return j; }, { dlazdic: [61, 97] }],
       ['hranice bez dlaždic', ({ x, y, z }) => rohDlazdice(z, x, y, POLE)[0] > 40 ? 404 : {}, (_, j) => j],
       ['jen vnitřní družice selže', () => ({}), (u, j) => /bbox=(-?[\d.]+),[^,]+,(-?[\d.]+)/.exec(u).slice(1).reduce((a, v) => v - a, 0) < 40000 ? 503 : j],
@@ -291,18 +345,39 @@ const zkousky = {
     assert.equal(new Set(adresy).size, adresy.length, 'Prázdná dlaždice se stahuje opakovaně');
     assert.deepEqual(p.chyby, []);
     await kontext.close();
+
+    // Na hranici se Slovenskem doplní chybějící polovinu soused.
+    const mez = 40, zdroje = {};
+    const druhy = await stranka(b, { priprav: k => sluzby(k, kresli, HODONIN, { dlazdice: d => {
+      zdroje[d.zdroj] = (zdroje[d.zdroj] || 0) + 1;
+      if (d.zdroj === 'sk') return { zaklad: 'rgb(60,90,170)' };
+      const [od, po] = [0, 1].map(i => rohDlazdice(d.z, d.x + i, d.y, HODONIN)[0]);
+      return po <= mez ? { zaklad: 'rgb(170,80,60)' } : od >= mez ? 404 : { zaklad: 'rgb(170,80,60)', hranice: mez };
+    }, druzice: () => 503 }) });
+    await pristan(druhy.p, HODONIN);
+    const vyska = await postav(druhy.p);
+    await druhy.p.waitForTimeout(900);
+    const [cesko, slovensko] = await cti(druhy.p, await kolmo(druhy.p, 400, Math.max(250, vyska.strop - vyska.y + 60)), 400, [[mez - 20, 0], [mez + 20, 0]], 6);
+    const oba = await druhy.p.evaluate(() => document.querySelector('.zp-zdroje').textContent);
+    console.log('hranice · dva úřady', JSON.stringify(zdroje), '·', cesko.map(Math.round).join(','), '·', slovensko.map(Math.round).join(','), '·', oba);
+    assert.ok(cesko[0] > cesko[2] + 20 && slovensko[2] > slovensko[0] + 20, 'Soused chybějící část nedoplnil');
+    assert.ok(oba.includes('ČÚZK') && oba.includes('GKÚ'), 'Chybí uvedení obou zdrojů');
+    assert.deepEqual(druhy.p.chyby, []);
+    await druhy.kontext.close();
   },
 
   // Voda za výřezem. Na jezeře s nerovným výškopisem musí tmavý družicový snímek
   // odrážet nebe jako blízká hladina, zakalený prales musí i na rovině zůstat zelený.
+  // Kde je voda, poví mapa pokryvu, bez ní hra soudí podle barvy.
   // Vlastní hladina jezera končí na okraji výřezu, hladina moře 4,5 km od hráče.
   async jezero(b, kresli) {
-    for (const [nazev, bod, azimut, hladina, zaklad, dalky] of [
+    for (const [nazev, bod, azimut, hladina, zaklad, dalky, mapa] of [
       ['voda', QUEENSTOWN, 210, 310, 'rgb(5,22,40)', [1000, 1240, 1600, 2200, 3000, 4000, 5000]],
       ['prales', NICE, 180, 0, 'rgb(32,55,39)', [5000, 5500]],
+      ['voda podle mapy', NICE, 180, 0, 'rgb(32,55,39)', [5000, 5500], 'rgb(0,100,200)'],
     ]) {
       const obraz = await kresli({ x0: 0, z0: 0, x1: 1, z1: 1, zaklad, zrno: 4 });
-      const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => obraz }) });
+      const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => obraz, voda: mapa && (() => kresli({ x0: 0, z0: 0, x1: 1, z1: 1, zaklad: mapa, png: true })) }) });
       await pristan(p, bod);
       await postav(p);
       await p.waitForTimeout(1500);
@@ -321,6 +396,7 @@ const zkousky = {
       console.log('jezero ·', nazev, '·', barvy.map((v, i) => dalky[i] + ' m ' + v.map(Math.round).join(',')).join(' · '), '· skok ΔE', skok.toFixed(1));
       assert.ok(druzic > 0, 'Umělý snímek se nepoužil');
       if (nazev === 'voda') assert.ok(skok < 7, 'Vzdálené jezero nenavazuje: ' + skok.toFixed(1));
+      else if (mapa) for (const [, g, m] of barvy) assert.ok(m > g, 'Voda podle mapy zůstala zelená');
       else for (const [r, g, m] of barvy) assert.ok(g > r + 6 && g > m + 6, 'Prales se zbarvil jako voda');
       assert.deepEqual(p.chyby, []);
       await kontext.close();
@@ -374,7 +450,7 @@ const zkousky = {
     }
   },
 
-  // Mimo Česko, při úspoře dat a při zákazu internetu neodejde žádná dlaždice.
+  // Kde žádný úřad snímky nenabízí, při úspoře dat a zákazu internetu neodejde žádná dlaždice.
   async svet(b, kresli) {
     for (const [nazev, bod, priprav, druzic] of [
       ['Uluru', ULURU, null, 2],
@@ -388,7 +464,7 @@ const zkousky = {
       const stav = await p.evaluate(() => document.getElementById('zp').mereni.letecky);
       const adresy = new Set(dotazy.filter(d => d.druzice).map(d => d.druzice));
       console.log('svět ·', nazev, '· dlaždic', dotazy.filter(d => d.z).length, '· družice', adresy.size, '·', JSON.stringify(stav));
-      assert.equal(dotazy.filter(d => d.z).length, 0, nazev + ': dotaz na Ortofoto ČR');
+      assert.equal(dotazy.filter(d => d.z).length, 0, nazev + ': dotaz na letecký snímek');
       assert.equal(adresy.size, druzic, nazev + ': družicových snímků');
       // Adresa nese jen zaokrouhlený střed okolí, ne přesné místo.
       for (const a of adresy) assert.ok(!a.includes(String(bod[0])) && !a.includes(String(bod[1])));

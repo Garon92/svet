@@ -1,28 +1,82 @@
 // Název pro výřez je jen orientační. Pro jednotlivé domy z něj neodvozujeme adresu.
+const latinka = s => /\p{Script=Latin}/u.test(s) && !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(s);
+
+// České jméno má přednost, jinak místní. Arabské nebo japonské písmo dítě
+// nepřečte, tam poslouží anglické jméno nebo přepis do latinky.
+export function jmenoMista(t) {
+  for (const n of [t['name:cs'], t.name, t['name:en'], t.name_en, t['name:latin']]) {
+    if (n && latinka(String(n))) return String(n).slice(0, 80).replace(/^\p{Ll}/u, z => z.toLocaleUpperCase('cs'));
+  }
+}
+
+const vyznamne = new Set(['attraction', 'castle', 'monument', 'museum', 'place_of_worship', 'stadium', 'theatre',
+  'town_hall', 'zoo', 'park', 'garden', 'aquarium', 'art_gallery', 'amphitheatre']);
+const budovyMesta = new Set(['school', 'college', 'hospital', 'library', 'railway']);
+const drobnosti = new Set(['information', 'bus', 'parking', 'toilets', 'fast_food', 'restaurant', 'cafe', 'bar', 'beer',
+  'shop', 'grocery', 'clothing_store', 'alcohol_shop', 'bakery', 'bank', 'atm', 'fuel', 'car', 'bicycle', 'bicycle_rental',
+  'lodging', 'pharmacy', 'doctors', 'dentist', 'post', 'hairdresser', 'laundry', 'recycling', 'waste_basket', 'pitch']);
+
+// Pojmenované stavby kolem dopadu. Když hráč trefí budovu, rozhodne až její
+// obrys, která z nich to je. Prodejny a zastávky stavbu nepojmenují.
+export function jmenaStaveb(poi, bod) {
+  const jmena = [];
+  for (let k = 0; k < (poi?.length || 0); k++) {
+    const f = poi.feature(k), t = f.properties;
+    if (f.type !== 1 || t.indoor && t.indoor !== 'no' || t.level && t.level !== '0' || t.layer < 0) continue;
+    const cesky = !!t['name:cs'], dilo = t.subclass === 'artwork' || t.subclass === 'viewpoint';
+    const trida = drobnosti.has(t.class) ? 0 : vyznamne.has(t.class) && !dilo ? 2 : budovyMesta.has(t.class) || cesky || dilo ? 1 : 0;
+    const nazev = trida && jmenoMista(t);
+    if (!nazev) continue;
+    const [x, z] = bod(f.loadGeometry()[0][0], poi.extent);
+    if (Math.hypot(x, z) < 260) jmena.push({ nazev, x, z, vaha: trida + (cesky ? 2 : 0) });
+  }
+  return jmena;
+}
+
+export function jmenoStavby(jmena, uvnitr) {
+  let nej;
+  for (const j of jmena || []) {
+    const cena = Math.hypot(j.x, j.z) - 1000 * j.vaha;
+    if ((!nej || cena < nej.cena) && uvnitr(j.x, j.z)) nej = { nazev: j.nazev, vzdalenost: Math.round(Math.hypot(j.x, j.z)), cena };
+  }
+  return nej;
+}
+
+// Jméno místa, kde hráč stojí. Památka nebo vrchol vyhrají jen zblízka, pak
+// přijde ulice a nakonec čtvrť nebo obec. Tunely, podchody a chodby uvnitř
+// budov přeskočíme, na povrchu nic neznamenají.
 export function nejblizsiPopis(vrstvy, bod) {
   let nej;
-  for (const typ of ['transportation_name', 'place']) {
-    const vrstva = vrstvy[typ];
-    if (!vrstva) continue;
-    const obec = typ === 'place';
-    for (let k = 0; k < vrstva.length; k++) {
-      const f = vrstva.feature(k);
-      const popis = f.properties['name:cs'] || f.properties.name;
-      if (!popis || (obec ? f.type !== 1 : f.type !== 2)) continue;
+  const zkus = (nazev, d, cena) => {
+    if (nazev && (!nej || cena < nej.cena)) nej = { nazev, vzdalenost: Math.round(d), cena };
+  };
+  for (const { nazev, x, z, vaha } of jmenaStaveb(vrstvy.poi, bod)) {
+    const d = Math.hypot(x, z);
+    if (vaha > 1 && d < (vaha > 2 ? 45 : 18)) zkus(nazev, d, d - 1000 - 30 * vaha);
+  }
+  for (const typ of ['mountain_peak', 'transportation_name', 'aerodrome_label', 'place']) {
+    const vrstva = vrstvy[typ], ulice = typ === 'transportation_name';
+    for (let k = 0; k < (vrstva?.length || 0); k++) {
+      const f = vrstva.feature(k), t = f.properties;
+      if (f.type !== (ulice ? 2 : 1)) continue;
+      if (ulice && (t.layer < 0 || t.level < 0 || t.indoor || t.brunnel === 'tunnel' || t.subclass === 'corridor')) continue;
+      const nazev = jmenoMista(t) || (typ === 'place' && t.name ? String(t.name).slice(0, 80) : '');
+      if (!nazev) continue;
       for (const cast of f.loadGeometry()) {
-        let pred;
+        let pred, d = Infinity;
         for (const p of cast) {
           const [x, z] = bod(p, vrstva.extent);
           // Nejbližší bod na úseku může ležet i daleko od obou konců.
           const dx = (pred?.[0] ?? x) - x, dz = (pred?.[1] ?? z) - z;
-          const t = Math.min(1, Math.max(0, -(x * dx + z * dz) / (dx * dx + dz * dz || 1)));
-          const d = (x + dx * t) ** 2 + (z + dz * t) ** 2;
-          const cena = d + (obec ? 2500 : 0);
-          if (d < (obec ? 600 ** 2 : 45 ** 2) && (!nej || cena < nej.cena)) {
-            nej = { nazev: String(popis).slice(0, 80), vzdalenost: Math.round(Math.sqrt(d)), cena };
-          }
+          const u = Math.min(1, Math.max(0, -(x * dx + z * dz) / (dx * dx + dz * dz || 1)));
+          d = Math.min(d, Math.hypot(x + dx * u, z + dz * u));
           pred = [x, z];
         }
+        if (typ === 'mountain_peak') { if (d < 160) zkus(nazev, d, d - 900); }
+        else if (ulice) { if (d < 45) zkus(nazev, d, d + (t.class === 'path' ? 10 : 0)); }
+        else if (typ === 'aerodrome_label') { if (d < 900) zkus(nazev, d, 200 + d * .3); }
+        else if (d < 600) zkus(nazev, d, 300 + d + (t['name:cs'] ? 0 : 100) +
+          (['quarter', 'neighbourhood', 'isolated_dwelling'].includes(t.class) ? 120 : t.class === 'suburb' || t.class === 'hamlet' ? 30 : 0));
       }
     }
   }

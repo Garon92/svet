@@ -12,7 +12,7 @@ nebo se zákazem od rodiče žádný doplněk nevyžaduje externí přenos.
 Základem jsou [vektorové dlaždice atlasu](planeta-online.md).
 Na webu hru doplňuje vrstva OpenStreetMap Buildings od Esri, mimo Evropu podle
 dostupnosti také VIDA. V Česku se porovnávají [údaje ČSÚ a ČÚZK](planeta-podrobnosti.md).
-K odhadu zeleně a barvy střech slouží i [Ortofoto ČR](planeta-priroda.md).
+K odhadu zeleně a barvy střech slouží i [letecké snímky úřadů](planeta-ortofota.md).
 
 ### Volitelný místní průzkum
 
@@ -77,9 +77,9 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
 
 | Vrstva | Kde platí | Rozlišení | Dosah |
 | --- | --- | --- | --- |
-| Ortofoto ČR, celý výřez | Česko | 3 m na bod, dlaždice úrovně 15 | 5 × 5 dlaždic, asi 3,9 km |
-| Ortofoto ČR, okolí hráče | Česko | 0,8 m, úroveň 17 | 6 × 6 dlaždic, nejméně 390 m všemi směry |
-| Ortofoto ČR, detail | Česko | 0,4 m, úroveň 18 | 6 × 6 dlaždic, 98 až 490 m |
+| Letecký snímek, celý výřez | Česko a [území dalších 46 úřadů](planeta-ortofota.md) | 3 m na bod, dlaždice úrovně 15 | 5 × 5 dlaždic, asi 3,9 km |
+| Letecký snímek, okolí hráče | tamtéž | 0,8 m, úroveň 17 | 6 × 6 dlaždic, nejméně 390 m všemi směry |
+| Letecký snímek, detail | tamtéž, mimo většinu USA | 0,4 m, úroveň 18 | 6 × 6 dlaždic, 98 až 490 m |
 | Sentinel-2, vnitřní snímek | celý svět | 12 m | 12,3 km |
 | Sentinel-2, vnější snímek | celý svět | 80 m | 82 km, až k obzoru |
 | Letní mozaika EOxCloudless | hory a sever mimo zimu, jinde při výpadku | stejné rozlišení, měkčí kresba | stejné čtverce |
@@ -94,18 +94,19 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
 - **Střechy.** Vysoký dům má na šikmém leteckém snímku střechu posunutou proti půdorysu.
   [Společný posun čtvrti](../assets/planeta/naklon-strech.js) se měří podle hran střech
   a každé stavbě se přidá podle její výšky. Když snímek nerozhodne, posun se nepoužije.
-- **Stromy.** V Česku dostane koruna průměrnou barvu šesti metrů Ortofota pod sebou, jinde
+- **Stromy.** Koruna dostane průměrnou barvu šesti metrů leteckého snímku pod sebou, jinde
   odstín družicového snímku. Tajga je tak tmavší než prales a suchý les je žlutější. Bod
   družice má dvanáct metrů, proto rozdíly mezi sousedními stromy neukáže. Hnědá zem nebo
   střecha vedle kmene změní jen jas koruny a zimní sníh nic. Podzimní zbarvení a zimní
   větve zůstávají podle ročního období ve hře.
 - **Voda.** Odstín rybníka nebo řeky určí snímek, vlny a odraz kreslí hra dál.
-  Vzdálené jezero nebo moře odráží nebe stejně, jen bez vlnek. Hra ho pozná podle toho,
-  že je terén rovný a na družicovém snímku převládá modrá. Otevřené moře družice
+  Vzdálené jezero nebo moře odráží nebe stejně, jen bez vlnek. Kde voda je, poví mapa
+  pokryvu ESA WorldCover, kterou hra stáhne ke každému družicovému snímku. Než dorazí, soudí
+  podle rovného terénu a převahy modré. Otevřené moře družice
   nesnímá, za koncem snímku proto pokračuje barva hlubiny. Stejnou dostane i tmavé moře
   na snímku, ve kterém bývají skvrny po mracích. Laguna a kalné ústí si nechají svou barvu.
-- **Krajina na obzoru.** U okraje výřezu navazuje na Ortofoto, dál pokračuje družice.
-  Poměr jasu obou zdrojů se měří přímo na místě.
+- **Krajina na obzoru.** U okraje výřezu navazuje na letecký snímek, dál pokračuje družice.
+  Poměr jasu obou zdrojů i [odstín leteckého snímku](planeta-ortofota.md#barvy) se měří přímo na místě.
 - **Zimní sníh.** Roční kompozit obsahuje v horách a na severu i zimní sníh. V zimě do
   krajiny patří, jindy ho nahradí [letní mozaika](#letní-mozaika-a-výpadek-služby).
   Kdyby nedorazila, hra sníh pod čarou trvalého sněhu zakryje průměrnou barvou okolní
@@ -115,9 +116,10 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
   klesá a leží s rezervou níž. Solná pláň Uyuni, ledové kry a Antarktida zůstanou bílé.
 - **Expozice.** Tmavé místo hra zesvětlí nejvýš o 40 %, jako by ho fotil někdo přímo tam.
 
-Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Mimo Česko je
-nejostřejším volným zdrojem Sentinel-2. Zblízka tam proto povrch vypadá jako dřív
-a zlepšení je vidět z výšky a na obzoru.
+Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Na prudkém svahu se
+kolmý snímek natáhne. Kde [žádný úřad ostré snímky nenabízí](planeta-ortofota.md#kde-ostrý-snímek-chybí),
+je nejostřejším zdrojem Sentinel-2. Zblízka tam povrch kreslí hra sama a skutečné barvy
+jsou vidět z výšky a na obzoru.
 
 ### Letní mozaika a výpadek služby
 
@@ -253,7 +255,7 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 | Overture při místním vývoji | 3,6 MB | 4,25 s |
 | OpenStreetMap Buildings od Esri | 850 kB | 3,1 s |
 | VIDA | 1,45 MB | 3,1 s |
-| Ortofoto ČR | 770 kB | 3,1 s |
+| Letecký snímek pro střechy a trávu | 980 kB | 3,1 s |
 | GHS-BUILT-H a GHS-POP | každá vrstva 1,599 MB | 1,9 s |
 | GLAD a WorldCover | 2,3 MB a 430 kB | 2,5 s |
 | Barevný kompozit | 680 kB | 3 s |
@@ -267,17 +269,19 @@ do scény se přidají, až dorazí.
 
 | Snímky na povrchu | Počet při přistání | Strop jednoho souboru | Naměřeno |
 | --- | ---: | ---: | ---: |
-| Dlaždice Ortofota ČR | 97, v úsporném režimu 25 | 240 kB | 1,7–3,2 MB, u hranice 3,4 MB |
+| Letecké dlaždice | 97, v úsporném režimu 25 | 240 kB | Česko 1,7–3,2 MB, u hranice 3,4 MB, svět 0,4–4,2 MB |
+| Čtveřice dlaždic od mapového serveru | asi 27 | 900 kB | zahrnuto výše |
 | Družicové snímky | 2 | 620 kB | 0,5–0,9 MB |
+| Mapa pokryvu ke družicovým snímkům | 2 | 420 kB | 0,2 MB |
 | Letní snímky v horách, kde je na hlavních sníh | 2 | 620 kB | navíc 0,4–0,6 MB |
 
-- Služba ČÚZK z čísel dlaždic pozná okolí o straně 393 m, ve kterém hráč stojí.
+- Úřad z čísel dlaždic pozná okolí o straně 393 m, ve kterém hráč stojí.
   Při chůzi se sada dlaždic mění jen na hraně tohoto čtverce.
   Družicová služba dostane střed zaokrouhlený na 0,004°.
-- Mimo Česko se na Ortofoto hra neptá. Bez internetu, při zákazu od rodiče a při
-  Save-Data nežádá žádný snímek. V úsporném režimu stahuje jen hrubou úroveň.
+- Hra se ptá jen úřadu, na jehož území hráč stojí, u hranice i souseda. Bez internetu, při
+  zákazu od rodiče a při Save-Data nežádá žádný snímek. V úsporném režimu stahuje jen hrubou úroveň.
 - Na státní hranici posílá ČÚZK dlaždice PNG s průhledným okrajem, které jsou asi pětkrát
-  větší. Hra z nich nakreslí skutečnou část a za hranicí pokračuje družicovým snímkem.
+  větší. Hra z nich nakreslí skutečnou část a za hranicí pokračuje snímkem souseda, nebo družicovým.
 - Chybějící dlaždice nechá na svém místě dosavadní povrch s plynulým přechodem.
   Jeden výpadek se po chvíli zopakuje, po ztrátě spojení se hra už neptá.
 - Snímky zůstávají v paměti karty. Hra je neukládá do zařízení ani do balíčku offline.

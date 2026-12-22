@@ -1,7 +1,9 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=272d72eb';
-import { vBudove, omez } from './prostor.js?v=272d72eb';
+import { nacti, rastr, ramec } from './snimky.js?v=921a6654';
+import { vBudove, omez } from './prostor.js?v=921a6654';
+import { ORTOFOTA, adresa, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=921a6654';
+import { dlazdice, okno, poradi } from './letecky-mapa.js?v=921a6654';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8;
 export function vyuziti(vrstva,trida,druh) {
@@ -20,32 +22,50 @@ export function vyuziti(vrstva,trida,druh) {
   return 0;
 }
 
-// Jeden výřez kolem zaokrouhleného středu. Všechny vzorky odebírá pracovní
-// vlákno, na konci přípravy výřezu se fotografie uvolní. © ČÚZK, CC BY 4.0.
+// Letecký snímek okolí zaokrouhleného středu, 1024 × 1024 bodů po půldruhém
+// metru. Mapový server ho pošle najednou, jinak se složí z týchž dlaždic,
+// které si pro okolí hráče stáhne i povrch země. Všechny vzorky odebírá
+// pracovní vlákno, na konci přípravy výřezu se fotografie uvolní.
+const KROK=1.5, BODU=1024;
+async function zDlazdic(zdroj,bod,stred,z,signal) {
+  const n=z<17 ? 4 : 6, [a,b]=dlazdice(stred,z);
+  const k=2*Math.PI*6378137*Math.cos(stred[1]*Math.PI/180)/2**z/KROK;
+  const g=new OffscreenCanvas(BODU,BODU).getContext('2d',{willReadFrequently:true});
+  let hotovo=0;
+  await Promise.all(poradi(okno(dlazdice(bod,z),n,2,null),n).map(async ([x,y])=>{
+    try{
+      const o=await createImageBitmap(await nacti(adresa(zdroj,z,x,y),signal,240000,zdroj.typ || 'image/'));
+      g.drawImage(o,BODU/2+(x-a)*k,BODU/2+(y-b)*k,k,k);
+      o.close();
+      hotovo++;
+    }catch{ /* Bez několika dlaždic poslouží zbytek. */ }
+  }));
+  if(hotovo>n*n*.6) return g.getImageData(0,0,BODU,BODU).data;
+}
+
 export async function ortofoto(bod) {
-  const [lon,lat]=bod;
-  if(lon<12.07||lon>18.88||lat<48.54||lat>51.07) return;
-  const r=ramec(bod);
-  const x=Math.round(lon*250)/250,y=Math.round(lat*250)/250;
-  const rad=Math.PI/180, k=6378137, polomer=768/Math.cos(y*rad);
+  const [id]=zdrojeMista(bod).zdroje, zdroj=ORTOFOTA[id], r=ramec(bod);
+  if(!zdroj || !r) return;
+  const x=Math.round(bod[0]*250)/250,y=Math.round(bod[1]*250)/250;
+  const rad=Math.PI/180, k=6378137, polomer=BODU/2*KROK/Math.cos(y*rad);
   const a=x*rad*k,b=k*Math.asinh(Math.tan(y*rad));
   const box=[a-polomer,b-polomer,a+polomer,b+polomer].map(u=>u.toFixed(2)).join(',');
-  const url='https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer/export?bbox='+box+
-    '&bboxSR=3857&imageSR=3857&size=1024,1024&format=jpg&f=image';
+  const server=zdroj.vyrez || mapovy(zdroj) && zdroj.url;
   const limit=new AbortController(), cas=setTimeout(()=>limit.abort(),3100);
   try{
-    const blob=await nacti(url,limit.signal,770000,'image/jpeg');
-    const rgba=await rastr(blob,1024,1024,true);
+    const rgba=server ? await rastr(await nacti(server.replace('{box}',box).replaceAll('{bodu}',BODU),limit.signal,980000,'image/jpeg'),BODU,BODU,true) :
+      await zDlazdic(zdroj,bod,[x,y],Math.min(17,nejvic(id)),limit.signal);
     if(!rgba) return;
     const vzorek=(x,z)=>{
-      const i=Math.floor(512+(x+r.dx)/1.5),j=Math.floor(512+(z+r.dz)/1.5);
-      if(i<0||j<0||i>1023||j>1023) return;
-      const p=4*(i+1024*j),s=rgba[p]+rgba[p+1]+rgba[p+2];
+      const i=Math.floor(BODU/2+(x+r.dx)/KROK),j=Math.floor(BODU/2+(z+r.dz)/KROK);
+      if(i<0||j<0||i>=BODU||j>=BODU) return;
+      const p=4*(i+BODU*j),s=rgba[p]+rgba[p+1]+rgba[p+2];
       if(s>715||s<68) return;
       return (rgba[p]<<16)|(rgba[p+1]<<8)|rgba[p+2];
     };
     // Náklon střech se hledá podle hran, k těm patří i stíny a přesvětlená místa.
-    vzorek.obraz={rgba,n:1024,krok:1.5,dx:r.dx,dz:r.dz};
+    vzorek.obraz={rgba,n:BODU,krok:KROK,dx:r.dx,dz:r.dz};
+    vzorek.zdroj=id;
     for(let i=-450;i<=450;i+=150) for(let j=-450;j<=450;j+=150) if(vzorek(i,j)) return vzorek;
   }catch{ /* I při výpadku zůstávají polygony mapy a celosvětový Sentinel. */ }
   finally {clearTimeout(cas);}
@@ -272,6 +292,6 @@ export function upravPokryv(data,kod,strecha,profil) {
     }
     if(t===50 && kod[i]===30) zmen++;
   }
-  if(meta){meta.ortofoto=!!orto;meta.travniky=zmen;meta.sady=sad;meta.mezeryKorun=mezery;}
+  if(meta){meta.ortofoto=!!orto;meta.zdrojOrtofota=orto?.zdroj;meta.travniky=zmen;meta.sady=sad;meta.mezeryKorun=mezery;}
   profil.sady=sad>0;
 }

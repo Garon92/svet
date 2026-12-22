@@ -1,7 +1,7 @@
-import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=272d72eb';
-import { autobus, dodavka } from './zivot-autobusy.js?v=272d72eb';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=272d72eb';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=272d72eb';
+import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=921a6654';
+import { autobus, dodavka } from './zivot-autobusy.js?v=921a6654';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=921a6654';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=921a6654';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
@@ -324,6 +324,10 @@ mat3 pohybZ(){
   return mat3(cb,0.,-sb, sb*sa,ca,cb*sa, sb*ca,-sa,cb*ca);
 }`;
 
+// Při pohledu přes rameno by kolemjdoucí u kamery zakryl půl obrazu.
+// Z vlastních očí naopak člověka na dosah ruky vidět chceme.
+export const zaZady = { value: 0 };
+
 function uprav(shader, cas, jeClovek, zPrirody) {
   shader.uniforms.zCas = cas;
   const vlasy=jeClovek ? `
@@ -452,6 +456,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
     shader.uniforms.zNoc = noc;
     shader.uniforms.zPaleta={value:paleta};
     shader.uniforms.zObalka={value:obalka};
+    if(jeClovek) shader.uniforms.zZady=zaZady;
     shader.uniforms.zSedadlo={value:misto};
     const signal = vozidloSeSklem ? `zBrzdi=provozZ.w;
        zOko=misto+vec3(0.,zObalka.y,0.);
@@ -483,8 +488,8 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
         vColor.rgb=u<.33 ? vec3(.024,.072,.118):u<.55?vec3(.334,.078,.044):u<.783?vec3(.254,.177,.084):vec3(.102,.208,.184);
       }
       if(povrchZ==47.) vColor.rgb=vec3(.017,.027,.039);` : '';
-    const textilie=jeClovek?'varying float zVarianta;\n':'';
-    shader.vertexShader = textilie+(vozidloSeSklem?parametrySkla:'')+'uniform float zPaleta; uniform vec3 zObalka; varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost;\n' + shader.vertexShader
+    const textilie=jeClovek?'varying float zVarianta;\n':'', zady=jeClovek?'zZady':'0.';
+    shader.vertexShader = textilie+(jeClovek?'uniform float zZady;\n':'')+(vozidloSeSklem?parametrySkla:'')+'uniform float zPaleta; uniform vec3 zObalka; varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost;\n' + shader.vertexShader
       .replace('#include <color_vertex>', `#include <color_vertex>
         zPoloha=position+vec3(0.,0.,.096*zivot.z);
         zPovrch=povrchZ;
@@ -494,7 +499,9 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
         vec3 misto=-vztah[3].xyz*mat3(vztah)/(meritko*meritko);
         misto.y-=zObalka.y;
         vec3 okraj=abs(misto)-zObalka;
-        zViditelnost=smoothstep(.062,.48,max(max(okraj.x,okraj.z),okraj.y));
+        zViditelnost=smoothstep(mix(.062,1.45,${zady}),mix(.48,1.95,${zady}),max(max(okraj.x,okraj.z),okraj.y));
+        // Řídké tečky z člověka těsně u kamery by vypadaly jako vada obrazu.
+        if(${zady}>.5 && zViditelnost<.3) zViditelnost=0.;
         ${signal}
         if(povrchZ>=30. && povrchZ<=35.) {
           bool samec=zivot.z<.5;

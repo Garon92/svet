@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { doMapy } from '../assets/planeta/prostor.js';
-import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vCesku, vynechCerne, barvaSouse, jasObrazu, expozice, dolniSnih, jasPovrchu } from '../assets/planeta/letecky-mapa.js';
+import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vynechPrazdne, sladOdstin, oznacVodu, KRYTI_VODY, sitoDruzice, sitoDlazdice, porovnej, ladeniMista, jenOdstin, odstinVyrezu, barvaSouse, jasObrazu, expozice, dolniSnih, jasPovrchu } from '../assets/planeta/letecky-mapa.js';
 import { spolecnyNaklon, nakloneneStrechy } from '../assets/planeta/naklon-strech.js';
 import * as kresba from '../assets/planeta/letecky-kresba.js';
 import { letecky, prazdneSnimky } from '../assets/planeta/letecky.js';
@@ -81,11 +81,6 @@ test('Žádané dlaždice se při chůzi mění jen na hraně, ne podle přesné
   assert.deepEqual(p.slice(0, 4).map(String).sort(), ['2,2', '2,3', '3,2', '3,3']);
 });
 
-test('Ortofoto platí jen v Česku', () => {
-  for (const m of [TELC, [14.42, 50.09], [18.8, 49.68], [12.1, 50.25]]) assert.ok(vCesku(m));
-  for (const m of [ULURU, [13.4, 52.5], [16.37, 48.2], [21, 49.2]]) assert.ok(!vCesku(m));
-});
-
 test('Shader má všechny proměnné i bez snímků a každý výřez své vlastní', () => {
   const kod = [kresba.snimky, kresba.druzice, kresba.cteniZeme, kresba.barvaVody, kresba.snimekKoruny.vrchol, kresba.snimekObzoru.vrchol].join('\n');
   const jmena = new Set([...kod.matchAll(/uniform \w+ ([^;]+);/g)].flatMap(m => m[1].split(',').map(j => j.trim())));
@@ -100,16 +95,30 @@ test('Shader má všechny proměnné i bez snímků a každý výřez své vlast
 test('Za hranicí se vynechá černá plocha, tmavé střechy a stíny zůstanou', () => {
   const n = 64, obraz = f => { const o = new Uint8ClampedArray(n * n * 4); for (let i = 0; i < n * n; i++) o.set(f(i % n, Math.floor(i / n)), i * 4); return o; };
   const cela = obraz(() => [0, 0, 0, 255]);
-  assert.equal(vynechCerne(cela, n), 1);
+  assert.equal(vynechPrazdne(cela, n), 1);
   const stiny = obraz((x, y) => (x * 7 + y * 13) % 17 ? [90, 100, 80, 255] : [0, 1, 0, 255]);
-  assert.equal(vynechCerne(stiny, n), 0);
+  assert.equal(vynechPrazdne(stiny, n), 0);
   assert.ok(stiny.every((v, i) => i % 4 < 3 || v === 255));
   const pul = obraz((x) => x < 32 ? [90, 100, 80, 255] : [0, 0, 0, 255]);
-  const podil = vynechCerne(pul, n);
+  const podil = vynechPrazdne(pul, n);
   assert.ok(podil > .5 && podil < .56, 'podíl ' + podil);
   assert.equal(pul[(20 * n + 20) * 4 + 3], 255);
   // Lem u hranice zmizí i se smíšenými body, žádná černá nezbude.
   for (let i = 0; i < n * n; i++) assert.ok(pul[i * 4 + 3] === 0 || pul[i * 4] > 80);
+  // Bílá je prázdné místo jen u služeb, které ji tak používají.
+  const bila = () => obraz((x) => x < 32 ? [90, 100, 80, 255] : [255, 255, 255, 255]);
+  assert.equal(vynechPrazdne(bila(), n), 0);
+  assert.ok(vynechPrazdne(bila(), n, true) > .5);
+});
+
+test('Odstín cizího snímku se srovná násobky v lineárním prostoru', () => {
+  const o = Uint8ClampedArray.of(100, 100, 100, 255, 240, 240, 240, 255, 0, 0, 0, 0);
+  sladOdstin(o, [1, 1.5, .5]);
+  const lin = v => ((v / 255 + .055) / 1.055) ** 2.4;
+  assert.equal(o[0], 100);
+  assert.ok(Math.abs(lin(o[1]) / lin(100) - 1.5) < .02 && Math.abs(lin(o[2]) / lin(100) - .5) < .02);
+  assert.equal(o[5], 255, 'přesvětlené místo nepřeteče');
+  assert.deepEqual([...o.slice(8)], [0, 0, 0, 0], 'průhledné místo zůstane prázdné');
 });
 
 test('Tmavé místo dostane delší expozici, světlé zůstane podle snímku', () => {
@@ -195,6 +204,46 @@ test('Posun střechy na šikmém snímku se změří a jednobarevný snímek nic
   const { domy, snimek } = ctvrt([.2, .1]);
   const jine = domy.map(d => { const p = d.p.map(([x, z]) => [z * .91 + 23, -x * .97 + 31]); const xs = p.map(b => b[0]), zs = p.map(b => b[1]); return { ...d, p, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
   assert.equal(spolecnyNaklon(jine, snimek), undefined);
+});
+
+test('Voda z mapy pokryvu změní jen krytí, barva zůstane čitelná', () => {
+  const s = 8, n = 4, rgba = new Uint8ClampedArray(s * s * 4), mapa = new Uint8ClampedArray(n * n * 4);
+  for (let i = 0; i < s * s; i++) rgba.set([100, 90, 70, i === 0 ? 0 : 255], i * 4);
+  for (let i = 0; i < n * n; i++) mapa.set(i % n < 2 ? [0, 100, 200, 255] : [250, 0, 0, 255], i * 4);
+  oznacVodu(rgba, s, mapa, n);
+  assert.deepEqual([...rgba.subarray(0, 4)], [100, 90, 70, 0], 'prázdné místo zůstane prázdné');
+  for (let x = 1; x < s; x++) {
+    const [r, g, b, a] = rgba.subarray(x * 4, x * 4 + 4);
+    assert.equal(a, x < 4 ? KRYTI_VODY : 255, 'bod ' + x);
+    [100, 90, 70].forEach((v, c) => assert.ok(Math.abs([r, g, b][c] * 255 / a - v) < 1.2));
+  }
+});
+
+test('Odstín snímku se srovná s družicí jen podle stejné souše', () => {
+  // Čtyřkilometrový výřez se 25 dlaždicemi uprostřed dvanáctikilometrové družice.
+  const c = ctverecDruzice(TELC, 12300), [x0, y0] = dlazdice(TELC, 15).map(v => Math.round(v - 2.5)), n = 256;
+  const druzice = new Uint8ClampedArray(n * n * 4);
+  for (let i = 0; i < n * n; i++) druzice.set(i % n < n / 2 ? [80, 90, 60, 255] : [20, 40, 90, 255], i * 4); // vpravo voda
+  const barva = (rgb) => { const o = new Uint8ClampedArray(256 * 256 * 4); for (let i = 0; i < 65536; i++) o.set([...rgb, 255], i * 4); return sitoDlazdice(o); };
+  const pole = (levo, pravo) => Array.from({ length: 25 }, (_, i) => { const x = x0 + i % 5, y = y0 + (i / 5 | 0); return { x, y, sito: barva(x / 2 ** 15 < c.roh[0] + c.sirka / 2 ? levo : pravo) }; });
+  const modry = ladeniMista(porovnej(pole([70, 110, 130], [255, 0, 0]), c, sitoDruzice(druzice, n)));
+  // Modrý nádech zmizí, červená nad vodou výsledek neovlivní.
+  assert.ok(modry[0] > modry[1] && modry[1] > modry[2], modry.map(v => v.toFixed(2)).join());
+  assert.ok(modry.every(v => v > .45 && v < 2.1));
+  const odstin = jenOdstin(modry);
+  assert.ok(Math.abs(.2126 * odstin[0] + .7152 * odstin[1] + .0722 * odstin[2] - 1) < 1e-9, 'jas střech se nemění');
+  assert.equal(porovnej(pole([0, 0, 0], [0, 0, 0]).map(d => ({ ...d, sito: undefined })), c, sitoDruzice(druzice, n)), null);
+});
+
+test('Střechy dostanou odstín bez nádechu snímku a stejný jas', () => {
+  const n = 1024, rgba = new Uint8ClampedArray(n * n * 4), rgb = new Uint32Array(321 * 321).fill(80 << 16 | 90 << 8 | 60);
+  for (let i = 0; i < n * n; i++) rgba.set([70, 100, 125, 255], i * 4);
+  const k = odstinVyrezu({ rgba, n, krok: 1.5, dx: 40, dz: -25 }, rgb);
+  assert.ok(k[0] > 1.15 && k[2] < .85, k.map(v => v.toFixed(2)).join());
+  assert.ok(Math.abs(.2126 * k[0] + .7152 * k[1] + .0722 * k[2] - 1) < 1e-9);
+  // Nad vodou a bez družice není podle čeho srovnávat.
+  assert.equal(odstinVyrezu({ rgba, n, krok: 1.5, dx: 0, dz: 0 }, new Uint32Array(321 * 321)), null);
+  assert.equal(odstinVyrezu({ rgba, n, krok: 1.5, dx: 0, dz: 0 }, new Uint32Array(321 * 321).fill(20 << 16 | 40 << 8 | 90)), null);
 });
 
 // Místo vlákna a grafiky jen záznam, co po nich hra chtěla.
@@ -284,7 +333,8 @@ test('Výpadek nechá dnešní povrch jen v místě chybějící dlaždice', () 
   z.krok(TELC);
   assert.equal(z.s.stav.chyb, 9);
   assert.equal(z.zaznam.kopii, 16);
-  const sila = uniformy.platnostVyrezu.value.image.data;
+  // Každá dlaždice má dvojici: jak silně je vidět a kolikrát je zvětšená.
+  const sila = uniformy.platnostVyrezu.value.image.data.filter((_, i) => i % 2 === 0);
   assert.equal(sila.filter(v => v === 255).length, 16);
   assert.equal(sila.filter(v => v === 0).length, 48);
   assert.ok(z.zaznam.obrazy.every(o => o.zavreno === 1), 'dekódovaný obraz nesmí zůstat v paměti');

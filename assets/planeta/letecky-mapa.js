@@ -1,7 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=272d72eb';
-export { dolniSnih } from './snimky.js?v=272d72eb';
+import { metry } from './prostor.js?v=921a6654';
+export { dolniSnih } from './snimky.js?v=921a6654';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -60,14 +60,46 @@ export function poradi([x,y],n) {
   return seznam.sort((a,b)=>a[2]-b[2]).map(([a,b])=>[a,b]);
 }
 
-export const vCesku = ([lon,lat]) => lon>12.07 && lon<18.88 && lat>48.54 && lat<51.07;
+// Kolik polí 16 × 16 bodů je beze zbytku bílých. Přesvětlená střecha jich má
+// pár, místo bez snímku hodně.
+function bilychPoli(rgba,strana) {
+  let pocet = 0;
+  for(let j=0;j<strana;j+=16) for(let i=0;i<strana;i+=16) {
+    let bile = true;
+    for(let y=j;y<j+16 && bile;y++) for(let x=i;x<i+16 && bile;x++) {
+      const p = 4*(y*strana+x);
+      bile = rgba[p]>252 && rgba[p+1]>252 && rgba[p+2]>252;
+    }
+    pocet += bile;
+  }
+  return pocet;
+}
 
-// Za státní hranicí je dlaždice průhledná nebo černá. Osamocené tmavé body (stíny,
-// střešní okna) zůstanou, vynechá se jen souvislá plocha i s okrajem.
-export function vynechCerne(rgba,strana) {
+// Kalná řeka má na družici stejnou barvu jako břeh. Kde mapa pokryvu ESA
+// WorldCover uvádí vodu, dostane bod snímku krytí 84 %. Barva se zmenší ve
+// stejném poměru, shader ji proto přečte beze změny a vodu pozná podle krytí.
+export const KRYTI_VODY = 214;
+export function oznacVodu(rgba,strana,mapa,n) {
+  const k = n/strana;
+  for(let y=0;y<strana;y++) for(let x=0;x<strana;x++) {
+    const m = 4*(Math.floor((y+.5)*k)*n+Math.floor((x+.5)*k)), p = 4*(y*strana+x);
+    if(rgba[p+3]!==255 || mapa[m]>12 || Math.abs(mapa[m+1]-100)>12 || Math.abs(mapa[m+2]-200)>12) continue;
+    for(let c=0;c<3;c++) rgba[p+c] = Math.round(rgba[p+c]*KRYTI_VODY/255);
+    rgba[p+3] = KRYTI_VODY;
+  }
+}
+
+// Za hranicí území je snímek průhledný, černý nebo u některých služeb bílý.
+// Osamocené body (stíny, střešní okna, světlé střechy) zůstanou, vynechá se jen
+// souvislá plocha i s okrajem. Vrací její podíl.
+export function vynechPrazdne(rgba,strana,bila) {
   const cerny = new Uint8Array(strana*strana);
   let pocet = 0;
-  for(let i=0;i<cerny.length;i++) if(rgba[i*4]<4 && rgba[i*4+1]<4 && rgba[i*4+2]<4) { cerny[i]=1; pocet++; }
+  if(bila) bila = bilychPoli(rgba,strana)>5;
+  for(let i=0;i<cerny.length;i++) {
+    const [r,g,b] = [rgba[i*4],rgba[i*4+1],rgba[i*4+2]];
+    if(r<4 && g<4 && b<4 || bila && r>252 && g>252 && b>252) { cerny[i]=1; pocet++; }
+  }
   if(pocet<strana) return 0;
   let ven = 0;
   const plocha = new Uint8Array(cerny.length);
@@ -94,6 +126,90 @@ export function jasObrazu(rgba) {
     s += .2126*linearni[rgba[i]]+.7152*linearni[rgba[i+1]]+.0722*linearni[rgba[i+2]]; n++;
   }
   return n>rgba.length/208 ? s/n : 0;
+}
+// Každý úřad snímky vyvažuje jinak: slovenské jsou do modra, riodejaneirské
+// tmavé, saské světlé. Družice je na celém světě stejná, proto se podle ní
+// snímek srovná. Obojí se porovná po čtvercích země o straně asi 200 metrů,
+// voda, sníh a místa bez dat se vynechají.
+const SITO = 64, PREVOD = [.514,.523,.58];
+export function sitoDruzice(rgba,strana) {
+  const v = new Float32Array(SITO*SITO*3), k = strana/SITO;
+  for(let j=0;j<SITO;j++) for(let i=0;i<SITO;i++) {
+    let r=0,g=0,b=0,n=0,celkem=0;
+    for(let y=j*k|0;y<(j+1)*k;y+=2) for(let x=i*k|0;x<(i+1)*k;x+=2) {
+      const p = 4*(y*strana+x), [c,d,e,a] = [rgba[p],rgba[p+1],rgba[p+2],rgba[p+3]];
+      celkem++;
+      if(a<=KRYTI_VODY || e>d*1.12 && e>c || Math.min(c,d,e)>(c-e<d*.1 ? 150 : 205) || c+d+e<36) continue;
+      r+=c; g+=d; b+=e; n++;
+    }
+    if(n>.8*celkem) v.set([r,g,b].map((u,c)=>u/n/255*PREVOD[c]),3*(j*SITO+i));
+  }
+  return v;
+}
+export function sitoDlazdice(rgba) {
+  const v = new Float32Array(48);
+  for(let j=0;j<4;j++) for(let i=0;i<4;i++) {
+    const s = [0,0,0];
+    let n = 0;
+    for(let y=j*64;y<j*64+64;y+=3) for(let x=i*64;x<i*64+64;x+=3) {
+      const p = 4*(y*256+x);
+      if(rgba[p+3]>200) { for(let c=0;c<3;c++) s[c]+=linearni[rgba[p+c]]; n++; }
+    }
+    if(n>400) v.set(s.map(u=>u/n),3*(j*4+i));
+  }
+  return v;
+}
+// Letecký a družicový součet barev ve čtvercích, kde platí oba.
+export function porovnej(dlazdice,{roh,sirka},sito) {
+  const o = [0,0,0], s = [0,0,0];
+  let n = 0;
+  for(const d of dlazdice) for(let k=0;k<16;k++) {
+    const u = Math.floor(((d.x+(k%4+.5)/4)/2**15-roh[0])/sirka*SITO), v = Math.floor(((d.y+((k>>2)+.5)/4)/2**15-roh[1])/sirka*SITO);
+    if(u<0 || v<0 || u>=SITO || v>=SITO || !sito[3*(v*SITO+u)] || !d.sito?.[3*k]) continue;
+    for(let c=0;c<3;c++) { o[c]+=d.sito[3*k+c]; s[c]+=sito[3*(v*SITO+u)+c]; }
+    n++;
+  }
+  return n<24 ? null : {o,s};
+}
+const svetlost = ([r,g,b]) => .2126*r+.7152*g+.0722*b;
+// Odstín srovnáme skoro celý, jas z poloviny: město je na snímku ze stínu
+// domů opravdu tmavší a pole po sklizni světlejší než v ročním průměru.
+export function ladeniMista({o,s}) {
+  const meze = (v,a,b) => Math.min(b,Math.max(a,v)), l = svetlost(s)/svetlost(o);
+  const odstin = o.map((v,c) => meze((s[c]/v/l)**.75,.7,1.4)), k = meze(l**.5,.7,1.5);
+  const jas = svetlost(o)/svetlost(odstin.map((v,c)=>v*o[c]));
+  return odstin.map(v=>v*k*jas);
+}
+// Násobky samotného odstínu pro barvy střech a trávníků, jas zůstane.
+export const jenOdstin = k => { const s = svetlost(k); return k.map(v=>v/s); };
+// Totéž pro výřez, ze kterého se odhadují střechy a trávníky. Družice má
+// mřížku 321 × 321 bodů po osmi metrech, porovnává se po čtvercích 96 metrů.
+export function odstinVyrezu({rgba,n,krok,dx,dz},rgb) {
+  const o = [0,0,0], s = [0,0,0];
+  let pocet = 0;
+  for(let j=0;j<321-12;j+=12) for(let i=0;i<321-12;i+=12) {
+    const a = [0,0,0], b = [0,0,0];
+    let platne = 0, videt = 0;
+    for(let y=j;y<j+12;y++) for(let x=i;x<i+12;x++) {
+      const v = rgb[y*321+x], [c,d,e] = [v>>16,v>>8&255,v&255];
+      const p = 4*(Math.floor(n/2+((y-160)*8+dz)/krok)*n+Math.floor(n/2+((x-160)*8+dx)/krok));
+      const u = Math.floor(n/2+((x-160)*8+dx)/krok);
+      if(u<0 || u>=n || p<0 || p>=rgba.length) continue;
+      videt++;
+      if(!v || e>d*1.12 && e>c || Math.min(c,d,e)>(c-e<d*.1 ? 150 : 205) || rgba[p+3]<200) continue;
+      platne++;
+      [c,d,e].forEach((w,k) => { b[k] += w/255*PREVOD[k]; a[k] += linearni[rgba[p+k]]; });
+    }
+    if(videt<144 || platne<116) continue;
+    pocet++;
+    for(let k=0;k<3;k++) { o[k] += a[k]/platne; s[k] += b[k]/platne; }
+  }
+  return pocet<24 ? null : jenOdstin(ladeniMista({o,s}));
+}
+const obrazovkove = v => 255*(v<.0031308 ? 12.92*v : 1.055*v**(1/2.4)-.055);
+export function sladOdstin(rgba,ladeni) {
+  const [r,g,b] = ladeni.map(k => Uint8ClampedArray.from(linearni,v => obrazovkove(Math.min(1,v*k))));
+  for(let i=0;i<rgba.length;i+=4) { rgba[i] = r[rgba[i]]; rgba[i+1] = g[rgba[i+1]]; rgba[i+2] = b[rgba[i+2]]; }
 }
 // Letecké snímky polí a lesů bývají exponované na světlé střechy. Tmavé místo
 // zesvětlíme stejně, jako by to udělal fotograf stojící přímo v něm.

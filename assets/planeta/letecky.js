@@ -1,11 +1,13 @@
-// Skutečný letecký snímek jako povrch země. V Česku Ortofoto ČR ve třech
-// úrovních: celý výřez, okolí hráče a po přistání i ostrý detail. Dlaždice
-// leží v mozaice, kterou při cestě přepisujeme po řadách, takže přechod
-// mezi výřezy nic znovu nestahuje ani nepřepíná. Všude na světě se přidá
-// dvojice družicových snímků pro krajinu za výřezem, mimo Česko i pod ním.
+// Skutečný letecký snímek jako povrch země. Kde ho úřady dovolují zobrazit
+// (seznam je v ortofota.js), má tři úrovně: celý výřez, okolí hráče a po
+// přistání i ostrý detail. Dlaždice leží v mozaice, kterou při cestě
+// přepisujeme po řadách, takže přechod mezi výřezy nic znovu nestahuje ani
+// nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
+// za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=272d72eb';
-import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu } from './letecky-mapa.js?v=272d72eb';
+import { doMapy } from './prostor.js?v=921a6654';
+import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=921a6654';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=921a6654';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -27,15 +29,15 @@ function mozaika(nazev,z,N) {
   textura.minFilter = T.LinearMipmapLinearFilter;
   textura.anisotropy = 8;
   textura.generateMipmaps = textura.needsUpdate = true;
-  // Síla každé dlaždice. Lineární odběr mezi sousedy dává hladký přechod
-  // k dnešnímu povrchu i kolem dlaždice, která nedorazila.
-  const sila = new Uint8Array(N*N), platnost = new T.DataTexture(sila,N,N,T.RedFormat);
+  // Síla každé dlaždice a kolikrát je zvětšená z hrubší úrovně. Lineární odběr
+  // mezi sousedy dává hladký přechod i kolem dlaždice, která nedorazila.
+  const sila = new Uint8Array(N*N*2), platnost = new T.DataTexture(sila,N,N,T.RGFormat);
   platnost.wrapS = platnost.wrapT = T.RepeatWrapping;
   platnost.magFilter = platnost.minFilter = T.LinearFilter;
   platnost.needsUpdate = true;
   const m = { nazev, z, n:N, textura, platnost, sila, pole:Array(N*N).fill(null), okno:null, cil:null, posun:0 };
   m.misto = (x,y) => ((x%N)+N)%N+N*(((y%N)+N)%N);
-  m.vymaz = i => { m.pole[i]=null; if(sila[i]) { sila[i]=0; platnost.needsUpdate=true; } };
+  m.vymaz = i => { m.pole[i]=null; if(sila[i*2]) { sila[i*2]=0; platnost.needsUpdate=true; } };
   m.vycisti = () => { m.pole.fill(null); sila.fill(0); platnost.needsUpdate=true; m.okno=m.cil=null; m.posun=0; };
   return m;
 }
@@ -46,7 +48,7 @@ export function prazdneSnimky(prazdna = new T.DataTexture(new Uint8Array(4),1,1)
   const vektor = () => ({value:new T.Vector4()}), textura = () => ({value:prazdna});
   prazdna.needsUpdate = true;
   return {
-    silaSnimku:{value:0}, jasMista:{value:1}, silaDruzice:{value:new T.Vector2()},
+    silaSnimku:{value:0}, jasMista:{value:1}, ladeniSnimku:{value:new T.Vector3(1,1,1)}, silaDruzice:{value:new T.Vector2()},
     snimekVyrezu:textura(), platnostVyrezu:textura(), snimekOkoli:textura(), platnostOkoli:textura(),
     snimekDetailu:textura(), platnostDetailu:textura(), snimekVnitrni:textura(), snimekVnejsi:textura(),
     mistoVyrezu:vektor(), mistoOkoli:vektor(), mistoDetailu:vektor(), mistoVnitrni:vektor(), mistoVnejsi:vektor(),
@@ -62,7 +64,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
 } }) {
   const stav = { stav:'vypnuto', dlazdic:0, bajtu:0, chyb:0, ceka:0 };
   const svety = new Set(), prijato = [];
-  let vyrez, okoli, detail, prace, aktivni, sila = 0, jas = 1, grafika, prvni = true;
+  let vyrez, okoli, detail, prace, aktivni, sila = 0, jas = 1, ladeni = [1,1,1], srovnano, grafika, prvni = true;
   const mozaiky = () => [vyrez,okoli,detail].filter(Boolean);
   // Jeden snímek celého okolí: {ctverec, textura, sila, leto, obdobi}. Leto je
   // podíl letní mozaiky, prázdné znamená, že na snímku zůstal zimní sníh.
@@ -88,10 +90,30 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     }
     if(seznam.length) prace.postMessage({druzice:seznam});
   }
-  function hotovyObraz({uroven,klic,obraz,stred,leto,bajty,chyba}) {
-    const c = cekaObraz[uroven];
+  function druzicova(obraz) {
+    const textura = new T.Texture(obraz);
+    textura.flipY = false;
+    // Odstíny jsou přímo odrazivost, ne barvy obrazovky. Převod je v shaderu.
+    textura.colorSpace = T.NoColorSpace;
+    textura.minFilter = T.LinearMipmapLinearFilter;
+    textura.anisotropy = 8;
+    textura.onUpdate = () => { obraz.close(); textura.onUpdate = null; };
+    textura.needsUpdate = true;
+    return textura;
+  }
+  function hotovyObraz({uroven,klic,obraz,stred,sito,leto,bajty,chyba,znovu}) {
+    const c = znovu ? obrazy[uroven] : cekaObraz[uroven];
     stav.bajtuDruzice += bajty;
-    if(c?.klic!==klic) { obraz?.close(); return; }
+    if(c?.klic!==klic || znovu && !c.textura) { obraz?.close(); return; }
+    if(znovu) {
+      // Tentýž snímek, jen s dodatečně vyznačenou vodou.
+      const stara = c.textura;
+      c.textura = druzicova(obraz);
+      c.sito = sito || c.sito;
+      for(const s of svety) spoj(s);
+      stara.dispose();
+      return;
+    }
     cekaObraz[uroven] = null;
     stav.druzice--;
     if(chyba) stav.chybDruzice++;
@@ -101,30 +123,27 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       else Object.assign(obrazy[uroven],{ctverec:{...obrazy[uroven].ctverec,stred:c.ctverec.stred},obdobi:c.obdobi});
       return;
     }
-    const textura = new T.Texture(obraz);
-    textura.flipY = false;
-    // Odstíny jsou přímo odrazivost, ne barvy obrazovky. Převod je v shaderu.
-    textura.colorSpace = T.NoColorSpace;
-    textura.minFilter = T.LinearMipmapLinearFilter;
-    textura.anisotropy = 8;
-    textura.onUpdate = () => { obraz.close(); textura.onUpdate = null; };
-    textura.needsUpdate = true;
-    const stary = obrazy[uroven];
-    obrazy[uroven] = {ctverec:c.ctverec,textura,stred,leto,obdobi:c.obdobi,sila:stary?.textura ? stary.sila : 0};
+    const textura = druzicova(obraz), stary = obrazy[uroven];
+    obrazy[uroven] = {klic,ctverec:c.ctverec,textura,stred,sito,leto,obdobi:c.obdobi,sila:stary?.textura ? stary.sila : 0};
     stav.leto = [obrazy.vnitrni,obrazy.vnejsi].map(o=>o?.leto ?? null);
     for(const s of svety) spoj(s);
     stary?.textura?.dispose();
   }
 
-  function posli(m,seznam) {
-    const nove = [], smi = online();
+  // Roh okna určuje, jak se dlaždice pro mapové servery spojí do čtveřic.
+  function posli(m,seznam,roh) {
+    const nove = [], smi = online(), sudy = (v,o) => v-((v-o)%2+2)%2;
     for(const [x,y] of seznam) {
       const i = m.misto(x,y), stary = m.pole[i];
       if(stary?.x===x && stary.y===y && !(stary.chyba && performance.now()-stary.chyba>8000)) continue;
       m.vymaz(i);
+      // Hrubší snímek smí okolí hráče jen dvakrát zvětšit, do detailu nepatří.
+      const {zdroje:vse,okraj} = zdrojeMista(stredDlazdice(m.z,x,y));
+      const zdroje = vse.filter(id => nejvic(id)>=(m===okoli ? m.z-1 : m.z));
+      if(!zdroje.length) { m.pole[i] = {x,y,od:0,prazdna:true}; continue; }
       // Bez spojení zůstane místo prázdné a hra se zeptá až po dalším posunu.
       m.pole[i] = smi ? {x,y,od:0,ceka:true} : {x,y,od:0,prazdna:true,chyba:performance.now()};
-      if(smi) nove.push({uroven:m.nazev,z:m.z,x,y});
+      if(smi) nove.push({uroven:m.nazev,z:m.z,x,y,zdroje,okraj,blok:[sudy(x,roh[0]),sudy(y,roh[1])]});
     }
     if(!nove.length) return;
     stav.ceka += nove.length;
@@ -145,24 +164,38 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       const obsazeno = drzi && p && (p.x!==x || p.y!==y) && p.x>=drzi[0] && p.x<drzi[2] && p.y>=drzi[1] && p.y<drzi[3];
       if(!obsazeno) seznam.push([x,y]);
     }
-    posli(vyrez,seznam.sort((a,b)=>Math.hypot(a[0]-stred[0],a[1]-stred[1])-Math.hypot(b[0]-stred[0],b[1]-stred[1])));
+    posli(vyrez,seznam.sort((a,b)=>Math.hypot(a[0]-stred[0],a[1]-stred[1])-Math.hypot(b[0]-stred[0],b[1]-stred[1])),[x0,y0]);
   }
 
-  // Expozice místa. V Česku podle Ortofota, na které je družice sladěná.
+  // Odstín leteckého snímku podle družice. Počítá se, jen když přibyl některý
+  // z obou podkladů. Bez družice zůstane snímek, jaký ho úřad vydal.
+  function cilovyOdstin() {
+    const znam = vyrez ? vyrez.pole.filter(d=>d?.sito) : [], o = obrazy.vnitrni;
+    const klic = znam.map(d=>d.x+','+d.y).join()+o?.ctverec.box;
+    if(srovnano?.klic!==klic || srovnano.sito!==o?.sito) {
+      const v = o?.sito && znam.length>5 ? porovnej(znam,o.ctverec,o.sito) : null;
+      srovnano = {klic,sito:o?.sito,ladeni:v ? ladeniMista(v) : srovnano?.ladeni || [1,1,1]};
+    }
+    return srovnano.ladeni;
+  }
+  // Expozice místa podle leteckých snímků, na které je družice sladěná.
   function cilovyJas() {
     const znam = vyrez ? vyrez.pole.filter(d=>d?.jas>0) : [];
-    if(znam.length>5) return expozice(znam.reduce((s,d)=>s+d.jas,0)/znam.length);
+    if(znam.length>5) return expozice(znam.reduce((s,d)=>s+d.jas,0)/znam.length*(.2126*ladeni[0]+.7152*ladeni[1]+.0722*ladeni[2]));
     const b = obrazy.vnitrni?.stred;
     return vyrez || !b ? jas : expozice(.109*b[0]+.374*b[1]+.042*b[2]);
   }
 
-  function hotovaDlazdice({uroven,x,y,obraz,jas:svetlost,bajty,chyba}) {
+  function hotovaDlazdice({uroven,x,y,obraz,jas:svetlost,sito,bajty,chyba,zdroje,zvetseni=1}) {
     const m = uroven==='okoli' ? okoli : uroven==='detail' ? detail : vyrez;
     const i = m?.misto(x,y), p = m?.pole[i];
     stav.ceka--; stav.bajtu += bajty;
     if(!p || p.x!==x || p.y!==y) { obraz?.close(); return; }
     p.ceka = false;
     p.jas = svetlost;
+    p.sito = sito;
+    p.zdroje = zdroje;
+    m.sila[i*2+1] = Math.min(255,(zvetseni-1)*85);
     if(chyba) { stav.chyb++; p.chyba = performance.now(); }
     if(obraz) prijato.push({m,i,p,obraz});
     else { p.prazdna = true; if(!chyba) stav.mimo = (stav.mimo||0)+1; }
@@ -198,7 +231,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     const {hrana} = BLOKY[m.nazev], bod = dlazdice(doMapy(origin,p.x,p.z),m.z);
     if(!m.okno) {
       m.okno = okno(bod,m.n,hrana,null);
-      return posli(m,poradi(m.okno,m.n));
+      return posli(m,poradi(m.okno,m.n),m.okno);
     }
     if(m.cil) {
       // Nejdřív se za hráčem ztratí řada, kterou nové dlaždice přepíšou.
@@ -206,7 +239,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       if(m.posun<1) return;
       m.okno = m.cil;
       m.cil = null;
-      return posli(m,poradi(m.okno,m.n));
+      return posli(m,poradi(m.okno,m.n),m.okno);
     }
     const nove = okno(bod,m.n,hrana,m.okno);
     if(nove[0]!==m.okno[0] || nove[1]!==m.okno[1]) { m.cil = nove; m.posun = 0; }
@@ -227,6 +260,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     s.uniformy.silaDruzice.value.set(obrazy.vnitrni?.textura ? obrazy.vnitrni.sila : 0,obrazy.vnejsi?.textura ? obrazy.vnejsi.sila : 0);
     s.uniformy.silaSnimku.value = vyrez ? sila : 0;
     s.uniformy.jasMista.value = jas;
+    s.uniformy.ladeniSnimku.value.set(...ladeni);
     if(!vyrez) return;
     zapis(s.uniformy.oknoVyrezu.value,s.vyrez.zaklad,ctverec(s.origin));
     for(const [m,cil,k] of [[okoli,s.uniformy.oknoOkoli.value,s.okoli],[detail,s.uniformy.oknoDetailu.value,s.detail]])
@@ -235,7 +269,13 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
 
   const prazdna = new T.DataTexture(new Uint8Array(4),1,1);
   const online = () => internet() && navigator.onLine!==false && !navigator.connection?.saveData;
-  const lze = origin => online() && vCesku(origin);
+  // Stačí, když letecký snímek kryje kousek výřezu, třeba za hranicí.
+  const lze = origin => {
+    if(!online()) return false;
+    const [x0,y0,x1,y1] = ctverec(origin);
+    for(let y=y0;y<y1;y+=2) for(let x=x0;x<x1;x+=2) if(zdrojeMista(stredDlazdice(15,x,y)).zdroje.length) return true;
+    return false;
+  };
 
   function zastav() {
     prace?.terminate(); prace = null;
@@ -246,6 +286,8 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     vyrez = okoli = detail = aktivni = null;
     sila = 0;
     jas = 1;
+    ladeni = [1,1,1];
+    srovnano = null;
   }
   const spoj = s => {
     const u = s.uniformy;
@@ -298,7 +340,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     // Sousední výřez si řekne o své dlaždice dřív, než do něj hráč vstoupí.
     chystej(origin) {
       if(!prace || !online()) return;
-      // Cestou ze sousední země začíná ortofoto až za českou hranicí.
+      // Cestou ze země bez snímků začínají až za hranicí.
       if(lze(origin)) {
         if(vyrez) pokryj(origin);
         else { zalozMozaiky(origin,[0,0]); for(const s of svety) spoj(s); }
@@ -321,8 +363,10 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       return { uniformy:s.uniformy, zrus:()=>svety.delete(s) };
     },
     // Co je v krajině právě vidět, podle toho hra uvádí zdroje.
-    vidim:co => co==='ortofoto' ? !!vyrez && sila>0 && vyrez.sila.some(Boolean) :
+    vidim:co => co==='ortofoto' ? !!vyrez && sila>0 && vyrez.pole.some((d,i) => vyrez.sila[i*2]) :
       Object.values(obrazy).some(o => o?.textura && (co==='leto' ? o.leto>0 : o.leto!==1)),
+    // Úřady, jejichž snímky jsou právě v mozaikách.
+    ortofota:() => [...new Set(mozaiky().flatMap(m => m.pole.flatMap((d,i) => m.sila[i*2] && d?.zdroje || [])))].map(id => ORTOFOTA[id]),
     // Barva okolní souše pro vzdušný opar, dokud snímek nedorazí, nic.
     krajina:() => obrazy.vnejsi?.stred || obrazy.vnitrni?.stred || null,
     krok(g,origin,p,dt) {
@@ -333,8 +377,11 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       const ted = obdobi(origin);
       if((zmena || zmeniSe(obrazy.vnitrni,ted) || zmeniSe(obrazy.vnejsi,ted)) && online()) pozadej(origin);
       let kresli = false;
+      const barva = cilovyOdstin(), blizi = prvni ? 1 : 1-Math.exp(-1.6*dt);
+      if(barva.some((v,i) => Math.abs(v-ladeni[i])>.002)) { ladeni = ladeni.map((v,i) => v+(barva[i]-v)*blizi); kresli = true; }
+      stav.ladeni = ladeni.map(v => +v.toFixed(2));
       const cil = cilovyJas();
-      if(Math.abs(cil-jas)>.002) { jas = prvni ? cil : jas+(cil-jas)*(1-Math.exp(-1.6*dt)); kresli = true; }
+      if(Math.abs(cil-jas)>.002) { jas += (cil-jas)*blizi; kresli = true; }
       stav.jas = +jas.toFixed(2);
       for(const o of Object.values(obrazy)) if(o?.textura && o.sila<1) { o.sila = prvni ? 1 : Math.min(1,o.sila+dt/PRECHOD); kresli = true; }
       if(!vyrez) {
@@ -353,11 +400,11 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       let bezi = kresli || stav.druzice>0 || prijato.length>0 || !!okoli?.cil || !!detail && !detail.okno;
       for(const m of mozaiky()) for(let i=0;i<m.pole.length;i++) {
         const d = m.pole[i];
-        if(!d?.od || m.sila[i]===255) continue;
+        if(!d?.od || m.sila[i*2]===255) continue;
         // Co dorazilo před prvním snímkem, nemá z čeho prolínat.
-        m.sila[i] = prvni ? 255 : Math.min(255,Math.round((t-d.od)/PRECHOD*.255));
+        m.sila[i*2] = prvni ? 255 : Math.min(255,Math.round((t-d.od)/PRECHOD*.255));
         m.platnost.needsUpdate = true;
-        bezi ||= m.sila[i]<255;
+        bezi ||= m.sila[i*2]<255;
       }
       sila = prvni ? 1 : Math.min(1,sila+dt/PRECHOD);
       prvni = false;

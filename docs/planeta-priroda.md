@@ -14,7 +14,8 @@ před odhadem trávy přednost. [Klasifikátor](../assets/planeta/puda.js) poč�
 s přebytkem zelené, barvou stínu i hustotou přilehlých střech. Podle jednoho
 zeleného pixelu nelze určit, zda jde o zahradu, keř či zelenou střechu.
 
-V Česku hra využívá také [Ortofoto ČR](https://geoportal.gov.cz/php/micka/record/basic/CZ-CUZK-ORTOFOTO-R?dlang=eng)
+Kde [úřad dovoluje zobrazit letecké snímky](planeta-ortofota.md), hra z nich čte i barvu
+střech a trávu. V Česku je to [Ortofoto ČR](https://geoportal.gov.cz/php/micka/record/basic/CZ-CUZK-ORTOFOTO-R?dlang=eng)
 z [mapové služby](https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer).
 © ČÚZK, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Ze snímku odvozujeme barvu uvnitř půdorysu a odhad trávy. Při načtení jednoho

@@ -1,19 +1,20 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=272d72eb';
+import { doplnRelief, doplnVodu } from './relief.js?v=921a6654';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=272d72eb';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=921a6654';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=272d72eb';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=272d72eb';
-import { typZony } from './provoz.js?v=272d72eb';
-import { zaznamenejBreh } from './brehy.js?v=272d72eb';
-import { rozlisHladiny } from './vodni-plochy.js?v=272d72eb';
-import { vyuziti } from './puda.js?v=272d72eb';
-import { cestaZMapy } from './ulice.js?v=272d72eb';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=921a6654';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=921a6654';
+import { typZony } from './provoz.js?v=921a6654';
+import { uvnitr } from './prostor.js?v=921a6654';
+import { zaznamenejBreh } from './brehy.js?v=921a6654';
+import { rozlisHladiny } from './vodni-plochy.js?v=921a6654';
+import { vyuziti } from './puda.js?v=921a6654';
+import { cestaZMapy } from './ulice.js?v=921a6654';
 
-import { zDlazdice } from './arealy-data.js?v=272d72eb';
-import { vedeni } from './vedeni.js?v=272d72eb';
+import { zDlazdice } from './arealy-data.js?v=921a6654';
+import { vedeni } from './vedeni.js?v=921a6654';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -50,14 +51,17 @@ async function zahod(url) {
 function prenos(limit, ms, rezerva = 0) {
   const kontrola = new AbortController();
   let bajty = 0, zasahy = 0, zeSite = 0;
-  // V husté zástavbě se několik velkých dlaždic stahuje současně.
-  // Při skutečném přenosu dovolíme jedno prodloužení pro celou skupinu.
-  // Index ani čtení z disku k němu nestačí. Velikostní limity platí dál.
-  let cas = setTimeout(() => {
-    if (rezerva && zeSite >= 32768 && !kontrola.signal.aborted) {
-      cas = setTimeout(() => kontrola.abort(), rezerva);
-    } else kontrola.abort();
-  }, ms);
+  // V husté zástavbě se několik velkých dlaždic stahuje současně, na pomalém
+  // připojení i deset vteřin. Dokud data přitékají, lhůtu prodloužíme, město
+  // bez domů by bylo horší než delší přistání. Index ani čtení z disku
+  // k prodloužení nestačí. Velikostní limity platí dál.
+  let zbyva = rezerva ? 4 : 0, minule = 0;
+  const lhuta = () => {
+    if (!zbyva-- || zeSite - minule < 32768 || kontrola.signal.aborted) return kontrola.abort();
+    minule = zeSite;
+    cas = setTimeout(lhuta, rezerva);
+  };
+  let cas = setTimeout(lhuta, ms);
   return {
     get bajty() { return bajty; },
     get zasahy() { return zasahy; },
@@ -420,6 +424,7 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
   const vybaveni = vybaveniUlic(layers.poi, prevedBod, box);
   if (box[0] < 600 && box[2] > -600 && box[1] < 600 && box[3] > -600) {
     const popis = nejblizsiPopis(layers, prevedBod);
+    (data.jmena ??= []).push(...jmenaStaveb(layers.poi, prevedBod));
     if (popis && (!data.meta.okoli || popis.cena < data.meta.okoli.cena)) data.meta.okoli = popis;
   }
   for (const p of vybaveni) data.vybaveni.push(p);
@@ -474,6 +479,8 @@ async function vektory(data, m, sit) {
     }
   }
   doplnUcel(data.buildings,cile,obrysy);
+  // Obrys celé stavby pod bodem dopadu, její díly můžou mít mezi sebou volno.
+  data.celky=obrysy.filter(b=>uvnitr(b.p,0,0)).map(b=>b.p);
 }
 
 export function voda(data) {
@@ -534,9 +541,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=272d72eb';
-import { usadMore } from './geoid.js?v=272d72eb';
-import { srovnejMore } from './okolni-more.js?v=272d72eb';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=921a6654';
+import { usadMore } from './geoid.js?v=921a6654';
+import { srovnejMore } from './okolni-more.js?v=921a6654';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {

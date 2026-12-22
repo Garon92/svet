@@ -26,6 +26,7 @@ Podmínky ověřeny 21. a 22. 12. 2026.
 
 | Snímek | Podmínky | Uvedení zdroje |
 | --- | --- | --- |
+| [Letecké snímky 47 úřadů](planeta-ortofota.md) z Evropy, USA, Japonska, Austrálie a dalších zemí | U každého úřadu zvlášť, tabulka je na [samostatné stránce](planeta-ortofota.md). Všechny dovolují zobrazení zdarma, bez klíče a s uvedením zdroje. | Úřad na obrazovce, dokud je jeho snímek vidět. V panelu Data a na fotkách i datová sada s licencí. |
 | [Ortofoto ČR](https://geoportal.cuzk.gov.cz/Default.aspx?mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&menu=2309&side=ortofoto), dlaždice [ORTOFOTO_WM](https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer) | Popis datové sady: „Bez poplatků“, licence CC BY 4.0. Popis služby výslovně počítá s využitím „ve 3D prostředí“. | „© ČÚZK“ na obrazovce, dokud je snímek vidět. V panelu Data a na fotkách i licence. |
 | Roční kompozit Sentinel-2 z projektu [ESA WorldCover 2021](https://esa-worldcover.org/en/data-access) | CC BY 4.0 | „ESA“ na obrazovce, plné znění v panelu Data. |
 | Letní mozaika [EOxCloudless 2016](https://cloudless.eox.at), služba [tiles.maps.eox.at](https://tiles.maps.eox.at/) | Ročník 2016 má CC BY 4.0, novější jen pro nekomerční užití. Služba je bez záruky a omezuje počet dotazů. | „EOxCloudless“ na obrazovce, dokud je snímek vidět. V panelu Data „EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)“. |

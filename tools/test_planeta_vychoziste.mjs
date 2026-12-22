@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { vychoziste, obrysStavby } from '../assets/planeta/vychoziste.js';
+import { jmenoMista, jmenaStaveb, jmenoStavby, nejblizsiPopis } from '../assets/planeta/ulice.js';
+import { indexBudov, uvnitr } from '../assets/planeta/prostor.js';
+
+const obdelnik=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+const dum=(x0,z0,x1,z1,h,zeme=5)=>({p:obdelnik(x0,z0,x1,z1),x0,x1,z0,z1,y:zeme+h,hreben:0});
+function svet(domy,{teren=()=>5,typ=()=>50,trasa=()=>undefined}={}) {
+  return {teren,typ,trasa,strecha:indexBudov(domy)};
+}
+const najdi=(domy,vstup={},mapa)=>vychoziste({domy,dopad:[0,0],sirka:50,...vstup},svet(domy,mapa));
+// Jak daleko a pod jakým úhlem vidí hráč střed stavby od směru svého pohledu.
+function odchylka(m,x=0,z=0) {
+  const k=Math.atan2(x-m.x,m.z-z)-m.smer;
+  return Math.abs(Math.atan2(Math.sin(k),Math.cos(k)));
+}
+
+test('Z volné země se start nehýbe, ze střechy se přesune před dům', () => {
+  assert.equal(najdi([dum(30,30,50,50,8)]),undefined);
+  const domy=[dum(-6,-5,6,5,7)], m=najdi(domy);
+  assert.ok(m.vzdalenost>=7 && m.vzdalenost<30,`vzdálenost ${m.vzdalenost}`);
+  assert.equal(indexBudov(domy)(m.x,m.z),-Infinity);
+  assert.ok(odchylka(m)<.2);
+  // Na severní polokouli se dívá k severu, aby měla stavba slunce z čela.
+  assert.ok(m.z>0 && Math.abs(m.x)<m.z);
+  assert.ok(najdi(domy,{sirka:-34}).z<0);
+});
+
+test('Vysokou věž ukáže z dálky a zvedne pohled, z nízkého domu neodejde daleko', () => {
+  const vez=najdi([dum(-7,-7,7,7,96)]), dumek=najdi([dum(-5,-5,5,5,5)]);
+  assert.ok(vez.vzdalenost>70 && vez.vzdalenost<200,`věž ${vez.vzdalenost}`);
+  assert.ok(dumek.vzdalenost<25,`dům ${dumek.vzdalenost}`);
+  assert.ok(vez.sklon>.05 && vez.sklon<=.24);
+  assert.ok(Math.abs(dumek.sklon+.075)<1e-6);
+});
+
+test('Místo není v domě, na vodě, za jinou budovou ani v lese', () => {
+  const stavba=dum(-15,-15,15,15,20);
+  // Na jihu stojí přes ulici vysoký blok, na východě voda, na západě les.
+  const domy=[stavba,dum(-90,24,90,60,30)];
+  const typ=(x,z)=>x>20?80:x<-20?10:50, teren=x=>x>20?-1:5;
+  const m=najdi(domy,{},{typ,teren});
+  assert.ok(m.z<-15 && Math.abs(m.x)<=20,JSON.stringify(m));
+  assert.ok(odchylka(m)<.2);
+});
+
+test('Z úzké uličky nemíří do zdi a mezi domy bez volna zůstane na střeše', () => {
+  const uzka=[dum(-10,-10,10,10,12)];
+  for(const [a,b,c,d] of [[-60,15,60,60],[-60,-60,60,-15],[-60,-15,-15,15],[15,-15,60,15]])uzka.push(dum(a,b,c,d,12));
+  const m=najdi(uzka);
+  assert.ok(m && m.smer===undefined && m.sklon===undefined);
+  assert.equal(indexBudov(uzka)(m.x,m.z),-Infinity);
+  assert.equal(najdi([dum(-500,-500,500,500,12)]),undefined);
+});
+
+test('Aréna patří ke stavbě a skrytý obrys platí i mezi jejími díly', () => {
+  const prstenec={...dum(-80,-70,80,70,40),diry:[obdelnik(-40,-30,40,30)]};
+  const plosina=dum(-30,-20,30,20,1);
+  assert.equal(obrysStavby([prstenec,plosina],[],[0,0]),prstenec.p);
+  const m=najdi([prstenec,plosina]);
+  assert.ok(Math.max(Math.abs(m.x)/80,Math.abs(m.z)/70)>1);
+  const dily=[dum(-60,-40,-8,40,30),dum(8,-40,60,40,30)], celek=obdelnik(-65,-45,65,45);
+  assert.equal(najdi(dily),undefined);
+  const v=najdi(dily,{celky:[celek]});
+  assert.ok(!uvnitr(celek,v.x,v.z) && odchylka(v)<.3);
+});
+
+const vrstva=prvky=>({length:prvky.length,extent:4096,feature:k=>({type:prvky[k].type||1,properties:prvky[k].t,loadGeometry:()=>[prvky[k].p.map(([x,y])=>({x,y}))]})});
+const bod=p=>[p.x,p.y];
+
+test('Jméno místa je česky nebo aspoň latinkou', () => {
+  assert.equal(jmenoMista({'name:cs':'katedrála svatého Víta',name:'x'}),'Katedrála svatého Víta');
+  assert.equal(jmenoMista({name:'An der Frauenkirche','name:en':'By the church'}),'An der Frauenkirche');
+  assert.equal(jmenoMista({name:'ميدان التحرير','name:en':'Tahrir Square'}),'Tahrir Square');
+  assert.equal(jmenoMista({name:'芝公園','name:latin':'Shibakōen'}),'Shibakōen');
+  assert.equal(jmenoMista({name:'芝公園'}),undefined);
+});
+
+test('Tunel ani chodba nedají místu jméno, památka a vrchol ano', () => {
+  const ulice=(name,x,t={})=>({type:2,t:{name,class:'minor',...t},p:[[x,-50],[x,50]]});
+  const silnice=vrstva([ulice('Commodus passage',3,{layer:-1}),ulice("Officer's Corridor",5,{subclass:'corridor'}),ulice('Hlavní',20)]);
+  assert.equal(nejblizsiPopis({transportation_name:silnice},bod).nazev,'Hlavní');
+  const poi=vrstva([{t:{name:'Colosseo','name:cs':'Koloseum',class:'attraction'},p:[[16,0]]},{t:{name:'Obchod',class:'shop'},p:[[1,0]]}]);
+  assert.equal(nejblizsiPopis({transportation_name:silnice,poi},bod).nazev,'Koloseum');
+  const peak=vrstva([{t:{name:'Sněžka',class:'peak'},p:[[60,60]]}]);
+  assert.equal(nejblizsiPopis({transportation_name:silnice,mountain_peak:peak},bod).nazev,'Sněžka');
+  assert.equal(nejblizsiPopis({mountain_peak:vrstva([{t:{name:'Daleko'},p:[[300,0]]}])},bod),undefined);
+  const place=vrstva([{t:{name:'三丁目','name:en':'Shiba 3',class:'neighbourhood'},p:[[80,0]]},{t:{name:'芝公園','name:cs':'Park Šiba',class:'quarter'},p:[[120,0]]}]);
+  assert.equal(nejblizsiPopis({place},bod).nazev,'Park Šiba');
+});
+
+test('Stavbu pojmenuje nejznámější bod uvnitř jejího obrysu', () => {
+  const poi=vrstva([
+    {t:{name:'Joan Sutherland Theatre',class:'theatre',indoor:1},p:[[10,0]]},
+    {t:{name:'Midden',class:'restaurant'},p:[[5,0]]},
+    {t:{name:'Sydney Opera House','name:cs':'Opera v Sydney',class:'art_gallery',subclass:'arts_centre'},p:[[47,0]]},
+    {t:{name:'Divadlo',class:'theatre'},p:[[12,0]]},
+    {t:{name:'Vedle','name:cs':'Vedle',class:'castle'},p:[[90,0]]}]);
+  const jmena=jmenaStaveb(poi,bod);
+  assert.ok(!jmena.some(j=>/Joan|Midden/.test(j.nazev)));
+  assert.equal(jmenoStavby(jmena,(x)=>Math.abs(x)<60).nazev,'Opera v Sydney');
+  assert.equal(jmenoStavby(jmena,()=>false),undefined);
+});

@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=272d72eb';
+import { popisDomu } from './podklady.js?v=921a6654';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=272d72eb';
+import { vBudove, zMapy } from './prostor.js?v=921a6654';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -194,7 +194,7 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
           dum.pruceli?.presne ? ' Rozestupy oken na průčelí naznačují dva záběry z ulice.' :
           dum.pruceli?.roztec ? ' Členění průčelí jsme odhadli z jednoho záběru.' :
           dum.pruceli?.sirka ? ' Podíl oken jsme odhadli podle tmavších ploch na fotce.' : '')) +
-        (dum.letecky ? ' Odstín střechy vychází z leteckého snímku ČÚZK.' : dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
+        (dum.letecky ? ' Odstín střechy vychází z leteckého snímku.' : dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
     return { id: 'cesta', nazev: 'Cesta a její okolí', popis: 'Z výšky uvidíš, jak cesty propojují domy a celé čtvrti.',
       puvod: 'Z mapy známe průběh cest. Povrch, obrubníky a chybějící údaje o šířce doplnila hra.' };
   }

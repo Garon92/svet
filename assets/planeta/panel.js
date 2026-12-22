@@ -1,5 +1,6 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=272d72eb';
+import { stavPodkladu } from './podklady.js?v=921a6654';
+import { ORTOFOTA } from './ortofota.js?v=921a6654';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -222,8 +223,8 @@ export function panel(d, akce, misto, hrat, signal) {
       if (zdroje) $('zdroje').textContent = zdroje;
     },
     // Uvedení zdroje u snímků, které jsou právě v krajině vidět.
-    snimky(ortofoto, druzice, leto) {
-      const text = zdrojeMapy + (ortofoto && !zdrojeMapy.includes('ČÚZK') ? ' · © ČÚZK' : '') +
+    snimky(ortofota, druzice, leto) {
+      const text = zdrojeMapy + ortofota.filter((z) => !zdrojeMapy.includes(z.kredit)).map((z) => ' · ' + z.kredit).join('') +
         (druzice && !/ESA/.test(zdrojeMapy) ? ' · ESA' : '') + (leto && !/EOx/.test(zdrojeMapy) ? ' · EOxCloudless' : '');
       if ($('zdroje').textContent !== text) $('zdroje').textContent = text;
     },
@@ -263,7 +264,9 @@ export function panel(d, akce, misto, hrat, signal) {
       if (meta?.vida) $('zdroje').textContent += ' · © VIDA';
       if (meta?.osmBudovy) $('zdroje').textContent += ' · Esri';
       if (meta?.rso) $('zdroje').textContent += ' · © ČSÚ';
-      if (meta?.dmr5g || meta?.dmp || meta?.ortofoto) $('zdroje').textContent += ' · © ČÚZK';
+      if (meta?.dmr5g || meta?.dmp) $('zdroje').textContent += ' · © ČÚZK';
+      const zeVzduchu = ORTOFOTA[meta?.zdrojOrtofota]?.kredit;
+      if (zeVzduchu && !$('zdroje').textContent.includes(zeVzduchu)) $('zdroje').textContent += ' · ' + zeVzduchu;
       if (meta?.openBuildings) $('zdroje').textContent += ' · Google Open Buildings';
       if (oblast.snimky.chm) $('zdroje').textContent += ' · Meta/WRI';
       if (meta?.gem15) $('zdroje').textContent += ' · Google GEM-15';

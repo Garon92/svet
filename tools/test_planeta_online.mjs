@@ -71,47 +71,40 @@ test('Úplná online mapa si přehled ETOPO nevyžádá ani pod hladinou moře',
   assert.equal(prehled, 0);
 });
 
-test('Rozběhnuté stahování mapy dostane jedinou rezervu, tiché spojení ji nedostane', async t => {
+test('Lhůta mapy se prodlužuje, jen dokud data přitékají, a má konec', async t => {
   const timeout=globalThis.setTimeout, nacti=globalThis.fetch;
-  let terminy, signal;
+  let terminy, signal, proud;
   t.mock.method(globalThis,'setTimeout',(fn,ms,...a)=>{
     if(ms!==2800 && ms!==2700)return timeout(fn,ms,...a);
     terminy.push({fn,ms});
     return 0;
   });
-  for(const velikost of [1,32768]){
-    terminy=[];ulozene.clear();
-    let prvni=true, spust;
-    const ceka=new Promise(ok=>{spust=ok});
+  // Kolik bajtů dorazí před každým koncem lhůty a kolikátý konec stahování zastaví.
+  for(const [davky,konec] of [[[1],1],[[32768,0],2],[[32768,40000,100],3],[[40000,40000,40000,40000,40000,40000],5]]){
+    terminy=[];ulozene.clear();signal=proud=null;
     t.mock.method(globalThis,'fetch',async(url,volby)=>{
       if(typeof url!=='string' || !url.endsWith('.pbf'))return nacti(url,volby);
       signal=volby.signal;
-      if(prvni){
-        prvni=false;
-        return new Response(new Uint8Array(velikost));
-      }
-      await ceka;
-      return new Response(new Uint8Array());
+      const telo=new ReadableStream({start(c){proud??=c; signal.addEventListener('abort',()=>{try{c.error(new Error('Konec.'))}catch{}})}});
+      return new Response(telo);
     });
     try {
       const beh=online([14.445,50.081]);
-      for(let i=0;i<100 && !signal;i++)await new Promise(ok=>setImmediate(ok));
-      await new Promise(ok=>setImmediate(ok));
-      assert.ok(signal && !signal.aborted);
-      assert.equal(terminy[0].ms,2800);
-      terminy[0].fn();
-      assert.equal(signal.aborted,velikost===1);
-      if(!signal.aborted){
-        assert.equal(terminy[1].ms,2700);
-        terminy[1].fn();
-        assert.ok(signal.aborted);
+      const klid=async()=>{for(let i=0;i<30;i++)await new Promise(ok=>setImmediate(ok))};
+      for(let i=0;i<100 && !proud;i++)await new Promise(ok=>setImmediate(ok));
+      for(let i=0;i<konec;i++){
+        assert.ok(!signal.aborted,`${davky}: skončilo už před lhůtou ${i+1}`);
+        if(davky[i])proud.enqueue(new Uint8Array(davky[i]));
+        await klid();
+        assert.equal(terminy[i].ms,i?2700:2800);
+        terminy[i].fn();
       }
-      assert.equal(terminy.length,velikost===1?1:2);
-      spust();await beh;
-    }finally{
+      assert.ok(signal.aborted,`${davky}: po ${konec}. lhůtě se mělo skončit`);
+      assert.equal(terminy.length,konec);
+      // Další dotazy, třeba na náhradní mapu vody, už odpovídají hned.
       globalThis.fetch.mock.restore();
-      signal=null;spust();
-    }
+      await beh;
+    }finally{ globalThis.fetch.mock?.restore(); }
   }
 });
 
@@ -347,8 +340,11 @@ test('Družicové snímky zvládnou oceán, oba póly i datovou hranici', async 
     for (let i = 0; i < 50 && s.stav.druzice > 0; i++) await new Promise(r => setTimeout(r, 4));
     assert.equal(s.stav.druzice, 0, nazev + ': hra na snímek dál čeká');
     assert.deepEqual([s.stav.chyb, s.stav.chybDruzice || 0, s.stav.dlazdic], [0, 0, 0], nazev);
-    assert.ok(adresy.every(u => u.hostname === 'titiler.terrascope.be'), nazev + ': dotaz na ortofoto mimo Česko');
-    const naZemi = adresy.map(u => {
+    assert.ok(adresy.every(u => u.hostname === 'titiler.terrascope.be'), nazev + ': dotaz na letecký snímek, kde žádný není');
+    // Mapa pokryvu se ptá na stejné čtverce, jen kvůli vodě.
+    const box = vrstva => adresy.filter(u => u.searchParams.get('layers').includes(vrstva)).map(u => u.searchParams.get('bbox')).sort();
+    assert.deepEqual(box('-map-'), box('s2rgbnir'), nazev);
+    const naZemi = adresy.filter(u => u.searchParams.get('layers').includes('s2rgbnir')).map(u => {
       const [x0, y0, x1, y1] = u.searchParams.get('bbox').split(',').map(Number);
       assert.ok([x0, y0, x1, y1].every(v => Math.abs(v) <= 20037508.4), nazev + ': čtverec přesahuje mapu');
       assert.ok(Math.abs((x1 - x0) - (y1 - y0)) < 1, nazev + ': snímek není čtverec');

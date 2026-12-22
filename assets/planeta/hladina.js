@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=272d72eb';
+import { barvaVody } from './letecky-kresba.js?v=921a6654';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -84,9 +84,12 @@ vec3 vykresli(vec3 dir){
     vec3 lom=refract(dir,normal,.751);
     vec2 pudorys=p+lom.xz*h/max(.23,-lom.y);
     float pisek=sum(pudorys*1.68);
-    vec2 svetelnaSit=pudorys*vec2(4.6,6.8)+velke*2.;
-    float vrchol=1.-abs(.49*sin(svetelnaSit.x+.8*cas)+.47*sin(svetelnaSit.y-.95*cas));
-    dno*=.72+.35*pisek+.57*pow(vrchol,11.)*den*(1.-mraky);
+    // Síť světla vzniká tam, kde se potkají dvě plynoucí pole. Pravidelná
+    // vlna by na mělké řece vypadala jako dlažba.
+    float prvniPole=texture2D(poleSumu,(pudorys*2.1+velke*3.+cas*vec2(.33,-.21))/256.).g;
+    float druhePole=texture2D(poleSumu,(vec2(pudorys.x-pudorys.y,pudorys.x+pudorys.y)*1.37+stredni*2.-cas*vec2(.19,.29))/256.).b;
+    float vrchol=1.-min(1.,abs(prvniPole-druhePole)*2.4);
+    dno*=.76+.35*pisek+.46*pow(vrchol,5.)*den*(1.-mraky);
   }
   barva=mix(barva,dno,exp(-draha*1.77)*.71);
   float trsy=sum(p*.076+velke*.67);

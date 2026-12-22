@@ -1,52 +1,111 @@
 // Samostatné vlákno pro skutečné snímky. Stahuje a dekóduje je, takže
-// čekání na ně nebrzdí přípravu výřezu ani vykreslování. © ČÚZK, CC BY 4.0.
+// čekání na ně nebrzdí přípravu výřezu ani vykreslování.
+// Letecké snímky: úřady ze seznamu v ortofota.js.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=272d72eb';
-import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto } from './letni-mozaika.js?v=272d72eb';
-import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=272d72eb';
+import { nacti, zacelDiry } from './snimky.js?v=921a6654';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto } from './letni-mozaika.js?v=921a6654';
+import { vynechPrazdne, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu } from './letecky-mapa.js?v=921a6654';
+import { ORTOFOTA, adresa, mapovy, nejvic } from './ortofota.js?v=921a6654';
 
-const CUZK = 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/';
-const DRUZICE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
-  '&layers=esa-worldcover-s2rgbnir-10m-2021-v2_tcc&styles=&format=image/jpeg&crs=EPSG:3857&time=2021-01-01';
-const LIMIT = 240000, SOUBEZNE = 4;
-let fronta = [], bezi = 0;
+const TERRASCOPE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
+  '&styles=&crs=EPSG:3857&time=2021-01-01&layers=esa-worldcover-';
+const DRUZICE = TERRASCOPE+'s2rgbnir-10m-2021-v2_tcc&format=image/jpeg';
+const POKRYV = TERRASCOPE+'map-10m-2021-v2_map&format=image/png';
+// Limit jedné dlaždice a čtveřice dlaždic z mapového serveru v bajtech.
+const LIMIT = 240000, LIMIT_BLOKU = 900000, SOUBEZNE = 4;
 const platno = new OffscreenCanvas(256,256).getContext('2d',{ willReadFrequently:true });
 // Spojení se může ztratit i uprostřed přistání. Vlákno se pak už neptá.
 const bezSite = () => self.navigator?.onLine===false;
+// Dlaždice, kterou služba nemá, není výpadek. Některé odpovídají kódem 400.
+const chybi = e => e.stav===404 || e.stav===400;
 
-async function dlazdice(u) {
-  if(bezSite()) return {chyba:true};
-  const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),9000);
-  try {
-    // Uvnitř republiky chodí JPEG, na hranici PNG s průhledným okrajem.
-    const blob = await nacti(CUZK+u.z+'/'+u.y+'/'+u.x,konec.signal,LIMIT,'image/');
-    const obraz = await createImageBitmap(blob);
-    if(obraz.width!==256 || obraz.height!==256) { obraz.close(); return {chyba:true}; }
-    platno.clearRect(0,0,256,256);
-    platno.drawImage(obraz,0,0);
-    const body = platno.getImageData(0,0,256,256), pryc = vynechCerne(body.data,256);
-    const jas = u.uroven==='vyrez' ? jasObrazu(body.data) : 0;
-    if(!pryc) return {obraz, jas, bajty:blob.size};
-    obraz.close();
-    if(pryc>.995) return {bajty:blob.size};
-    return {obraz:await createImageBitmap(body,{premultiplyAlpha:'none'}), jas, bajty:blob.size};
-  } catch(e) { return e.stav===404 ? {mimo:true} : {chyba:true}; }
-  finally { clearTimeout(cas); }
-}
-
+// Stahují se nejvýš čtyři soubory najednou, v pořadí od středu ven.
+const fronta = [];
+let bezi = 0;
 function dalsi() {
   while(bezi<SOUBEZNE && fronta.length) {
-    const u = fronta.shift();
     bezi++;
-    dlazdice(u).then(v => {
-      bezi--;
-      // Krátký výpadek zopakujeme na konci fronty, chybějící dlaždici ne.
-      if(v.chyba && !u.pokus && !bezSite()) { setTimeout(()=>{ fronta.push({...u,pokus:1}); dalsi(); },900); return dalsi(); }
-      postMessage({uroven:u.uroven,x:u.x,y:u.y,obraz:v.obraz,jas:v.jas||0,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},v.obraz ? [v.obraz] : []);
-      dalsi();
-    });
+    fronta.shift()().finally(()=>{ bezi--; dalsi(); });
   }
+}
+// Služba, která osmkrát po sobě selže, dostane půl minuty klid. Chyby chodí
+// rychleji než obrázky, kratší řada by zastavila i službu, které vypadává jen něco. Hra zatím
+// použije sousední zdroj nebo družici a na každou dlaždici nečeká devět vteřin.
+// Druhé pokusy se nepočítají, ty se u pár vadných dlaždic sejdou za sebou.
+const selhani = {}, klid = {};
+function soubor(id,url,limit,znovu) {
+  return new Promise((ok,ne) => {
+    fronta.push(async () => {
+      if(bezSite() || klid[id]>performance.now()) return ne(new Error('Bez spojení.'));
+      const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),9000);
+      try {
+        const blob = await nacti(url,konec.signal,limit,ORTOFOTA[id].typ || 'image/');
+        selhani[id] = 0;
+        ok({obraz:await createImageBitmap(blob),bajty:blob.size});
+      } catch(e) {
+        if(!chybi(e) && !znovu && (selhani[id] = (selhani[id]||0)+1)>7) { klid[id] = performance.now()+30000; selhani[id] = 0; }
+        ne(e);
+      } finally { clearTimeout(cas); }
+    });
+    dalsi();
+  });
+}
+
+// Mapový server pošle čtyři sousední dlaždice v jednom obrázku a hrubší zdroj
+// jednu dlaždici, která se rozdělí na čtyři. Obrázek se drží, dokud se
+// zpracovává dávka, protože se na něj dočkají všechny čtyři.
+const bloky = new Map();
+async function kus(id,u) {
+  const zdroj = ORTOFOTA[id], server = mapovy(zdroj), hloub = server ? 0 : Math.max(0,u.z-nejvic(id));
+  if(!server && !hloub) return {...await soubor(id,adresa(zdroj,u.z,u.x,u.y),LIMIT,u.znovu),x:0,y:0,strana:256,jeden:true};
+  const [bx,by] = server ? u.blok : [u.x>>hloub,u.y>>hloub], strana = 256>>hloub, klic = [id,u.z,bx,by].join();
+  if(!bloky.has(klic)) {
+    const b = server ? soubor(id,adresa(zdroj,u.z,bx,by,2),LIMIT_BLOKU,u.znovu) : soubor(id,adresa(zdroj,u.z-hloub,bx,by),LIMIT,u.znovu);
+    b.catch(()=>bloky.delete(klic));
+    bloky.set(klic,b);
+  }
+  const b = await bloky.get(klic), bajty = b.bajty;
+  b.bajty = 0;
+  return {obraz:b.obraz,bajty,strana,x:(u.x-(bx<<hloub))*strana,y:(u.y-(by<<hloub))*strana};
+}
+
+async function dlazdice(u) {
+  const zdroje = [];
+  let body, bajty = 0, chyba = false;
+  for(const id of u.zdroje) {
+    let v;
+    try { v = await kus(id,u); } catch(e) { chyba ||= !chybi(e); continue; }
+    bajty += v.bajty;
+    platno.clearRect(0,0,256,256);
+    if(v.obraz.width>=v.x+v.strana && v.obraz.height>=v.y+v.strana) platno.drawImage(v.obraz,v.x,v.y,v.strana,v.strana,0,0,256,256);
+    else chyba = true;
+    if(v.jeden) v.obraz.close();
+    const novy = platno.getImageData(0,0,256,256);
+    let pryc = vynechPrazdne(novy.data,256,ORTOFOTA[id].bila);
+    if(pryc>.995) continue;
+    // Na hranici doplní chybějící část snímku soused.
+    if(body) for(let i=0;i<body.data.length;i+=4) { if(!body.data[i+3]) for(let k=0;k<4;k++) body.data[i+k] = novy.data[i+k]; }
+    else body = novy;
+    zdroje.push(id);
+    if(pryc && zdroje.length>1) { pryc = 0; for(let i=3;i<body.data.length;i+=4) pryc += !body.data[i]; }
+    if(!pryc) break;
+  }
+  if(!body) return {bajty,chyba,mimo:!chyba};
+  const cely = u.uroven==='vyrez', jas = cely ? jasObrazu(body.data) : 0, sito = cely ? sitoDlazdice(body.data) : undefined;
+  return {sito,obraz:await createImageBitmap(body,{premultiplyAlpha:'none'}),jas,bajty,zdroje,zvetseni:2**Math.max(0,u.z-nejvic(zdroje[0]))};
+}
+
+let rozdelano = 0;
+async function hotova(u) {
+  rozdelano++;
+  let v = await dlazdice(u).catch(()=>({chyba:true}));
+  // Krátký výpadek zopakujeme, chybějící dlaždici ne.
+  if(v.chyba && !bezSite()) { await new Promise(ok=>setTimeout(ok,900)); v = await dlazdice({...u,znovu:true}).catch(()=>({chyba:true})); }
+  postMessage({uroven:u.uroven,x:u.x,y:u.y,obraz:v.obraz,jas:v.jas||0,sito:v.sito,bajty:v.bajty||0,zdroje:v.zdroje||[],zvetseni:v.zvetseni||1,chyba:!!v.chyba,mimo:!!v.mimo},v.obraz ? [v.obraz] : []);
+  if(--rozdelano) return;
+  for(const b of bloky.values()) b.then(({obraz})=>obraz.close(),()=>{});
+  bloky.clear();
 }
 
 async function stahni(sluzba,u,signal) {
@@ -58,7 +117,17 @@ async function stahni(sluzba,u,signal) {
   g.drawImage(obraz,0,0,u.bodu,u.bodu);
   obraz.close();
   const body = g.getImageData(0,0,u.bodu,u.bodu);
-  return {body, bajty:blob.size, mimo:vynechCerne(body.data,u.bodu)>.98};
+  return {body, bajty:blob.size, mimo:vynechPrazdne(body.data,u.bodu)>.98};
+}
+// Mapa pokryvu stejného čtverce. Hra ji potřebuje jen k rozpoznání vody.
+async function pokryv(u,signal) {
+  const n = u.bodu>600 ? 768 : 512;
+  const blob = await nacti(`${POKRYV}&width=${n}&height=${n}&bbox=${u.box}`,signal,420000,'image/');
+  const obraz = await createImageBitmap(blob);
+  const g = new OffscreenCanvas(n,n).getContext('2d',{ willReadFrequently:true });
+  g.drawImage(obraz,0,0,n,n);
+  obraz.close();
+  return {body:g.getImageData(0,0,n,n).data,n,bajty:blob.size};
 }
 async function letni(u,signal) {
   const v = await stahni(MERCATOR,u,signal);
@@ -70,12 +139,14 @@ async function letni(u,signal) {
 // Družicový snímek celého okolí. Služba chladné místo připravuje i patnáct
 // vteřin a občas vypadne. Hra na něj proto nečeká, do obrazu ho přidá, až
 // dorazí, a po pěti vteřinách se zeptá i záložní služby. Její snímek ukáže,
-// když se hlavní do devíti vteřin neozve.
+// když se hlavní do devíti vteřin neozve. Mapa vody ho nezdrží: když dorazí
+// později, pošle se snímek s vyznačenou vodou znovu.
 async function druzice(u,pokus=0) {
   const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),28000);
-  let v, obraz;
+  let v, obraz, voda, pozde;
   try {
     if(bezSite()) throw new Error('Bez spojení.');
+    voda = pokryv(u,konec.signal).catch(()=>null);
     v = await sZalohou(stahni(DRUZICE,u,konec.signal),()=>letni(u,konec.signal),5000,9000);
     if(!v.mimo) {
       const {data} = v.body, sneh = v.leto ? 0 : podilSnehu(data,u.bodu);
@@ -89,18 +160,26 @@ async function druzice(u,pokus=0) {
       }
       zacelDiry(data,u.bodu);
       v.stred = barvaSouse(data);
+      const m = await doCasu(voda,1200);
+      if(m) { oznacVodu(data,u.bodu,m.body,m.n); v.bajty += m.bajty; }
+      else pozde = voda;
+      if(u.uroven==='vnitrni') v.sito = sitoDruzice(data,u.bodu);
       obraz = await createImageBitmap(v.body,{premultiplyAlpha:'none'});
     }
   } catch { v = {chyba:true}; }
-  finally { clearTimeout(cas); konec.abort(); }
+  finally { if(!pozde) { clearTimeout(cas); konec.abort(); } }
   if(v.chyba && !pokus && !bezSite()) { setTimeout(()=>druzice(u,1),2500); return; }
-  postMessage({uroven:u.uroven,klic:u.klic,obraz,stred:v.stred,leto:v.leto,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},obraz ? [obraz] : []);
+  postMessage({uroven:u.uroven,klic:u.klic,obraz,stred:v.stred,sito:v.sito,leto:v.leto,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},obraz ? [obraz] : []);
+  const m = await pozde;
+  clearTimeout(cas);
+  konec.abort();
+  if(!m) return;
+  oznacVodu(v.body.data,u.bodu,m.body,m.n);
+  obraz = await createImageBitmap(v.body,{premultiplyAlpha:'none'});
+  postMessage({uroven:u.uroven,klic:u.klic,obraz,sito:v.sito && sitoDruzice(v.body.data,u.bodu),bajty:m.bajty,znovu:true},[obraz]);
 }
 
 self.onmessage = ({data}) => {
-  if(data.druzice) data.druzice.forEach(u=>druzice(u));
-  // Po přesunu okna nemá smysl dotahovat dlaždice, které z něj vypadly.
-  if(data.zrus) fronta = fronta.filter(u => u.uroven!==data.zrus);
-  if(data.dlazdice) fronta.push(...data.dlazdice);
-  dalsi();
+  data.druzice?.forEach(u=>druzice(u));
+  data.dlazdice?.forEach(hotova);
 };

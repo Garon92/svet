@@ -129,10 +129,32 @@ velké tvary hor podle stejného hrubého modelu jako v okolí hráče.
 ## Ulice, náměstí a názvy
 
 [Čtečka ulic](../assets/planeta/ulice.js) používá stejné dlaždice OpenFreeMap jako budovy.
-Z vrstvy `transportation_name` vybírá nejbližší pojmenovanou linii do 45 metrů od středu.
-Pokud chybí, použije bod vrstvy `place` do 600 metrů. Název v záhlaví patří okolí
-přistání, přesnou polohu hráče zobrazí **Data**. Vzdálenost názvu se vztahuje
-ke středu výřezu. Při letu se mění s výřezem.
+Název v záhlaví bere v tomto pořadí:
+
+1. **Stavba pod místem dopadu.** Známý bod vrstvy `poi` uvnitř jejího obrysu, třeba Koloseum.
+2. **Památka nebo vrchol v okolí.** S českým názvem do 45 metrů, bez něj do 18 metrů, vrchol do 160 metrů.
+3. **Ulice** z vrstvy `transportation_name` do 45 metrů. Tunely a chodby uvnitř budov se nepočítají.
+4. **Letiště nebo sídlo** z vrstvy `place` do 600 metrů.
+
+Přednost má český název. Kde chybí, použije se místní psaný latinkou, potom anglický.
+Přesnou polohu hráče zobrazí **Data**. Vzdálenost názvu se vztahuje ke středu výřezu.
+Při letu se mění s výřezem.
+
+## Start před stavbou
+
+Kdo na glóbu trefí střechu, stál by na ní a stavbu by neviděl. [Výběr místa](../assets/planeta/vychoziste.js)
+ho proto postaví na volnou zem opodál, čelem ke stavbě. Přistání na louce nebo v ulici zůstává přesně tam,
+kam dítě ukázalo.
+
+- Hledá se ve 48 směrech po třech metrech, nejdál 420 metrů. Stavba se má vejít do obrazu na výšku i na šířku.
+- Výhled nesmí zakrývat jiný dům ani svah. Stromy se počítají zčásti, korunami je stavba vidět aspoň trochu.
+- Přednost má delší strana stavby, slunce v zádech a směr, kterým byla natočená mapa.
+- Hráč nestojí v lese, na kolejích ani na široké silnici a kamera má místo i za jeho zády.
+- Když je před stavbou jen úzká ulička, hra hráče otočí tam, kde má nejvíc místa.
+
+Výběr běží ve vlákně, které připravuje krajinu, ještě před výsadbou stromů a parkováním. Ty pak místo
+nechají volné. Kolem startu ve smrčině proto vznikne malá mýtina, jinak by kamera skončila ve větvích.
+Chodec, který projde těsně kolem kamery za zády hráče, zprůhlední.
 
 Pěší plochy ve vrstvě `transportation` dostávají ve hře kód 102. Zpevněný povrch dvora
 v hustě zastavěné čtvrti bez údaje o pokryvu hra odhaduje podle podílu střech.

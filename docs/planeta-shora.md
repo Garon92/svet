@@ -44,7 +44,8 @@ posun i rozdíl najít.
 
 ΔE je vzdálenost v prostoru Lab (CIE76). Do dvou ji oko skoro nepozná, nad deset je zřetelná.
 Průměrný jas se před srovnáním vyrovná, protože snímek i hra mají jinou expozici.
-V Česku je předlohou Ortofoto ČR, jinde roční kompozit Sentinel-2.
+V Česku je předlohou Ortofoto ČR, jinde roční kompozit Sentinel-2. Výsledky níže vznikly
+22. 12. 2026 ještě před přidáním [leteckých snímků dalších zemí](planeta-ortofota.md).
 Hra kreslí na povrch stejné zdroje, proto čísla ověřují polohu, převod barev
 a osvětlení. Neříkají, jak přesně snímek zachytil skutečnost.
 

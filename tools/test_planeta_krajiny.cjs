@@ -196,7 +196,8 @@ function kontrola(){
             if(d.les[j+3]>.85) test.velke++;
             const t=this.pokryv(x,z);
             if(t===30) test.naLouce++;
-            over(t!==80 && t!==102,'strom na vodě nebo náměstí');
+            // Na dlažbě strom stát smí, koruny na náměstích dokládá výšková mapa vegetace.
+            over(t!==80,'strom ve vodě');
           }
         }
       });

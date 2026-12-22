@@ -24,3 +24,6 @@ jobs:
           python-version: '3.12'
       - name: Odpovídají služby?
         run: python3 tools/kontrola_zdroju.py
+      - name: Odpovídají úřady s leteckými snímky?
+        if: ${{ !cancelled() }}
+        run: node tools/kontrola_ortofot.mjs

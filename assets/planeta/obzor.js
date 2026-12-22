@@ -1,6 +1,6 @@
-import { omez } from './prostor.js?v=272d72eb';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=272d72eb';
-import { sOparem } from './opar.js?v=272d72eb';
+import { omez } from './prostor.js?v=921a6654';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=921a6654';
+import { sOparem } from './opar.js?v=921a6654';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -120,7 +120,8 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
       if(Number.isFinite(mistni)) dal += (mistni-waterLevel-dal)*(posledni ? omez((3700-d)/1650,0,1) : 1);
       // Moře za okrajem vodní plochy pokračuje hladinou, ne propadlým dnem.
       if(uMore) dal = Math.max(dal,-1.2);
-      const f = omez(krok/(predhuri ? 260 : 530),0,1);
+      // Hned za nábřežím nebo útesem začíná moře, souš se do něj neprotáhne.
+      const f = Math.max(omez(krok/(predhuri ? 260 : 530),0,1),uMore ? omez(1-dal/1.5,0,1) : 0);
       const zakriveni = (xx*xx+zz*zz)/12742000;
       body.set([xx,h+f*(dal-h-zakriveni),zz],a*3);
       for(let c=0;c<3;c++) barvy[a*3+c] = teren.barvy[k*3+c]*(1-f)+barva[c]*f;

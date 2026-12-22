@@ -77,7 +77,7 @@ před jejím koncem (délka z katalogu iTunes), u rádia bez názvů písní a n
 ## Data a nástroje
 
 `data/` – GeoJSON a JSON (státy, obce, vrstvy), vznikají skripty `tools/build_*.py` (viz [příprava dat](data.md)). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `tools/test_casti.cjs` – jeho rozdělení na
-části, `tools/kontrola_wiki.py` – ověří odkazy na Wikipedii, `tools/kontrola_zdroju.py` – týdenní kontrola služeb.
+části, `tools/kontrola_wiki.py` – ověří odkazy na Wikipedii, `tools/kontrola_zdroju.py` a `tools/kontrola_ortofot.mjs` – týdenní kontrola služeb.
 
 ## Nasazení
 
