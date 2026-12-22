@@ -1,10 +1,10 @@
-import { N, prameny, osvetli } from './horizont.js?v=1d45c3c0';
-import { povetrnost, jemnyRelief } from './materialy.js?v=1d45c3c0';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=1d45c3c0';
-import { texturaTerenu } from './podlozi.js?v=1d45c3c0';
-import { fasada } from './fasada.js?v=1d45c3c0';
-import { sOparem } from './opar.js?v=1d45c3c0';
-import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=1d45c3c0';
+import { N, prameny, osvetli } from './horizont.js?v=8a4861b3';
+import { povetrnost, jemnyRelief } from './materialy.js?v=8a4861b3';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=8a4861b3';
+import { texturaTerenu } from './podlozi.js?v=8a4861b3';
+import { fasada } from './fasada.js?v=8a4861b3';
+import { sOparem } from './opar.js?v=8a4861b3';
+import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=8a4861b3';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -47,6 +47,8 @@ if(travnik>.01){
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.33,.278),-travnik*.51);
 }
 vec3 zakladBarvy=diffuseColor.rgb;
+// Sůl, bílý písek a sníh nesmí zežloutnout podle kresby trávy a pláže.
+float bilaZem=smoothstep(.42,.66,min(zakladBarvy.r,min(zakladBarvy.g,zakladBarvy.b)));
 float pole = smoothstep(.12,.79,-kryt.y);
 float plaz=smoothstep(.33,.66,kryt.y)*(1.-odkrytaSkala);
 float pisek = max(sucho,plaz)*(1.-dlazba)*(1.-pole);
@@ -110,7 +112,7 @@ if (dlazba>.01 && dal<115.) {
   float vlny = (.053*vlnka+.31*(zrnka.g-.5)) * (1.-smoothstep(6.,46.,dal));
   float mokry = (1.-smoothstep(.14,1.16,misto.y+.18*stred.r))*plaz;
   vec3 pisekNaBrehu=mix(vec3(.63,.48,.31),vec3(.99,.835,.56),.43*makro.r+.57*stred.g)*tonPisku;
-  diffuseColor.rgb=mix(diffuseColor.rgb,pisekNaBrehu,.44*plaz);
+  diffuseColor.rgb=mix(diffuseColor.rgb,pisekNaBrehu,.44*plaz*(1.-bilaZem));
   diffuseColor.rgb *= 1.+(vlny-.39*mokry)*pisek*(1.-svah);
   mapaLesku=max(mapaLesku,.23*mokry);
 } else if (dal < 130. && misto.y < snih && diffuseColor.g > diffuseColor.b * 1.4) {
@@ -259,4 +261,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=1d45c3c0';
+export { strom } from './vegetace.js?v=8a4861b3';

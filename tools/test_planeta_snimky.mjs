@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {archiv, adresar, poradi} from '../assets/planeta/archiv.js';
 import {sektory, vlastnosti, nahrad} from '../assets/planeta/overture.js';
 import {vyhled} from '../assets/planeta/meritko.js';
-import {ramec, strechaZeSnimku, barvaPole} from '../assets/planeta/snimky.js';
+import {ramec, strechaZeSnimku, barvaPole, bilaZeme, dolniSnih, zacelDiry} from '../assets/planeta/snimky.js';
 import {kamera, zasah, shoda, pouzijFotky} from '../assets/planeta/fotopruskum.js';
 import {vyrezSouboru} from '../assets/planeta/vyrezy.js';
 import {ruch} from '../assets/planeta/zivot-okoli.js';
@@ -87,6 +87,55 @@ test('Odstín půdy z družice nepřevezme sníh, stín ani střechy',()=>{
   for(const [c,t] of [[barva(130,105,80),40],[barva(60,72,45),30],[barva(120,115,110),50]]) assert.notEqual(barvaPole(zem,c,t),zem);
   const poust=barvaPole(zem,barva(190,95,50),60);
   assert.ok((poust>>16)>(poust&255)*1.6);
+});
+test('Bílá holá země pod hranicí sněhu je sůl, výš sníh',()=>{
+  const barva=(r,g,b)=>(r<<16)+(g<<8)+b, sul=barva(246,244,238), zem=0x8d7f69, plan=0xc9bda8;
+  const slozky=c=>[c>>16,c>>8&255,c&255];
+  for(const t of [60,103]){
+    const c=slozky(barvaPole(t===60?zem:plan,sul,t,false));
+    assert.ok(c.every((v,i)=>Math.abs(v-[238,236,229][i])<4),`pokryv ${t}: ${c}`);
+    assert.equal(barvaPole(zem,sul,t),zem);
+    assert.equal(bilaZeme(sul,t),1);
+    assert.equal(bilaZeme(barva(188,186,180),t),0);
+  }
+  // Louka, les a město bílý bod nepřevezmou ani v teplé krajině.
+  for(const t of [10,30,40,50]) assert.deepEqual([barvaPole(zem,sul,t,false),bilaZeme(sul,t)],[zem,0]);
+  // Šedé bahno nezbělá, ale svou barvu dostane skoro celou.
+  const bahno=slozky(barvaPole(plan,barva(70,60,45),103,false));
+  assert.ok(bahno.every((v,i)=>Math.abs(v-[115,105,89][i])<5),`bahno ${bahno}`);
+  // Uyuni leží v 3 650 metrech na dvacátém stupni, Alpy na čtyřicátém šestém.
+  assert.ok(dolniSnih(-20)>8000 && dolniSnih(46)<1200 && dolniSnih(70)<0);
+});
+test('Díry v solné pláni se zacelí, moře bez dat a ostrovy zůstanou',()=>{
+  const n=256, obraz=(f)=>{const o=new Uint8ClampedArray(n*n*4);for(let i=0;i<n*n;i++)o.set(f(i%n,Math.floor(i/n)),4*i);return o;};
+  const v=(o,x,y)=>[...o.subarray(4*(y*n+x),4*(y*n+x)+4)];
+  const kruh=(x,y,a,b,r)=>Math.hypot(x-a,y-b)<r;
+  // Sůl světlejší k východu. Černá díra, průhledná díra, zašuměná díra z JPEG, hnědý ostrov a modré jezero.
+  const plan=(x)=>[200+x/8,198+x/8,190+x/8,255];
+  const o=obraz((x,y)=>kruh(x,y,60,60,20)?[0,0,0,255]:kruh(x,y,190,60,30)?[0,0,0,0]:kruh(x,y,60,190,3)?[18,20,19,255]:
+    kruh(x,y,190,190,9)?[70,52,38,255]:kruh(x,y,128,128,8)?[12,26,48,255]:plan(x));
+  assert.ok(zacelDiry(o,n)>.05);
+  for(const [x,y] of [[60,60],[45,60],[190,60],[170,60],[212,60],[60,190],[62,191]]) {
+    const c=v(o,x,y);
+    assert.ok(c[3]===255 && plan(x).every((b,i)=>Math.abs(b-c[i])<9),`díra ${x},${y}: ${c}`);
+  }
+  assert.deepEqual([v(o,190,190),v(o,128,128),v(o,10,240)],[[70,52,38,255],[12,26,48,255],v(obraz(plan),10,240)]);
+  // Půlka snímku je moře, které družice nesnímá. Pobřeží je tmavé.
+  const more=obraz((x,y)=>x<128?[0,0,0,0]:[60,70,45,255]);
+  zacelDiry(more,n);
+  assert.ok(v(more,20,128)[3]===0 && v(more,60,128)[3]===0);
+  assert.deepEqual(v(more,200,128),[60,70,45,255]);
+  // I velká díra uprostřed soli se zacelí. Černý stín v lese zůstane stínem.
+  const velka=obraz((x,y)=>kruh(x,y,128,128,72)?[0,0,0,0]:plan(x));
+  zacelDiry(velka,n);
+  assert.ok(v(velka,128,128)[3]===255 && plan(128).every((b,i)=>Math.abs(b-v(velka,128,128)[i])<12),`střed ${v(velka,128,128)}`);
+  const les=obraz((x,y)=>kruh(x,y,60,190,3)?[18,20,19,255]:[60,70,45,255]), stin=les.slice();
+  assert.equal(zacelDiry(les,n),0);
+  assert.deepEqual(les,stin);
+  // Bez děr se nic nemění.
+  const cely=obraz(x=>plan(x)), pred=cely.slice();
+  assert.equal(zacelDiry(cely,n),0);
+  assert.deepEqual(cely,pred);
 });
 test('Fotky jen ze známého zdroje a s licencí, za první stěnu není vidět',()=>{
   const id='12345678-1234-1234-1234-1234567890ab';

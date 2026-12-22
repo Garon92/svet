@@ -82,6 +82,30 @@ test('Vzdálený terén těsně naváže na všechny strany i bez dalších dla�
   }
 });
 
+test('Bílá solná pláň pokračuje až k obzoru, ledovec ani tráva ne', () => {
+  const size = 321, body = new Float32Array(size * size * 3);
+  for (let i = 0; i < size * size; i++) body.set([i % size * 8 - 1280, 10, Math.floor(i / size) * 8 - 1280], i * 3);
+  const pohori = { n: 257, krok: 320, pole: new Float32Array(257 * 257).fill(10) };
+  const dal = (rgb, oblast) => {
+    const barvy = Float32Array.from(body, (_, i) => rgb[i % 3]);
+    // Uvnitř výřezu je jezero, rozhoduje jen okraj.
+    for (let z = 100; z < 220; z++) for (let x = 100; x < 220; x++) barvy.fill(.05, 3 * (z * size + x), 3 * (z * size + x) + 3);
+    const m = obzor(T, { size, step: 8, pohori, waterLevel: 0, oblast }, { body, barvy }, false), c = m.geometry.attributes.color;
+    // Zcela na konci mizí obzor v oparu, bod uprostřed má barvu krajiny.
+    let k = 0;
+    for (let i = 0; i < c.count; i++) if (Math.abs(m.geometry.attributes.position.getX(i) - 8000) < Math.abs(m.geometry.attributes.position.getX(k) - 8000)) k = i;
+    const barva = [c.getX(k), c.getY(k), c.getZ(k)];
+    m.geometry.dispose(); m.material.dispose();
+    return barva;
+  };
+  const sul = [.82, .8, .75], vsude = dal(sul, { pas: 'sucho', region: 'suche' });
+  assert.ok(vsude.every((v, i) => Math.abs(v - sul[i]) < .12), 'sůl ' + vsude);
+  // Jinde má obzor barvu své krajiny, i kdyby byl okraj výřezu jiný.
+  const poust = dal([.3, .48, .3], { pas: 'sucho', region: 'suche' }), led = dal([.9, .85, .7], { pas: 'led' });
+  assert.ok(poust[0] > poust[1] + .1 && poust[1] > poust[2] + .08, 'poušť ' + poust);
+  assert.ok(led[2] > led[0] + .08, 'ledovec ' + led);
+});
+
 test('Poloha vzdáleného hřebene, zakřivení a spojitost terénu platí i na telefonu', () => {
   const size=321, body=new Float32Array(size*size*3);
   for(let i=0;i<size*size;i++) body.set([i%size*8-1280,10,Math.floor(i/size)*8-1280],i*3);

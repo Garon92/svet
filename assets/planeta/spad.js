@@ -1,5 +1,5 @@
-import { omez, povrch } from './prostor.js?v=1d45c3c0';
-import { upravBreh } from './brehy.js?v=1d45c3c0';
+import { omez, povrch } from './prostor.js?v=8a4861b3';
+import { upravBreh } from './brehy.js?v=8a4861b3';
 
 // Jedna výška pro celý výřez by v kopcích zaplavila níže položenou souš.
 // Spojíme jen vodní uzly, které spolu sousedí ve vykreslené síti.

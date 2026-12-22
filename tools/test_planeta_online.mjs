@@ -8,7 +8,7 @@ import { doMapy } from '../assets/planeta/prostor.js';
 const puvodni = globalThis.fetch;
 const dotazy = [];
 const ulozene = new Map();
-let chyba, vyska = 128, prehled = 0, bezPrehledu = false;
+let chyba, vodniPlochy, vyska = 128, jehly = false, prehled = 0, bezPrehledu = false;
 globalThis.caches = {
   async match(url, { cacheName }) {
     assert.equal(cacheName, 'globus-dlazdice');
@@ -30,7 +30,7 @@ globalThis.fetch = async (url) => {
     return Response.json({ tiles: [url + '/v1/{z}/{x}/{y}.pbf'] }, { headers: { 'cache-control': 'public, max-age=120' } });
   }
   // Service worker ukládá i opakovaně použitelné úspěšné PNG a PBF.
-  const r = new Response(url.endsWith('.png') ? new Uint8Array([1]) : new Uint8Array());
+  const r = new Response(url.endsWith('.png') ? new Uint8Array([1]) : new Uint8Array(vodniPlochy && vOkoli(url) ? dlazdiceVody(url) : 0));
   ulozene.set(url, r.clone());
   return r;
 };
@@ -45,15 +45,17 @@ globalThis.OffscreenCanvas = class {
     const data = new Uint8Array(512 * 512 * 4);
     const pixel = [128 + (vyska >> 8), vyska & 255, 0, 255]; // Terrarium
     for (let i = 0; i < data.length; i += 4) data.set(pixel, i);
+    // Každý čtyřicátý bod má tři kilometry.
+    if (jehly) for (let y = 20; y < 512; y += 40) for (let x = 20; x < 512; x += 40) data.set([139, 184, 0, 255], (x + 512 * y) * 4);
     return { data };
   }
 };
 afterEach(() => {
   vyska = 128;
-  bezPrehledu = false;
+  jehly = bezPrehledu = false;
   dotazy.length = 0;
   ulozene.clear();
-  chyba = null;
+  chyba = vodniPlochy = null;
 });
 after(() => {
   globalThis.fetch = puvodni;
@@ -152,6 +154,66 @@ test('Chybné hloubky z dlaždice u Kochi nevytvoří propast ani v dálce', asy
   const data = await online([76.199, 9.99]);
   assert.ok(!data.meta.zaloha && data.heights.every(v => v >= -500));
   assert.equal(data.dalka[80 * 161 + 80], -500);
+});
+
+test('Chybné jehly zmizí z obzoru, jemný výškopis výřezu se nemění', async () => {
+  vyska = 20;
+  jehly = true;
+  chyba = url => !url.endsWith('.png');
+  const data = await online([-151.745, -16.505]);
+  for (const pas of [data.predhuri, data.pohori]) assert.ok(pas.pole.every(v => v === 20));
+  assert.ok(data.dalka.some(v => v > 1000));
+});
+
+// Mapa vody pro předhůří a hory. Výřez má vlastní podrobnější dlaždice.
+const vOkoli = url => /\/v1\/(8|10)\//.test(url);
+
+// Vektorová dlaždice s vrstvou vody. Plochy jsou obdélníky [třída, západ, sever, východ, jih].
+function dlazdiceVody(url) {
+  const [zoom, x, y] = url.match(/(\d+)\/(\d+)\/(\d+)\.pbf$/).slice(1).map(Number), n = 2 ** zoom;
+  const X = lon => Math.min(4096, Math.max(0, Math.round(((lon + 180) / 360 * n - x) * 4096)));
+  const Y = lat => Math.min(4096, Math.max(0, Math.round((n * (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 - y) * 4096)));
+  const cislo = v => v > 127 ? [v % 128 + 128, ...cislo(Math.floor(v / 128))] : [v], posun = v => cislo(v < 0 ? -2 * v - 1 : 2 * v);
+  const pole = (klic, data) => [klic * 8 + 2, ...cislo(data.length), ...data], text = t => [...new TextEncoder().encode(t)];
+  const plochy = vodniPlochy.map(([trida, a, b, c, d]) => [trida, X(a), Y(b), X(c), Y(d)]).filter(([, a, b, c, d]) => c > a && d > b);
+  return new Uint8Array(pole(3, [15 * 8, 2, ...pole(1, text('water')), 5 * 8, ...cislo(4096), ...pole(3, text('class')),
+    ...plochy.flatMap(([trida, a, b, c, d], i) => [...pole(4, pole(1, text(trida))), ...pole(2, [...pole(2, [0, i]), 3 * 8, 3,
+      ...pole(4, [9, ...posun(a), ...posun(b), 26, ...posun(c - a), 0, 0, ...posun(d - b), ...posun(a - c), 0, 15])])])]));
+}
+
+test('Obrys moře z mapy srovná hladinu v okolí, jezero ani souš nezmění', async () => {
+  vyska = 40;
+  vodniPlochy = [['ocean', 13, 51, 14.41, 49], ['lake', 14.44, 50.1, 14.46, 50.06], ['lake', 14.3, 50.1, 14.4, 50], ['ocean', 14.43, 50.11, 14.5, 50.095]];
+  const data = await online([14.42, 50.08]);
+  const bod = ({ pole, n, krok }, x, z = 0) => pole[(n * n - 1) / 2 + Math.round(x / krok) + n * Math.round(z / krok)];
+  // Podrobné okolí sahá jen po hranici stažených dlaždic.
+  const dalka = { pole: data.dalka, n: 161, krok: 64 }, vDosahu = (m, body) => body.filter(x => m !== dalka || Math.abs(x) < 1300).map(x => bod(m, x));
+  // Hranice moře je 715 metrů na západ, jezero v moři patří k moři. Záliv leží na severu.
+  for (const m of [data.predhuri, data.pohori, dalka]) {
+    const more = vDosahu(m, [-3840, -1280, -960]), sous = vDosahu(m, [-320, 0, 960, 1920, 3840]);
+    assert.ok(more.length > 1 && more.every(v => v === -1.5), `moře ${more}`);
+    assert.ok(sous.length > 2 && sous.every(v => v === 40), `souš a jezero ${sous}`);
+    assert.ok(!('voda' in m));
+  }
+  for (const m of [data.predhuri, data.pohori]) assert.deepEqual([bod(m, 1920, -1920), bod(m, 1920, 1920)], [-1.5, 40]);
+  assert.ok(data.heights.every(v => v === 40));
+  assert.ok(dotazy.some(u => u.includes('/v1/10/')) && dotazy.some(u => u.includes('/v1/8/')));
+});
+
+test('Mapa vody v okolí je volitelná a ve vyšších horách se nestahuje', async () => {
+  vodniPlochy = [['ocean', 13, 51, 14.41, 49]];
+  vyska = 40;
+  chyba = vOkoli;
+  const data = await online([14.42, 50.08]);
+  assert.ok(data.predhuri.pole.every(v => v === 40) && data.pohori.pole.every(v => v === 40));
+  assert.ok(!('voda' in data.predhuri) && !('voda' in data.pohori));
+  chyba = null;
+  vyska = 71;
+  ulozene.clear();
+  dotazy.length = 0;
+  const vysoko = await online([14.42, 50.08]);
+  assert.ok(vysoko.predhuri.pole.every(v => v === 71));
+  assert.equal(dotazy.filter(vOkoli).length, 0);
 });
 
 test('Oba póly a okolí bez jediného požadavku na mapovou službu', async () => {

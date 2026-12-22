@@ -1,6 +1,6 @@
-import { omez } from './prostor.js?v=1d45c3c0';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=1d45c3c0';
-import { sOparem } from './opar.js?v=1d45c3c0';
+import { omez } from './prostor.js?v=8a4861b3';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=8a4861b3';
+import { sOparem } from './opar.js?v=8a4861b3';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -23,14 +23,17 @@ function odstup(dosah, uspora) {
   return pasy;
 }
 
+// Připravené výpravy u moře nemají meta, poznáme je podle nulové hladiny.
+const zasahujeMore = ({meta,waterLevel}) => meta ? !!meta.more : waterLevel===0;
+
 // Přízemní opar pohlcuje sídla u paty hor. Nad ním záleží na celé
 // dráze paprsku, výšce a počasí. V mlze zůstane i hřeben skrytý.
-function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah) {
-  const hory = !!data.pohori;
-  material.customProgramCacheKey = () => 'obzor'+hory+!!snimek;
+function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, sul) {
+  const hory = !!data.pohori, uMore = zasahujeMore(data);
+  material.customProgramCacheKey = () => 'obzor'+hory+uMore+!!snimek+sul;
   material.onBeforeCompile = shader => {
     // Výška místní hladiny nad mořem a jestli moře zasahuje do výřezu.
-    if(snimek) Object.assign(shader.uniforms,snimek,{more:{value:[data.waterLevel,data.meta?.more ? 1 : 0]}});
+    if(snimek) Object.assign(shader.uniforms,snimek,{more:{value:[data.waterLevel,uMore ? 1 : 0]}});
     shader.uniforms.sezonaHor = osvetleni.sezona;
     shader.uniforms.skalaHor = osvetleni.zrno;
     shader.uniforms.hraniceSnehu = {value: (data.oblast?.snih ?? 4500)-data.waterLevel};
@@ -51,7 +54,7 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah) {
         vec2 masiv = hora.xz + hora.y*vec2(.31,.18);
         vec3 usek = texture2D(skalaHor,masiv/8200.).rgb-.5;
         vec3 ryhy = texture2D(skalaHor,masiv/2800.+.012*usek.rb).rgb-.5;
-        float kamen = max(1.-smoothstep(.68,.985,sklonHor),smoothstep(-1320.,-650.,hora.y-hraniceSnehu));
+        float kamen = ${sul ? '1.-smoothstep(.68,.985,sklonHor)' : 'max(1.-smoothstep(.68,.985,sklonHor),smoothstep(-1320.,-650.,hora.y-hraniceSnehu))'};
         float zavete = hora.y-hraniceSnehu+sezonaHor.z*880.+(sklonHor-.89)*1350.+240.*usek.r+380.*ryhy.b;
         // Trvalý sníh ukazuje snímek sám. V létě by druhá čára ležela jinde.
         zavete -= 420.*zeSnimku*(1.-sezonaHor.z);
@@ -79,6 +82,8 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah) {
         float hloubka = 1.-smoothstep(-240.,820.,vyska);
         float hory = exp(-.16-hloubka*.66-draha*(.000024+hloubka*.000070+mlha*.22)-mlha*1450.);
         float videt = mix(nizko,hory,smoothstep(1280.,2040.,max(abs(hora.x),abs(hora.z))));
+        // Dno za koncem vodní plochy zmizí v oparu, jinak by vypadalo jako pevnina.
+        ${uMore ? 'videt *= smoothstep(-1.3,-.3,hora.y+dot(hora.xz,hora.xz)/12742000.);' : ''}
         float okraj = 1.-smoothstep(33800.,40950.,max(abs(hora.x),abs(hora.z)));
         gl_FragColor.rgb = mix(fogColor,gl_FragColor.rgb,videt*okraj);
       #endif`);
@@ -89,7 +94,7 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
   const {size, step, dalka, waterLevel, predhuri, pohori} = data;
   const n = size-1, r = n*step/2, delka = 4*n;
   const blizko = dalka && {pole:dalka, n:161, krok:64};
-  const posledni = pohori || predhuri;
+  const posledni = pohori || predhuri, uMore = zasahujeMore(data);
   const dosah = posledni ? (posledni.n-1)*posledni.krok/2 : r+3300;
   const pasy = odstup(dosah-r, uspora);
   // První řada kopíruje úplně každý vrchol místního terénu. Další
@@ -99,7 +104,15 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
   const body = new Float32Array(pocet*3), barvy = new Float32Array(body.length);
   const Index = pocet>65535 ? Uint32Array : Uint16Array;
   const index = new Index((delka+sirka*(2*pasy.length-3))*3);
-  const barva = data.oblast?.region==='suche' ? [.56,.34,.18] : { led:[.76,.83,.9], tundra:[.17,.15,.115] }[data.oblast?.pas] || [.065,.155,.095];
+  // Bílá solná pláň nekončí na hraně výřezu, jinak by za ní bylo zdánlivé moře.
+  const okraj = [0,1,2].map(c => {
+    let s = 0;
+    for(let i=0; i<n; i++) for(const k of [i,n+i*size,n*size+n-i,(n-i)*size]) s += teren.barvy[k*3+c];
+    return s/(4*n);
+  });
+  const sul = Math.min(...okraj)>.5 && data.oblast?.pas!=='led';
+  const barva = sul ? okraj : data.oblast?.region==='suche' ? [.56,.34,.18] :
+    { led:[.76,.83,.9], tundra:[.17,.15,.115] }[data.oblast?.pas] || [.065,.155,.095];
   let poradi = 0;
   for(let i=0; i<delka; i++) {
     const s = Math.floor(i/n), t = i%n;
@@ -120,7 +133,7 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
       if(Number.isFinite(stred)) dal += (stred-waterLevel-dal)*(pohori ? omez((6080-d)/1580,0,1) : 1);
       if(Number.isFinite(mistni)) dal += (mistni-waterLevel-dal)*(posledni ? omez((3700-d)/1650,0,1) : 1);
       // Moře za okrajem vodní plochy pokračuje hladinou, ne propadlým dnem.
-      if(snimek && data.meta?.more) dal = Math.max(dal,-1.2);
+      if(snimek && uMore) dal = Math.max(dal,-1.2);
       const f = omez(krok/(predhuri ? 260 : 530),0,1);
       const zakriveni = (xx*xx+zz*zz)/12742000;
       body.set([xx,h+f*(dal-h-zakriveni),zz],a*3);
@@ -141,7 +154,7 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
   geo.setIndex(new T.BufferAttribute(index,1));
   geo.computeVertexNormals();
   const material = new T.MeshLambertMaterial({vertexColors:true});
-  if((pohori || snimek) && osvetleni) vzdusnaPerspektiva(material,data,osvetleni,snimek,vzduch,dosah);
+  if((pohori || snimek) && osvetleni) vzdusnaPerspektiva(material,data,osvetleni,snimek,vzduch,dosah,sul);
   const sit = new T.Mesh(geo,material);
   sit.userData.druh = 'obzor';
   return sit;

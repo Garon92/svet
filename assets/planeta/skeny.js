@@ -55,6 +55,7 @@ vec2 sourSkenu=misto.xz+posun;
 float vahaSkenu=zapniSkeny*(1.-smoothstep(26.,103.,dal));
 float vrstvaSkenu=0.;
 float metrySkenu=2.1;
+float bezOdstinu=0.;
 #ifdef STAVBY
   if(patro.x>=0. || patro.x== -6.){
     vec3 nPlochy=normalize(vNormal*mat3(viewMatrix));
@@ -84,13 +85,15 @@ float metrySkenu=2.1;
     sourSkenu+=1.38*stred.rb+.26*texture2D(zrno,sourSkenu/9.3).rb;
     metrySkenu=vrstvaSkenu==1.?3.1:2.1;
   }
-  vahaSkenu*=(1.-poprasek)*(1.-.53*pole);
+  vahaSkenu*=(1.-poprasek)*(1.-.53*pole)*(1.-.45*bilaZem);
+  bezOdstinu=bilaZem;
 #endif
 sourSkenu/=metrySkenu;
 vec2 dxSkenu=dFdx(sourSkenu), dySkenu=dFdy(sourSkenu);
 if(vahaSkenu>.002){
   vec3 odraz=textureGrad(skenyPovrchu,vec3(sourSkenu,vrstvaSkenu*2.),dxSkenu,dySkenu).rgb;
   vec3 slozky=textureGrad(skenyPovrchu,vec3(sourSkenu,vrstvaSkenu*2.+1.),dxSkenu,dySkenu).rgb;
+  odraz=mix(odraz,vec3(dot(odraz,vec3(.2126,.7152,.0722))),bezOdstinu);
   diffuseColor.rgb*=max(vec3(.29),1.+(odraz-.502)*2.22*vahaSkenu);
   sklonSkenu=(slozky.rg-.502)*vec2(1.,-1.)*1.35*vahaSkenu;
   mapaLesku+=.054*(1.-slozky.b)*vahaSkenu;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { voda, opravTrhliny } from '../assets/planeta/online.js';
+import { voda, opravTrhliny, opravJehly } from '../assets/planeta/online.js';
 import { pripravSpad, hloubkaVody, sitToku } from '../assets/planeta/spad.js';
 import { povrch } from '../assets/planeta/prostor.js';
 import { pripravMosty } from '../assets/planeta/mosty.js';
@@ -22,6 +22,33 @@ test('Úzké vady pobřeží před interpolací, skutečná nížina, skalní hr
   assert.equal(opravTrhliny(h.fill(-500),n,n,12),0);
   const male=new Float32Array([0,5,-440, 2,12,-440, 0,8,-440]);
   assert.equal(opravTrhliny(male,3,3,17),0,'Nepoužijeme protější kraj rastru');
+});
+
+test('Jehly z přehledu výškopisu zmizí, štíty, homole i strmé pobřeží zůstanou',()=>{
+  const n=32, h=new Float32Array(n*n).fill(20);
+  // Skutečná vada u Bora Bory, krok 73 metrů. Laguna kolem má nejvýš 35 metrů.
+  [[13,18,18,-43,-133,82,120,-375,-622,-360,-58,76,33,32,30,28],
+    [11,16,20,23,26,29,30,-370,-573,-345,-62,71,21,-21,29,27],
+    [8,13,17,21,24,26,28,29,30,1149,203,-217,-54,81,27,26],
+    [4,9,14,18,21,23,25,27,28,2850,663,-534,-144,190,25,24],
+    [0,6,10,14,17,20,22,24,25,25,987,-603,-170,206,23,21],
+    [-4,1,6,10,13,16,18,20,21,22,755,-329,-93,114,20,18],
+    [-9,-3,1,5,9,12,14,16,17,18,18,18,18,17,16,15]].forEach((r,j)=>h.set(r,(j+10)*n+8));
+  assert(opravJehly(h,n,n,73)>15);
+  assert(Math.max(...h)<=120 && Math.min(...h)>-150,`${Math.min(...h)} až ${Math.max(...h)}`);
+  // Osmitisícovka v hrubém kroku, homole v Riu a útes vysoký 140 metrů.
+  for (const [krok,tvar] of [[496,r=>Math.max(4900,8611-1.7*r)],[70,r=>Math.max(3,396-2.3*Math.max(0,r-50))],[71,r=>r<40 ? 140 : 2]]) {
+    const hora=h.map((_,k)=>tvar(Math.hypot(k%n-16,Math.floor(k/n)-16)*krok)), pred=hora.slice();
+    assert.equal(opravJehly(hora,n,n,krok),0);
+    assert.deepEqual(hora,pred);
+  }
+  // Na strmém pobřeží Réunionu se smí změnit jen chybný bod.
+  const svah=h.map((_,k)=>420-120*(k%n-12)), pred=svah.slice();
+  svah[16*n+16]=3249;
+  assert.equal(opravJehly(svah,n,n,570),1);
+  assert(Math.abs(svah[16*n+16]-pred[16*n+16])<130);
+  svah[16*n+16]=pred[16*n+16];
+  assert.deepEqual(svah,pred);
 });
 
 function vyrez(vzor) {

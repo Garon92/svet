@@ -1,6 +1,6 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=1d45c3c0';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=8a4861b3';
 
 let cteni;
 export function atlas() {
@@ -111,9 +111,10 @@ function naPobrezi(vrstva, bod) {
 
 // Ostrovy a přístavy, které hrubá mapa krajin vynechává. Porost a domy určí
 // pevnina do 33 km, u kraje ledovce je tundra. Dál od ní rozhodne poloha:
-// Středozemní moře, Kanárské ostrovy s Madeirou a pobřeží Grónska. Odhad
-// slouží jen vzhledu, v popisu místa ani při výběru zvířat se nepoužívá.
-const ostrovy = [[-6, 30, 36.6, 44.5, 12], [-18.6, 27.4, -13.3, 33.3, 12], [-73, 59.5, -11, 84, 11]];
+// Středozemní moře, Kanárské ostrovy s Madeirou, pobřeží Grónska a ostrovy
+// u západní Kanady a Aljašky. Odhad slouží jen vzhledu, v popisu místa ani
+// při výběru zvířat se nepoužívá.
+const ostrovy = [[-6, 30, 36.6, 44.5, 12], [-18.6, 27.4, -13.3, 33.3, 12], [-73, 59.5, -11, 84, 11], [-138, 48, -122, 60, 5]];
 function blizkaKrajina(vrstva, bod) {
   const [lon, lat] = bod, sirka = Math.cos(lat * Math.PI / 180), pul = 1e7 * sirka, okraj = .3 / Math.max(.05, sirka);
   let biom = null, nej = 33000 ** 2;
@@ -201,6 +202,19 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const druhy = styl === 'vychod' && pas === 'mirne' ? ['listnac', 'borovice'] : stromy;
   return { stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && nadMorem < 2700, region: styl, valba, fasady, strechy, vyskovyPas: !!vyskovyPas,
     stromy: druhy, louka, les, skala, hlina, hranice, snih };
+}
+
+// Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo severu Norska.
+// Kde les pokrývá aspoň desetinu souše, vyrostou skutečné stromy, ne jen keře:
+// v Evropě hlavně břízy, jinde jehličnany. Název krajiny by tam neseděl.
+export function lesVTundre(profil, kod, lon) {
+  if (profil.pas !== 'tundra') return;
+  let les = 0, sous = 0;
+  for (const t of kod) if (t !== 80) { sous++; if (t === 10) les++; }
+  if (!les || les < sous * .1) return;
+  const [stromy, louka, porost, skala, hlina] = krajiny.sever;
+  Object.assign(profil, { pas: 'sever', nazev: null, louka, les: porost, skala, hlina,
+    stromy: lon > -30 && lon < 60 ? [...stromy].reverse() : stromy });
 }
 
 // Zprůměrovaná výška dlaždice ubírá ostrému vrcholu přes sto metrů.

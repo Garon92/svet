@@ -1,9 +1,9 @@
 // WRI a Meta CHMv2, © Meta / Data for Good. Cloudová úprava Taylor
 // Geospatial Engine Labs, CC BY 4.0, https://source.coop/tge-labs/meta-chm-v2
 // Původní rastr v blízkém okolí, vzdálenější lesy z jeho menšího náhledu.
-import { vyrezSouboru } from './vyrezy.js?v=1d45c3c0';
-import { rozbalBlok } from './komprese.js?v=1d45c3c0';
-import { metry } from './prostor.js?v=1d45c3c0';
+import { vyrezSouboru } from './vyrezy.js?v=8a4861b3';
+import { rozbalBlok } from './komprese.js?v=8a4861b3';
+import { metry } from './prostor.js?v=8a4861b3';
 
 const ROOT='https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/tge-labs/meta-chm-v2/chm/';
 const N=512, S=32768, Z=1024, HLAVICKA=90054;

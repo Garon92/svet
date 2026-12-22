@@ -1,4 +1,4 @@
-import { meze, uvnitr, omez } from './prostor.js?v=1d45c3c0';
+import { meze, uvnitr, omez } from './prostor.js?v=8a4861b3';
 
 // Přibližná vzdálenost od nejbližšího mořského uzlu. Dva průchody
 // stačí pro celý výřez. U břehu použijeme přesnější vzdálenost od
@@ -103,7 +103,7 @@ export function pripravPobrezi(data,profil) {
     }
     const skala=mapa[k]===3 || vyznaceno || d[k]<=96 && h[k]>3.5 &&
       (svah>.31 && h[k]>.34*d[k] || d[k]<23 && h[k]>9);
-    if(skala && t!==102 && t!==95 && t!==90 && (t!==50 || mapa[k]===3) &&
+    if(skala && t!==102 && t!==103 && t!==95 && t!==90 && (t!==50 || mapa[k]===3) &&
       (t!==10 || svah>.69 || mapa[k]===3)) {
       p[k]=2;
       cover[k]=60;

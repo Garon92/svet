@@ -59,7 +59,7 @@ test('Přesná nula, neznámá výška a lokální vrchol nejsou totéž',()=>{
   assert.ok(c(LOUKA,16)<c(PARK,16));
   assert.ok(c(PARK,16)>c(PARK,22));
   assert.ok(c(null,16,16,10)>c(PARK,16));
-  assert.equal(c(null,5,16,102),0);
+  assert.deepEqual([102,103].map(t=>c(null,5,16,t)),[0,0]);
   const misto=rozestupy();
   assert.ok(misto(-.1,0,3));
   assert.ok(!misto(1,1,2));

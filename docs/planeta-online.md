@@ -71,6 +71,44 @@ zrcadlení okolí podle jedné roviny je vypnuté. Jde o geometrický odhad.
 Nevyjadřuje skutečné hloubky, průtok nebo přesný tvar hrází. Potoky užší než rozteč
 sítě mohou chybět. [Testy](../tools/test_planeta_spad.mjs) ověřují i most, pohyb a oddělené nádrže.
 
+## Moře ve výškopisu
+
+Moře má ve hře výšku nula. V dlaždicích Mapzen má u pobřeží často jinou, a tak by
+z laguny trčely skály nebo by město stálo na útesu. Následující opravy proběhnou dřív,
+než se vypočítá místní hladina. Zkoušeli jsme je na 188 přímořských místech světa.
+
+1. **Výšky měřené od elipsoidu.** Podrobné dlaždice (úroveň 11 a vyšší) severně asi od
+   60. stupně, na Aljašce, na Kamčatce a v Grónsku vznikly z modelu ArcticDEM, který měří
+   od elipsoidu WGS 84. Moře v něm leží v Helsinkách o 18 a na Islandu o 66 metrů výš.
+   [Oprava](../assets/planeta/geoid.js) porovná hladinu moře, nízký břeh a přehledovou mapu
+   s modelem geoidu a posunutou krajinu vrátí. Pokud dlaždice skládá dva výškopisy, rozdělí
+   ji podle schodu mezi nimi a posune jen jednu část. Kde důkaz chybí, výšky nemění.
+2. **Jehly v přehledech.** V dlaždicích s malým přiblížením bývají u pobřeží chybné body
+   vysoké i několik kilometrů. Osamělý bod nahradí medián okolí 5 × 5. Ve vnitrozemí je
+   podmínka přísnější, aby štíty zůstaly. Podrobná mapa výřezu se takto neupravuje,
+   úzké skály jsou v ní pravé.
+3. **Souš, která je ve skutečnosti mořem.** Kde je moře, říká obrys vody z OpenFreeMap ve
+   stejných čtvercích, jaké mají oba přehledy (přiblížení 10 a 8). V moři se dno sníží pod
+   hladinu a souš se zvedne nad ni. Hluboké prolákliny ve velké dálce zůstanou, třeba
+   Danakilská u Rudého moře. Obrys se stahuje jen tam, kde leží něco níž než 70 metrů.
+   Okolí připravených výprav se srovná stejně.
+4. **Plošina místo fjordu.** V Milford Sound má výškopis místo hladiny plošinu vysokou přes
+   200 metrů, která přesahuje i na břeh. [Úprava](../assets/planeta/okolni-more.js) falešný
+   břeh zahodí a doplní ho plynule mezi hladinou a nejbližší spolehlivou zemí.
+   Ostrůvek, vedle kterého je v moři stejně vysoko, zvedl jen šum, proto dostane malou výšku.
+   Skalní věže, které z moře opravdu trčí, zůstávají.
+
+Obrys moře jsme na 164 místech porovnali s nezávislou mapou pokryvu ESA WorldCover. Medián
+neshody je nula. Největší rozdíl, 36 %, má Mont-Saint-Michel, kde mapa počítá k moři
+i plochy, které odliv odkrývá. Zůstávají drobné chyby: v Upernaviku plochý blok s vysokou
+stěnou, u islandského města Vík hranatá pláž. Na Faerských ostrovech oprava jehel ubere pět skutečných
+útesů vysokých do 300 metrů.
+
+Výšku geoidu bereme z modelu [EGM96](https://cdn.proj.org/us_nga_egm96_15.tif) od americké
+agentury NGA ([volné dílo](https://github.com/OSGeo/PROJ-data/blob/master/us_nga/us_nga_README.txt),
+staženo 22. 12. 2026). V kódu je tabulka pro 52. až 84. stupeň s krokem 1° × 2°. Od původní
+mřížky se liší v mediánu o 0,3 m, v 95 % bodů nejvýš o metr a nejvíc o 6,6 m.
+
 ## Dohled na hory
 
 [Obzor](../assets/planeta/obzor.js) navazuje na okraj místní sítě v každém jejím vrcholu.
@@ -82,7 +120,8 @@ se při letu pohybuje podle skutečné vzdálenosti. Zohledňujeme přibližné 
 Země, sklon, výšku, roční období a počasí. Vnější pás přechází do oparu.
 
 Měřením je podložený reliéf. Míru zasněžení, zbarvení skal a průzračnost vzduchu
-odhaduje hra. Daleké budovy a stromy za okrajem podrobné mapy chybějí. Lokální
+odhaduje hra. Moře pokračuje až k obzoru, jeho dno za koncem vodní plochy
+splyne s oparem. Daleké budovy a stromy za okrajem podrobné mapy chybějí. Lokální
 hladina řeky se za suchým okrajem neprodlužuje do vzdálených údolí. V režimu
 šetření dat se přehledy nestahují. Při použití místní zálohy ETOPO vidíš jen
 velké tvary hor podle stejného hrubého modelu jako v okolí hráče.
@@ -113,6 +152,7 @@ Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
 | --- | --- | --- |
 | Výšková mapa | 1 až 4 PNG, do 1,2 MB, síťový limit 4 s | Místo neúplné sítě se použije světový přehled. Totéž platí, když prohlížeč neumí ve workeru přečíst PNG. |
 | Okolní reliéf | Dva přehledy po 1 až 4 PNG, celkem do 1,25 MB a 2,35 s | Nedostupný pás se vynechá, místní výšky zůstanou. |
+| Obrys moře v okolí | 1 až 4 PBF pro každý přehled, celkem do 1,5 MB a 2,35 s, jen u míst s výškou pod 70 m | Okolí zůstane podle výškopisu. |
 | Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, 2,8 s a jednorázově dalších 2,7 s při stažení alespoň 32 KiB ze sítě mimo index | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
 | Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají mosty a objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
 

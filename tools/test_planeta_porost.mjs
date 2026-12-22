@@ -14,9 +14,28 @@ d.cover.set([0,10,41,95,101,102,80,10,0,0,0,0,0,0,0,0]);
 d.heights[7] = -1;
 spojPorost(d, [25,47,48,125,32,32,32,32,250,241,244,148,4,13,22,44],
    [10,10,50,30,10,10,10,10,10,0,0,0,0,0,0,50]);
-assert.deepEqual([...d.cover],[10,10,41,95,101,102,80,10,10,70,40,10,60,20,30,50]);
+assert.deepEqual([...d.cover],[10,10,41,95,101,102,80,10,10,60,40,10,60,20,30,50]);
 assert.deepEqual([...d.koruny],[3,25,27,3,0,0,0,0,0,0,0,27,0,0,0,0]);
 assert.deepEqual(d.meta,{porost:true,worldcover:true,pocetKorun:5});
+
+// Pár zasněžených políček je světlá střecha nebo štěrk, ledovec jich má tisíce.
+for (const [pocet, bila] of [[150,false],[250,true]]) {
+  const h = svet(20), k = new Uint8Array(400).fill(30);
+  h.cover.fill(30).fill(0,0,10);
+  k.fill(70,0,pocet);
+  spojPorost(h,undefined,k);
+  assert.deepEqual([h.cover[0],h.cover[pocet-1],h.cover[399]],bila ? [70,70,30] : [60,30,30]);
+}
+// Sníh, který zná už mapa, zůstane i v malém kousku.
+const jamka = svet(4);
+jamka.cover.fill(70);
+spojPorost(jamka,undefined,new Uint8Array(16).fill(70));
+assert.ok(jamka.cover.every(v=>v===70));
+// Mokřad bez rostlin je solná nebo bahnitá pláň, porostlý zůstane mokřadem.
+const slanisko = svet(2);
+slanisko.cover.fill(90);
+spojPorost(slanisko,undefined,[60,90,30,0]);
+assert.deepEqual([...slanisko.cover],[103,90,30,90]);
 
 // Syntetická řádka TIFF. Opakování posledního kódu rozšiřuje slovník
 // o dosud neviděné heslo a přejde přes hranici 9/10 bitů.

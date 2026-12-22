@@ -113,6 +113,12 @@ test('Písek, skála a suchý týl pobřeží dostanou různý profil, i vedle c
     assert.ok(h(0,z)>0 && h(0,z)<.71);
     for(let x=0;x<48;x+=8)assert.ok(h(x+8,z)>h(x,z) && h(x+8,z)-h(x,z)<.9);
   }
+  // Strmější kraj solné nebo bahnité pláně není skalní útes, louka vedle ano.
+  const slanisko=krajina((x,z)=>x<0?-.75:4+.5*x,(x,z)=>x<0?80:z<0?103:30);
+  slanisko.roads=[];
+  pripravPobrezi(slanisko,{});
+  assert.equal(slanisko.cover[index(40,-80)],103);
+  assert.equal(slanisko.cover[index(40,80)],60);
   const jezero=krajina(x=>x<0?-2:4,x=>x<0?80:30);
   jezero.waterLevel=475;
   pripravPobrezi(jezero,{});

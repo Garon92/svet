@@ -1,6 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=1d45c3c0';
+import { metry } from './prostor.js?v=8a4861b3';
+export { dolniSnih } from './snimky.js?v=8a4861b3';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -97,14 +98,6 @@ export function jasObrazu(rgba) {
 // Letecké snímky polí a lesů bývají exponované na světlé střechy. Tmavé místo
 // zesvětlíme stejně, jako by to udělal fotograf stojící přímo v něm.
 export const expozice = jas => jas>0 ? Math.min(1.4,Math.max(1,(.135/jas)**.85)) : 1;
-
-// Odkud hledat na ročním snímku zimní sníh, metry nad mořem. S rezervou podle
-// 24 pohoří: u moře leží sníh až od 67. stupně, v Alpách od 1 600 metrů.
-// Blíž k rovníku je světlá země skála, písek nebo solná pláň, ne sníh.
-export function dolniSnih(lat) {
-  const s = Math.abs(lat);
-  return 900-42*(s-43)+Math.max(0,42-s)*400;
-}
 
 // Průměrná odrazivost souše. Vodu, sníh a místa bez dat nepočítá.
 export function barvaSouse(rgba) {

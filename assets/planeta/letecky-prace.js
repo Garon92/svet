@@ -1,8 +1,8 @@
 // Samostatné vlákno pro skutečné snímky. Stahuje a dekóduje je, takže
 // čekání na ně nebrzdí přípravu výřezu ani vykreslování. © ČÚZK, CC BY 4.0.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
-import { nacti } from './snimky.js?v=1d45c3c0';
-import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=1d45c3c0';
+import { nacti, zacelDiry } from './snimky.js?v=8a4861b3';
+import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=8a4861b3';
 
 const CUZK = 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/';
 const DRUZICE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
@@ -63,6 +63,7 @@ async function druzice(u,pokus=0) {
       g.drawImage(puvodni,0,0,u.bodu,u.bodu);
       puvodni.close();
       const body = g.getImageData(0,0,u.bodu,u.bodu), pryc = vynechCerne(body.data,u.bodu);
+      if(pryc<.98) zacelDiry(body.data,u.bodu);
       v = pryc>.98 ? {bajty:blob.size,mimo:true} :
         {bajty:blob.size, stred:barvaSouse(body.data), obraz:await createImageBitmap(body,{premultiplyAlpha:'none'})};
     }

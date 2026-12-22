@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=1d45c3c0';
+import { omez } from './prostor.js?v=8a4861b3';
 
 // Potřebujeme číslo pixelu, nikoli celý úhel. V tabulce uvádíme číslo
 // pouze pro rozsahy ležící celé uvnitř jediného pixelu. Na hranicích

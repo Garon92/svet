@@ -8,7 +8,7 @@ Při přistání na mapě se zapnutým internetem může hra zkombinovat otevře
 * [ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221), [přístup k datům](https://esa-worldcover.org/en/data-access), [WMS Terrascope](https://titiler.terrascope.be/wms?service=WMS&request=GetCapabilities). © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Pro zobrazení přebíráme známé barvy kartografické vrstvy `esa-worldcover-map-10m-2021-v2_map` s původním rozlišením 10 m. Převzorkování na herní síť po 8 m přesnost nezvyšuje. Neznámé barvy ignorujeme.
 * [GLAD, University of Maryland, GLCLU v2, rok 2020](https://storage.googleapis.com/earthenginepartners-hansen/GLCLU2000-2020/v2/download.html), [popis dat](https://glad.geog.umd.edu/dataset/GLCLUC2020), [legenda XLSX](https://storage.googleapis.com/earthenginepartners-hansen/GLCLU2000-2020/legend.xlsx). Potapov, P., Hansen, M. C., Pickens, A., Hernandez-Serna, A., Tyukavina, A., Turubanova, S., Zalles, V., Li, X., Khan, A., Stolle, F. a Harris, N. (2022). [The Global 2000–2020 Land Cover and Land Use Change Dataset Derived From the Landsat Archive · First Results](https://doi.org/10.3389/frsen.2022.856903). Frontiers in Remote Sensing 3, 856903. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Výška je modelový odhad pro buňku přibližně 30 m. Ve vyšších zeměpisných šířkách mimo dosah měření GEDI je nejistota odhadu větší.
 
-Ze tříd GLAD 25–47 a 125–147 přebíráme výšku 3–25 m. Otevřenou třídu nad 25 m vykreslujeme kolem 27 m. Měřítko omezuje model dřeviny, uvnitř buňky se výška mírně liší. V husté zástavbě často přichází pouze kód 250 bez výšky. V takovém místě určí přítomnost stromů jemnější vrstva ESA nebo mapový podklad. U tříd 0–24 převádíme nízkou vegetaci na holou půdu, řídký či souvislý porost. Rozlišení těchto tří pásem je rozhodnutí hry. Pole a louky mají v blízkém pohledu trsy stébel a klasů, kreslené při spuštění do volného pruhu atlasu listí.
+Ze tříd GLAD 25–47 a 125–147 přebíráme výšku 3–25 m. Otevřenou třídu nad 25 m vykreslujeme kolem 27 m. Měřítko omezuje model dřeviny, uvnitř buňky se výška mírně liší. V husté zástavbě často přichází pouze kód 250 bez výšky. V takovém místě určí přítomnost stromů jemnější vrstva ESA nebo mapový podklad. U tříd 0–24 převádíme nízkou vegetaci na holou půdu, řídký či souvislý porost. Rozlišení těchto tří pásem je rozhodnutí hry. Mokřad, ve kterém ESA nevidí rostliny, dostává ve hře kód 103, tedy solná nebo bahnitá pláň. Nerostou na ní stromy ani tráva. Sněhová třída se použije, jen když pokrývá alespoň 200 bodů sítě. Menší skupinky bývají světlé střechy nebo štěrk. Pole a louky mají v blízkém pohledu trsy stébel a klasů, kreslené při spuštění do volného pruhu atlasu listí.
 
 Přednost mají vodní maska a upravené výšky terénu, zpevněné plochy, pláže, sady a mangrovy z mapy. Při výsadbě se vynechávají cesty, domy, vybrané památky a nejbližší okolí hráče. Rozdílná data pořízení mohou způsobit nesoulad se současnou zástavbou.
 
@@ -81,6 +81,11 @@ Měsíc a polokoule mění barvu a množství listí, v zimě se stonky zkracuj�
 Opadavý strom v zimě ztratí většinu lístků a zbylé trsy mají barvu holých větviček.
 Tahle barva i sníh se kreslí až přes vlastní zeleň stromu.
 V tropech a suchých oblastech hra nepoužívá středoevropský cyklus opadávání.
+
+Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo severu Norska. Kde les
+pokrývá aspoň desetinu souše, vyrostou skutečné stromy: v Evropě hlavně břízy, jinde
+jehličnany. Vysoký smrk zůstane smrkem. Dřív ho hra v tajze nahrazovala břízou,
+protože její model je vyšší.
 
 ## Přenos a odolnost
 

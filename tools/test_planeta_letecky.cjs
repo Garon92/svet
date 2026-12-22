@@ -391,7 +391,9 @@ const zkousky = {
     await postav(p);
     await p.evaluate(() => {
       window.pohledShora = null;
-      const { fyzika, data } = window.shora, od = data.origin, k = 111320, c = Math.cos(od[1] * Math.PI / 180);
+      const { fyzika, data, postava } = window.shora, od = data.origin, k = 111320, c = Math.cos(od[1] * Math.PI / 180);
+      // Postava před kamerou by některé body zakryla.
+      postava.model.traverse(o => o.layers.set(7));
       Object.assign(fyzika.p, { leti: true, vyska: 260, y: fyzika.p.y + 260, smer: Math.PI / 2, sklon: -.35, stoji: false });
       window.zaznam = [];
       // Body v krajině mají pevné zeměpisné souřadnice, výřez se pod nimi vymění.

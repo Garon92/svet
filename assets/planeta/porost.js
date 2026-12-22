@@ -1,7 +1,7 @@
-import { vyrezSouboru } from './vyrezy.js?v=1d45c3c0';
+import { vyrezSouboru } from './vyrezy.js?v=8a4861b3';
 // Viz docs/planeta-porost.md. Obě vrstvy jsou volitelné a selhávají samostatně.
-import { ramec, nacti, rastr } from './snimky.js?v=1d45c3c0';
-import { glad } from './glad.js?v=1d45c3c0';
+import { ramec, nacti, rastr } from './snimky.js?v=8a4861b3';
+import { glad } from './glad.js?v=8a4861b3';
 
 const tridy = new Map([
   [0x006400,10], [0xffbb22,20], [0xffff4c,30], [0xf096ff,40], [0xfa0000,50],
@@ -36,7 +36,7 @@ function pokryv(k) {
 
 export function spojPorost(data, glad2020, esa2021) {
   const {cover, heights, meta} = data;
-  const koruny = new Uint8Array(cover.length);
+  const koruny = new Uint8Array(cover.length), snih = [];
   for (let i=0; i<cover.length; i++) {
     // Mapa vody se už promítla do reliéfu. Zachováme i dláždění, písek, sady a mangrovy.
     const t = cover[i];
@@ -50,11 +50,15 @@ export function spojPorost(data, glad2020, esa2021) {
     if (t !== 41 && t !== 95) {
       // Uvnitř měst i polí rozlišíme jednotlivé skupiny stromů. Hrubší
       // GLAD vyplňuje mezery, kde jemnější klasifikace není k dispozici.
-      if (e && e !== 80) cover[i] = e;
+      // Mokřad, kde družice nevidí rostliny, je solná nebo bahnitá pláň.
+      if (e && e !== 80) cover[i] = t === 90 && e === 60 ? 103 : e;
       else if (!t || vyska) cover[i] = kod || t;
+      if (cover[i] === 70 && t !== 70) snih.push([i,t]);
     }
     if ([10,41,95].includes(cover[i])) koruny[i] = vyska;
   }
+  // Ledovec zabírá tisíce políček. Pár jich je světlá střecha nebo štěrk.
+  if (snih.length < 200) for (const [i,t] of snih) cover[i] = t || 60;
   if (meta.porost) {
     data.koruny = koruny;
     meta.pocetKorun = koruny.reduce((n,k)=>n+Number(k>0),0);

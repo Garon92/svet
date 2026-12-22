@@ -36,10 +36,11 @@ výsledky ve [srovnání shora](planeta-shora.md).
 Hra spojuje [typ biomu](../assets/planeta/oblasti.js), [pokryv a odhad výšek](planeta-porost.md)
 s [podrobnými mapami korun a povrchu](planeta-podrobnosti.md).
 Mapa biomů je hrubá a řadu ostrovů i přístavů vynechává. Porost, domy a barvu pláží
-tam určí nejbližší pevnina do 33 km. Středomoří, Kanárské ostrovy s Madeirou a okraj
-Grónska mají vlastní pravidlo. Santorini tak má středomořské domy a na pobřeží Grónska
+tam určí nejbližší pevnina do 33 km. Středomoří, Kanárské ostrovy s Madeirou, okraj
+Grónska a ostrovy u západní Kanady a Aljašky mají vlastní pravidlo. Santorini tak má středomořské domy a na pobřeží Grónska
 nerostou smrky. Je to odhad vzhledu, v popisu místa ani při výběru zvířat se nepoužívá.
 Souš jižně od 60. stupně, kterou mapa vynechává, je led. Polární pláže jsou z šedého štěrku.
+Na soli a bílém písku se žlutá kresba pláže nepoužívá a neleží tam kameny.
 O výsadbě rozhoduje [výška a její průběh v okolí](../assets/planeta/koruny.js).
 Na louce vybíráme spíše vrcholy korun. Viditelné mezery zůstávají volné,
 v trávě nadále rostou nízké trsy. Na sportovních hřištích stromy neumisťujeme.
@@ -89,6 +90,8 @@ Pružné větve a nízké rostliny jsou průchozí.
   vzniknout opěrné zdi. Ovladač postavy používá stejnou rovinu jako horní plocha.
   Ve výřezu je dosud jedna společná hladina. Tok přes několik různých
   výšek, jezy a nádrže v různých nadmořských výškách zůstávají omezením.
+- Pásy příboje vycházejí ze sklonu dna. Laguna s rovným dnem je nemá, jinak by zbělala
+  celá najednou.
 - V místech s hrubým výškopisem hra [tlumí zbytky střech](../assets/planeta/podklad-mesta.js)
   v reliéfu porovnáním protilehlých vzorků. Terén z DMR 5G se takto nevyhlazuje.
 

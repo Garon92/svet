@@ -238,6 +238,7 @@ DOTYK=1 node tools/test_planeta_rizeni.cjs
 WEBKIT=1 node tools/test_planeta_rizeni.cjs
 node tools/test_planeta_hloubka.cjs
 WEBKIT=1 node tools/test_planeta_hloubka.cjs
+node tools/test_planeta_barvy.cjs
 node tools/test_planeta_snimek.cjs
 node tools/test_planeta_okoli.cjs
 DOTYK=1 node tools/test_planeta_okoli.cjs
@@ -256,6 +257,9 @@ node tools/test_planeta_sestup.cjs
 Sada výprav používá živou mapu a kontroluje sedm fotografií včetně pasu. S volbou
 `CESTA=1` ověřuje i rychlý let do sousední oblasti a zpět. Test offline stáhne
 balíček v čistém místním profilu a odpojí síť. Ověří také zákaz internetu v druhé kartě.
+
+Test barev vykreslí vymyšlené pobřeží a změří moře, lagunu, pěnu a koruny stromů podle
+umělého družicového snímku. Bez snímků zkouší i obzor za mořem.
 
 Poslední dva příkazy zkoušejí [nový vzhled](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny)
 s `?letecky=1`. První kreslí umělé dlaždice a kontroluje jejich polohu, barvu, výpadky

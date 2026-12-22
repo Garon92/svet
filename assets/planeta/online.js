@@ -1,19 +1,19 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=1d45c3c0';
+import { doplnRelief, doplnVodu } from './relief.js?v=8a4861b3';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=1d45c3c0';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=8a4861b3';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=1d45c3c0';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=1d45c3c0';
-import { typZony } from './provoz.js?v=1d45c3c0';
-import { zaznamenejBreh } from './brehy.js?v=1d45c3c0';
-import { rozlisHladiny } from './vodni-plochy.js?v=1d45c3c0';
-import { vyuziti } from './puda.js?v=1d45c3c0';
-import { cestaZMapy } from './ulice.js?v=1d45c3c0';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=8a4861b3';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=8a4861b3';
+import { typZony } from './provoz.js?v=8a4861b3';
+import { zaznamenejBreh } from './brehy.js?v=8a4861b3';
+import { rozlisHladiny } from './vodni-plochy.js?v=8a4861b3';
+import { vyuziti } from './puda.js?v=8a4861b3';
+import { cestaZMapy } from './ulice.js?v=8a4861b3';
 
-import { zDlazdice } from './arealy-data.js?v=1d45c3c0';
-import { vedeni } from './vedeni.js?v=1d45c3c0';
+import { zDlazdice } from './arealy-data.js?v=8a4861b3';
+import { vedeni } from './vedeni.js?v=8a4861b3';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -158,7 +158,35 @@ export function opravTrhliny(h, sirka, vyska, krok) {
 }
 const smery = [[1,0],[0,1],[1,1],[1,-1]];
 
-async function vysky(m, sit, meta) {
+// V přehledech výškopisu jsou u pobřeží chybné body a překmity kolem nich.
+// Z laguny pak trčí jehla vysoká i několik kilometrů. Skutečná skála se svažuje
+// přes několik bodů, takže má vysoké i sousedy. Osamělý bod nahradí medián okolí
+// 5 × 5, shluk se odloupne od kraje. Ve vnitrozemí se opravují jen naprosto
+// osamělé body, aby štíty zůstaly. Jemný výškopis výřezu tyhle chyby nemá
+// a úzké skály, třeba Angels Landing v Zionu, jsou v něm pravé.
+export function opravJehly(h, sirka, vyska, krok) {
+  const okno = new Float32Array(25), prah = Math.max(150, 1.2*krok);
+  let celkem = 0;
+  for (let pruchod=0; pruchod<8; pruchod++) {
+    const opravy = [];
+    for (let y=2; y<vyska-2; y++) for (let x=2, k=x+y*sirka; x<sirka-2; x++, k++) {
+      const c=h[k], a=h[k-1]+h[k+1]+h[k-sirka]+h[k+sirka];
+      if (Math.abs(4*c-a) < 2*prah) continue;
+      for (let j=-2, n=0; j<=2; j++) for (let i=-2; i<=2; i++) okno[n++] = h[k+i+j*sirka];
+      const median=okno.sort()[12], prevys=c-median, vyse=Math.abs(prevys);
+      const sousede=(a+h[k-sirka-1]+h[k-sirka+1]+h[k+sirka-1]+h[k+sirka+1])/8, podil=(sousede-median)/prevys;
+      if (Math.abs(median) < 120 ? vyse > prah && podil < .15 || vyse > Math.max(200,2.5*krok) && podil < .4
+        : vyse > Math.max(300,4*krok) && podil < .1) opravy.push(k, median);
+    }
+    // Rozhodování nesmí záviset na pořadí průchodu.
+    for (let i=0; i<opravy.length; i+=2) h[opravy[i]] = opravy[i+1];
+    celkem += opravy.length/2;
+    if (!opravy.length) break;
+  }
+  return celkem;
+}
+
+async function vysky(m, sit, meta, prehled) {
   const sloupec = Math.min(...m.tiles.map(t => t.i)), radek = Math.min(...m.tiles.map(t => t.j));
   const g = new OffscreenCanvas(512, 512).getContext('2d', { willReadFrequently: true });
   await Promise.all(m.tiles.map(async ({ i, j, x }) => {
@@ -180,6 +208,7 @@ async function vysky(m, sit, meta) {
   const d = g.getImageData(0, 0, w, maxZ + 1).data;
   const h = new Float32Array(w * (maxZ + 1));
   for (let i=0, k=0; i<h.length; i++, k+=4) h[i] = Math.max(-500, d[k]*256 + d[k+1] + d[k+2]/256 - 32768);
+  if (prehled) opravJehly(h, w, maxZ + 1, m.delka/256);
   const opravy = opravTrhliny(h, w, maxZ + 1, m.delka/256);
   if (meta && opravy) meta.opravyTerenu = opravy;
   function vzorky(n, krok) {
@@ -200,16 +229,34 @@ async function vysky(m, sit, meta) {
   return vzorky;
 }
 
+// Voda v okolí výřezu ze stejných čtverců jako výšky. 1 je moře, 2 jezero nebo řeka.
+async function vodaOkoli(m, n, krok, sit) {
+  const url = adresaDlazdic(await sit.nacti(PLANET, 96000)).replace('{z}', m.zoom), pole = new Uint8Array(n * n);
+  const dily = await Promise.all(m.tiles.map(({ x, j }) => sit.nacti(url.replace('{x}', x).replace('{y}', j), 600000)));
+  for (const kod of [2, 1]) m.tiles.forEach(({ i, j }, k) => {
+    const { water } = new VectorTile(new PbfReader(dily[k])).layers;
+    for (let l = 0; l < (water?.length || 0); l++) {
+      const f = water.feature(l);
+      if (f.type !== 3 || (f.properties.class === 'ocean' ? 1 : 2) !== kod) continue;
+      for (const poly of classifyRings(f.loadGeometry()))
+        vybarvi(pole, poly.map(p => p.map(b => [(i + b.x / water.extent - m.cx) * m.delka, m.Z(j + b.y / water.extent)])), kod, n, krok);
+    }
+  });
+  return pole;
+}
+
 // Přehledy mají vlastní čas i limit. Při výpadku jednoho přiblížení
 // zůstane druhé a především místní podrobný výškopis s mapou.
 export async function dohled(data) {
   if (globalThis.navigator?.connection?.saveData) return;
-  const sit = prenos(1250000, 2350);
+  const sit = prenos(1250000, 2350), mapa = prenos(1500000, 2350);
   async function pas(n, krok) {
     const m = mrizka(data.origin, true, (n - 1) * krok / 2);
     if (m.tiles.length > 4 || m.tiles.some(t => t.j < 0 || t.j >= 2 ** m.zoom)) return;
-    const vzorky = await vysky(m, sit);
-    return { n, krok, pole: vzorky(n, krok) };
+    const pole = (await vysky(m, sit, null, true))(n, krok);
+    // Výš než 70 metrů neleží moře ani ve výškopisu měřeném od elipsoidu.
+    const voda = pole.some(v => v < 70) && await vodaOkoli(m, n, krok, mapa).catch(() => {});
+    return { n, krok, pole, ...voda && { voda } };
   }
   try {
     const [dal, bliz] = await Promise.allSettled([pas(257, 320), pas(193, 64)]);
@@ -218,26 +265,26 @@ export async function dohled(data) {
       if(data.meta) data.meta.dohled = 40960;
     }
     if (bliz.value) data.predhuri = bliz.value;
-  } finally { sit.konec(); }
+  } finally { sit.konec(); mapa.konec(); }
   if(data.meta) {
-    data.meta.bytes += sit.bajty;
-    data.meta.cacheHits += sit.zasahy;
+    data.meta.bytes += sit.bajty + mapa.bajty;
+    data.meta.cacheHits += sit.zasahy + mapa.zasahy;
   }
 }
 
 // Sudý–lichý průchod všemi prstenci zachová i ostrůvky v jezerech.
-function vybarvi(pole, prstence, kod) {
-  const radky = new Map();
+function vybarvi(pole, prstence, kod, n = N, krok = STEP) {
+  const radky = new Map(), r = (n - 1) * krok / 2;
   for (const p of prstence) for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
     const [a, b] = p[j], [c, d] = p[i];
-    for (let z = Math.ceil(Math.min(b, d) / STEP) * STEP; z < Math.max(b, d); z += STEP) {
+    for (let z = Math.ceil(Math.max(-r, Math.min(b, d)) / krok) * krok; z < Math.min(r + .01, Math.max(b, d)); z += krok) {
       if (!radky.has(z)) radky.set(z, []);
-      radky.get(z).push(Math.ceil((R + a + (z - b) * (c - a) / (d - b)) / STEP));
+      radky.get(z).push(Math.min(n, Math.max(0, Math.ceil((r + a + (z - b) * (c - a) / (d - b)) / krok))));
     }
   }
   for (const [z, xs] of radky) {
     xs.sort((a, b) => a - b);
-    const posun = (z + R) / STEP * N;
+    const posun = (z + r) / krok * n;
     for (let i = 1; i < xs.length; i += 2) pole.fill(kod, posun + xs[i - 1], posun + xs[i]);
   }
 }
@@ -487,7 +534,10 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=1d45c3c0';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=8a4861b3';
+import { usadMore } from './geoid.js?v=8a4861b3';
+import { srovnejMore } from './okolni-more.js?v=8a4861b3';
+export { srovnejMore };
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;
@@ -546,8 +596,11 @@ export async function online(origin, internet = true) {
   meta.domy = vyberSektory(data.buildings, 18000, 112000);
   meta.cesty = vyberSektory(data.roads, 6500, 46000);
   if (meta.domy.vynechano || meta.cesty.vynechano || meta.zaloha) meta.limited = true;
-  zpresniTeren(data, await jemne);
+  const podrobne = await jemne;
   await obzor;
+  usadMore(data);
+  srovnejMore(data);
+  zpresniTeren(data, podrobne);
   voda(data);
   if (data.dlazba) {
     for (let i = 0; i < data.cover.length; i++) {

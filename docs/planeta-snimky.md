@@ -61,7 +61,9 @@ barevný kompozit Sentinel-2 z roku 2021 o rozlišení přibližně 10 m.
 processed by ESA WorldCover consortium. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 [Zpracování](../assets/planeta/snimky.js) váží barvu podle povrchu, snižuje vliv
 stínů a ponechává sníh i skály. Místa s modrým nádechem, tedy sníh, stín a mokro,
-barvu půdy neukazují a zem neobarví. U větších střech vyžaduje nejméně dva přijatelné
+barvu půdy neukazují a zem neobarví. Jasně bílá holá země pod čarou zimního sněhu je
+sůl nebo bílý písek, proto zůstane bílá až k obzoru. Mozaika vynechala nejjasnější body,
+které považovala za mraky. Díry po nich hra zacelí barvou okolí. U větších střech vyžaduje nejméně dva přijatelné
 vzorky uvnitř obrysu mimo dvory. Malé střechy mohou sdílet pixel s ulicí nebo stromy.
 Měřítko hry neznamená centimetrovou přesnost podkladů.
 [Zdroje GLAD a ESA pro vegetaci](planeta-porost.md) popisují výšky korun i jejich meze.
@@ -91,12 +93,16 @@ Přepínač i práci se snímky řídí [modul snímků](../assets/planeta/letec
 - **Střechy.** Vysoký dům má na šikmém leteckém snímku střechu posunutou proti půdorysu.
   [Společný posun čtvrti](../assets/planeta/naklon-strech.js) se měří podle hran střech
   a každé stavbě se přidá podle její výšky. Když snímek nerozhodne, posun se nepoužije.
-- **Stromy.** Koruna dostane průměrnou barvu šesti metrů snímku pod sebou. Podzimní
-  zbarvení a zimní větve zůstávají podle ročního období ve hře.
+- **Stromy.** V Česku dostane koruna průměrnou barvu šesti metrů Ortofota pod sebou, jinde
+  odstín družicového snímku. Tajga je tak tmavší než prales a suchý les je žlutější. Bod
+  družice má dvanáct metrů, proto rozdíly mezi sousedními stromy neukáže. Hnědá zem nebo
+  střecha vedle kmene změní jen jas koruny a zimní sníh nic. Podzimní zbarvení a zimní
+  větve zůstávají podle ročního období ve hře.
 - **Voda.** Odstín rybníka nebo řeky určí snímek, vlny a odraz kreslí hra dál.
   Vzdálené jezero nebo moře odráží nebe stejně, jen bez vlnek. Hra ho pozná podle toho,
   že je terén rovný a na družicovém snímku převládá modrá. Otevřené moře družice
-  nesnímá, za koncem snímku proto pokračuje barva hlubiny.
+  nesnímá, za koncem snímku proto pokračuje barva hlubiny. Stejnou dostane i tmavé moře
+  na snímku, ve kterém bývají skvrny po mracích. Laguna a kalné ústí si nechají svou barvu.
 - **Krajina na obzoru.** U okraje výřezu navazuje na Ortofoto, dál pokračuje družice.
   Poměr jasu obou zdrojů se měří přímo na místě.
 - **Zimní sníh.** Roční kompozit obsahuje v horách a na severu i zimní sníh. Mimo zimu

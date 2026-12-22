@@ -1,7 +1,7 @@
 // Výšková mapa popisuje horní obálku korun. Z jednoho vysokého pixelu
 // nelze odvodit polohu kmene, natož zaplnit stromy celý trávník.
-import { DIL, omez } from './prostor.js?v=1d45c3c0';
-import { PARK, LOUKA, ZAHRADA, HRISTE, BYDLENI } from './puda.js?v=1d45c3c0';
+import { DIL, omez } from './prostor.js?v=8a4861b3';
+import { PARK, LOUKA, ZAHRADA, HRISTE, BYDLENI } from './puda.js?v=8a4861b3';
 
 // Rozteč pokusných bodů je větší než řada úzkých korun. U mezer
 // v zástavbě zkusíme i sousední místo v dosahu necelých tří metrů.
@@ -32,8 +32,14 @@ export function vyberKmen(x,z,x0,z0,vyska,typ,teren,strecha,uCesty) {
   return [xx,zz];
 }
 
+// Keř nemůže nahradit vzrostlý strom. Horní třída GLAD pokrývá všechny koruny nad 25 m.
+// Vysoké smrky zůstanou smrky, v tajze nejsou nejvyšší břízy.
+export function druhKoruny(druh,koruna,modely,stromy) {
+  return koruna>1.94*modely[druh] && modely[1-druh]>modely[druh] && stromy[druh]!=='smrk' ? 1-druh : druh;
+}
+
 export function cetnost(t,u,h,sad,vychozi,vyska,x,z) {
-  if(h===0 || [80,101,102,70,60].includes(t) || u===HRISTE) return 0;
+  if(h===0 || [80,101,102,103,70,60].includes(t) || u===HRISTE) return 0;
   if(sad) return h>=3?.91:.71;
   const travnik=u===LOUKA||u===PARK||u===ZAHRADA;
   const porost=t===10 || t===95;

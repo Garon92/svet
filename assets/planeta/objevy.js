@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=1d45c3c0';
+import { popisDomu } from './podklady.js?v=8a4861b3';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=1d45c3c0';
+import { vBudove, zMapy } from './prostor.js?v=8a4861b3';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -31,7 +31,7 @@ export const objev = {
 };
 
 const popisy = { 10: 'Les', 20: 'Křoviny', 30: 'Travnatá krajina', 40: 'Pole', 41: 'Ovocný sad', 50: 'Zastavěná plocha',
-  60: 'Písek nebo skála', 70: 'Sníh nebo led', 80: 'Břeh', 90: 'Mokřad', 95: 'Mangrovy', 100: 'Mechy a lišejníky', 101: 'Pláž', 102: 'Pěší plocha' };
+  60: 'Písek nebo skála', 70: 'Sníh nebo led', 80: 'Břeh', 90: 'Mokřad', 95: 'Mangrovy', 100: 'Mechy a lišejníky', 101: 'Pláž', 102: 'Pěší plocha', 103: 'Solná nebo bahnitá pláň' };
 
 function paprsek(scena, kamera, x, y, dosah = 5800) {
   const r = new T.Raycaster();

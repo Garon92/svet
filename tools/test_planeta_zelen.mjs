@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vyberKmen, cetnost } from '../assets/planeta/koruny.js';
+import { vyberKmen, cetnost, druhKoruny } from '../assets/planeta/koruny.js';
 import { upravPokryv, maskaZahrad, BYDLENI, LES, HRISTE, AREAL, ZAHRADA } from '../assets/planeta/puda.js';
 
 function podklady(size=21) {
@@ -96,4 +96,15 @@ test('Hustota aleje závisí na podpoře sousedních vzorků a nemění nuly ani
   assert.equal(pocet(13,0),0);
   assert.equal(pocet(13,13,HRISTE),0);
   assert.equal(pocet(13,null),.009);
+});
+
+test('Vysoká koruna vymění keř za strom, vysoký smrk zůstane smrkem',()=>{
+  // Druh, výška koruny, výšky obou modelů a jejich druhy
+  assert.equal(druhKoruny(0,12,[2.4,9],['ker','briza']),1);
+  assert.equal(druhKoruny(0,4,[2.4,9],['ker','briza']),0);
+  assert.equal(druhKoruny(1,30,[14,9],['listnac','borovice']),0);
+  assert.equal(druhKoruny(1,30,[9,14],['listnac','borovice']),1);
+  assert.equal(druhKoruny(0,27,[9,12],['smrk','briza']),0);
+  assert.equal(druhKoruny(1,27,[12,9],['briza','smrk']),1);
+  assert.equal(druhKoruny(0,undefined,[2.4,9],['ker','briza']),0);
 });

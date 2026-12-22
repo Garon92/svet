@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, změna výšky
 // panelů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=1d45c3c0';
+import { h } from './dom.js?v=8a4861b3';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {

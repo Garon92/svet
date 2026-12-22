@@ -1,4 +1,4 @@
-import { omez, povrch } from './prostor.js?v=1d45c3c0';
+import { omez, povrch } from './prostor.js?v=8a4861b3';
 
 // Vzdálenost uzlu sítě od skutečné hrany vody. Při zpracování obrysu
 // ignorujeme nové hrany vzniklé pouhým ořezem na mapovou dlaždici.
@@ -48,7 +48,7 @@ export function upravBreh(data,kod){
       if(kod[k]===80){voda++;continue;}
       if(puvodni[k]<=0) continue;
       if(kod[k]===50||kod[k]===102) domy++;
-      if(kod[k]===60||kod[k]===101||kod[k]===95) skala++;
+      if([60,95,101,103].includes(kod[k])) skala++;
       if(data.pasBrehu?.mesto?.[k])dlazba++;
       pozemek+=puvodni[k];plocha++;
     }

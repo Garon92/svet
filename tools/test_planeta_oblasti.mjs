@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Color, ShaderLib } from '../assets/vendor/three-187/three.module.js';
-import { atlas, najdi, oblast } from '../assets/planeta/oblasti.js';
+import { atlas, lesVTundre, najdi, oblast } from '../assets/planeta/oblasti.js';
 import { strom, materialPovrchu } from '../assets/planeta/povrchy.js';
 import { postavDomy } from '../assets/planeta/domy.js';
 
@@ -45,6 +45,7 @@ test('Ostrovy a přístavy mimo hrubou mapu krajin mají správný porost i domy
     ['Bergen', [5.32, 60.39], 'sever', 'sever'], ['Istanbul', [28.98, 41.01], 'mirne', 'zapad'],
     ['Kodaň', [12.59, 55.68], 'mirne', 'zapad'], ['Bora Bora', [-151.745, -16.505], 'tropy', 'tropy'],
     ['Fidži u datové hranice', [179.99, -16.7], 'tropy', 'tropy'],
+    ['Ketchikan', [-131.65, 55.34], 'sever', 'sever'], ['Haida Gwaii', [-132.07, 53.25], 'sever', 'sever'],
   ]) {
     const o = oblast(bod, 'online', mapy, 5);
     // Odhad určuje jen vzhled. Popis místa a výběr zvířat zůstávají bez krajiny.
@@ -54,6 +55,28 @@ test('Ostrovy a přístavy mimo hrubou mapu krajin mají správný porost i domy
     const o = oblast(bod, 'online', mapy, 50);
     assert.deepEqual([o.biom, o.nazev, o.pas], [15, 'Led a skály', 'led'], 'Antarktida ' + bod);
   }
+});
+
+test('Zalesněné pobřeží v tundře má stromy severu, holá tundra zůstane', () => {
+  // Desetina souše, voda se nepočítá.
+  const kod = les => Uint8Array.from({ length: 1000 }, (_, i) => i < 400 ? 80 : i < 400 + les ? 10 : 100);
+  const tajga = oblast([-152.4, 57.79], 'online', mapy, 5);
+  for (const [nazev, bod, stromy] of [['Juneau', [-134.41, 58.3], ['smrk', 'briza']], ['Tromsø', [18.95, 69.65], ['briza', 'smrk']]]) {
+    const o = oblast(bod, 'online', mapy, 5), biom = o.biom;
+    lesVTundre(o, kod(59), bod[0]);
+    assert.deepEqual([o.pas, o.stromy], ['tundra', ['ker', 'briza']], nazev);
+    lesVTundre(o, kod(60), bod[0]);
+    assert.deepEqual([o.pas, o.stromy, o.nazev, o.biom], ['sever', stromy, null, biom], nazev);
+    assert.deepEqual([o.louka, o.les, o.skala, o.hlina], [tajga.louka, tajga.les, tajga.skala, tajga.hlina], nazev);
+  }
+  // Seznam stromů severu je společný, obrácené pořadí ho nesmí změnit.
+  assert.deepEqual(oblast([-152.4, 57.79], 'online', mapy, 5).stromy, ['smrk', 'briza']);
+  const jinde = oblast([14.4, 50.09], 'online', mapy, 200), pred = { ...jinde };
+  lesVTundre(jinde, kod(600), 14.4);
+  assert.deepEqual(jinde, pred);
+  const bezSouse = oblast([-134.41, 58.3], 'online', mapy, 5);
+  lesVTundre(bezSouse, new Uint8Array(9).fill(80), -134.41);
+  assert.equal(bezSouse.pas, 'tundra');
 });
 
 test('Vnitřní prstenec polygonu nesmí získat biom okolí', () => {

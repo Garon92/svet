@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=1d45c3c0';
+import { barvaVody } from './letecky-kresba.js?v=8a4861b3';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -108,8 +108,10 @@ vec3 vykresli(vec3 dir){
   rgb+=svetelny*cisty*(bodovy*(.52+.48*dal)+.078*pow(max(0.,dot(odraz,zdroj)),9.)+
     dlouhaStopa*teplo*smoothstep(.15,.83,stredni.x+.5)*.74*smoothstep(-.49,-.13,dir.y));
   // Pásy příboje vycházejí z izobat výškové sítě, nikoli ze vzdálenosti od kamery.
+  // Laguna s rovným dnem je nemá, jinak by zbělala celá najednou.
   float vzor=h*4.05+cas*1.97+1.6*velke.y+.54*stredni.x+.89*trsy;
-  float pena=smoothstep(.64,.99,sin(vzor)+.27*drobne.x)*melko;
+  float spadDna=length(vec2(hloubkaVody(p+vec2(24.,0.)),hloubkaVody(p+vec2(0.,24.)))-hloubkaVody(p));
+  float pena=smoothstep(.64,.99,sin(vzor)+.27*drobne.x)*melko*smoothstep(.13,.36,spadDna);
   float breh=1.-smoothstep(.04,.44,h+.1*stredni.y);
   float bile=clamp(breh+.94*pena,.0,1.)*(.75+.42*stredni.y);
   float hrebinek=smoothstep(.57,.84,abs(sklon.x)+abs(sklon.y)+drobne.x*.48)*smoothstep(.72,1.81,vitr);
@@ -124,6 +126,7 @@ vec3 vykresli(vec3 dir){
 // Scéna se posouvá s hráčem, snímek proto čteme v souřadnicích výřezu p.
 export const vodaVOparu = barvaVody+voda
   .replace('  float draha=',`  vec4 foto=barvaVody(p);
+  if(!jezero) foto.rgb=mix(foto.rgb,hlubinaMore,1.-smoothstep(.0145,.05,dot(foto.rgb,vec3(.2126,.7152,.0722))));
   dno=mix(dno,foto.rgb*1.5+vec3(.006),foto.a);
   melcina=mix(melcina,foto.rgb*1.12,foto.a);
   hlubina=mix(hlubina,foto.rgb*.84,foto.a);
