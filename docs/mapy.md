@@ -23,6 +23,9 @@ obrázek přes celou stránku, beze ztráty kvality). Mapa jde až ke krajům pa
 celé Česko) je zvětšená tak, aby od kraje papíru zbylo jen 6 mm, kam tiskárny běžně dotisknou, a podle tvaru oblasti
 je stránka na šířku, nebo na výšku (Severní a Jižní Amerika). Malé ostrovy bez hlavního města, Havaj a Galapágy výřez
 neurčují. Zobrazení je stejné jako u ostatních map téže oblasti, výřez je jen těsnější.
+PDF má v dolním rohu drobně šedě `garon.cz/mapy` (krátká adresa stránky Mapy k tisku, v prohlížeči PDF na ni jde
+klepnout): vpravo dole, a když je tam pobřeží nebo hranice, vlevo dole. V PNG adresa není. Zapisuje ji `png_do_pdf`
+v [`tools/render_slepe_mapy.py`](../tools/render_slepe_mapy.py).
 
 ## Stránka Mapy k tisku
 

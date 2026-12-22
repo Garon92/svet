@@ -15,6 +15,7 @@ Výstup pro každou oblast (složka mapy/<oblast>/):
   *_06_obrysova_mapa_v2.png   jen obrysy států a pobřeží – k vybarvení
   *_06_obrysova_mapa_v2_A4.pdf
 U Česka jsou místo států kraje a navíc *_07_slepa_mapa_vyskova_v2 (barvy podle nadmořské výšky).
+PDF má v dolním rohu drobně krátkou adresu stránky Mapy k tisku (ADRESA), v PNG není.
 
 Data: Natural Earth 1 : 10 mil. (public domain), Česko z OpenStreetMap (data/cesko_*.json).
 Krym je jako v celém atlasu součástí Ukrajiny.
@@ -47,6 +48,8 @@ OKRAJ = round(6 / 25.4 * DPI)      # 71 px = 6 mm: blíž ke kraji papíru podst
 SS = 2                             # vykreslení ve 2× rozlišení a zmenšení = vyhlazené hrany
 MAX_ANGLE = 150                    # body dál než 150° od středu zobrazení jsou na odvrácené straně
 VERZE = 2
+ADRESA = 'garon.cz/mapy'           # krátká adresa stránky Mapy k tisku, vede na garon92.github.io/svet/mapy/
+ADRESA_PT = 6.5                    # výška písma v bodech (asi 2 mm); šířka textu v Helvetice je 6,56násobek
 MIN_PLOCHA = 2500e6                # m²: menší ostrov výřez neurčuje (Azory, Kanárské ostrovy…), leda je na něm hlavní město
 VYNECHAT = {
     # Odlehlá území, kvůli kterým by se celá mapa zbytečně zmenšila: (z. délka od, z. šířka od, z. délka do, z. šířka do).
@@ -356,8 +359,21 @@ def render(region, data, styl):
 
 
 # --------------------------------------------------------------------------- PDF A4
+def roh_adresy(png_path: Path):
+    """Levý dolní roh adresy v bodech: OKRAJ od kraje papíru, vpravo dole; když je tam pobřeží nebo hranice, vlevo dole."""
+    na_px = DPI / 72
+    sirka, vyska = round(6.56 * ADRESA_PT * na_px), round(ADRESA_PT * na_px)
+    a = np.asarray(Image.open(png_path).convert('L'), dtype=float)
+    dole = a[a.shape[0] - OKRAJ - vyska:a.shape[0] - OKRAJ]
+    vpravo, vlevo = a.shape[1] - OKRAJ - sirka, OKRAJ
+    neklid = {x: dole[:, x:x + sirka].std() for x in (vpravo, vlevo)}
+    x = vlevo if neklid[vpravo] > neklid[vlevo] + 4 else vpravo
+    return x / na_px, OKRAJ / na_px
+
+
 def png_do_pdf(png_path: Path, pdf_path: Path, title: str):
-    """Vloží PNG beze ztráty (bez překódování) přes celou stránku A4 – na šířku nebo na výšku podle obrázku."""
+    """Vloží PNG beze ztráty (bez překódování) přes celou stránku A4 – na šířku nebo na výšku podle obrázku –
+    a do rohu napíše drobně ADRESU, v prohlížeči PDF na ni jde klepnout."""
     data = png_path.read_bytes()
     assert data[:8] == b'\x89PNG\r\n\x1a\n'
     pos, idat = 8, []
@@ -373,20 +389,26 @@ def png_do_pdf(png_path: Path, pdf_path: Path, title: str):
         pos += 12 + length
     img = b''.join(idat)
     pw, ph = (841.89, 595.28) if w > h else (595.28, 841.89)      # A4 v bodech
-    content = f'q {pw} 0 0 {ph} 0 0 cm /Im0 Do Q'.encode()
 
     def esc(t):
         return t.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
+    ax, ay = roh_adresy(png_path)
+    content = (f'q {pw} 0 0 {ph} 0 0 cm /Im0 Do Q\n'
+               f'BT /F1 {ADRESA_PT} Tf 0.42 g {ax:.2f} {ay + 0.21 * ADRESA_PT:.2f} Td ({esc(ADRESA)}) Tj ET').encode()
     title_hex = 'FEFF' + title.encode('utf-16-be').hex().upper()
     objs = [
         b'<< /Type /Catalog /Pages 2 0 R >>',
         b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
         f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {pw} {ph}] '
-        f'/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'.encode(),
+        f'/Resources << /XObject << /Im0 4 0 R >> /Font << /F1 6 0 R >> >> /Contents 5 0 R /Annots [7 0 R] >>'.encode(),
         (f'<< /Type /XObject /Subtype /Image /Width {w} /Height {h} /ColorSpace /DeviceRGB '
          f'/BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 '
          f'/BitsPerComponent 8 /Columns {w} >> /Length {len(img)} >>').encode() + b'\nstream\n' + img + b'\nendstream',
         f'<< /Length {len(content)} >>'.encode() + b'\nstream\n' + content + b'\nendstream',
+        b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+        (f'<< /Type /Annot /Subtype /Link /Border [0 0 0] '
+         f'/Rect [{ax - 3:.2f} {ay - 3:.2f} {ax + 6.56 * ADRESA_PT + 3:.2f} {ay + ADRESA_PT + 3:.2f}] '
+         f'/A << /S /URI /URI (https://{esc(ADRESA)}) >> >>').encode(),
         f'<< /Title <{title_hex}> /Producer ({esc("render_slepe_mapy.py")}) >>'.encode(),
     ]
     out = bytearray(b'%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')
