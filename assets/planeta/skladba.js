@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=a71cfc10';
-import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=a71cfc10';
+import { omez } from './prostor.js?v=545396b1';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=545396b1';
 
 // Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
 // od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy

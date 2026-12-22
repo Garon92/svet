@@ -1,7 +1,7 @@
-import { objev } from './objevy.js?v=a71cfc10';
+import { objev } from './objevy.js?v=545396b1';
 // Místní motivy rozmístěné podle břehu. Pozice lodí, sítí, ptáků a travin jsou odhady hry.
 // Vzor vahadla a kamenných závaží: https://www.keralatourism.org/kochi/chinese-fishing-nets-kochi
-import { generator, povrch } from './prostor.js?v=a71cfc10';
+import { generator, povrch } from './prostor.js?v=545396b1';
 
 // Sdružená geometrie s barvami vrcholů. Každá loď se hýbe jako celek.
 function model(T, scena) {

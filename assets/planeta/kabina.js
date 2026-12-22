@@ -1,5 +1,5 @@
-import { stavebnice } from './zivot-modely.js?v=a71cfc10';
-import { model } from './dily.js?v=a71cfc10';
+import { stavebnice } from './zivot-modely.js?v=545396b1';
+import { model } from './dily.js?v=545396b1';
 
 // Lokální počátek je uprostřed vozu ve výšce očí. Volant se přesune
 // před řidiče podle směru provozu. Jedna textura nese obě stupnice.

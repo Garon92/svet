@@ -296,4 +296,12 @@ test('Družicové snímky zvládnou oceán, oba póly i datovou hranici', async 
     naZemi.forEach((v, i) => assert.ok(Math.abs(v / strany[i] - 1) < .01, `${nazev}: strana ${v.toFixed(0)} m`));
     s.zrus();
   }
+  // Spojení se ztratilo až po začátku přistání. Vlákno nic neodešle a hra na snímky nečeká.
+  adresy.length = 0;
+  globalThis.self.navigator = { onLine: false };
+  const s = letecky({ uspora: false, internet: () => true, vlakno: () => vlakno = { postMessage: data => prijmi({ data }), terminate() {} } });
+  s.pristan([15.4537, 49.1841]);
+  for (let i = 0; i < 50 && (s.stav.druzice > 0 || s.stav.ceka > 0); i++) await new Promise(r => setTimeout(r, 4));
+  assert.deepEqual([adresy.length, s.stav.druzice, s.stav.ceka, s.stav.chybDruzice, s.stav.chyb], [0, 0, 0, 2, 61]);
+  s.zrus();
 });

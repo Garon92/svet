@@ -1,9 +1,9 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=a71cfc10';
-import { zaklad, obloha } from './obloha.js?v=a71cfc10';
-import { sitToku } from './spad.js?v=a71cfc10';
-import { hladina, vlny, voda, vodaVOparu, odrazy } from './hladina.js?v=a71cfc10';
-import { podilKod, HUSTOTA } from './opar.js?v=a71cfc10';
+import { generator } from './prostor.js?v=545396b1';
+import { zaklad, obloha } from './obloha.js?v=545396b1';
+import { sitToku } from './spad.js?v=545396b1';
+import { hladina, vlny, voda, vodaVOparu, odrazy } from './hladina.js?v=545396b1';
+import { podilKod, HUSTOTA } from './opar.js?v=545396b1';
 
 function sum() {
   const gen = generator('obloha');

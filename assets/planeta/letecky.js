@@ -4,8 +4,8 @@
 // mezi výřezy nic znovu nestahuje ani nepřepíná. Všude na světě se přidá
 // dvojice družicových snímků pro krajinu za výřezem, mimo Česko i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=a71cfc10';
-import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice } from './letecky-mapa.js?v=a71cfc10';
+import { doMapy } from './prostor.js?v=545396b1';
+import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice } from './letecky-mapa.js?v=545396b1';
 
 // Dokud nový vzhled není schválený, zapíná se jen adresou s ?letecky=1.
 const VYCHOZI = false;

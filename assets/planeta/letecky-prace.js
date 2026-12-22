@@ -1,8 +1,8 @@
 // Samostatné vlákno pro skutečné snímky. Stahuje a dekóduje je, takže
 // čekání na ně nebrzdí přípravu výřezu ani vykreslování. © ČÚZK, CC BY 4.0.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
-import { nacti } from './snimky.js?v=a71cfc10';
-import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=a71cfc10';
+import { nacti } from './snimky.js?v=545396b1';
+import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=545396b1';
 
 const CUZK = 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/';
 const DRUZICE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
@@ -11,7 +11,7 @@ const LIMIT = 240000, SOUBEZNE = 4;
 let fronta = [], bezi = 0;
 const platno = new OffscreenCanvas(256,256).getContext('2d',{ willReadFrequently:true });
 // Spojení se může ztratit i uprostřed přistání. Vlákno se pak už neptá.
-const bezSite = () => self.navigator.onLine===false;
+const bezSite = () => self.navigator?.onLine===false;
 
 async function dlazdice(u) {
   if(bezSite()) return {chyba:true};

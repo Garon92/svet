@@ -1,22 +1,22 @@
-import { prekazky } from './prekazky.js?v=a71cfc10';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=a71cfc10';
-import { detaily } from './podrost.js?v=a71cfc10';
-import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=a71cfc10';
-import { obzor } from './obzor.js?v=a71cfc10';
-import { zivot } from './zivot.js?v=a71cfc10';
-import { pobrezi } from './pobrezi.js?v=a71cfc10';
-import { zareLamp } from './osvetleni.js?v=a71cfc10';
-import { atrakce } from './atrakce.js?v=a71cfc10';
-import { tramvaje } from './tramvaj.js?v=a71cfc10';
-import { lanovka } from './lanovka.js?v=a71cfc10';
+import { prekazky } from './prekazky.js?v=545396b1';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=545396b1';
+import { detaily } from './podrost.js?v=545396b1';
+import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=545396b1';
+import { obzor } from './obzor.js?v=545396b1';
+import { zivot } from './zivot.js?v=545396b1';
+import { pobrezi } from './pobrezi.js?v=545396b1';
+import { zareLamp } from './osvetleni.js?v=545396b1';
+import { atrakce } from './atrakce.js?v=545396b1';
+import { tramvaje } from './tramvaj.js?v=545396b1';
+import { lanovka } from './lanovka.js?v=545396b1';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=a71cfc10';
-import { sOparem } from './opar.js?v=a71cfc10';
-import { snimekKoruny } from './letecky-kresba.js?v=a71cfc10';
-import { postavPamatky } from './pamatky.js?v=a71cfc10';
-import { DIL, klic } from './prostor.js?v=a71cfc10';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=545396b1';
+import { sOparem } from './opar.js?v=545396b1';
+import { snimekKoruny } from './letecky-kresba.js?v=545396b1';
+import { postavPamatky } from './pamatky.js?v=545396b1';
+import { DIL, klic } from './prostor.js?v=545396b1';
 
-import { ovzdusi } from './ovzdusi.js?v=a71cfc10';
+import { ovzdusi } from './ovzdusi.js?v=545396b1';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon }, material) {
   const geo = new T.BufferGeometry();
