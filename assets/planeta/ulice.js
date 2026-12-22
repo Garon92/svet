@@ -126,6 +126,12 @@ export function nejblizsiPopis(vrstvy, bod) {
   return nej;
 }
 
+// Moře kolem pólů má jediné jméno. Dva kilometry od osy je to pořád pól.
+export function polarniNazev({ origin: [, lat], meta }) {
+  if (Math.abs(lat) > 89.98) return lat > 0 ? 'Severní pól' : 'Jižní pól';
+  if (meta?.naMori) return lat > 80.5 ? 'Severní ledový oceán' : lat < -60 ? 'Jižní oceán' : undefined;
+}
+
 const prvky = new Set(['waste_basket', 'bollard', 'bus', 'bicycle_parking',
   'bench', 'drinking_water', 'fountain', 'post_box', 'telephone', 'recycling', 'bicycle_rental', 'taxi']);
 

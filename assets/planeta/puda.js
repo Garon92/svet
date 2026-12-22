@@ -1,9 +1,10 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=ea4e5840';
-import { vBudove, omez } from './prostor.js?v=ea4e5840';
-import { ORTOFOTA, adresa, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=ea4e5840';
-import { dlazdice, okno, poradi } from './letecky-mapa.js?v=ea4e5840';
+import { nacti, rastr, ramec } from './snimky.js?v=e771c251';
+import { vBudove, omez } from './prostor.js?v=e771c251';
+import { ORTOFOTA, adresa, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=e771c251';
+import { dlazdice, okno, poradi } from './letecky-mapa.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8;
 export function vyuziti(vrstva,trida,druh) {
@@ -51,10 +52,10 @@ export async function ortofoto(bod) {
   const a=x*rad*k,b=k*Math.asinh(Math.tan(y*rad));
   const box=[a-polomer,b-polomer,a+polomer,b+polomer].map(u=>u.toFixed(2)).join(',');
   const server=zdroj.vyrez || mapovy(zdroj) && zdroj.url;
-  const limit=new AbortController(), cas=setTimeout(()=>limit.abort(),3100);
+  const cas=lhuta(3100);
   try{
-    const rgba=server ? await rastr(await nacti(server.replace('{box}',box).replaceAll('{bodu}',BODU),limit.signal,980000,'image/jpeg'),BODU,BODU,true) :
-      await zDlazdic(zdroj,bod,[x,y],Math.min(17,nejvic(id)),limit.signal);
+    const rgba=server ? await rastr(await nacti(server.replace('{box}',box).replaceAll('{bodu}',BODU),cas.signal,980000,'image/jpeg'),BODU,BODU,true) :
+      await zDlazdic(zdroj,bod,[x,y],Math.min(17,nejvic(id)),cas.signal);
     if(!rgba) return;
     const vzorek=(x,z)=>{
       const i=Math.floor(BODU/2+(x+r.dx)/KROK),j=Math.floor(BODU/2+(z+r.dz)/KROK);
@@ -68,7 +69,7 @@ export async function ortofoto(bod) {
     vzorek.zdroj=id;
     for(let i=-450;i<=450;i+=150) for(let j=-450;j<=450;j+=150) if(vzorek(i,j)) return vzorek;
   }catch{ /* I při výpadku zůstávají polygony mapy a celosvětový Sentinel. */ }
-  finally {clearTimeout(cas);}
+  finally {cas.konec();}
 }
 
 export function zelen(c) {
@@ -248,6 +249,9 @@ export function upravPokryv(data,kod,strecha,profil) {
     return pocet;
   }
   const koruna=data.koruna;
+  // Bez výšek korun rozhodne o stromech v parku souvislá plocha na mapě pokryvu.
+  const les=koruna ? null : kod.map(t=>t===10);
+  const souvisly=i=>les?.[i-1] && les[i+1] && les[i-size] && les[i+size];
   function obruba(x,z) {
     let pocet=0;
     for(const h of [koruna(x-3,z),koruna(x+3,z),koruna(x,z-3),koruna(x,z+3)]){
@@ -269,9 +273,9 @@ export function upravPokryv(data,kod,strecha,profil) {
       // Ze stromu u cesty se nemá stát hustý les. Na okrajích zachováme
       // souvislé porosty doložené i ze sousedních pixelů výškové mapy.
       const vyska=t===10 ? data.koruna?.(x,z) : 0;
-      if(u===PARK && t===10 && vyska>=5 &&
+      if(u===PARK && t===10 && (souvisly(i) || vyska>=5 &&
           data.koruna(x-5,z)>=3 && data.koruna(x+5,z)>=3 &&
-          data.koruna(x,z-5)>=3 && data.koruna(x,z+5)>=3) continue;
+          data.koruna(x,z-5)>=3 && data.koruna(x,z+5)>=3)) continue;
       kod[i]=30;
     }else if(t===10 && u!==LES && koruna && podil!=null){
       // Souhrnná třída lesa může v ulici zahrnout i otevřený dvůr.

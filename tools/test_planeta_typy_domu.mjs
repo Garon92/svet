@@ -79,8 +79,11 @@ test('Věž dostane pouze chybějící dřík podle podkladového obrysu, převi
   assert(d.odvozenyTvar && d.zed);
   assert(indexBudov([d])(0,0,5)>43);
   assert(!vykresli(d).some(q=>q.u>=0 && q.y>=9 && q.y<40));
+  // Obrys bývá vyšší než spodek vršku. Mezera pod ním nesmí zůstat ani tak.
+  const nizsi=[{...patro,spodek:34},{...vrchol}];
+  doplnUcel(nizsi,[],[podklad]);
+  assert.equal(nizsi[2].h,34);
   for(const okoli of [
-    [{...patro,spodek:34}],
     [{...patro,p:obrys(-26,-6,54,13)}],
     [{...patro},{p:obrys(-1,-1,2,2),h:41}],
     [{...patro},{p:obrys(-4,-4,1,1),h:41}],
@@ -89,6 +92,33 @@ test('Věž dostane pouze chybějící dřík podle podkladového obrysu, převi
     doplnUcel(okoli,[],[podklad]);
     assert.equal(okoli.length,n);
   }
+});
+
+test('Mrakodrap zapsaný jen od podnože nahoru stojí na zemi, tržnice ani lávka se nezazdí',()=>{
+  const beh=(domy,obrysy)=>{ const pred=domy.length; doplnUcel(domy,[],obrysy); return domy.slice(pred); };
+  // Věž Docomo v Tokiu: díly začínají ve 117 metrech, obrys má výšku 153 m.
+  const docomo={id:'1/o',p:obrys(-20,-17,40,35),h:153};
+  const vez=[{id:'2/a',p:obrys(-15,-13,30,27),h:177,spodek:117},{id:'3/b',p:obrys(-13,-12,26,24),h:192,spodek:135}];
+  const [spodek,...dalsi]=beh(vez,[docomo]);
+  assert(!dalsi.length && spodek.h===117 && spodek.drik && !spodek.typ);
+  assert.equal(spodek.rodic,vez[0].rodic,'spodek i vršek dosedají na stejnou výšku');
+  // Dva obrysy přes sebe: menší už pod sebou podklad má.
+  assert.equal(beh([{p:obrys(-30,-20,60,40),h:90,spodek:18}],[{id:'1/m',p:obrys(-32,-22,64,44),h:30},{id:'2/v',p:obrys(-45,-40,90,80),h:19}]).length,1);
+  for(const [proc,domy,o] of [
+    ['tenká střecha tržnice',[{p:obrys(-44,-29,88,58),h:11,spodek:10}],{id:'1/o',p:obrys(-45,-30,90,60),h:5}],
+    ['spojovací lávka',[{p:obrys(-15,-6,30,12),h:11,spodek:7}],{id:'1/o',p:obrys(-15,-6,30,12),h:11}],
+    ['věž na sloupech',[{p:obrys(-25,-20,50,40),h:151,spodek:24},{p:obrys(-2,-2,4,4),h:24}],{id:'1/o',p:obrys(-25,-20,50,40),h:5}],
+    ['stavba s vlastním přízemím',[{p:obrys(-25,-20,50,40),h:12},{p:obrys(-10,-10,20,20),h:60,spodek:12}],{id:'1/o',p:obrys(-25,-20,50,40),h:60}],
+    ['převis nad ulicí',[{p:obrys(-25,-20,20,40),h:60},{p:obrys(-5,-20,30,40),h:60,spodek:20}],{id:'1/o',p:obrys(-25,-20,50,40),h:60}],
+  ]){
+    const pred=domy.map(d=>d.spodek);
+    assert.equal(beh(domy,[o]).length,0,proc);
+    assert.deepEqual(domy.map(d=>d.spodek),pred,proc);
+  }
+  // Podnož má i vlastní díly. Věž nad ní dosedne až na zem, druhý obrys nepřibude.
+  const smes=[{p:obrys(-30,-30,60,12),h:25},{p:obrys(-12,-10,25,25),h:279,spodek:40}];
+  assert.equal(beh(smes,[{id:'1/o',p:obrys(-30,-30,60,60),h:40}]).length,0);
+  assert.equal(smes[1].spodek,undefined);
 });
 
 test('Okna výškové budovy pokračují nad společnou podnoží. Plné věže zůstávají bez oken.',()=>{

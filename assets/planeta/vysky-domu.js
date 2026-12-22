@@ -1,8 +1,9 @@
-import { vyrezSouboru } from './vyrezy.js?v=ea4e5840';
+import { vyrezSouboru } from './vyrezy.js?v=e771c251';
 // Evropská komise, JRC, GHSL R2023A (CC BY 4.0), síť 3″ v EPSG:4326.
 // Pesaresi a Politis, GHS-BUILT-H ANBH 2018, doi:10.2905/85005901-3A49-48DD-9D19-6261354F56FE
 // Schiavina, Freire, Carioli a MacManus, GHS-POP 2020, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE
-import { metry } from './prostor.js?v=ea4e5840';
+import { metry } from './prostor.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 const ROOT = 'https://jrc-ghsl.s3.eu-central-1.amazonaws.com/';
 const vysky = {
@@ -53,13 +54,12 @@ async function rozbal(d, krok) {
 async function vyrez([lon,lat], vrstva) {
   if (globalThis.navigator?.onLine===false || !globalThis.DecompressionStream ||
       !Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon)>180 || Math.abs(lat)>=85) return;
-  const kontrola = new AbortController();
-  const cas = setTimeout(()=>kontrola.abort(), 1900);
+  const cas = lhuta(1900);
   let plan=0, bajty=0, etag;
   async function cast(a,n) {
     if (!Number.isSafeInteger(a) || a<0 || !n || plan+n>1599000) throw new Error('Nevhodný rozsah GHSL');
     plan+=n;
-    const { data:b,etag:verze } = await vyrezSouboru(ROOT+vrstva.cesta,a,n,kontrola.signal);
+    const { data:b,etag:verze } = await vyrezSouboru(ROOT+vrstva.cesta,a,n,cas.signal);
     etag ??= verze;
     if (verze!==etag) throw new Error('Změněná verze GHSL.');
     bajty+=n;
@@ -115,7 +115,7 @@ async function vyrez([lon,lat], vrstva) {
     vzorek.bajty=bajty;
     return vzorek;
   } catch { return undefined; }
-  finally { clearTimeout(cas); kontrola.abort(); }
+  finally { cas.konec(); }
 }
 
 // Výška zástavby v dané buňce nad zemí (m). Nula značí chybějící odhad.

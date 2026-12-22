@@ -28,8 +28,9 @@ se mohou od podrobné mapy výrazně lišit.
   zjednodušené dno. Maska i výšky jsou uložené po řádcích s délkami souvislých úseků.
 - [© RESOLVE Ecoregions 2017](https://developers.google.com/earth-engine/datasets/catalog/RESOLVE_ECOREGIONS_2017)
   (CC BY 4.0). Podle [školní klasifikace atlasu](../data/biomy.json) hra odhadne v okolí středu výřezu
-  typ vegetace. Sněhové nerovnosti kolem jižního pólu i poloha a tvary plovoucích ker nad 87° s. š.
-  jsou výtvarný odhad. Aktuální rozsah mořského ledu hra nezjišťuje.
+  typ vegetace. Sněhové nerovnosti kolem jižního pólu i poloha a tvary plovoucích ker nad 80,5° s. š.
+  jsou výtvarný odhad. Směrem k pólu ledu přibývá, až mezi krami zbývají jen úzké trhliny. Hráč začne
+  na kře. Aktuální rozsah mořského ledu hra nezjišťuje.
 
 [Generátor](../tools/build_planeta_etopo.py) vyžaduje Python 3.11+, NumPy a rasterio.
 Při prvním spuštění uloží do pracovní složky GeoTIFF (466 MB), před výpočtem kontroluje jeho SHA-256.
@@ -139,7 +140,10 @@ Název v záhlaví bere v tomto pořadí:
 6. **Národní park**, ve kterém místo leží. Tvary jako „Serengeti National Park“ nebo „Parque Nacional de los Picos de Europa“ hra přeloží.
 7. **Ostrov** do 1,2 kilometru, moře nebo česky pojmenovaná rezervace.
 8. **Okolí obce** vzdálené do 2,5 kilometru.
-9. **Stát** z atlasu, když mapa žádné jméno nemá, třeba uprostřed Sahary.
+9. **Stát** z atlasu, když mapa žádné jméno nemá, třeba uprostřed Sahary. Na pobřeží vezme nejbližší.
+
+Do dvou kilometrů od pólu je v záhlaví vždy Severní nebo Jižní pól, na ledu kolem něj Severní ledový oceán.
+Mapa glóbu končí na 85. rovnoběžce, klepnutí za ní proto vede přímo na pól.
 
 Přednost má český název. Kde chybí, použije se místní psaný latinkou, potom anglický.
 Hrad má na svém nádvoří přednost před sochou nebo jinou menší památkou.
@@ -180,11 +184,18 @@ Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
 
 | Fáze | Rozpočet | Při výpadku |
 | --- | --- | --- |
-| Výšková mapa | 1 až 4 PNG, do 1,2 MB, síťový limit 4 s | Místo neúplné sítě se použije světový přehled. Totéž platí, když prohlížeč neumí ve workeru přečíst PNG. |
-| Okolní reliéf | Dva přehledy po 1 až 4 PNG, celkem do 1,25 MB a 2,35 s | Nedostupný pás se vynechá, místní výšky zůstanou. |
-| Obrys moře v okolí | 1 až 4 PBF pro každý přehled, celkem do 1,5 MB a 2,35 s, jen u míst s výškou pod 70 m | Okolí zůstane podle výškopisu. |
-| Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, 2,8 s a jednorázově dalších 2,7 s při stažení alespoň 32 KiB ze sítě mimo index | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
+| Výšková mapa | 1 až 4 PNG, do 1,2 MB, lhůta 4 s | Místo neúplné sítě se použije světový přehled. Totéž platí, když prohlížeč neumí ve workeru přečíst PNG. |
+| Okolní reliéf | Dva přehledy po 1 až 4 PNG, celkem do 1,25 MB, lhůta 2,35 s | Nedostupný pás se vynechá, místní výšky zůstanou. |
+| Obrys moře v okolí | 1 až 4 PBF pro každý přehled, celkem do 1,5 MB, lhůta 2,35 s, jen u míst s výškou pod 70 m | Okolí zůstane podle výškopisu. |
+| Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, lhůta 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
 | Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají mosty a objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
+
+Lhůta platí pro službu, která mlčí. [Hlídá ji](../assets/planeta/sit.js) jeden společný modul pro všechny
+mapové vrstvy: dokud do vlákna přitékají ze sítě jakákoli data, čeká se dál, nejvýš 16 vteřin. Skončí se
+až po 0,7 vteřiny ticha. Dřív měla každá vrstva pevné asi tři vteřiny a na připojení 10 Mb/s zůstalo Tokio
+i New York bez domů, ulic a stromů. Teď se tam přistává 11 až 15 vteřin a krajina je úplná. Na 100 Mb/s
+trvá start jako dřív, kolem pěti vteřin. Po osmi vteřinách čekání to hra řekne. Měřeno přes místní proxy,
+která linku rovnoměrně dělí mezi spojení, 22. 12. 2026.
 
 Výšková a vektorová mapa se stahují po sobě. Na každou jdou nejvýše čtyři souběžné požadavky. Okolní reliéf se načítá souběžně s vektorovou mapou. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.
 

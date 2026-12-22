@@ -1,4 +1,4 @@
-import { omez, povrch } from './prostor.js?v=ea4e5840';
+import { omez, povrch } from './prostor.js?v=e771c251';
 
 // Vzdálenost uzlu sítě od skutečné hrany vody. Při zpracování obrysu
 // ignorujeme nové hrany vzniklé pouhým ořezem na mapovou dlaždici.

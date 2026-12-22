@@ -337,7 +337,8 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   (načte se až se zapnutím vrstvy).
 - **💦 Vodopády** (🚀 Objevuj → Vrstvy mapy → Příroda): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
   po Pančavský vodopád (148 m, nejvyšší v Česku); karta ukáže výšku porovnanou s Petřínskou rozhlednou, kde vodopád je,
-  zajímavost a článek z Wikipedie. Data `tools/build_vodopady.py` → `data/vodopady.json` (seznam ruční, polohy z Wikidat, CC0).
+  zajímavost a článek z Wikipedie. Data `tools/build_vodopady.py` → `data/vodopady.json` (seznam ruční, polohy z Wikidat, CC0; pět
+  opravených podle OpenStreetMap a výškové mapy).
 - **📻 Rádia světa** (🚀 Objevuj → Vrstvy mapy → Živě): internetová rádia z celého světa jako zelené tečky na glóbu (větší
   tečka = víc stanic). Klepnutím na tečku se otevře seznam rádií toho místa a ▶ pustí živé vysílání. Přehrávač dole hraje dál,
   i když se glóbus otočí jinam: předchozí a další rádio, 🎲 **náhodné rádio ze světa** (glóbus k němu přiletí), ovládání i ze

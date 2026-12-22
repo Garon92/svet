@@ -1,6 +1,7 @@
 // Záložní výšky NOAA ETOPO 2022, břehy z Natural Earth. Žádné cizí požadavky.
-import { doMapy, omez } from './prostor.js?v=ea4e5840';
-import { atlas, najdi } from './oblasti.js?v=ea4e5840';
+import { doMapy, omez } from './prostor.js?v=e771c251';
+import { atlas, najdi } from './oblasti.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 let prehled;
 function otevri(signal) {
@@ -65,23 +66,42 @@ async function nacti(signal) {
 }
 
 // Hra odhaduje polohu ker. Souřadnice v rovině od pólu udrží stejné kry
-// při přeletu přes pól i přes datumovou hranici.
+// při přeletu přes pól i přes datumovou hranici. U pólu zbývají mezi krami
+// jen úzké trhliny, k jihu ledu ubývá.
 function led(lon, lat) {
   const r = (90 - Math.abs(lat)) * 111320, a = lon * Math.PI / 180;
   const x = r * Math.cos(a), z = r * Math.sin(a);
   if (lat < 0) return 1.8 * Math.cos(x / 127 + z / 230) + .4 * Math.sin(z / 18 + .5 * Math.cos(x / 43));
   const hrana = Math.cos(x / 75 + Math.sin(z / 33)) + .7 * Math.cos(z / 98 - Math.sin(x / 54))
     + .14 * Math.sin((x + z) / 17);
-  return hrana > .08 ? .48 + hrana * .26 : -3;
+  const mez = 1.1 - 2.05 * omez((lat - 80.5) / 4.5, 0, 1);
+  return hrana > mez ? .55 + (hrana - mez) * .2 : -3;
+}
+
+// Severní ledový oceán zamrzá i v létě. Hráč začne na ledu, ne v trhlině.
+export function pridejKry(data) {
+  const { origin, size, step, cover, heights } = data, stred = (size - 1) / 2;
+  if (!(origin?.[1] > 80.5)) return;
+  let nej = Infinity;
+  for (let j = 0, k = 0; j < size; j++) for (let i = 0; i < size; i++, k++) {
+    if (cover[k] !== 81) continue;
+    const x = (i - stred) * step, z = (j - stred) * step, v = led(...doMapy(origin, x, z));
+    if (v < 0) continue;
+    data.meta.led = true;
+    cover[k] = 70;
+    heights[k] = v;
+    // Aspoň krok sítě od okraje kry, tam už je led vyšší.
+    const d = Math.hypot(x, z);
+    if (v > .62 && d < nej) { nej = d; data.spawn = d < 6 ? [0, 0] : [x, z]; }
+  }
 }
 
 // Při výpadku části vektorů hledáme vodu jen v mezerách. Podrobné výšky
 // z Mapzenu včetně suchých proláklin a platné části mapy zůstanou beze změny.
 export async function doplnVodu(data, mezery) {
-  const kontrola = new AbortController();
-  const lhuta = setTimeout(() => kontrola.abort(), 2500);
+  const cas = lhuta(2500);
   try {
-    const vzorek = await otevri(kontrola.signal);
+    const vzorek = await otevri(cas.signal);
     const { origin, heights, size, step } = data;
     const cover = data.cover.slice(), stred = (size - 1) / 2;
     const index = m => omez(stred + Math.ceil(m / step), 0, size);
@@ -97,7 +117,7 @@ export async function doplnVodu(data, mezery) {
     }
     data.cover = cover;
     data.meta.maska = true;
-  } finally { clearTimeout(lhuta); }
+  } finally { cas.konec(); }
 }
 
 export async function doplnRelief(data) {
@@ -119,15 +139,9 @@ export async function doplnRelief(data) {
   for (let j = 0, k = 0; j < size; j++) for (let i = 0; i < size; i++, k++) {
     const [lon, lat] = doMapy(origin, (i - stred) * step, (j - stred) * step);
     const maska = vzorek(lon, lat, true);
-    if (lat > 87 && maska === 81) {
-      meta.led = true;
-      vysky[k] = led(lon, lat);
-      cover[k] = vysky[k] > 0 ? 70 : 81;
-    } else {
-      const voda = maska > 1;
-      const h = maska === 81 ? -12 : vzorek(lon, lat, false);
-      vysky[k] = !voda && h > 0 ? h * (2 * maska - 1) + (lat < -87 ? led(lon, lat) : 0) : h;
-      cover[k] = voda ? maska : lat < -75 || vysky[k] > 4400 ? 70 : biom;
-    }
+    const voda = maska > 1;
+    const h = maska === 81 ? -12 : vzorek(lon, lat, false);
+    vysky[k] = !voda && h > 0 ? h * (2 * maska - 1) + (lat < -87 ? led(lon, lat) : 0) : h;
+    cover[k] = voda ? maska : lat < -75 || vysky[k] > 4400 ? 70 : biom;
   }
 }

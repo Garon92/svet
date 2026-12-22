@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { online, mrizka } from '../assets/planeta/online.js';
 import { doMapy } from '../assets/planeta/prostor.js';
+import { pridejKry } from '../assets/planeta/relief.js';
 
 const puvodni = globalThis.fetch;
 const dotazy = [];
@@ -71,17 +72,17 @@ test('Úplná online mapa si přehled ETOPO nevyžádá ani pod hladinou moře',
   assert.equal(prehled, 0);
 });
 
-test('Lhůta mapy se prodlužuje, jen dokud data přitékají, a má konec', async t => {
-  const timeout=globalThis.setTimeout, nacti=globalThis.fetch;
-  let terminy, signal, proud;
+test('Stahování mapy počká, dokud přitékají data', async t => {
+  const timeout=globalThis.setTimeout, nacti=globalThis.fetch, ted=performance.now.bind(performance);
+  let lhuta, dalsi, signal, proud, posun=0;
+  t.mock.method(performance,'now',()=>ted()+posun);
   t.mock.method(globalThis,'setTimeout',(fn,ms,...a)=>{
-    if(ms!==2800 && ms!==2700)return timeout(fn,ms,...a);
-    terminy.push({fn,ms});
-    return 0;
+    if(ms===2800 && !lhuta){lhuta=fn;return 0;}
+    if(fn===lhuta){dalsi=ms;return 0;}
+    return timeout(fn,ms,...a);
   });
-  // Kolik bajtů dorazí před každým koncem lhůty a kolikátý konec stahování zastaví.
-  for(const [davky,konec] of [[[1],1],[[32768,0],2],[[32768,40000,100],3],[[40000,40000,40000,40000,40000,40000],5]]){
-    terminy=[];ulozene.clear();signal=proud=null;
+  for(const tece of [true,false]){
+    lhuta=dalsi=signal=proud=undefined;ulozene.clear();
     t.mock.method(globalThis,'fetch',async(url,volby)=>{
       if(typeof url!=='string' || !url.endsWith('.pbf'))return nacti(url,volby);
       signal=volby.signal;
@@ -91,17 +92,17 @@ test('Lhůta mapy se prodlužuje, jen dokud data přitékají, a má konec', asy
     try {
       const beh=online([14.445,50.081]);
       const klid=async()=>{for(let i=0;i<30;i++)await new Promise(ok=>setImmediate(ok))};
-      for(let i=0;i<100 && !proud;i++)await new Promise(ok=>setImmediate(ok));
-      for(let i=0;i<konec;i++){
-        assert.ok(!signal.aborted,`${davky}: skončilo už před lhůtou ${i+1}`);
-        if(davky[i])proud.enqueue(new Uint8Array(davky[i]));
-        await klid();
-        assert.equal(terminy[i].ms,i?2700:2800);
-        terminy[i].fn();
-      }
-      assert.ok(signal.aborted,`${davky}: po ${konec}. lhůtě se mělo skončit`);
-      assert.equal(terminy.length,konec);
-      // Další dotazy, třeba na náhradní mapu vody, už odpovídají hned.
+      for(let i=0;i<200 && !proud;i++)await new Promise(ok=>setImmediate(ok));
+      posun+=5000;
+      if(tece)proud.enqueue(new Uint8Array(1200));
+      await klid();
+      lhuta();
+      assert.ok(!signal.aborted && dalsi>0,'první konec lhůty stahování ještě nezastaví');
+      // Druhá kontrola po odmlce už čekání ukončí.
+      if(tece){assert.ok(dalsi>600);posun+=5000;lhuta();}
+      assert.equal(dalsi,40);
+      lhuta();
+      assert.ok(signal.aborted);
       globalThis.fetch.mock.restore();
       await beh;
     }finally{ globalThis.fetch.mock?.restore(); }
@@ -362,4 +363,26 @@ test('Družicové snímky zvládnou oceán, oba póly i datovou hranici', async 
   for (let i = 0; i < 50 && (s.stav.druzice > 0 || s.stav.ceka > 0); i++) await new Promise(r => setTimeout(r, 4));
   assert.deepEqual([adresy.length, s.stav.druzice, s.stav.ceka, s.stav.chybDruzice, s.stav.chyb], [0, 0, 0, 2, 61]);
   s.zrus();
+});
+
+test('Severní ledový oceán zamrzá i na mapě, k jihu ledu ubývá a hráč začne na kře', async () => {
+  const podil = d => d.cover.reduce((s, t) => s + (t === 70), 0) / d.cover.length;
+  const vyrez = lat => {
+    const n = 321, d = { origin: [20, lat], size: n, step: 8, spawn: [0, 0], meta: {},
+      cover: new Uint8Array(n * n).fill(81), heights: new Float32Array(n * n).fill(-500) };
+    d.cover.fill(30, 0, n);
+    d.heights.fill(12, 0, n);
+    pridejKry(d);
+    return d;
+  };
+  const [pol, sever, okraj, jih] = [90, 84, 81.5, 79].map(vyrez);
+  assert.ok(podil(pol) > .8 && podil(pol) < 1, 'pól ' + podil(pol));
+  assert.ok(podil(sever) < podil(pol) && podil(sever) > podil(okraj) && podil(okraj) > .05, `${podil(sever)} ${podil(okraj)}`);
+  assert.equal(podil(jih), 0);
+  assert.equal(jih.meta.led, undefined);
+  for (const d of [pol, sever, okraj]) {
+    assert.ok(d.meta.led && d.cover.subarray(0, 321).every(t => t === 30), 'souš zůstane');
+    const [x, z] = d.spawn, k = Math.round(z / 8 + 160) * 321 + Math.round(x / 8 + 160);
+    assert.ok(d.cover[k] === 70 && d.heights[k] > .6 && d.heights[k] < 1.2, `${d.spawn} ${d.heights[k]}`);
+  }
 });

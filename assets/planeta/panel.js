@@ -1,6 +1,6 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=ea4e5840';
-import { ORTOFOTA } from './ortofota.js?v=ea4e5840';
+import { stavPodkladu } from './podklady.js?v=e771c251';
+import { ORTOFOTA } from './ortofota.js?v=e771c251';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -211,6 +211,8 @@ export function panel(d, akce, misto, hrat, signal) {
       zprava.hidden = true;
     },
     pauza: () => !okno.hidden || document.hidden || (document.activeElement?.closest('dialog') && !d.contains(document.activeElement)),
+    // Na slabém internetu se město stahuje i patnáct vteřin.
+    cekame() { $('start p').textContent = 'Ještě chvilku. Stahujeme domy, stromy a cesty…'; },
     chyba(text, dalsi = false) {
       $('start').hidden = false;
       $('start p').textContent = text;

@@ -1,7 +1,8 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=ea4e5840';
-import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=ea4e5840';
+import { metry, omez, vBudove } from './prostor.js?v=e771c251';
+import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=e771c251';
+import { lhuta, prislo } from './sit.js?v=e771c251';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -41,6 +42,7 @@ export async function nacti(url, signal, limit, typ, referrerPolicy='no-referrer
       }
       return soubor;
     }
+    prislo();
     delka += value.length;
     if (delka>limit) { await cteni.cancel(); throw new Error('Datový limit snímku.'); }
     dily.push(value);
@@ -124,9 +126,9 @@ const BARVY = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&vers
 // Po půldruhé vteřině se zeptá i záložní služby, aby bylo z čeho vybrat.
 export async function druzice(r) {
   if (!r) return;
-  const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),3400);
+  const cas = lhuta(3400);
   const cti = async (sluzba,typ) => {
-    const blob = await nacti(sluzba+'&width=384&height=384&bbox='+r.snimek,konec.signal,680000,typ);
+    const blob = await nacti(sluzba+'&width=384&height=384&bbox='+r.snimek,cas.signal,680000,typ);
     const rgba = await rastr(blob,384,384,true);
     if (!rgba) throw new Error('Nevhodný snímek.');
     return {rgba,leto:sluzba===STUPNE};
@@ -146,7 +148,7 @@ export async function druzice(r) {
     }
     if (ok>80) return {rgb,leto};
   } catch { /* Původní povrch atlasu zůstává k dispozici. */ }
-  finally { clearTimeout(cas); konec.abort(); }
+  finally { cas.konec(); }
 }
 
 const rgb = (r,g,b) => (Math.round(omez(r,0,255))<<16) | (Math.round(omez(g,0,255))<<8) | Math.round(omez(b,0,255));

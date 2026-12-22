@@ -37,6 +37,13 @@ void ctiMozaiku(inout Snimek s, sampler2D obraz, sampler2D platnost, float n, ve
 void srovnej(inout Snimek s){ if(s.vaha>.001) { s.ostre/=s.vaha; s.tlumene/=s.vaha; s.bod/=s.vaha; } }
 // Zblízka by byl hrubý snímek rozmazaný. Vystřídá kresbu až z větší dálky.
 float odstup(Snimek s){ return 1.+2.6*smoothstep(.9,2.6,s.bod); }
+const vec3 jasnost=vec3(.2126,.7152,.0722);
+// Stín ze dne focení je tmavý a modrý od oblohy. Hra ho osvětlí modrou oblohou
+// ještě jednou, severní svah by zčernal. Osvětlená místa zůstanou podle snímku.
+vec3 zeStinu(vec3 c){
+  float stin=exp(-dot(c,jasnost)/.03);
+  return vec3(.0305,.028,.0245)*stin-vec3(0.,0.,.85*max(0.,c.b-max(c.r,c.g)))*min(1.,2.2*stin);
+}
 Snimek snimekMista(vec2 b, bool zblizka, bool hruba){
   vec2 bx=dFdx(b), by=dFdy(b);
   Snimek s=Snimek(vec3(0.),vec3(0.),0.,0.);
@@ -47,10 +54,10 @@ Snimek snimekMista(vec2 b, bool zblizka, bool hruba){
   ctiMozaiku(s,snimekVyrezu,platnostVyrezu,8.,mistoVyrezu,oknoVyrezu,b,bx,by,.3,hruba);
   srovnej(s);
   s.ostre*=jasMista*ladeniSnimku; s.tlumene*=jasMista*ladeniSnimku;
+  s.ostre+=zeStinu(s.ostre); s.tlumene+=zeStinu(s.tlumene);
   s.vaha*=silaSnimku;
   return s;
 }
-const vec3 jasnost=vec3(.2126,.7152,.0722);
 `;
 
 // Družice. Hodnoty jsou odrazivost, ne barvy obrazovky. Převod vychází ze
@@ -87,6 +94,20 @@ vec4 druziceMista(sampler2D obraz, vec4 m, float sila, vec2 b){
 uniform vec3 mezeSnehu;
 uniform vec4 podSnehem;
 uniform float jasPovrchu;
+uniform vec3 slunceSnimku;
+// Severní svah je na snímku ve stínu a hra by mu dala stín podruhé. Podle
+// sklonu a slunce ve dne focení ho proto odečteme i s modrou, kterou do stínu
+// svítí jen obloha.
+vec2 podilStinu(vec3 kolmice){
+  float osvit=max(0.,dot(kolmice,slunceSnimku));
+  return vec2(clamp((.24+.86*slunceSnimku.y)/(.24+.86*osvit),.78,2.3),1.-smoothstep(0.,.4,osvit));
+}
+vec3 bezStinu(vec3 c, vec2 stin){
+  float modra=stin.y*clamp((c.b/max(.001,c.r)-1.)/.7,0.,1.);
+  vec3 n=c*stin.x*mix(vec3(1.),vec3(1.2,1.04,.78),modra);
+  float strop=max(.7,max(c.r,max(c.g,c.b))), m=max(n.r,max(n.g,n.b));
+  return m>strop ? n*strop/m : n;
+}
 float zasnezeno(vec3 c, float y, float zima, float voda){
   // Sníh je jasný a bez teplého nádechu, ve stínu modravý. Šedá skála
   // a světlý písek zůstanou. Tmavá sytě modrá je na rovině voda.
@@ -103,6 +124,12 @@ export const cteniZeme = snimky+druzice+cteniDruzice;
 // Zrno a spáry zůstávají jako poměr jasu, velké vymyšlené skvrny mizí.
 export const snimekZeme = `
 Snimek foto=snimekMista(misto.xz,dal<61.,dal<217.);
+vec2 odStinu=podilStinu(normalize(vNormal*mat3(viewMatrix)));
+foto.ostre=bezStinu(foto.ostre,odStinu);
+foto.tlumene=bezStinu(foto.tlumene,odStinu);
+// Na svislé stěně u vodopádu ukazuje snímek vodu a stín, ne skálu.
+float bezVody=1.-.94*uVodopadu;
+foto.vaha*=bezVody;
 vahaFota=foto.vaha*smoothstep(-.6,.1,misto.y);
 float kresba=clamp(dot(diffuseColor.rgb,jasnost)/max(.004,dot(zakladBarvy,jasnost)),.42,1.75);
 kresba=mix(1.,kresba,1.-.85*smoothstep(35.,190.,dal));
@@ -117,10 +144,11 @@ if(foto.vaha<.99 && silaDruzice.x>.004){
   vec3 podnim=odrazivost(podSnehem)*jasMista;
   float vuciMape=1./max(.01,jasPovrchu);
   podnim=mix(podnim*clamp(dot(diffuseColor.rgb,jasnost)*vuciMape,.4,2.2),diffuseColor.rgb*min(2.,dot(podnim,jasnost)*vuciMape),.45);
-  z.a*=1.-sneh*(1.-podSnehem.a);
+  z.a*=bezVody*(1.-sneh*(1.-podSnehem.a));
   float sytost=1.-min(z.r,min(z.g,z.b))/max(.01,max(z.r,max(z.g,z.b)));
   float w=z.a*smoothstep(-.6,.1,misto.y)*(1.-vahaFota)*
     mix(mix(.34,.84,max(smoothstep(.45,.7,sytost),smoothstep(.45,.65,min(z.r,min(z.g,z.b))/jasMista)))*(1.-dlazba),1.,smoothstep(110.,300.,dal));
+  z.rgb=bezStinu(z.rgb,odStinu);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(z.rgb*kresba,podnim,sneh*podSnehem.a),w);
   vahaFota=max(vahaFota,w);
 }

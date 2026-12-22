@@ -96,6 +96,27 @@ Pružné větve a nízké rostliny jsou průchozí.
 - V místech s hrubým výškopisem hra [tlumí zbytky střech](../assets/planeta/podklad-mesta.js)
   v reliéfu porovnáním protilehlých vzorků. Terén z DMR 5G se takto nevyhlazuje.
 
+## Vodopády
+
+Výšková mapa útes rozmaže do svahu a řeka by po něm jen sklouzla. [Hra](../assets/planeta/vodopady.js)
+proto u známého vodopádu vrátí skále svislou stěnu a před ni postaví
+[padající vodu](../assets/planeta/vodopady-kresba.js) s pěnou, tříští a duhou.
+
+- **Třicet vodopádů z atlasu** má [vlastní popis](../assets/planeta/vodopady-data.js). Hrany,
+  soutěsky a řeky jsou podle OpenStreetMap, výšky podle atlasu. Jak se výška dělí na stupně
+  a kolik vody teče, je odhad.
+- **Jinde na světě** stačí bod `waterway=waterfall` z OpenStreetMap. Směr pádu určí nejprudší svah
+  v okolí, šířku řeka nad hranou. Výšku uvádí mapa, jinak ji hra odhadne ze spádu terénu.
+  Ve výřezu je jich nejvýš čtrnáct, přednost mají pojmenované a změřené.
+- Vodopád chybí tam, kde výšková mapa nemá skoro žádný spád, například Athabasca Falls v Kanadě.
+- Voda padá volným pádem. Když narazí na svah, teče dál po něm.
+- Kdo přistane do 430 metrů od vodopádu z atlasu nebo do 130 metrů od jiného vyššího než osm metrů,
+  začne naproti němu. Kde na zemi není výhled, začne ve vzduchu. Hra vybere hodinu, kdy slunce
+  svítí na vodu.
+- Pěšinu, která by vedla přímo po nové stěně, hra přeruší.
+
+Hrany, směr vody i vyhlídky ověřuje `node --test tools/test_planeta_vodopady.mjs`.
+
 ## Materiály
 
 [Licence ambientCG](https://docs.ambientcg.com/license/) uvolňuje zdrojové

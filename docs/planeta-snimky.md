@@ -115,6 +115,10 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
   zhruba od 1 600 metrů. Hra ho proto hledá jen od výšky, která se zeměpisnou šířkou
   klesá a leží s rezervou níž. Solná pláň Uyuni, ledové kry a Antarktida zůstanou bílé.
 - **Expozice.** Tmavé místo hra zesvětlí nejvýš o 40 %, jako by ho fotil někdo přímo tam.
+- **Stín na svahu.** Severní svah je na snímku ve stínu a hra by mu dala stín podruhé, stěna Eigeru tak
+  bývala skoro černá. [Hra](../assets/planeta/letecky-kresba.js) proto podle sklonu a obvyklé polohy slunce
+  při focení (dopoledne v teplé půli roku) stín ze snímku odečte, nejvýš 2,3krát. Ubere i modrou, kterou do
+  stínu svítí obloha. Úplně černé místo dostane aspoň tmavě šedou. Stíny domů a stromů na rovině zůstanou.
 
 Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Na prudkém svahu se
 kolmý snímek natáhne. Kde [žádný úřad ostré snímky nenabízí](planeta-ortofota.md#kde-ostrý-snímek-chybí),
@@ -132,6 +136,7 @@ a bez děr. Hra ji používá [ve dvou případech](../assets/planeta/letni-moza
 - **Hlavní služba neodpovídá.** Po chybě se hra zeptá hned, při tichu po pěti vteřinách.
   Ostřejší snímek má přednost do deváté vteřiny, potom se ukáže záložní. Barvy střech
   a země ve výřezu mají lhůtu kratší, asi tři vteřiny, protože na ně čeká přistání.
+  Na pomalé síti se [prodlouží](planeta-online.md#limity-pro-jedno-přistání).
 - **Na snímku je mimo zimu sníh.** Hledá se jen dál než 34 stupňů od rovníku, blíž bývá
   bílý písek, sůl nebo mělká laguna. Jednotlivé skvrny nahradí letní barva s okrajem
   prolnutým na několik set metrů. Pokrývá-li takový sníh víc než desetinu snímku, převezme hra
@@ -155,6 +160,8 @@ zdarma bez záruky a prosí o šetrné využití.
   dohlednost zkracují. Nad rudou nebo písečnou krajinou je opar teplejší. Pod korunami
   pralesa má barvu listí, které prosvítá místo oblohy.
 - V poledne je na slunci asi 4,5krát víc světla než ve stínu. V noci se nic nemění.
+- Stíny stromů, domů a postav se počítají 32 metrů všemi směry od hráče. U okraje slábnou
+  a s výškou letu od 55 do 120 metrů zmizí, protože z výšky by byl vidět jen tmavý čtverec.
 - Světlo oblohy svítí shora i daleko od místa přistání, a to i bez snímků. Když hra
   za letu vymění výřez, barva země se proto změní nejvýš o ΔE 1.
 - Polední slunce je bělejší než dřív. Snímky už mají barvy vyvážené na bílou a žluté
@@ -261,6 +268,10 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 | Barevný kompozit | 680 kB | 3 s |
 | Panoramax při přistání | katalog 750 kB a až 7 snímků, každý SD do 625 kB, případný náhradní perspektivní náhled do 145 kB | 3,8 s |
 | Panoramax při doplnění na pozadí | katalog 750 kB a až 4 snímky SD do 950 kB, případný náhradní perspektivní náhled do 145 kB | 6,5 s |
+
+Lhůty mapových vrstev platí pro službu, která mlčí. Dokud data přitékají, hra
+[počká déle](planeta-online.md#limity-pro-jedno-přistání). Fotky z ulic mají lhůtu pevnou.
+Mapu pokryvu WorldCover hra žádá hned na začátku přistání, protože její služba odpovídá pomalu.
 
 Další samostatné rozpočty a přípravu rejstříků popisují [podrobné vrstvy](planeta-podrobnosti.md).
 

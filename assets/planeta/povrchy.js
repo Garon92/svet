@@ -1,11 +1,11 @@
-import { N, prameny, osvetli } from './horizont.js?v=ea4e5840';
-import { povetrnost, jemnyRelief } from './materialy.js?v=ea4e5840';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=ea4e5840';
-import { texturaTerenu } from './podlozi.js?v=ea4e5840';
-import { fasada } from './fasada.js?v=ea4e5840';
-import { sOparem } from './opar.js?v=ea4e5840';
-import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=ea4e5840';
-import { prazdneSnimky } from './letecky.js?v=ea4e5840';
+import { N, prameny, osvetli } from './horizont.js?v=e771c251';
+import { povetrnost, jemnyRelief } from './materialy.js?v=e771c251';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=e771c251';
+import { texturaTerenu } from './podlozi.js?v=e771c251';
+import { fasada } from './fasada.js?v=e771c251';
+import { sOparem } from './opar.js?v=e771c251';
+import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=e771c251';
+import { prazdneSnimky } from './letecky.js?v=e771c251';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -212,10 +212,10 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
           gl_Position.z*=1.-projectionMatrix[2][3]*.000032*poradi;
         #endif
       `);
-    if(domy) shader.vertexShader='attribute vec2 naklon; varying vec2 posunFoto;\n'+shader.vertexShader.replace(
-      '#include <begin_vertex>','#include <begin_vertex>\n posunFoto=naklon*.01;');
+    shader.vertexShader=(domy ? 'attribute vec2 naklon; varying vec2 posunFoto;\n' : 'attribute float stena; varying float uVodopadu;\n')+
+      shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n ${domy ? 'posunFoto=naklon*.01;' : 'uVodopadu=stena;'}`);
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
-      ${domy ? 'varying vec2 posunFoto;' : ''}
+      ${domy ? 'varying vec2 posunFoto;' : 'varying float uVodopadu;'}
       uniform float noc;
       uniform vec4 tonUlice;
       uniform float snih;
@@ -259,4 +259,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=ea4e5840';
+export { strom } from './vegetace.js?v=e771c251';

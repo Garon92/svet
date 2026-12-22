@@ -1,20 +1,21 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=ea4e5840';
+import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=e771c251';
 
-import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=ea4e5840';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=e771c251';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=ea4e5840';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=ea4e5840';
-import { typZony } from './provoz.js?v=ea4e5840';
-import { uvnitr } from './prostor.js?v=ea4e5840';
-import { zaznamenejBreh } from './brehy.js?v=ea4e5840';
-import { rozlisHladiny } from './vodni-plochy.js?v=ea4e5840';
-import { vyuziti } from './puda.js?v=ea4e5840';
-import { cestaZMapy } from './ulice.js?v=ea4e5840';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=e771c251';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=e771c251';
+import { typZony } from './provoz.js?v=e771c251';
+import { uvnitr } from './prostor.js?v=e771c251';
+import { zaznamenejBreh } from './brehy.js?v=e771c251';
+import { rozlisHladiny } from './vodni-plochy.js?v=e771c251';
+import { vyuziti } from './puda.js?v=e771c251';
+import { cestaZMapy } from './ulice.js?v=e771c251';
 
-import { zDlazdice } from './arealy-data.js?v=ea4e5840';
-import { vedeni } from './vedeni.js?v=ea4e5840';
+import { zDlazdice } from './arealy-data.js?v=e771c251';
+import { vedeni } from './vedeni.js?v=e771c251';
+import { lhuta, prislo } from './sit.js?v=e771c251';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -48,28 +49,17 @@ async function zahod(url) {
 }
 
 // Do limitu počítáme i rozbalené bajty z mezipaměti a odpovědi bez Content-Length.
-function prenos(limit, ms, rezerva = 0) {
-  const kontrola = new AbortController();
-  let bajty = 0, zasahy = 0, zeSite = 0;
-  // V husté zástavbě se několik velkých dlaždic stahuje současně, na pomalém
-  // připojení i deset vteřin. Dokud data přitékají, lhůtu prodloužíme, město
-  // bez domů by bylo horší než delší přistání. Index ani čtení z disku
-  // k prodloužení nestačí. Velikostní limity platí dál.
-  let zbyva = rezerva ? 4 : 0, minule = 0;
-  const lhuta = () => {
-    if (!zbyva-- || zeSite - minule < 32768 || kontrola.signal.aborted) return kontrola.abort();
-    minule = zeSite;
-    cas = setTimeout(lhuta, rezerva);
-  };
-  let cas = setTimeout(lhuta, ms);
+function prenos(limit, ms) {
+  const cas = lhuta(ms);
+  let bajty = 0, zasahy = 0;
   return {
     get bajty() { return bajty; },
     get zasahy() { return zasahy; },
-    konec() { clearTimeout(cas); kontrola.abort(); },
+    konec: cas.konec,
     async nacti(url, max) {
       const mistni = await ulozene(url);
       if (mistni) zasahy++;
-      const r = mistni || await fetch(url, { signal: kontrola.signal, credentials: 'omit', redirect: 'error',
+      const r = mistni || await fetch(url, { signal: cas.signal, credentials: 'omit', redirect: 'error',
         cache: url !== PLANET && globalThis.navigator?.serviceWorker?.controller ? 'reload' : 'default' });
       if (!r.ok || !r.body) throw new Error('Dlaždice není dostupná.');
       const ctecka = r.body.getReader(), casti = [];
@@ -78,10 +68,10 @@ function prenos(limit, ms, rezerva = 0) {
         const { done, value } = await ctecka.read();
         if (done) break;
         bajty += value.length;
-        if (!mistni && url !== PLANET) zeSite += value.length;
+        if (!mistni) prislo();
         n += value.length;
         if (n > max || bajty > limit) {
-          if (bajty > limit) kontrola.abort();
+          if (bajty > limit) cas.konec();
           await ctecka.cancel();
           throw new Error('Příliš velká dlaždice.');
         }
@@ -487,6 +477,8 @@ export function voda(data) {
   const { heights, cover, meta } = data;
   meta.more = cover.includes(81);
   if(cover.includes(81))meta.ocean=true;
+  meta.naMori = cover[(cover.length - 1) / 2] === 81;
+  pridejKry(data);
   if(rozlisHladiny(data)) return;
   const mezery = meta.vectorLoaded < meta.vectorTiles && !meta.maska;
   if (!meta.vectorLoaded && mezery) {
@@ -541,9 +533,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=ea4e5840';
-import { usadMore } from './geoid.js?v=ea4e5840';
-import { srovnejMore } from './okolni-more.js?v=ea4e5840';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=e771c251';
+import { usadMore } from './geoid.js?v=e771c251';
+import { srovnejMore } from './okolni-more.js?v=e771c251';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {
@@ -581,7 +573,7 @@ export async function online(origin, internet = true) {
   meta.terrainZoom = dem.zoom;
   meta.vectorZoom = mapa.zoom;
   meta.vectorTiles = mapa.tiles.length;
-  const pbf = prenos(8000000, 2800, 2700);
+  const pbf = prenos(8000000, 2800);
   try {
     await vektory(data, mapa, pbf);
   } catch {

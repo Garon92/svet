@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vychoziste, obrysStavby } from '../assets/planeta/vychoziste.js';
-import { jmenoMista, jmenaStaveb, jmenoStavby, nejblizsiPopis } from '../assets/planeta/ulice.js';
+import { jmenoMista, jmenaStaveb, jmenoStavby, nejblizsiPopis, polarniNazev } from '../assets/planeta/ulice.js';
 import { indexBudov, uvnitr } from '../assets/planeta/prostor.js';
 
 const obdelnik=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
@@ -114,6 +114,17 @@ test('Tunel ani chodba nedají místu jméno, památka a vrchol ano', () => {
   assert.equal(nejblizsiPopis({mountain_peak:vrstva([{t:{name:'Daleko'},p:[[300,0]]}])},bod),undefined);
   const place=vrstva([{t:{name:'三丁目','name:en':'Shiba 3',class:'neighbourhood'},p:[[80,0]]},{t:{name:'芝公園','name:cs':'Park Šiba',class:'quarter'},p:[[120,0]]}]);
   assert.equal(nejblizsiPopis({place},bod).nazev,'Park Šiba');
+});
+
+test('Pól a moře kolem něj mají jméno, pevnina a teplejší moře ne', () => {
+  const nazev = (lat, naMori) => polarniNazev({ origin: [20, lat], meta: { naMori } });
+  assert.equal(nazev(90, true), 'Severní pól');
+  assert.equal(nazev(-90, false), 'Jižní pól');
+  assert.equal(nazev(83, true), 'Severní ledový oceán');
+  assert.equal(nazev(-64, true), 'Jižní oceán');
+  assert.equal(nazev(82, false), undefined);
+  assert.equal(nazev(50, true), undefined);
+  assert.equal(polarniNazev({ origin: [20, -75] }), undefined);
 });
 
 test('Stavbu pojmenuje nejznámější bod uvnitř jejího obrysu', () => {

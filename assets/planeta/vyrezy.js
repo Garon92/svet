@@ -1,3 +1,5 @@
+import { prislo } from './sit.js?v=e771c251';
+
 // Jednotlivé workery při přeletu sdílejí pouze výřezy veřejných verzovaných
 // archivů. Žádné fotografie, metadata fotografů ani souřadnice přistání.
 // Síťový Range se nikdy nesmí změnit na stažení celého souboru.
@@ -45,8 +47,18 @@ export async function vyrezSouboru(url,od,n,signal,overRozsah=false) {
     r.body?.cancel().catch(()=>{});
     throw new Error('Chybí část archivu.');
   }
-  const data=await r.arrayBuffer(), etag=r.headers.get('etag');
-  if (data.byteLength!==n) throw new Error('Neúplný blok.');
+  const etag=r.headers.get('etag'), blok=new Uint8Array(n), cteni=r.body.getReader();
+  let i=0;
+  for (;;) {
+    const {value,done}=await cteni.read();
+    if (done) break;
+    prislo();
+    if (i+value.length>n) { cteni.cancel().catch(()=>{}); throw new Error('Příliš velký blok.'); }
+    blok.set(value,i);
+    i+=value.length;
+  }
+  if (i!==n) throw new Error('Neúplný blok.');
+  const data=blok.buffer;
   if (cache && !/no-store/i.test(r.headers.get('cache-control') || '')) {
     ukonceni=ukonceni.then(()=>uloz(cache,klic,data,etag)).catch(()=>{});
   }

@@ -5,9 +5,9 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=ea4e5840';
-import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=ea4e5840';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=ea4e5840';
+import { doMapy } from './prostor.js?v=e771c251';
+import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=e771c251';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=e771c251';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -53,8 +53,15 @@ export function prazdneSnimky(prazdna = new T.DataTexture(new Uint8Array(4),1,1)
     snimekDetailu:textura(), platnostDetailu:textura(), snimekVnitrni:textura(), snimekVnejsi:textura(),
     mistoVyrezu:vektor(), mistoOkoli:vektor(), mistoDetailu:vektor(), mistoVnitrni:vektor(), mistoVnejsi:vektor(),
     oknoVyrezu:vektor(), oknoOkoli:vektor(), oknoDetailu:vektor(),
-    mezeSnehu:{value:new T.Vector3()}, podSnehem:vektor(), jasPovrchu:{value:.3},
+    mezeSnehu:{value:new T.Vector3()}, podSnehem:vektor(), jasPovrchu:{value:.3}, slunceSnimku:{value:new T.Vector3(0,1,0)},
   };
+}
+
+// Směr ke slunci ve chvíli focení. Úřady i družice snímají v teplé půli roku
+// před polednem, slunce stojí na jihovýchodě, na jižní polokouli na severovýchodě.
+export function slunceFoceni(sirka) {
+  const v = Math.min(80,105-Math.abs(sirka))*Math.PI/180, a = 25*Math.PI/180;
+  return [Math.cos(v)*Math.sin(a),Math.sin(Math.max(v,.5)),Math.cos(v)*Math.cos(a)*(sirka<0 ? -1 : 1)];
 }
 
 export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
@@ -358,6 +365,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       // hry. Pod sněhem je průměrná barva okolní souše.
       u.mezeSnehu.value.set(s.odSnehu,(oblast?.snih ?? 4500)-waterLevel,-waterLevel);
       u.jasPovrchu.value = jasPovrchu(teren);
+      u.slunceSnimku.value.set(...slunceFoceni(origin[1])).normalize();
       svety.add(s);
       spoj(s);
       return { uniformy:s.uniformy, zrus:()=>svety.delete(s) };
@@ -394,10 +402,11 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       if(okoli) posunBloku(okoli,origin,p,dt);
       // Detail se dotáhne až po základu. V rychlém nebo vysokém letu by se
       // ztratil dřív, než by ho hráč uviděl.
-      if(detail && (detail.cil || (detail.okno || !stav.ceka) && (p.rychlost||0)<45 && (p.vyska||0)<240)) posunBloku(detail,origin,p,dt);
+      const smiDetail = !!detail && (p.rychlost||0)<45 && (p.vyska||0)<240;
+      if(detail && (detail.cil || (detail.okno || !stav.ceka) && smiDetail)) posunBloku(detail,origin,p,dt);
       if(prijato.length) nahraj(prvni ? 99 : 3);
       const t = performance.now();
-      let bezi = kresli || stav.druzice>0 || prijato.length>0 || !!okoli?.cil || !!detail && !detail.okno;
+      let bezi = kresli || stav.druzice>0 || prijato.length>0 || !!okoli?.cil || smiDetail && !detail.okno;
       for(const m of mozaiky()) for(let i=0;i<m.pole.length;i++) {
         const d = m.pole[i];
         if(!d?.od || m.sila[i*2]===255) continue;

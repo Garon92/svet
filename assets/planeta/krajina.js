@@ -1,25 +1,26 @@
-import { prekazky } from './prekazky.js?v=ea4e5840';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=ea4e5840';
-import { detaily } from './podrost.js?v=ea4e5840';
-import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=ea4e5840';
-import { obzor } from './obzor.js?v=ea4e5840';
-import { zivot } from './zivot.js?v=ea4e5840';
-import { pobrezi } from './pobrezi.js?v=ea4e5840';
-import { zareLamp } from './osvetleni.js?v=ea4e5840';
-import { atrakce } from './atrakce.js?v=ea4e5840';
-import { tramvaje } from './tramvaj.js?v=ea4e5840';
-import { lanovka } from './lanovka.js?v=ea4e5840';
+import { prekazky } from './prekazky.js?v=e771c251';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=e771c251';
+import { detaily } from './podrost.js?v=e771c251';
+import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=e771c251';
+import { obzor } from './obzor.js?v=e771c251';
+import { zivot } from './zivot.js?v=e771c251';
+import { pobrezi } from './pobrezi.js?v=e771c251';
+import { zareLamp } from './osvetleni.js?v=e771c251';
+import { atrakce } from './atrakce.js?v=e771c251';
+import { tramvaje } from './tramvaj.js?v=e771c251';
+import { lanovka } from './lanovka.js?v=e771c251';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=ea4e5840';
-import { sOparem } from './opar.js?v=ea4e5840';
-import { snimekKoruny } from './letecky-kresba.js?v=ea4e5840';
-import { postavPamatky } from './pamatky.js?v=ea4e5840';
-import { postavModel } from './pamatky-modely.js?v=ea4e5840';
-import { DIL, klic } from './prostor.js?v=ea4e5840';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=e771c251';
+import { sOparem } from './opar.js?v=e771c251';
+import { snimekKoruny } from './letecky-kresba.js?v=e771c251';
+import { postavPamatky } from './pamatky.js?v=e771c251';
+import { postavModel } from './pamatky-modely.js?v=e771c251';
+import { DIL, klic } from './prostor.js?v=e771c251';
 
-import { ovzdusi } from './ovzdusi.js?v=ea4e5840';
+import { ovzdusi } from './ovzdusi.js?v=e771c251';
+import { vodopady } from './vodopady-kresba.js?v=e771c251';
 
-function sit({ body, barvy, normaly, pole, uv, poradi, naklon }, material) {
+function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(body, 3));
   geo.setAttribute('color', new T.BufferAttribute(barvy, 3));
@@ -28,6 +29,7 @@ function sit({ body, barvy, normaly, pole, uv, poradi, naklon }, material) {
   if(naklon) geo.setAttribute('naklon',new T.BufferAttribute(naklon,2));
   if (pole) geo.setIndex(new T.BufferAttribute(pole, 1));
   if (uv) geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  if (stena) geo.setAttribute('stena', new T.BufferAttribute(stena, 1, true));
   const m = new T.Mesh(geo, material);
   m.receiveShadow = true;
   return m;
@@ -42,6 +44,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const snimek=letecky.svet(zaklad.data.origin,zaklad.data,zaklad.teren);
   const vzduch = ovzdusi(scena, cas, zaklad.hloubka, zaklad.data, jezero, snimek.uniformy);
   s.fog = scena.fog;
+  vodopady(scena, zaklad.data, vzduch.uniformy);
   const obyvatele = zivot(T, scena, zaklad.data, lokalita, uspora);
   obyvatele.kontakt();
   const pristav = pobrezi(T, scena, zaklad.data, lokalita);

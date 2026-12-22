@@ -1,8 +1,8 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=ea4e5840';
-import { provozBodu } from './provoz.js?v=ea4e5840';
-import { plocha } from './zastavba.js?v=ea4e5840';
+import { meze, vBudove } from './prostor.js?v=e771c251';
+import { provozBodu } from './provoz.js?v=e771c251';
+import { plocha } from './zastavba.js?v=e771c251';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -108,6 +108,60 @@ function kostel(k,casti,typ) {
   }
 }
 
+// Mapa má někdy jako díly jen vršek stavby a spodek zůstal ve skrytém obrysu.
+// Mrakodrap by visel ve vzduchu, proto pod něj obrys doplníme. Tenké střechy
+// tržnic, spojovací lávky, převisy a stavby na sloupech se nemění.
+function podlozVrsky(domy,obrysy,bunky,uvnitr) {
+  let rozpocet=900000;
+  const seznam=obrysy.filter(b=>!b.spodek && b.p.length<=200).map(prvek).filter(k=>k.m2>=3 && k.m2<=20000);
+  // Větší obrys první. Menší uvnitř něj už pak pod sebou podklad má.
+  for(const k of seznam.sort((a,b)=>b.m2-a.m2)) {
+    if(rozpocet<=0) return;
+    const okolo=new Set();
+    let vrsku=0;
+    uvnitr(k,i=>{
+      for(const d of bunky.get(i)||[]) {
+        if(--rozpocet<=0 || d.x1<=k.x0 || d.x0>=k.x1 || d.z1<=k.z0 || d.z0>=k.z1) continue;
+        okolo.add(d);
+        if(d.b.spodek>=4) vrsku++;
+      }
+    });
+    if(!vrsku) continue;
+    const dily=[...okolo], zeme=dily.filter(d=>!(d.b.spodek>=4));
+    const visi=dily.filter(d=>d.b.spodek>=4 && d.b.h-d.b.spodek>=2.6 && d.m2<k.m2*1.75 && obsahuje(k,d.x,d.z));
+    if(!visi.length || zeme.reduce((s,d)=>s+(obsahuje(k,d.x,d.z) ? d.m2 : 0),0)>k.m2*.5) continue;
+    const patky=new Map();
+    let bodu=0, nahore=0, dole=0;
+    for(let i=0;i<14;i++) for(let j=0;j<14;j++) {
+      const x=k.x0+(i+.5)/14*(k.x1-k.x0), z=k.z0+(j+.5)/14*(k.z1-k.z0);
+      if(!obsahuje(k,x,z)) continue;
+      bodu++;
+      rozpocet-=dily.length;
+      if(zeme.some(d=>obsahuje(d,x,z))) { dole++; continue; }
+      const s=Math.min(...visi.filter(d=>obsahuje(d,x,z)).map(d=>d.b.spodek));
+      if(s<Infinity) { nahore++; patky.set(s,(patky.get(s) || 0)+1); }
+    }
+    if(nahore<bodu*.15 || dole>=bodu*.5) continue;
+    const h=Math.min(...[...patky].filter(([,n])=>n>=nahore*.25).map(([s])=>s));
+    if(!(h<Infinity)) continue;
+    // Shodná výška obrysu a spodku věže znamená, že obrys je její podnož.
+    const podnoz=Math.abs(k.b.h-h)<=1.5;
+    if(!podnoz && Math.max(...visi.map(d=>d.b.h))-h<6) continue;
+    if(dole>=bodu*.1) {
+      // Podnož má i vlastní díly. Obrys by se s nimi kryl, věž proto jen dosedne na zem.
+      if(podnoz) for(const d of visi) if(Math.abs(d.b.spodek-h)<=1.5 && !zeme.some(q=>obsahuje(q,d.x,d.z))) delete d.b.spodek;
+      continue;
+    }
+    if((!podnoz || k.m2<=475) && zeme.some(d=>d.b.h>=h-1.5 && obsahuje(k,d.x,d.z))) continue;
+    const stihly=k.m2<=475 && h>=Math.sqrt(k.m2)*1.74;
+    const drik={...k.b,h,tvar:'flat',drik:true};
+    if(!drik.typ && stihly) drik.typ='tower';
+    domy.push(drik);
+    const cast={...k,b:drik};
+    uvnitr(cast,i=>{ if(!bunky.has(i)) bunky.set(i,[]); bunky.get(i).push(cast); });
+  }
+}
+
 const infraznacky=new Set(['attraction','parking','station','fuel','hotel','supermarket','monument','memorial']);
 export function doplnUcel(domy,body,obrysy) {
   if(!domy.length || (!body.length && !obrysy.length)) return;
@@ -149,44 +203,7 @@ export function doplnUcel(domy,body,obrysy) {
     if(!obalky.has(id)) obalky.set(id,[]);
     obalky.get(id).push(b);
   }
-  // Některé trojrozměrné modely mají jako building:part jen vyhlídkové
-  // patro a střechu. Je-li pod nimi jediný přesně dosedající vysoký obrys,
-  // představuje chybějící tělo věže. Široké převisy a mosty jej nezískají.
-  let rozpoctu=125000;
-  for(const b of obrysy){
-    if(rozpoctu<=0)break;
-    if(b.spodek || b.h<10 || b.diry?.length || b.p.length>64)continue;
-    const k=prvek(b);
-    if(k.m2<3 || k.m2>475 || b.h<Math.sqrt(k.m2)*1.74 ||
-       Math.max(k.x1-k.x0,k.z1-k.z0)>31 || !obsahuje(k,k.x,k.z))continue;
-    const okolo=bunky.get(klic(k.x,k.z));
-    if(!okolo)continue;
-    let doseda,zaklad=false;
-    for(const d of okolo){
-      if(--rozpoctu<=0)break;
-      if(!obsahuje(d,k.x,k.z))continue;
-      if(!d.b.spodek || d.b.spodek<b.h-1){zaklad=true;break;}
-      if(Math.abs(d.b.spodek-b.h)<=.76 && d.m2>k.m2*.21 && d.m2<k.m2*1.72 &&
-        d.b.h>d.b.spodek && Math.hypot(d.x-k.x,d.z-k.z)<Math.sqrt(k.m2)*.35) doseda=d;
-    }
-    if(!doseda || zaklad || rozpoctu<=0)continue;
-    // Půdorys na rozhraní buněk může mít sloupy v sousední buňce.
-    // Nestačí prohlédnout jen tu, do níž padl střed střechy.
-    uvnitr(k,id=>{
-      if(zaklad || rozpoctu<=0)return;
-      for(const d of bunky.get(id)||[]){
-        if(--rozpoctu<=0)break;
-        if(!d.b.spodek && d.x>=k.x0 && d.x<=k.x1 && d.z>=k.z0 && d.z<=k.z1 && obsahuje(k,d.x,d.z)){
-          zaklad=true;break;
-        }
-      }
-    });
-    if(zaklad || rozpoctu<=0)continue;
-    const drik={...b,typ:b.typ||'tower',tvar:'flat',drik:true};
-    domy.push(drik);
-    const cast={...k,b:drik};
-    uvnitr(cast,id=>bunky.get(id)?.push(cast));
-  }
+  podlozVrsky(domy,obrysy,bunky,uvnitr);
   const pouzite=new Set();
   for(const p of body) {
     if(dotazy<=0) break;

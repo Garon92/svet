@@ -1,6 +1,6 @@
 // Osa hrací plochy vychází z obrysu, včetně hřišť pootočených vůči síti.
-import { meze, uvnitr, vBudove, omez } from './prostor.js?v=ea4e5840';
-import { plocha } from './zastavba.js?v=ea4e5840';
+import { meze, uvnitr, vBudove, omez } from './prostor.js?v=e771c251';
+import { plocha } from './zastavba.js?v=e771c251';
 
 export function osy(p) {
   let nej=Infinity, osa;
@@ -105,6 +105,7 @@ export function pripravSport(data) {
       const dira=st?.diry?.find(p=>uvnitr(p,a.x,a.z) && p.every(v=>uvnitr(d.p,...v)));
       if(!d.diry?.length && dira) d.diry=[dira];
     }
+    pripravPlast(data,[obvod.p,...kolem.map(d=>d.p)],st?.p||obvod.p);
     const sirkaTribuny=Math.max(3,Math.floor(sirka));
     const hrany=[];
     for(let i=0;i<n;i++)hrany.push([ram(i),ram(i,sirkaTribuny)]);
@@ -113,6 +114,58 @@ export function pripravSport(data) {
   }
   data.tribuny=tribuny;
   if(data.meta) data.meta.stadiony=tribuny.length;
+}
+
+// Dva obrysy rozdělené hranicí dlaždice mají rovnoběžné hrany na téže
+// svislé nebo vodorovné přímce a překrývají se aspoň v délce osmi metrů.
+function rez(p,q) {
+  for(const o of [0,1]) for(let i=0,j=p.length-1;i<p.length;j=i++) {
+    if(Math.abs(p[i][o]-p[j][o])>.15 || Math.abs(p[i][1-o]-p[j][1-o])<8) continue;
+    const a=Math.min(p[i][1-o],p[j][1-o]),b=Math.max(p[i][1-o],p[j][1-o]);
+    for(let k=0,m=q.length-1;k<q.length;m=k++) {
+      if(Math.abs(q[k][o]-q[m][o])>.15 || Math.abs(q[k][o]-p[i][o])>.6) continue;
+      if(Math.min(b,Math.max(q[k][1-o],q[m][1-o]))-Math.max(a,Math.min(q[k][1-o],q[m][1-o]))>8) return true;
+    }
+  }
+  return false;
+}
+
+// Věže, ochozy a tribuny uvnitř obrysu patří ke stadionu, okna bytů na nich
+// nebyla by na místě. Prstenec, který v mapě visí ve vzduchu, dostane sloupy.
+function pripravPlast(data,obrysy,cely) {
+  const obecne=[undefined,'building','yes','building_part','part'];
+  // Plášť bývá rozdělený na úzké díly, které obrys kousek přesahují.
+  const {x0:l,x1:r,z0:h,z1:o}=meze(cely),kx=(l+r)/2,kz=(h+o)/2,dosah=Math.hypot(r-l,o-h)*.65;
+  let kolo=0;
+  const patri=([x,z])=>obrysy.some(p=>uvnitr(p,x,z) || !kolo && uvnitr(p,kx+(x-kx)*.95,kz+(z-kz)*.95));
+  const dily=[];
+  let zbyle=data.buildings.filter(d=>d.p.every(([x,z])=>Math.hypot(x-kx,z-kz)<dosah));
+  for(;kolo<3;kolo++) {
+    const pridane=[],dal=[];
+    // Hranice mapové dlaždice stadion rozřízne. Odříznutý kus s ním má
+    // společnou rovnou hranu, sousední dům se ho dotýká nanejvýš rohem.
+    for(const d of zbyle)
+      (d.p.filter(patri).length>d.p.length*.6 || obecne.includes(d.typ) && obrysy.some(p=>rez(p,d.p)) ? pridane : dal).push(d);
+    if(!pridane.length) break;
+    dily.push(...pridane);
+    obrysy=pridane.filter(d=>plocha(d.p)>150).map(d=>d.p);
+    zbyle=dal;
+  }
+  for(const d of dily) if(obecne.includes(d.typ) && !d.prodejna) d.typ='grandstand';
+  const visi=dily.filter(d=>d.spodek>4 && plocha(d.p)>9000).sort((a,b)=>plocha(b.p)-plocha(a.p))[0];
+  if(!visi || dily.some(d=>d!==visi && !(d.spodek>2) && plocha(d.p)>plocha(visi.p)*.93)) return;
+  const {x0,x1,z0,z1}=meze(visi.p),x=(x0+x1)/2,z=(z0+z1)/2;
+  let zbyva=0;
+  for(let i=0,j=visi.p.length-1;i<visi.p.length;j=i++) {
+    const [a,b]=visi.p[j],[u,v]=visi.p[i],l=Math.hypot(u-a,v-b);
+    for(let s=zbyva;s<l;s+=11) {
+      // Sloup stojí dva metry uvnitř obrysu, aby ho převis zakryl.
+      const px=a+(u-a)*s/l,pz=b+(v-b)*s/l,r=Math.hypot(px-x,pz-z),k=(r-2)/r,cx=x+(px-x)*k,cz=z+(pz-z)*k;
+      if(!dily.some(d=>!(d.spodek>2) && uvnitr(d.p,cx,cz)))
+        data.buildings.push({id:`sloup-${px|0}-${pz|0}`,p:[[cx-.7,cz-.7],[cx+.7,cz-.7],[cx+.7,cz+.7],[cx-.7,cz+.7]],h:visi.spodek,typ:'pillar'});
+    }
+    zbyva=((zbyva-l)%11+11)%11;
+  }
 }
 
 // Počítáme i trojúhelníky, jejichž vrchol leží těsně za čarou. Jinak

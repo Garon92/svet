@@ -1,9 +1,9 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=ea4e5840';
-import { zaklad, obloha } from './obloha.js?v=ea4e5840';
-import { sitToku } from './spad.js?v=ea4e5840';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=ea4e5840';
-import { podilKod, HUSTOTA } from './opar.js?v=ea4e5840';
+import { generator } from './prostor.js?v=e771c251';
+import { zaklad, obloha } from './obloha.js?v=e771c251';
+import { sitToku } from './spad.js?v=e771c251';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=e771c251';
+import { podilKod, HUSTOTA } from './opar.js?v=e771c251';
 
 function sum() {
   const gen = generator('obloha');
@@ -143,11 +143,12 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
       if(data.oblast?.prales && nadZemi<40){
         const i=(data.size**2-1)/2+Math.round(p.x/data.step)+data.size*Math.round(p.z/data.step);
         for(let x=-2;x<=2;x++) for(let z=-2;z<=2;z++) if(data.kod[i+x+z*data.size]===10) hustota+=.04;
-        hustota*=1-T.MathUtils.smoothstep(nadZemi,4,36);
+        // U vodopádu je les otevřený a voda musí být vidět i z dálky.
+        hustota*=(1-T.MathUtils.smoothstep(nadZemi,4,36))*(data.vodopady ? .3 : 1);
       }
       prales+=(hustota-prales)*(1-Math.exp(-dt*2.7));
       s.fog.color.copy(opar).lerp(svitListi,prales*den*.64);
-      s.fog.density = (data.pohori ? HUSTOTA.jasno : HUSTOTA.bezHor) + HUSTOTA.mlha * mlha + zakryti * HUSTOTA.zatazeno + prales * .0091;
+      s.fog.density = (data.pohori ? HUSTOTA.jasno : HUSTOTA.bezHor) + HUSTOTA.mlha * mlha + zakryti * HUSTOTA.zatazeno + prales * .0064;
       uniformy.o_vzduch.value.x = uniformy.mlha.value = s.fog.density;
       uniformy.o_les.value.w = prales * den * .64;
       uniformy.den.value = den;
@@ -171,6 +172,8 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
       okolni.intensity = (.28 + den * .53 + teplo * (.42 + .35 * den) + zakryti * den * 1.56) * expozice;
       okolni.color.lerp(svitListi,prales*.21);
       svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
+      // Z výšky by se stíny z malého čtverce kolem hráče objevovaly a mizely.
+      svetlo.shadow.intensity = 1-T.MathUtils.smoothstep(nadZemi,55,120);
       nebe.position.copy(kamera);
       // Směr světla oblohy bere Three.js ze skutečné polohy. Po posunu
       // počátku by místo shora svítilo vodorovně z místa přistání.

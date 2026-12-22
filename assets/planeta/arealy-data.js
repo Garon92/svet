@@ -1,15 +1,17 @@
 // Stejný původ dat jako u ulic. OMT obsahuje jen část účelů a obrysů.
 // Detaily jsou nepovinné. Na síti zůstává jediný zaokrouhlený výřez
-// pro každý zdroj a na zařízení si nenecháváme adresy ani jména.
+// pro každý zdroj a na zařízení si nenecháváme adresy ani jména. Jméno
+// si pamatujeme jen u vodopádů.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove, zMapy } from './prostor.js?v=ea4e5840';
-import { atributyBudovy, plocha } from './zastavba.js?v=ea4e5840';
-import { regionOSM, servery } from './osm-budovy.js?v=ea4e5840';
-import { najdi } from './oblasti.js?v=ea4e5840';
-import { nacti } from './snimky.js?v=ea4e5840';
-import { zarizeni, pripojMista } from './mista-data.js?v=ea4e5840';
-import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=ea4e5840';
-import { omezVybaveni } from './ulice.js?v=ea4e5840';
+import { metry, meze, vBudove, zMapy } from './prostor.js?v=e771c251';
+import { atributyBudovy, plocha } from './zastavba.js?v=e771c251';
+import { regionOSM, servery } from './osm-budovy.js?v=e771c251';
+import { najdi } from './oblasti.js?v=e771c251';
+import { nacti } from './snimky.js?v=e771c251';
+import { zarizeni, pripojMista } from './mista-data.js?v=e771c251';
+import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=e771c251';
+import { jmenoMista, omezVybaveni } from './ulice.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 const sport=new Set(['pitch','track','stadium','sports_centre','sports_hall','ice_rink','playground','tennis','marina']);
 const hranice=new Set(['school','kindergarten','industrial','cemetery','allotments','garden','orchard']);
@@ -100,11 +102,13 @@ export function sportEsri(o,j) {
 // Menší obdélník okolo přistání pro skutečná oplocení a průchody.
 // Jedna žádost, nejvýš 1 800 prvků a žádné opakování při výpadku.
 export function urlOkraje(bod) {
-  const box=ramec(bod,580);
+  const box=ramec(bod,580), siri=ramec(bod,1150);
   if(!box) return;
   const [x,y,a,b]=box;
+  // Vodopád je vidět zdaleka, proto ho hledáme v celém výřezu.
+  const voda=siri ? 'nw[waterway=waterfall]('+[siri[1],siri[0],siri[3],siri[2]].join(',')+');out geom qt 20;' : '';
   const q='[out:json][timeout:4][bbox:'+ [y,x,b,a].join(',')+'];'+
-    'way[barrier~"^(fence|hedge|wall|railing|city_wall|retaining_wall)$"];out geom qt 460;'+
+    'way[barrier~"^(fence|hedge|wall|railing|city_wall|retaining_wall)$"];out geom qt 440;'+
     'node[barrier];out qt 130;way[tunnel=building_passage];out geom qt 118;'+
     '(nw[leisure=playground];nw[playground];);out geom qt 115;'+
     '(way[amenity=parking];way["disused:amenity"=parking];way[man_made=quay];way[mooring];'+
@@ -117,7 +121,7 @@ export function urlOkraje(bod) {
     'way["sidewalk:left"];way["sidewalk:right"];way["sidewalk:both:surface"];'+
     ');out geom qt 197;node[highway=street_lamp];out qt 165;node[amenity=waste_basket];out qt 48;'+
     'node[man_made=chimney];out qt 8;'+
-    '(way[building~"^(church|cathedral|basilica|chapel|mosque|synagogue|temple)$"];way[building]["building:architecture"];);out tags center qt 34;';
+    '(way[building~"^(church|cathedral|basilica|chapel|mosque|synagogue|temple)$"];way[building]["building:architecture"];);out tags center qt 34;'+voda;
   return 'https://overpass.openstreetmap.fr/api/interpreter?data='+encodeURIComponent(q);
 }
 
@@ -132,6 +136,11 @@ export function okrajeOSM(o,j) {
       const k=e.type+e.id;
       if(zpracovano.has(k))continue;
       zpracovano.add(k);
+    }
+    if(t?.waterway==='waterfall'){
+      const g=e.geometry?.length<=700 ? e.geometry : [e], [x,z]=prevod(g[g.length>>1]);
+      if(poloha(x,z,site))seznam.push({typ:'vodopad',x,z,nazev:jmenoMista(t),vyska:metr(t.height)||metr(t['waterfall:height'])||0,sirka:metr(t.width)||0});
+      continue;
     }
     const auto=['service','living_street','residential'].includes(t?.highway);
     if(t?.tunnel==='building_passage' && (auto || ['footway','pedestrian','path','cycleway'].includes(t.highway)) &&
@@ -318,11 +327,11 @@ export function staniVT(buf,sour) {
 }
 
 export async function podrobneArealy(bod,atlas,okraje=true) {
-  const c=new AbortController(),cas=setTimeout(()=>c.abort(),3050);
+  const cas=lhuta(3050);
   const metriky={};
   async function dotaz(url,limit,typ,klic,cti){
     if(!url) return [];
-    const blob=await nacti(url,c.signal,limit,typ,klic!=='sportEsri'?'origin':'no-referrer');
+    const blob=await nacti(url,cas.signal,limit,typ,klic!=='sportEsri'?'origin':'no-referrer');
     const pole=await cti(blob);
     metriky[klic]=pole.length;
     return pole;
@@ -337,7 +346,7 @@ export async function podrobneArealy(bod,atlas,okraje=true) {
     ]);
     return {pole:vysledky.flatMap(v=>v.value||[]),metriky};
   } catch { return; }
-  finally {clearTimeout(cas); c.abort();}
+  finally {cas.konec();}
 }
 
 export function pripojArealy(data,navic) {
@@ -364,6 +373,7 @@ export function pripojArealy(data,navic) {
     else if(typ==='vozovka') vozovky.push(b);
     else if(typ==='obchod') (data.provozovny??=[]).push({x:b.x,z:b.z,typ:b.druh});
     else if(typ==='branka') branky.push(b);
+    else if(typ==='vodopad')(data.vodopadyMapy??=[]).push(b);
     else if(typ==='plot') ploty.push(b);
     else if(typ==='strana'||typ==='chodnik') chodniky.push(b);
     else if(typ==='parking') {

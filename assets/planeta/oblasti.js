@@ -1,6 +1,7 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=ea4e5840';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 let cteni;
 export function atlas() {
@@ -8,14 +9,13 @@ export function atlas() {
     const nacti = async (soubor) => {
       const url = new URL('../../data/' + soubor + '.json', import.meta.url);
       url.search = new URL(import.meta.url).search;
-      const kontrola = new AbortController();
-      const lhuta = setTimeout(() => kontrola.abort(), 2800);
+      const cas = lhuta(2800);
       try {
-        const odpoved = await fetch(url, { signal: kontrola.signal });
+        const odpoved = await fetch(url, { signal: cas.signal });
         if (odpoved.ok) return await odpoved.json();
       } catch {
         // Při výpadku pomocné vrstvy zůstanou dostupné terén, mapa a fyzika.
-      } finally { clearTimeout(lhuta); }
+      } finally { cas.konec(); }
       return null;
     };
     cteni = Promise.all([nacti('biomy'), nacti('staty_hruby'), nacti('jizda')])

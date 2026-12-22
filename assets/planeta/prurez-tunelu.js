@@ -1,4 +1,4 @@
-import { steny, usekTunelu } from './tunely.js?v=ea4e5840';
+import { steny, usekTunelu } from './tunely.js?v=e771c251';
 
 // Vyřízneme jen vnitřek tunelu. Každý dotčený trojúhelník rozstřihneme
 // v rovinách příčného řezu. Zachováme orientaci, barvu, normálu i UV.
@@ -78,6 +78,10 @@ export function proraz(geo,{size,step},tunely){
   for(const k of slozky){
     vystup[k]=new Float32Array(geo[k].length+pridano[k].length);
     vystup[k].set(geo[k]);vystup[k].set(pridano[k],geo[k].length);
+  }
+  if(geo.stena){
+    vystup.stena=new Uint8Array(vystup.body.length/3);
+    vystup.stena.set(geo.stena);
   }
   return vystup;
 }

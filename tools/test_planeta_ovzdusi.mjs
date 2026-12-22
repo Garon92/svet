@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { ovzdusi } from '../assets/planeta/ovzdusi.js';
-import { podilOparu, sOparem, mekkaSvetla } from '../assets/planeta/opar.js';
+import { podilOparu, sOparem, mekkaSvetla, okrajStinu } from '../assets/planeta/opar.js';
 
 function vyrez(sous = false) {
   const scena = new T.Scene(), cas = { value: 0 };
@@ -188,6 +188,28 @@ test('Opar, voda a obloha sdílejí jednu barvu a rudá krajina ji oteplí', () 
   assert.ok(Math.abs(v.opar.r - pred.r) + Math.abs(v.opar.b - pred.b) < .02, 'zelená krajina opar nemění');
   v.krajina([.5, .22, .1]); krok();
   assert.ok(v.opar.r - v.opar.b > pred.r - pred.b + .05, 'rudá krajina opar oteplí');
+  v.zrus();
+});
+
+test('Země za dosahem stínové mapy není ve stínu, stíny u okraje a z výšky zeslábnou', () => {
+  const kusy = { ShaderChunk: { shadowmap_pars_fragment: T.ShaderChunk.shadowmap_pars_fragment } };
+  okrajStinu(kusy);
+  const kod = kusy.ShaderChunk.shadowmap_pars_fragment, stin = kod.slice(0, kod.indexOf('float getSunShadow('));
+  assert.equal((stin.match(/float getShadow\(/g) || []).length, 3);
+  assert.equal((stin.match(/inFrustum && shadowCoord\.z >= 0\.0 && shadowCoord\.z <= 1\.0/g) || []).length, 3);
+  assert.equal((stin.match(/smoothstep\( 0\.0, \.14, min\( okraj\.x, okraj\.y \) \)/g) || []).length, 3);
+  assert.ok(!/return mix\( 1\.0, shadow, shadowIntensity \);/.test(stin));
+  // Druhé otevření hry už nic nepřidá.
+  okrajStinu(kusy);
+  assert.equal(kusy.ShaderChunk.shadowmap_pars_fragment, kod);
+  const scena = new T.Group(), v = ovzdusi(scena, { value: 0 }, new Uint8Array(81).fill(128), { size: 9, step: 8, waterLevel: 0, heights: new Float32Array(81) }, false);
+  let svetlo;
+  scena.traverse(o => { if (o.isDirectionalLight) svetlo = o; });
+  const sila = vyska => { v.krok(new T.Vector3(0, vyska, 0), new T.Vector3(0, vyska, 5), new T.Vector3(), { uhel: 1, den: 1, soumrak: 0, mraky: 0, mlha: 0, vitr: 0 }, vyska); return svetlo.shadow.intensity; };
+  assert.equal(sila(0), 1);
+  assert.equal(sila(40), 1);
+  assert.ok(sila(85) > .2 && sila(85) < .8);
+  assert.equal(sila(150), 0);
   v.zrus();
 });
 

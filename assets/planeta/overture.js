@@ -1,12 +1,13 @@
 // Výchozí vrstvou je OpenFreeMap s doplňkovými údaji OSM a VIDA.
 // Prohlížení konkrétního vydání Overture je pouze pro místní vývoj.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=ea4e5840';
-import { vyberSektory, plocha } from './zastavba.js?v=ea4e5840';
-import { metry, meze } from './prostor.js?v=ea4e5840';
-import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=ea4e5840';
-import { budovyVIDA, doplnVIDA } from './vida.js?v=ea4e5840';
-import { najdi } from './oblasti.js?v=ea4e5840';
+import { archiv } from './archiv.js?v=e771c251';
+import { vyberSektory, plocha } from './zastavba.js?v=e771c251';
+import { metry, meze } from './prostor.js?v=e771c251';
+import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=e771c251';
+import { budovyVIDA, doplnVIDA } from './vida.js?v=e771c251';
+import { najdi } from './oblasti.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 export const VYDANI = '2026-12-16.0';
 const URL_BUDOV = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/' + VYDANI + '/buildings.pmtiles';
@@ -129,18 +130,17 @@ export function nahrad(seznam, {box, domy}) {
 
 async function pruzkum(origin) {
   if (Math.abs(origin[1])>84.9 || typeof DecompressionStream==='undefined') return [];
-  const konec = new AbortController();
-  const cas = setTimeout(()=>konec.abort(), 4250);
+  const cas = lhuta(4250);
   try {
-    const mapa = await archiv(URL_BUDOV,konec.signal,3600000);
+    const mapa = await archiv(URL_BUDOV,cas.signal,3600000);
     const list = sektory(origin).slice(0,6), rodice=new Map();
     let i=0, pocet=0;
     async function nacti() {
-      while (i<list.length && pocet < 24000 && !konec.signal.aborted) {
+      while (i<list.length && pocet < 24000 && !cas.signal.aborted) {
         const cast = list[i++];
         try {
           const buf = await mapa.dlazdice(Z,cast.x,cast.j);
-          if (!buf || konec.signal.aborted) continue;
+          if (!buf || cas.signal.aborted) continue;
           cast.domy = preved(buf,cast,rodice);
           pocet += cast.domy.length;
         } catch { /* Ponecháme původní výřez. */ }
@@ -151,7 +151,7 @@ async function pruzkum(origin) {
     for (const s of hotovo) doplnRodice(s.domy,rodice);
     return hotovo;
   } catch { return []; }
-  finally { clearTimeout(cas); }
+  finally { cas.konec(); }
 }
 
 // Atlas již načítá svět. Kvůli případnému výpadku lokálních dat nemusí
@@ -174,15 +174,15 @@ export async function podrobneDomy(origin,pruzkumPMTiles=false,vrstvy) {
   }
   const oblast=vrstvy ? await vyberRegion(origin,vrstvy) : regionOSM(origin);
   if(!oblast) return [];
-  const c=new AbortController(), cas=setTimeout(()=>c.abort(),3100);
+  const cas=lhuta(3100);
   try {
     const [osm,vida]=await Promise.allSettled([
-      budovyOSM(origin,c.signal,oblast),
-      oblast!=='EU' && budovyVIDA(sektory(origin),c.signal),
+      budovyOSM(origin,cas.signal,oblast),
+      oblast!=='EU' && budovyVIDA(sektory(origin),cas.signal),
     ]);
     if(!osm.value?.length && !vida.value?.length) return [];
     return [{doplnky:true,osm:osm.value,vida:vida.value}];
-  } finally { clearTimeout(cas); c.abort(); }
+  } finally { cas.konec(); }
 }
 
 export function spojDomy(data, list) {

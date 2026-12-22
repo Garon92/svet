@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=ea4e5840';
+import { vzduchKod } from './obloha.js?v=e771c251';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -64,6 +64,17 @@ export const silaVMlze = `
     float zeme=.45*exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
     gl_FragColor.a*=zeme/(zeme+1.-zeme/.45);
   #endif`;
+
+// Stínová mapa kryje 64 m kolem hráče. S obráceným hloubkovým bufferem by
+// jádro vše za jejím dosahem bralo jako stín, pod letícím hráčem by tak ležel
+// tmavý čtverec. U okraje mapy stíny plynule zeslábnou.
+export function okrajStinu(T) {
+  const kus = T.ShaderChunk.shadowmap_pars_fragment, k = kus.indexOf('float getSunShadow(');
+  T.ShaderChunk.shadowmap_pars_fragment = kus.slice(0,k)
+    .replaceAll('inFrustum && shadowCoord.z <= 1.0','inFrustum && shadowCoord.z >= 0.0 && shadowCoord.z <= 1.0')
+    .replaceAll('return mix( 1.0, shadow, shadowIntensity );',`vec2 okraj = min( shadowCoord.xy, 1.0 - shadowCoord.xy );
+      return mix( 1.0, shadow, shadowIntensity * smoothstep( 0.0, .14, min( okraj.x, okraj.y ) ) );`)+kus.slice(k);
+}
 
 // Barvy do sedmi desetin jasu zůstávají přesně podle snímku, jen světla se
 // plynule stáčejí k bílé. Hotové křivky jádra by snímek ztmavily (Neutral

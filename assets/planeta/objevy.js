@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=ea4e5840';
+import { popisDomu } from './podklady.js?v=e771c251';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=ea4e5840';
+import { vBudove, zMapy } from './prostor.js?v=e771c251';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -70,6 +70,13 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
   if (druh === 'voda') return { id: 'voda', nazev: misto.id === 'naivasha' ? 'Jezero Naivasha' : 'Vodní hladina',
     popis: 'Podívej se na barvu vody u břehu a dál od něj. Mělčiny tu uvidíš světlejší. ' + h,
     puvod: odhad ? puvod : data.hloubky ? 'Břehy vycházejí z mapy. Výšku vody a její spád, hloubku i barvu odhadla hra.' : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
+  if (druh === 'vodopad') {
+    const v = zasah.object.userData.predmety.find(p => zasah.faceIndex >= p.od && zasah.faceIndex < p.do);
+    return { id:'vodopad', nazev:v.nazev,
+      popis: v.popis || 'Voda tu padá asi z ' + v.vyska + ' metrů. Čím je níž, tím padá rychleji a víc se tříští.',
+      puvod: v.popis ? 'Hrana vodopádu vychází z mapy, výška z atlasu. Tvar skály, množství vody a tříšť odhadla hra.' :
+        'Mapa ukazuje jen místo vodopádu. Směr, výšku i množství vody odhadla hra.' };
+  }
   if (druh === 'stavba') {
     const predmet = zasah.object.userData.predmety?.find(p => zasah.faceIndex >= p.od && zasah.faceIndex < p.do);
     if(predmet?.druh==='tunel')return {id:'tunel',nazev:'Silniční tunel',popis:'Silnice vede skrz horu. Zkus se nad stejným místem proletět.',puvod:'Směr určuje mapa. Výška vozovky a vzhled tunelu jsou odhady.'};

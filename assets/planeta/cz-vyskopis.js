@@ -1,8 +1,9 @@
 // DMR 5G (terén) a DMP OK (povrch včetně objektů). © ČÚZK, CC BY 4.0.
 // Používáme výřez veřejné služby exportImage, bez výchozího stínování.
 // Při každém přistání dvě souběžné žádosti o zaokrouhlené okolí bodu.
-import { ramec, nacti } from './snimky.js?v=ea4e5840';
-import { radekTIFF } from './glad.js?v=ea4e5840';
+import { ramec, nacti } from './snimky.js?v=e771c251';
+import { radekTIFF } from './glad.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 const SLUZBA = 'https://ags.cuzk.gov.cz/arcgis2/rest/services/';
 const BLOK = 128, POLOVINA = 1536;
@@ -87,8 +88,7 @@ async function vrstva(co,r,n,typ,limit,signal) {
 export async function ceskyVyskopis(origin,uspora=false) {
   const r = ramec(origin);
   if (!r || !oblastCZ(origin)) return;
-  const kontrola=new AbortController(), signal=kontrola.signal;
-  const cas=setTimeout(()=>kontrola.abort(), 3400);
+  const {signal,konec}=lhuta(3400);
   try {
     const [dmr,dmp]=await Promise.allSettled([
       vrstva('dmr5g',r,384,'F32',850000,signal),
@@ -101,5 +101,5 @@ export async function ceskyVyskopis(origin,uspora=false) {
         const h=povrch(x,z)-teren(x,z);
         if (h>=-4 && h<270) return Math.max(0,h);
       }) };
-  } finally { clearTimeout(cas); kontrola.abort(); }
+  } finally { konec(); }
 }

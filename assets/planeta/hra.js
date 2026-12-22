@@ -1,30 +1,31 @@
-import { napoveda } from './ovladani.js?v=ea4e5840';
-import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=ea4e5840';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=ea4e5840';
+import { napoveda } from './ovladani.js?v=e771c251';
+import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=e771c251';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=e771c251';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=ea4e5840';
-import { nastup, pobliz } from './rizeni.js?v=ea4e5840';
-import { interier } from './kabina.js?v=ea4e5840';
-import { modelRidice } from './zivot-ridic.js?v=ea4e5840';
-import { zaZady } from './zivot-modely.js?v=ea4e5840';
-import { panel } from './panel.js?v=ea4e5840';
-import { mapaPuvodu } from './puvod.js?v=ea4e5840';
-import { srazky } from './srazky.js?v=ea4e5840';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=ea4e5840';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=ea4e5840';
-import { ozvuceni } from './zvuky.js?v=ea4e5840';
-import { zacatek } from './cesta.js?v=ea4e5840';
-import { proud } from './proud.js?v=ea4e5840';
-import { letecky } from './letecky.js?v=ea4e5840';
-import { ORTOFOTA } from './ortofota.js?v=ea4e5840';
-import { mekkaSvetla } from './opar.js?v=ea4e5840';
-import { sestup, DOBA } from './sestup.js?v=ea4e5840';
-import { presnaHloubka } from './presna-hloubka.js?v=ea4e5840';
-import { rozliseni, JEMNE } from './rozliseni.js?v=ea4e5840';
-import { vytvorCestovatele } from './cestovatel.js?v=ea4e5840';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=ea4e5840';
+import { tipNaZvire } from './zivot.js?v=e771c251';
+import { nastup, pobliz } from './rizeni.js?v=e771c251';
+import { interier } from './kabina.js?v=e771c251';
+import { modelRidice } from './zivot-ridic.js?v=e771c251';
+import { zaZady } from './zivot-modely.js?v=e771c251';
+import { panel } from './panel.js?v=e771c251';
+import { mapaPuvodu } from './puvod.js?v=e771c251';
+import { srazky } from './srazky.js?v=e771c251';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=e771c251';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=e771c251';
+import { ozvuceni } from './zvuky.js?v=e771c251';
+import { zacatek } from './cesta.js?v=e771c251';
+import { proud } from './proud.js?v=e771c251';
+import { letecky } from './letecky.js?v=e771c251';
+import { ORTOFOTA } from './ortofota.js?v=e771c251';
+import { mekkaSvetla, okrajStinu } from './opar.js?v=e771c251';
+import { sestup, DOBA } from './sestup.js?v=e771c251';
+import { presnaHloubka } from './presna-hloubka.js?v=e771c251';
+import { rozliseni, JEMNE } from './rozliseni.js?v=e771c251';
+import { vytvorCestovatele } from './cestovatel.js?v=e771c251';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=e771c251';
+import { polarniNazev } from './ulice.js?v=e771c251';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=ea4e5840';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=e771c251';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -35,7 +36,9 @@ function mistoBodu(bod) {
     const start = zMapy(m.origin, bod);
     if (start.every((s) => Math.abs(s) <= MEZ)) return { ...m, start };
   }
-  return { id: 'online', nazev: 'Vybrané místo', origin: bod, smer: 0 };
+  // Mapa glóbu končí na 85. rovnoběžce, vrchlík za ní patří celý k pólu.
+  const pol = Math.abs(bod[1]) > 85.05;
+  return { id: 'online', nazev: 'Vybrané místo', origin: pol ? [bod[0], Math.sign(bod[1]) * 90] : bod, smer: 0 };
 }
 
 function prvek(typ, obsah) {
@@ -134,9 +137,10 @@ export function otevri(api) {
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
   }
-  let meteo;
+  let meteo, dlouho;
   function zrusVypravu() {
     meteo?.abort();
+    clearTimeout(dlouho);
     stav.zdroj=null;
     cancelAnimationFrame(snimek);
     kapky.odpoj();
@@ -201,6 +205,7 @@ export function otevri(api) {
     pocet = snimky = 0;
     if (!upravenyCas && m.hodina != null) stav.hodina = m.hodina;
     merit.prechody = 0;
+    dlouho = setTimeout(() => { if (!pripraveno) ui.cekame(); }, 8000);
     cesta.spust(zacatek(m));
   }
   function zmena(a, navazuje) {
@@ -264,7 +269,7 @@ export function otevri(api) {
     };
     const okoli = data.meta?.okoli;
     // V poušti ani na širém moři mapa žádné jméno nemá, stát ale známe.
-    if (!lokalita.klic) lokalita.nazev = okoli?.nazev || api.nazevStatu?.(data.oblast?.stat) || 'Vybrané místo';
+    if (!lokalita.klic) lokalita.nazev = polarniNazev(data) || okoli?.nazev || api.nazevStatu?.(data.oblast?.stat || data.oblast?.odhadJizdy) || 'Vybrané místo';
     ui.hotovo(a.zaklad, lokalita);
     if (puvod) vrstva(true);
     pripraveno = true;
@@ -272,15 +277,17 @@ export function otevri(api) {
     if (stat && /^[A-Z]{3}$/.test(stat)) api.pas.stat(stat);
     if (lokalita.stat) api.pas.objev('zivaPlaneta', klic(lokalita));
     if (!navazuje && lokalita.id === 'online' && !lokalita.klic) {
-      if (!lokalita.start && data.start?.smer != null) Object.assign(fyzika.p, { smer:data.start.smer, sklon:data.start.sklon });
+      if (!lokalita.start && data.start?.smer != null) Object.assign(fyzika.p, { smer:data.start.smer+(kamera.aspect>1.3 ? data.start.vedle||0 : 0), sklon:data.start.sklon });
       else fyzika.p.smer = vyhled(fyzika.p, fyzika.zem);
       if (!lokalita.start && !upravenyCas && data.start?.hodina != null) stav.hodina = data.start.hodina;
     }
     if (!navazuje && lokalita.sklon != null) fyzika.p.sklon = lokalita.sklon;
-    if (!navazuje && lokalita.vzlet) {
+    // Vodopád v nepřístupné soutěsce ukážeme rovnou ze vzduchu.
+    const vzlet = lokalita.vzlet || !lokalita.start && data.start?.vzlet;
+    if (!navazuje && vzlet) {
       const { p, zem } = fyzika;
       p.stoji = false; p.leti = true;
-      p.vyska = lokalita.vzlet;
+      p.vyska = vzlet;
       p.y = zem(p.x, p.z) + p.vyska;
       // Úvodní snímek výpravy musí vycházet i s rozdílným výškopisem.
       // Volného přistání z glóbu se natočení netýká.
@@ -298,7 +305,8 @@ export function otevri(api) {
     if (data.meta?.zaloha && !puvodni?.meta?.zaloha) ui.rekni('Používáme přehledovou mapu. Tvary krajiny jsou tu přibližné.', 4700);
     else if (!navazuje && data.meta && !data.meta.vectorLoaded) ui.rekni('Načetl se reliéf. Podrobnosti mapy tu chybí.');
     else if (!navazuje && lokalita.ukol && !mam(lokalita) && !lokalita.start) ui.rekni(lokalita.ukol, 6800);
-    else if (!navazuje && fyzika.p.leti) ui.rekni('Jsme nad vodou. Doleť na břeh a přistaň.');
+    else if (!navazuje && vzlet && !lokalita.vzlet) ui.rekni('Vznášíme se naproti vodopádu. Obleť ho, nebo přistaň.', 5600);
+    else if (!navazuje && fyzika.p.leti && !lokalita.vzlet) ui.rekni('Jsme nad vodou. Doleť na břeh a přistaň.');
     else if (!navazuje) ui.rekni(uspora ? 'Táhni po krajině a rozhlédni se. Kolečkem vlevo se rozejdeš.' : 'Pohybuj se šipkami nebo WASD. Tažením myši se rozhlédneš.', 5600);
     if (!navazuje && uvod) {
       klesani = sestup(zGlobu || { metru:.45 }, zMapy(data.origin, lokalita.origin || data.origin),
@@ -961,6 +969,7 @@ export function otevri(api) {
         reversedDepthBuffer: presnaHloubka(ui.platno, !uspora) });
       merit.hloubka = grafika.capabilities.reversedDepthBuffer ? 'obracena' : 'logaritmicka';
       mekkaSvetla(T, grafika);
+      okrajStinu(T);
       grafika.shadowMap.enabled = !uspora;
       grafika.shadowMap.type = T.PCFShadowMap;
     } catch {

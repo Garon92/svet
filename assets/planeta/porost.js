@@ -1,7 +1,8 @@
-import { vyrezSouboru } from './vyrezy.js?v=ea4e5840';
+import { vyrezSouboru } from './vyrezy.js?v=e771c251';
 // Viz docs/planeta-porost.md. Obě vrstvy jsou volitelné a selhávají samostatně.
-import { ramec, nacti, rastr } from './snimky.js?v=ea4e5840';
-import { glad } from './glad.js?v=ea4e5840';
+import { ramec, nacti, rastr } from './snimky.js?v=e771c251';
+import { glad } from './glad.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 const tridy = new Map([
   [0x006400,10], [0xffbb22,20], [0xffff4c,30], [0xf096ff,40], [0xfa0000,50],
@@ -25,6 +26,14 @@ async function esa({origin, size, step}, signal) {
     if (rgba[j+3] === 255) mapa[z*size+x] = tridy.get(rgba[j]<<16 | rgba[j+1]<<8 | rgba[j+2]) || 0;
   }
   if (mapa.some(Boolean)) return {mapa, bajty:blob.size};
+}
+
+// Mapu pokryvu potřebuje hra až po výškách a ulicích, její služba ale odpovídá
+// pomalu. Zeptáme se jí proto hned na začátku přistání.
+export function predemPokryv(origin) {
+  const konec = new AbortController(), mapa = esa({origin,size:321,step:8},konec.signal);
+  mapa.catch(()=>{});
+  return { origin, mapa, zrus:()=>konec.abort() };
 }
 
 function pokryv(k) {
@@ -65,11 +74,10 @@ export function spojPorost(data, glad2020, esa2021) {
   }
 }
 
-export async function porost(data, internet = true) {
+export async function porost(data, internet = true, predem) {
   if (!internet || !data.meta || data.meta.zaloha || globalThis.navigator?.onLine === false ||
       !data.cover || !data.heights.some(h=>h>0) || Math.abs(data.origin[1]) >= 84) return;
-  const limit = new AbortController(), signal = limit.signal;
-  const cas = setTimeout(()=>limit.abort(), 2500);
+  const {signal,konec} = lhuta(2500);
   let rezervace = 0, bajty = 0;
   async function rozsah(url, zacatek, delka) {
     rezervace += delka;
@@ -81,7 +89,12 @@ export async function porost(data, internet = true) {
   try {
     // Pokud již známe podrobné koruny přes celou scénu, počkáme na
     // WorldCover. GLAD doplní porost při výpadku nebo v mezerách mapy.
-    const mapa=esa(data, signal).catch(()=>undefined);
+    // Na dřívější dotaz čekáme stejně dlouho, jako kdyby odešel teprve teď.
+    const drive=predem?.origin.every((v,i)=>v===data.origin[i]) && Promise.race([
+      predem.mapa.catch(()=>esa(data, signal)),
+      new Promise(ok=>signal.addEventListener('abort',()=>ok(),{once:true})),
+    ]);
+    const mapa=(drive || esa(data, signal)).catch(()=>undefined);
     // Při pomalé síti necháme dost času i na samostatné načtení GLAD.
     let cekani;
     const rychlaMapa=data.meta.plnaCHM && await Promise.race([
@@ -92,5 +105,5 @@ export async function porost(data, internet = true) {
     const [g,e] = await Promise.allSettled([plna ? undefined : glad(data, rozsah), mapa]);
     data.meta.porostBajty = bajty + (e.value?.bajty || 0);
     spojPorost(data, g.value, e.value?.mapa);
-  } finally { clearTimeout(cas); limit.abort(); }
+  } finally { konec(); }
 }

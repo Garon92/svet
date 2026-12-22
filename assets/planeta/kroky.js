@@ -1,6 +1,6 @@
 // Jednotkou fáze je celý cyklus (došlap stejné nohy). Během opory
 // se kotník vrací stejnou rychlostí, jakou se postava pohybuje vpřed.
-import { POSTAVA } from './meritko.js?v=ea4e5840';
+import { POSTAVA } from './meritko.js?v=e771c251';
 
 const sat = x => Math.max(0, Math.min(1, x));
 const hladce = x => (3-2*x)*x*x;

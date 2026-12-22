@@ -3,7 +3,7 @@
 
 Seznam (české jméno, výška, kde, zajímavost pro děti, článek české Wikipedie) je ruční; polohu doplní Wikidata
 (CC0, vlastnost P625) podle identifikátoru. Stažená data se uloží do tools/zdroje/vodopady.json (mimo git),
-další spuštění už síť nepotřebuje:
+další spuštění už síť nepotřebuje. Kde bod z Wikidat neleží u vodopádu, platí ruční oprava v POLOHY:
     python3 tools/build_vodopady.py
 """
 import json
@@ -50,6 +50,17 @@ VODOPADY = [
 ]
 
 
+# Tady bod z Wikidat míří vedle: Dettifoss o 840 m, Kaieteur o 390, Skógafoss o 295, ostatní o 235 m.
+# Opravené souřadnice jsou z OpenStreetMap (waterway=waterfall), u Angelova vodopádu podle hrany ve výškové mapě.
+POLOHY = {
+    'Q210280': [-16.3845, 65.8144],
+    'Q38120': [-59.4808, 5.1749],
+    'Q1130718': [-19.5113, 63.5321],
+    'Q80299': [-62.5375, 5.9684],
+    'Q777882': [-19.9882, 63.6155],
+}
+
+
 def polohy():
     if ZDROJ.exists():
         return json.loads(ZDROJ.read_text())
@@ -67,7 +78,7 @@ def polohy():
 
 
 def main():
-    p = polohy()
+    p = {**polohy(), **POLOHY}
     features = []
     for qid, jmeno, vyska, kde, zajimavost, wiki in VODOPADY:
         if qid not in p:

@@ -1,10 +1,10 @@
-import { uvnitrTunelu } from './tunely.js?v=ea4e5840';
-import { hloubkaVody } from './spad.js?v=ea4e5840';
-import { povrchArealu } from './chodniky.js?v=ea4e5840';
-import { prekazky } from './prekazky.js?v=ea4e5840';
-import { kolizePamatek } from './pamatky.js?v=ea4e5840';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=ea4e5840';
-import { POSTAVA, povrchCesty } from './meritko.js?v=ea4e5840';
+import { uvnitrTunelu } from './tunely.js?v=e771c251';
+import { hloubkaVody } from './spad.js?v=e771c251';
+import { povrchArealu } from './chodniky.js?v=e771c251';
+import { prekazky } from './prekazky.js?v=e771c251';
+import { kolizePamatek } from './pamatky.js?v=e771c251';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=e771c251';
+import { POSTAVA, povrchCesty } from './meritko.js?v=e771c251';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.

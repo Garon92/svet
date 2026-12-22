@@ -29,6 +29,24 @@ const svet=()=>({meta:{},hriste:[],parkoviste:[],hranicePozemku:[],buildings:[],
   trasy:[],stani:[],tribuny:[],size:41,step:4,heights:new Float32Array(41**2).fill(5)});
 const volno={teren:()=>5,voda:()=>0,uCesty:()=>false,strecha:()=>-Infinity,okoli:()=>[],typ:()=>30};
 
+test('Vodopád z mapy najdeme v celém výřezu a jméno dítě přečte',()=>{
+  const dotaz=new URL(urlOkraje(puvod)).searchParams.get('data');
+  const [,jih,zapad,sever,vychod]=dotaz.match(/nw\[waterway=waterfall\]\(([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\);out geom qt 20;$/).map(Number);
+  blizko((sever-jih)*111320,2300,3);
+  blizko((vychod-zapad)*metry(puvod[1]),2300,3);
+  const vodopad={waterway:'waterfall'};
+  const pole=okrajeOSM(puvod,{elements:[
+    uzel([900,-300],{...vodopad,name:'那智滝','name:en':'Nachi Falls',height:'133 m',width:'13'}),
+    cesta([[10,0],[14,0],[18,0]],{...vodopad,name:'Slap'}),
+    uzel([1900,0],vodopad),uzel([5,5],{waterway:'river'})]});
+  assert.deepEqual(pole.map(({typ,nazev,vyska,sirka})=>({typ,nazev,vyska,sirka})),
+    [{typ:'vodopad',nazev:'Nachi Falls',vyska:133,sirka:13},{typ:'vodopad',nazev:'Slap',vyska:0,sirka:0}]);
+  blizko(pole[0].x,900,1); blizko(pole[1].x,14,1);
+  const data=svet();
+  pripojArealy(data,{pole});
+  assert.equal(data.vodopadyMapy.length,2);
+});
+
 test('Výřezy používají společné zaokrouhlení, nepřekročí datovou hranici ani polární mez',()=>{
   const blizky=[14.421202,50.087478];
   for(const url of [urlSport,urlOkraje]){
@@ -454,4 +472,40 @@ test('Dělicí pás mezi dvěma směry široké silnice není dvojitý chodník'
   const t={...sever(),chodnikZMapy:[1,-1]};
   rozlisChodniky({roads:[t,jih()]});
   assert.deepEqual(t.kraje[1],[1.53,0]);
+});
+
+test('Díly stadionu nemají byty, odříznutý kus k němu patří a visící prstenec nesou sloupy',()=>{
+  const elipsa=(a,b,x=0,n=36)=>Array.from({length:n},(_,i)=>[x+a*Math.cos(i*2*Math.PI/n),b*Math.sin(i*2*Math.PI/n)]);
+  // Hranice mapové dlaždice na x = -80 odřízla západní konec.
+  const vychod=elipsa(110,130).filter(([x])=>x>-80), z=130*Math.sqrt(1-(80/110)**2);
+  const od=vychod.findIndex(([x],i)=>Math.abs(x+80)<25 && vychod[i][1]>0 && vychod[(i+1)%vychod.length][1]<0);
+  vychod.splice(od+1,0,[-80,z],[-80,-z]);
+  const zapad=[[-80,z],...elipsa(110,130).filter(([x])=>x<-80),[-80,-z]];
+  const d=svet();
+  d.hriste=[hriste(68,105)];
+  d.buildings=[
+    {id:'plast',p:vychod,h:40,diry:[elipsa(50,70)],typ:'stadium'},
+    {id:'kus',p:zapad,h:40},
+    {id:'schody',p:obdelnik(8,20,70,0),h:38,spodek:25},
+    {id:'v kuse',p:obdelnik(8,20,-94,0),h:38,spodek:25},
+    {id:'obchod',p:obdelnik(9,9,60,40),h:6,typ:'retail'},
+    {id:'soused',p:obdelnik(40,20,-150,30),h:12},
+    {id:'roh',p:obdelnik(30,30,130,-60),h:12},
+  ];
+  pripravSport(d);
+  const typ=Object.fromEntries(d.buildings.map(b=>[b.id,b.typ]));
+  assert.deepEqual(typ,{plast:'stadium',kus:'grandstand',schody:'grandstand','v kuse':'grandstand',obchod:'retail',soused:undefined,roh:undefined});
+  // Vnější prstenec visí nad zemí, vnitřní tribuny na ní stojí.
+  const p=svet();
+  p.hriste=[hriste(68,105)];
+  p.buildings=[
+    {id:'ochoz',p:elipsa(130,150),h:20,spodek:14,diry:[elipsa(95,115)],typ:'stadium'},
+    {id:'tribuna',p:elipsa(95,115),h:18,diry:[elipsa(50,70)],typ:'stadium'},
+  ];
+  pripravSport(p);
+  const sloupy=p.buildings.filter(b=>b.typ==='pillar');
+  assert(sloupy.length>60 && sloupy.length<95,sloupy.length+' sloupů');
+  assert(sloupy.every(b=>b.h===14 && b.p.every(q=>vBudove({p:elipsa(130,150)},...q))));
+  assert(!sloupy.some(b=>vBudove({p:elipsa(95,115)},...b.p[0])));
+  assert(!d.buildings.some(b=>b.typ==='pillar'),'plášť až k zemi sloupy nemá');
 });

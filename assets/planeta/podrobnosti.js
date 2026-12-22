@@ -1,15 +1,16 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=ea4e5840';
-import { ceskeBudovy } from './rso.js?v=ea4e5840';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=ea4e5840';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=ea4e5840';
-import { openBuildings } from './open-buildings.js?v=ea4e5840';
-import { chm } from './chm.js?v=ea4e5840';
-import { gem15 } from './gem.js?v=ea4e5840';
-import { atlas, najdi } from './oblasti.js?v=ea4e5840';
-import { meze, vBudove } from './prostor.js?v=ea4e5840';
-import { plocha } from './zastavba.js?v=ea4e5840';
-import { srovnejPodklady } from './vodni-plochy.js?v=ea4e5840';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=e771c251';
+import { ceskeBudovy } from './rso.js?v=e771c251';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=e771c251';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=e771c251';
+import { openBuildings } from './open-buildings.js?v=e771c251';
+import { chm } from './chm.js?v=e771c251';
+import { gem15 } from './gem.js?v=e771c251';
+import { atlas, najdi } from './oblasti.js?v=e771c251';
+import { meze, vBudove } from './prostor.js?v=e771c251';
+import { plocha } from './zastavba.js?v=e771c251';
+import { srovnejPodklady } from './vodni-plochy.js?v=e771c251';
+import { lhuta } from './sit.js?v=e771c251';
 
 const vrstvy = new WeakMap();
 
@@ -43,20 +44,20 @@ export async function podrobnosti(origin, uspora=false, jenKoruny=false) {
   // Údaje poskytují jen některé prohlížeče. Nehlášený údaj výkon neomezí.
   uspora ||= nav?.deviceMemory<=2 || nav?.hardwareConcurrency<=2 ||
     ['slow-2g','2g'].includes(nav?.connection?.effectiveType);
-  const kontrola=new AbortController(), cas=setTimeout(()=>kontrola.abort(), 3300);
+  const cas=lhuta(3300);
   try {
     const cesko=oblastCZ(origin);
     const vysledky=await Promise.allSettled([
-      !jenKoruny && (cesko ? ceskyVyskopis(origin,uspora) : !uspora && openBuildings(origin,kontrola.signal)),
-      !jenKoruny && cesko && ceskeBudovy(origin,kontrola.signal),
-      !jenKoruny && !cesko && svetovyTeren(origin,kontrola.signal,uspora),
-      chm(origin,kontrola.signal,uspora),
+      !jenKoruny && (cesko ? ceskyVyskopis(origin,uspora) : !uspora && openBuildings(origin,cas.signal)),
+      !jenKoruny && cesko && ceskeBudovy(origin,cas.signal),
+      !jenKoruny && !cesko && svetovyTeren(origin,cas.signal,uspora),
+      chm(origin,cas.signal,uspora),
     ]);
     const aktivni=vysledky.map(v=>v.value).filter(Boolean);
     if (!aktivni.length) return;
     return Object.assign({},...aktivni,{bajty:aktivni.reduce((n,r)=>n+r.bajty,0)});
   } catch { /* Zůstane světový podklad. */ }
-  finally { clearTimeout(cas); kontrola.abort(); }
+  finally { cas.konec(); }
 }
 
 // Přechod mezi výškovými modely u státní hranice. Dva průchody spočítají

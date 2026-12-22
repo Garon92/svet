@@ -1,11 +1,14 @@
-import { omez, povrch } from './prostor.js?v=ea4e5840';
-import { upravBreh } from './brehy.js?v=ea4e5840';
+import { omez, povrch } from './prostor.js?v=e771c251';
+import { upravBreh } from './brehy.js?v=e771c251';
+
+// Větší skok hladiny mezi sousedními uzly u vodopádu nespojujeme, v metrech.
+const ZLOM = 3.4;
 
 // Jedna výška pro celý výřez by v kopcích zaplavila níže položenou souš.
 // Spojíme jen vodní uzly, které spolu sousedí ve vykreslené síti.
 // Dvě oddělené nádrže tak mohou být i stovky metrů nad sebou.
 export function pripravSpad(data) {
-  const { size:n, cover, heights:h, step, breh } = data;
+  const { size:n, cover, heights:h, step, breh, utes } = data;
   const hloubky = data.hloubky = new Float32Array(h.length).fill(-.55);
   const more=data.meta?.pobrezi;
   if(more) {
@@ -15,9 +18,11 @@ export function pripravSpad(data) {
     for(let i=0;i<h.length;i++) if(h[i]<=0) hloubky[i]=-h[i];
   }
   const sousedi = [-1, 1, n, -n, n-1, 1-n];
+  // Na hraně vodopádu řeka končí a dole začíná jiná hladina.
+  const zlom = (k,j,rozdil) => utes && (utes[k] || utes[j]) && rozdil>ZLOM;
   function vedle(k,d) {
     if (k+d<0 || k+d>=h.length || Math.abs((k+d)%n-k%n)>1) return false;
-    return cover[k+d] === 80 && h[k+d]>0;
+    return cover[k+d] === 80 && h[k+d]>0 && !zlom(k,k+d,Math.abs(h[k]-h[k+d]));
   }
   const uzly = [], hladina = new Float32Array(h.length), dalsi = new Float32Array(h.length);
   for (let i=0; i<h.length; i++) {
@@ -66,7 +71,7 @@ export function pripravSpad(data) {
   // protne stěnu v úrovni sousední vody a pak zůstane uvnitř země.
   for (const k of uzly) for (const d of sousedi) {
     const j=k+d;
-    if (j<0 || j>=h.length || Math.abs(j%n-k%n)>1 || cover[j]===80) continue;
+    if (j<0 || j>=h.length || Math.abs(j%n-k%n)>1 || cover[j]===80 || zlom(k,j,hladina[k]-h[j])) continue;
     // Nízký vzorek na břehu by táhl hladinu v posledním trojúhelníku
     // pod úroveň vody. Dosypeme jen první suchý uzel, ne celé údolí.
     h[j]=Math.max(h[j],hladina[k]+.14);
@@ -87,7 +92,7 @@ export function hloubkaVody(data) {
 
 // Síť je pevně spojená s krajinou. Vytvoříme jen mokré trojúhelníky
 // a ty, které protíná břeh. Zbytek zakryje povrch terénu.
-export function sitToku({ size:n, step, heights:h, hloubky }) {
+export function sitToku({ size:n, step, heights:h, hloubky, utes }) {
   const body=[], pole=[], index=new Int32Array(h.length).fill(-1), c=(n-1)/2;
   function vrchol(k) {
     if (index[k]<0) {
@@ -97,6 +102,11 @@ export function sitToku({ size:n, step, heights:h, hloubky }) {
     return index[k];
   }
   function plocha(a,b,d) {
+    // Svislou stěnu mezi dvěma hladinami zakryje padající voda, ne šikmá řeka.
+    if (utes && (utes[a] || utes[b] || utes[d])) {
+      const [x,y,z]=[a,b,d].map(k=>h[k]+hloubky[k]);
+      if (Math.max(x,y,z)-Math.min(x,y,z)>ZLOM) return;
+    }
     if (hloubky[a]>0 && h[a]>0 || hloubky[b]>0 && h[b]>0 || hloubky[d]>0 && h[d]>0)
       pole.push(vrchol(a),vrchol(b),vrchol(d));
   }
