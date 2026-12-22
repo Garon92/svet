@@ -1,10 +1,10 @@
 // Posluchač se otáčí s hráčem. Kontext otevírá ovládání výpravy.
-import { generator, omez } from './prostor.js?v=545396b1';
-import { delkaKroku } from './kroky.js?v=545396b1';
-import { pokryv, povrchCesty } from './meritko.js?v=545396b1';
-import { banka } from './zvuk-vlny.js?v=545396b1';
-import { amazonie } from './zivot-zvirata.js?v=545396b1';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=545396b1';
+import { generator, omez } from './prostor.js?v=1d45c3c0';
+import { delkaKroku } from './kroky.js?v=1d45c3c0';
+import { pokryv, povrchCesty } from './meritko.js?v=1d45c3c0';
+import { banka } from './zvuk-vlny.js?v=1d45c3c0';
+import { amazonie } from './zivot-zvirata.js?v=1d45c3c0';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=1d45c3c0';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);

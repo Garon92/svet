@@ -127,6 +127,21 @@ test('Za jasného dne je vidět na kilometry, déšť a mlha krajinu skryjí', (
   assert.ok(podily[3][1][0] > .9, 'v mlze není na půl kilometru nic vidět');
 });
 
+test('Pod korunami pralesa je opar zelený od listí, nad nimi a ve městě ne', () => {
+  const zeme = kod => ({ oblast: { prales: true }, size: 9, kod: new Uint8Array(81).fill(kod) });
+  const sila = (kod, nadZemi) => {
+    const { v } = noveOvzdusi(jasno, {}, zeme(kod)), o = new T.Vector3();
+    for (let i = 0; i < 40; i++) v.krok(o, new T.Vector3(0, 2, 0), o, jasno, nadZemi, .1);
+    const { x, y, z, w } = v.uniformy.o_les.value;
+    v.zrus();
+    assert.ok(y > x && y > z, 'odstín listí');
+    return w;
+  };
+  assert.ok(sila(10, 0) > .6 && sila(10, 0) <= .64);
+  assert.ok(sila(10, 45) < .01, 'nad korunami');
+  assert.ok(sila(50, 0) < .01, 've městě');
+});
+
 test('Opar na okraji výřezu navazuje a ve výšce řídne', () => {
   // Výřez i krajina za ním počítají stejnou funkcí. Zlom ve dvou kilometrech je hladký.
   for (const h of [.000187, .0004, .0067]) {

@@ -57,36 +57,39 @@ Letní poledne a jasno, dřívější vzhled → nový. U rozdílů barev je lep
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Telč | 0,06 | 28,5 → 7,3 | 4,9 → 3,4 | 14,0 → 5,7 | 4,0 |
 | Praha, Staroměstské náměstí | 0,21 | 21,5 → 7,0 | 4,6 → 3,3 | 13,0 → 6,3 | 26,8 |
-| Praha, sídliště Háje | 0,05 | 27,1 → 7,4 | 7,3 → 3,6 | 11,5 → 5,5 | 23,0 |
-| Holašovice | 0,07 | 30,8 → 5,2 | 3,3 → 3,0 | 11,1 → 5,0 | 7,3 |
-| Pec pod Sněžkou | 0,04 | 33,1 → 9,3 | 7,6 → 4,2 | 18,4 → 7,3 | 16,3 |
-| Český Krumlov | 0,58 | 27,9 → 8,5 | 4,9 → 3,4 | 14,2 → 6,2 | 12,3 |
+| Praha, sídliště Háje | 0,03 | 27,1 → 7,7 | 7,3 → 3,7 | 11,5 → 5,5 | 24,1 |
+| Holašovice | 0,07 | 30,8 → 5,2 | 3,3 → 3,0 | 11,1 → 5,0 | 7,2 |
+| Pec pod Sněžkou | 0,04 | 33,1 → 8,7 | 7,6 → 4,2 | 18,4 → 7,4 | 10,4 |
+| Český Krumlov | 0,58 | 27,9 → 8,5 | 4,9 → 3,4 | 14,2 → 6,2 | 12,4 |
 
 | Místo | 4 km celkem | Uvnitř výřezu | Přechod na okraji | Pestrost obzoru | Obzor proti obloze |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Telč | 19,9 → 4,5 | 22,6 → 3,2 | 7,7 → 7,9 | 5,3 → 12,2 | – |
-| Praha, Staroměstské náměstí | 20,9 → 5,0 | 17,4 → 5,3 | 8,7 → 11,7 | 5,1 → 10,5 | – |
-| Praha, sídliště Háje | 22,1 → 4,9 | 24,1 → 5,5 | 8,1 → 9,7 | 6,3 → 11,9 | 4,5 → 1,4 |
-| Holašovice | 22,3 → 4,1 | 27,5 → 3,9 | 5,0 → 5,4 | 6,9 → 13,6 | 4,4 → 1,7 |
-| Pec pod Sněžkou | 25,6 → 7,0 | 31,3 → 6,7 | 3,7 → 7,9 | 5,7 → 10,6 | – |
+| Praha, Staroměstské náměstí | 20,9 → 4,9 | 17,4 → 5,3 | 8,7 → 11,7 | 5,1 → 10,5 | – |
+| Praha, sídliště Háje | 22,1 → 4,8 | 24,1 → 5,4 | 8,1 → 9,6 | 6,3 → 11,9 | 4,5 → 1,5 |
+| Holašovice | 22,3 → 4,1 | 27,5 → 3,9 | 5,0 → 5,4 | 6,9 → 13,5 | 4,4 → 1,7 |
+| Pec pod Sněžkou | 25,6 → 6,3 | 31,3 → 5,3 | 3,7 → 7,5 | 5,7 → 10,5 | – |
 | Český Krumlov | 20,3 → 4,2 | 24,0 → 4,9 | 6,0 → 9,0 | 6,9 → 10,2 | – |
 | Marrákeš | 21,2 → 5,7 | 15,5 → 7,7 | 6,5 → 5,6 | 7,0 → 10,2 | 4,0 → 1,6 |
-| Queenstown | 20,7 → 6,5 | 14,8 → 6,4 | 7,8 → 5,2 | 7,4 → 14,9 | – |
+| Queenstown | 20,7 → 6,5 | 14,8 → 6,3 | 7,8 → 5,3 | 7,4 → 14,9 | – |
 | Nairobi | 19,1 → 5,3 | 15,7 → 7,7 | 8,6 → 5,7 | 6,9 → 10,3 | 4,8 → 2,3 |
-| New York | 19,9 → 6,2 | 16,3 → 8,0 | 5,8 → 11,2 | 6,2 → 12,8 | – |
-| Zermatt | 16,6 → 10,9 | 18,1 → 10,0 | 5,4 → 5,6 | 7,3 → 10,5 | – |
+| New York | 19,9 → 7,0 | 16,3 → 9,7 | 5,8 → 11,3 | 6,2 → 12,8 | – |
+| Zermatt | 16,6 → 9,2 | 18,1 → 8,7 | 5,4 → 6,5 | 7,3 → 9,0 | – |
 | Uluru | 17,4 → 5,1 | 21,0 → 5,2 | 10,0 → 6,5 | 5,6 → 11,7 | 2,5 → 0,9 |
 <!-- konec tabulek -->
 
 Barva země se v Česku přiblížila skutečnosti třikrát až šestkrát, celé okolí ve světě
-většinou třikrát až čtyřikrát. Cíle, které nevyšly nebo vyšly jen zčásti:
+většinou třikrát až čtyřikrát. V Zermattu klesl rozdíl okolí jen o 45 %, jinde o 65 až 82 %.
+Družicový snímek tam totiž zachytil hodně zimního sněhu a hra ho v létě pod čarou trvalého
+sněhu nahrazuje barvou okolní země. New York vychází podle toho, jak daleko hra při volném
+výkonu kreslí domy: uvnitř výřezu mezi 8,0 a 9,7. Cíle, které nevyšly nebo vyšly jen zčásti:
 
-- **Zermatt.** Rozdíl celého okolí klesl jen o třetinu. Družicový snímek tam zachytil
-  hodně sněhu, hra ho v létě pod čarou trvalého sněhu vynechává.
-- **Pestrost obzoru** měla být dvojnásobná. V Marrákeši, Nairobi a Zermattu vzrostla
-  jen asi o polovinu.
+- **Pestrost obzoru** měla být dvojnásobná. Splňuje to pět míst z dvanácti. V Hájích,
+  Holašovicích a Peci chybí málo, v Krumlově, Marrákeši a Nairobi vzrostla o polovinu
+  a v Zermattu o čtvrtinu.
 - **Přechod na okraji výřezu** měl mít ΔE do 6. V českých městech a v New Yorku má
   8 až 12, protože uvnitř stojí stromy a domy a za okrajem leží jen plochý snímek.
+  V Peci, Zermattu a u Uluru má 6,5 až 7,5.
 - **Koruny v Praze** zůstávají sytější než na našedlém snímku. Podle něj by stromy
   ze země vypadaly zaprášeně.
 - **Kresba země zblízka.** V Českém Krumlově a Nairobi má spodní třetina záběru asi

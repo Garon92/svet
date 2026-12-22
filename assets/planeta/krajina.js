@@ -1,22 +1,22 @@
-import { prekazky } from './prekazky.js?v=545396b1';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=545396b1';
-import { detaily } from './podrost.js?v=545396b1';
-import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=545396b1';
-import { obzor } from './obzor.js?v=545396b1';
-import { zivot } from './zivot.js?v=545396b1';
-import { pobrezi } from './pobrezi.js?v=545396b1';
-import { zareLamp } from './osvetleni.js?v=545396b1';
-import { atrakce } from './atrakce.js?v=545396b1';
-import { tramvaje } from './tramvaj.js?v=545396b1';
-import { lanovka } from './lanovka.js?v=545396b1';
+import { prekazky } from './prekazky.js?v=1d45c3c0';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=1d45c3c0';
+import { detaily } from './podrost.js?v=1d45c3c0';
+import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=1d45c3c0';
+import { obzor } from './obzor.js?v=1d45c3c0';
+import { zivot } from './zivot.js?v=1d45c3c0';
+import { pobrezi } from './pobrezi.js?v=1d45c3c0';
+import { zareLamp } from './osvetleni.js?v=1d45c3c0';
+import { atrakce } from './atrakce.js?v=1d45c3c0';
+import { tramvaje } from './tramvaj.js?v=1d45c3c0';
+import { lanovka } from './lanovka.js?v=1d45c3c0';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=545396b1';
-import { sOparem } from './opar.js?v=545396b1';
-import { snimekKoruny } from './letecky-kresba.js?v=545396b1';
-import { postavPamatky } from './pamatky.js?v=545396b1';
-import { DIL, klic } from './prostor.js?v=545396b1';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=1d45c3c0';
+import { sOparem } from './opar.js?v=1d45c3c0';
+import { snimekKoruny } from './letecky-kresba.js?v=1d45c3c0';
+import { postavPamatky } from './pamatky.js?v=1d45c3c0';
+import { DIL, klic } from './prostor.js?v=1d45c3c0';
 
-import { ovzdusi } from './ovzdusi.js?v=545396b1';
+import { ovzdusi } from './ovzdusi.js?v=1d45c3c0';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon }, material) {
   const geo = new T.BufferGeometry();
@@ -38,7 +38,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   s.add(scena);
   // Hladina pod nulou bez moře ve výřezu patří jezeru, třeba Mrtvému moři.
   const hladina = zaklad.data.waterLevel, jezero = lokalita === 'naivasha' || hladina > 0 || hladina < 0 && !zaklad.data.meta?.more;
-  const snimek=letecky?.svet(zaklad.data.origin);
+  const snimek=letecky?.svet(zaklad.data.origin,zaklad.data,zaklad.teren);
   const vzduch = ovzdusi(scena, cas, zaklad.hloubka, zaklad.data, jezero, snimek?.uniformy);
   s.fog = scena.fog;
   const obyvatele = zivot(T, scena, zaklad.data, lokalita, uspora);

@@ -71,11 +71,19 @@ vec4 druziceMista(sampler2D obraz, vec4 m, float sila, vec2 b){
   return vec4(odrazivost(c)*jasMista,v*smoothstep(.5,.97,c.a));
 }
 // Roční mozaika v horách obsahuje i zimní sníh. Pod čarou trvalého sněhu
-// ho mimo zimu vynecháme a zůstane kresba podle druhu povrchu.
-float zasnezeno(vec3 c, float nadCarou, float zima){
-  float s=c.r+c.g+c.b;
-  float snih=max(smoothstep(-.015,.045,(c.b-c.g)/max(.02,s)),smoothstep(.2,.34,min(c.r,min(c.g,c.b))))*smoothstep(.1,.27,s);
-  return snih*(1.-zima)*smoothstep(-2700.,-2100.,nadCarou)*(1.-smoothstep(-450.,-80.,nadCarou));
+// ho mimo zimu nahradí barva okolní země. Spodní mez závisí na zeměpisné
+// šířce, solná pláň v Bolívii proto zůstane bílá. Ledové kry na moři také.
+uniform vec3 mezeSnehu;
+uniform vec4 podSnehem;
+uniform float jasPovrchu;
+float zasnezeno(vec3 c, float y, float zima, float voda){
+  // Sníh je jasný a bez teplého nádechu, ve stínu modravý. Šedá skála
+  // a světlý písek zůstanou. Tmavá sytě modrá je na rovině voda.
+  float s=c.r+c.g+c.b, modra=(c.b-c.r)/max(.02,s);
+  float snih=max(smoothstep(.6,.95,s)*smoothstep(-.1,-.03,modra),smoothstep(.07,.13,modra)*smoothstep(.12,.35,s));
+  snih*=1.-voda*smoothstep(.12,.2,modra)*(1.-smoothstep(.4,.6,s));
+  return snih*(1.-zima)*smoothstep(mezeSnehu.x,mezeSnehu.x+150.,y)*smoothstep(1.5,9.,y-mezeSnehu.z)*
+    (1.-smoothstep(mezeSnehu.y-450.,mezeSnehu.y-80.,y));
 }
 `;
 export const cteniZeme = snimky+druzice+cteniDruzice;
@@ -91,10 +99,17 @@ if(foto.vaha<.99 && silaDruzice.x>.004){
   // Bod družice má dvanáct metrů. Pod nohama naznačí odstín, výrazněji jen
   // v syté krajině, jako je rudá poušť. Od tří set metrů nese celou barvu.
   vec4 z=druziceMista(snimekVnitrni,mistoVnitrni,silaDruzice.x,misto.xz);
+  // Pod sněhem zůstane mapa povrchů. Jas a z půlky i odstín dostane podle
+  // okolní země, louka je tak světlejší než les a nesvítí víc než okolí.
+  float sneh=zasnezeno(z.rgb,misto.y,sezona.z,0.);
+  vec3 podnim=odrazivost(podSnehem)*jasMista;
+  float vuciMape=1./max(.01,jasPovrchu);
+  podnim=mix(podnim*clamp(dot(diffuseColor.rgb,jasnost)*vuciMape,.4,2.2),diffuseColor.rgb*min(2.,dot(podnim,jasnost)*vuciMape),.45);
+  z.a*=1.-sneh*(1.-podSnehem.a);
   float sytost=1.-min(z.r,min(z.g,z.b))/max(.01,max(z.r,max(z.g,z.b)));
-  float w=z.a*smoothstep(-.6,.1,misto.y)*(1.-vahaFota)*(1.-zasnezeno(z.rgb,misto.y-snih,sezona.z))*
+  float w=z.a*smoothstep(-.6,.1,misto.y)*(1.-vahaFota)*
     mix(mix(.34,.84,smoothstep(.45,.7,sytost))*(1.-dlazba),1.,smoothstep(110.,300.,dal));
-  diffuseColor.rgb=mix(diffuseColor.rgb,z.rgb*kresba,w);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(z.rgb*kresba,podnim,sneh*podSnehem.a),w);
   vahaFota=max(vahaFota,w);
 }
 if(foto.vaha>.001){
@@ -215,7 +230,7 @@ if(silaSnimku>.004 && silaDruzice.x>.004){
   // Otevřené moře družice nesnímá, za koncem snímku pokračuje barvou hlubiny.
   barva: `
 vec4 krajina=vec4(0.);
-float hladina=0.;
+float hladina=0., bezSnehu=0.;
 {
   vec4 v=druziceMista(snimekVnejsi,mistoVnejsi,silaDruzice.y,hora.xz);
   vec4 u=druziceMista(snimekVnitrni,mistoVnitrni,silaDruzice.x,hora.xz);
@@ -231,12 +246,15 @@ float hladina=0.;
     smoothstep(-6.,-4.,vyska)*(1.-smoothstep(-.1,.3,vyska));
   float otevrene=(1.-krajina.a)*(1.-smoothstep(-.1,.6,vyska))*max(more.y,silaDruzice.y);
   hladina=krajina.a*max(voda*max(rovne,smoothstep(-1.,-4.,vyska)),melcina*rovne);
-  krajina.a*=1.-zasnezeno(krajina.rgb,hora.y-hraniceSnehu,sezonaHor.z);
+  bezSnehu=zasnezeno(krajina.rgb,hora.y,sezonaHor.z,max(rovne,1.-smoothstep(40.,90.,hora.y-mezeSnehu.z)));
+  krajina.rgb=mix(krajina.rgb,odrazivost(podSnehem)*jasMista,bezSnehu*podSnehem.a);
+  krajina.a*=1.-bezSnehu*(1.-podSnehem.a);
   krajina.rgb*=ziskDruzice;
   vec2 b=hora.xz;
   Snimek o=Snimek(vec3(0.),vec3(0.),0.,0.);
   if(silaSnimku>.004) { ctiMozaiku(o,snimekVyrezu,platnostVyrezu,8.,mistoVyrezu,oknoVyrezu,b,dFdx(b),dFdy(b),.34,false); srovnej(o); }
   krajina=vec4(mix(krajina.rgb,o.ostre*jasMista,krajina.a>0.?o.vaha*silaSnimku:1.),max(krajina.a,o.vaha*silaSnimku));
+  bezSnehu*=1.-o.vaha*silaSnimku;
   krajina=vec4(mix(krajina.rgb,vec3(.018,.044,.08),otevrene),max(krajina.a,otevrene));
   hladina=max(hladina,otevrene);
 }

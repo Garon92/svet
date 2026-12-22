@@ -1,10 +1,10 @@
-import { N, prameny, osvetli } from './horizont.js?v=545396b1';
-import { povetrnost, jemnyRelief } from './materialy.js?v=545396b1';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=545396b1';
-import { texturaTerenu } from './podlozi.js?v=545396b1';
-import { fasada } from './fasada.js?v=545396b1';
-import { sOparem } from './opar.js?v=545396b1';
-import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=545396b1';
+import { N, prameny, osvetli } from './horizont.js?v=1d45c3c0';
+import { povetrnost, jemnyRelief } from './materialy.js?v=1d45c3c0';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=1d45c3c0';
+import { texturaTerenu } from './podlozi.js?v=1d45c3c0';
+import { fasada } from './fasada.js?v=1d45c3c0';
+import { sOparem } from './opar.js?v=1d45c3c0';
+import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=1d45c3c0';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -109,7 +109,7 @@ if (dlazba>.01 && dal<115.) {
   float vlnka = sin(q.y*15.+3.*stred.r+.47*zrnka.b+12.*makro.r);
   float vlny = (.053*vlnka+.31*(zrnka.g-.5)) * (1.-smoothstep(6.,46.,dal));
   float mokry = (1.-smoothstep(.14,1.16,misto.y+.18*stred.r))*plaz;
-  vec3 pisekNaBrehu=mix(vec3(.63,.48,.31),vec3(.99,.835,.56),.43*makro.r+.57*stred.g);
+  vec3 pisekNaBrehu=mix(vec3(.63,.48,.31),vec3(.99,.835,.56),.43*makro.r+.57*stred.g)*tonPisku;
   diffuseColor.rgb=mix(diffuseColor.rgb,pisekNaBrehu,.44*plaz);
   diffuseColor.rgb *= 1.+(vlny-.39*mokry)*pisek*(1.-svah);
   mapaLesku=max(mapaLesku,.23*mokry);
@@ -188,6 +188,8 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms,osvetleni.uniformy);
     shader.uniforms.sucho = { value: oblast.pas === 'sucho' ? 1 : 0 };
+    // Na polárních plážích leží šedý štěrk, ne zlatý písek.
+    shader.uniforms.tonPisku = { value:new T.Vector3(...(oblast.pas === 'led' || oblast.pas === 'tundra' ? [.42,.48,.64] : [1,1,1])) };
     shader.uniforms.posun = { value: new T.Vector2(...(oblast.posun || [0, 0])) };
     shader.uniforms.noc = noc;
     shader.uniforms.tonUlice = { value:new T.Vector4(...(oblast.snimky?.barevnost || [0,0,0,0])) };
@@ -219,6 +221,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       uniform highp sampler2DArray skenyPovrchu;
       uniform float zapniSkeny;
       uniform float sucho;
+      uniform vec3 tonPisku;
       uniform vec2 posun, pocasiZeme;
       uniform bool okenice, evropa;
       ${sum}
@@ -256,4 +259,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=545396b1';
+export { strom } from './vegetace.js?v=1d45c3c0';

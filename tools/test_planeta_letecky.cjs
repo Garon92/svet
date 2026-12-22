@@ -1,11 +1,11 @@
 // Skutečné snímky ve hře, ověřené na umělých dlaždicích: poloha, barva,
 // výpadky služeb a přechod do sousedního výřezu. Cizí snímky test nestahuje.
-//   PLANETA_URL=http://127.0.0.1:8000/ node tools/test_planeta_letecky.cjs [kriz|barvy|voda|jezero|vypadky|odpojeni|hranice|svet|cesta]
+//   PLANETA_URL=http://127.0.0.1:8000/ node tools/test_planeta_letecky.cjs [kriz|barvy|voda|jezero|snih|vypadky|odpojeni|hranice|svet|cesta]
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { prohlizec, stranka, pristan, opust, postav, kolmo } = require('./planeta-zaber.cjs');
 
-const POLE = [14.2722, 48.9697], TELC = [15.4537, 49.1841], ULURU = [131.0369, -25.3444], QUEENSTOWN = [168.6616, -45.0312], NICE = [7.267, 43.694];
+const POLE = [14.2722, 48.9697], TELC = [15.4537, 49.1841], ULURU = [131.0369, -25.3444], QUEENSTOWN = [168.6616, -45.0312], NICE = [7.267, 43.694], UYUNI = [-67.49, -20.13], ZERMATT = [7.7491, 46.0207];
 const RAD = Math.PI / 180, STUPEN = 111320;
 // Výpočet nezávislý na kódu hry: dlaždice → metry od místa přistání.
 const rohDlazdice = (z, x, y, [lon, lat]) => {
@@ -310,6 +310,38 @@ const zkousky = {
       assert.ok(druzic > 0, 'Umělý snímek se nepoužil');
       if (nazev === 'voda') assert.ok(skok < 7, 'Vzdálené jezero nenavazuje: ' + skok.toFixed(1));
       else for (const [r, g, m] of barvy) assert.ok(g > r + 6 && g > m + 6, 'Prales se zbarvil jako voda');
+      assert.deepEqual(p.chyby, []);
+      await kontext.close();
+    }
+  },
+
+  // Bílá na družicovém snímku: solná pláň zůstane bílá až k obzoru. Zimní sníh
+  // v horách v létě nahradí barva okolní země, v zimě se zase ukáže.
+  async snih(b, kresli) {
+    const bila = [255, 255, 255], zeme = [128, 104, 76], mista = [];
+    for (let z = -1900; z <= 1900; z += 380) for (const x of [-1950, -1750, 1750, 1950]) mista.push([x, z]);
+    for (const [nazev, bod, ctvrtiny] of [['solná pláň', UYUNI, [bila, bila, bila, bila]], ['hory', ZERMATT, [zeme, bila, zeme, bila]]]) {
+      const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => kresli({ x0: 0, z0: 0, x1: 1, z1: 1, ctvrtiny, zrno: 4 }) }) });
+      await pristan(p, bod, 14);
+      await postav(p);
+      // Průměrná barva krajiny za výřezem vlevo a vpravo od místa přistání.
+      const strany = async obdobi => {
+        await p.evaluate(o => { window.shora.stav.obdobi = o; }, obdobi);
+        await p.waitForTimeout(1200);
+        const barvy = (await cti(p, await kolmo(p, 4200, 3000), 4200, mista, 40)).map(lab);
+        return [-1, 1].map(s => { const v = barvy.filter((_, i) => mista[i][0] * s > 0); return [0, 1, 2].map(j => v.reduce((a, b) => a + b[j], 0) / v.length); });
+      };
+      const leto = await strany('leto'), text = v => v.map(b => b.map(Math.round).join('/')).join(' a ');
+      if (nazev === 'hory') {
+        const zima = await strany('zima');
+        console.log('sníh ·', nazev, '· léto', text(leto), '· zima', text(zima));
+        // Vpravo se doplní i kresba skal, odstín ale zůstane po okolní zemi.
+        assert.ok(deltaE(...leto) < 14 && leto[1][0] < 60 && leto[1][1] > -3, 'Zimní sníh zůstal v létě: ' + text(leto));
+        assert.ok(zima[1][0] - leto[1][0] > 20, 'V zimě sníh chybí: ' + text(zima));
+      } else {
+        console.log('sníh ·', nazev, '·', text(leto));
+        for (const [l, a, c] of leto) assert.ok(l > 86 && Math.hypot(a, c) < 9, 'Solná pláň není bílá: ' + text(leto));
+      }
       assert.deepEqual(p.chyby, []);
       await kontext.close();
     }

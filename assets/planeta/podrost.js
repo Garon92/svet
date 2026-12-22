@@ -1,6 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=545396b1';
-import { generator } from './prostor.js?v=545396b1';
+import { tropickeRostliny } from './dzungle.js?v=1d45c3c0';
+import { generator } from './prostor.js?v=1d45c3c0';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.

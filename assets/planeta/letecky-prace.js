@@ -1,8 +1,8 @@
 // Samostatné vlákno pro skutečné snímky. Stahuje a dekóduje je, takže
 // čekání na ně nebrzdí přípravu výřezu ani vykreslování. © ČÚZK, CC BY 4.0.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
-import { nacti } from './snimky.js?v=545396b1';
-import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=545396b1';
+import { nacti } from './snimky.js?v=1d45c3c0';
+import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=1d45c3c0';
 
 const CUZK = 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/';
 const DRUZICE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +

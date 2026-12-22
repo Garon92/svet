@@ -36,6 +36,26 @@ test('Výřezy atlasu, směr jízdy a rozdíly uvnitř zemí', () => {
   assert.equal(bezDat.pas, 'tundra');
 });
 
+test('Ostrovy a přístavy mimo hrubou mapu krajin mají správný porost i domy', () => {
+  for (const [nazev, bod, pas, region] of [
+    ['Capri', [14.24, 40.55], 'more', 'stredomori'], ['Santorini', [25.3753, 36.4618], 'more', 'stredomori'],
+    ['Mallorca', [2.65, 39.57], 'more', 'stredomori'], ['Tenerife', [-16.25, 28.46], 'more', 'stredomori'],
+    ['San Francisco', [-122.45, 37.8], 'more', 'stredomori'], ['Alexandrie', [29.92, 31.2], 'sucho', 'suche'],
+    ['Ilulissat', [-51.1, 69.22], 'tundra', 'sever'], ['Tromsø', [18.95, 69.65], 'tundra', 'sever'],
+    ['Bergen', [5.32, 60.39], 'sever', 'sever'], ['Istanbul', [28.98, 41.01], 'mirne', 'zapad'],
+    ['Kodaň', [12.59, 55.68], 'mirne', 'zapad'], ['Bora Bora', [-151.745, -16.505], 'tropy', 'tropy'],
+    ['Fidži u datové hranice', [179.99, -16.7], 'tropy', 'tropy'],
+  ]) {
+    const o = oblast(bod, 'online', mapy, 5);
+    // Odhad určuje jen vzhled. Popis místa a výběr zvířat zůstávají bez krajiny.
+    assert.deepEqual([o.biom, o.nazev, o.pas, o.region], [null, null, pas, region], nazev);
+  }
+  for (const bod of [[166.67, -77.85], [0, -72], [-62, -64.8]]) {
+    const o = oblast(bod, 'online', mapy, 50);
+    assert.deepEqual([o.biom, o.nazev, o.pas], [15, 'Led a skály', 'led'], 'Antarktida ' + bod);
+  }
+});
+
 test('Vnitřní prstenec polygonu nesmí získat biom okolí', () => {
   const box = (r) => [[-r,-r], [r,-r], [r,r], [-r,r], [-r,-r]];
   const vrstva = { features: [{ properties: { bid: 6 }, geometry: { type: 'Polygon', coordinates: [box(4), box(2)] } }] };

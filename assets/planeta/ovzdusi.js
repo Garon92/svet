@@ -1,9 +1,9 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=545396b1';
-import { zaklad, obloha } from './obloha.js?v=545396b1';
-import { sitToku } from './spad.js?v=545396b1';
-import { hladina, vlny, voda, vodaVOparu, odrazy } from './hladina.js?v=545396b1';
-import { podilKod, HUSTOTA } from './opar.js?v=545396b1';
+import { generator } from './prostor.js?v=1d45c3c0';
+import { zaklad, obloha } from './obloha.js?v=1d45c3c0';
+import { sitToku } from './spad.js?v=1d45c3c0';
+import { hladina, vlny, voda, vodaVOparu, odrazy } from './hladina.js?v=1d45c3c0';
+import { podilKod, HUSTOTA } from './opar.js?v=1d45c3c0';
 
 function sum() {
   const gen = generator('obloha');
@@ -83,7 +83,10 @@ export function ovzdusi(s, cas, hloubka, data, jezero, novy) {
   };
   // Do výšky města se opar nepočítá celý, horský vzduch je čistší.
   if(novy) Object.assign(uniformy,novy);
-  if(novy) uniformy.o_vzduch = {value:new T.Vector3(HUSTOTA.jasno,.7*Math.max(0,data.heights?.[(data.size**2-1)/2]||0),0)};
+  if(novy) {
+    uniformy.o_vzduch = {value:new T.Vector3(HUSTOTA.jasno,.7*Math.max(0,data.heights?.[(data.size**2-1)/2]||0),0)};
+    uniformy.o_les = {value:new T.Vector4(svitListi.r,svitListi.g,svitListi.b,0)};
+  }
   const nebe = sit(new T.SphereGeometry(4400, 32, 16), uniformy, true, novy);
   let povrch, nadrze;
   if (data.hloubky) {
@@ -152,6 +155,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero, novy) {
       if(novy) {
         s.fog.density = (data.pohori ? HUSTOTA.jasno : HUSTOTA.bezHor) + HUSTOTA.mlha * mlha + zakryti * HUSTOTA.zatazeno + prales * .0091;
         uniformy.o_vzduch.value.x = s.fog.density;
+        uniformy.o_les.value.w = prales * den * .64;
       }
       uniformy.mlha.value = s.fog.density;
       uniformy.den.value = den;

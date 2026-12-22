@@ -4,8 +4,8 @@
 // mezi výřezy nic znovu nestahuje ani nepřepíná. Všude na světě se přidá
 // dvojice družicových snímků pro krajinu za výřezem, mimo Česko i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=545396b1';
-import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice } from './letecky-mapa.js?v=545396b1';
+import { doMapy } from './prostor.js?v=1d45c3c0';
+import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu } from './letecky-mapa.js?v=1d45c3c0';
 
 // Dokud nový vzhled není schválený, zapíná se jen adresou s ?letecky=1.
 const VYCHOZI = false;
@@ -237,6 +237,8 @@ export function letecky({ uspora, internet, vlakno=() => {
       u[obraz].value = obrazy[k]?.textura || prazdna;
       if(obrazy[k]?.textura) u[misto].value.set(...umisteniObrazu(s.origin,obrazy[k].ctverec));
     }
+    const zeme = obrazy.vnitrni?.stred || obrazy.vnejsi?.stred;
+    u.podSnehem.value.set(...(zeme || [0,0,0]),zeme ? 1 : 0);
     nastav(s);
   };
 
@@ -278,7 +280,7 @@ export function letecky({ uspora, internet, vlakno=() => {
       }
       pozadej(origin);
     },
-    svet(origin) {
+    svet(origin,{waterLevel=0,oblast}={},teren) {
       const s = { origin, vyrez:umisteni(origin,15,SIRE) };
       for(const [k,{z,n}] of Object.entries(BLOKY)) s[k] = umisteni(origin,z,n);
       const vektor = v => ({value:new T.Vector4(...v)});
@@ -288,6 +290,10 @@ export function letecky({ uspora, internet, vlakno=() => {
         snimekDetailu:{value:prazdna}, platnostDetailu:{value:prazdna},
         snimekVnitrni:{value:prazdna}, snimekVnejsi:{value:prazdna}, silaDruzice:{value:new T.Vector2()},
         mistoVnitrni:vektor([0,0,0,0]), mistoVnejsi:vektor([0,0,0,0]),
+        // Sníh na snímku: spodní mez, čára trvalého sněhu a moře ve výškách
+        // hry. Pod sněhem je průměrná barva okolní souše.
+        mezeSnehu:{value:new T.Vector3(dolniSnih(origin[1])-waterLevel,(oblast?.snih ?? 4500)-waterLevel,-waterLevel)},
+        podSnehem:vektor([0,0,0,0]), jasPovrchu:{value:jasPovrchu(teren)},
         mistoVyrezu:vektor(s.vyrez.misto), mistoOkoli:vektor(s.okoli.misto), mistoDetailu:vektor(s.detail.misto),
         oknoVyrezu:vektor([0,0,0,0]), oknoOkoli:vektor([0,0,0,0]), oknoDetailu:vektor([0,0,0,0]),
       };

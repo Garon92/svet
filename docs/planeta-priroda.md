@@ -35,6 +35,11 @@ výsledky ve [srovnání shora](planeta-shora.md).
 
 Hra spojuje [typ biomu](../assets/planeta/oblasti.js), [pokryv a odhad výšek](planeta-porost.md)
 s [podrobnými mapami korun a povrchu](planeta-podrobnosti.md).
+Mapa biomů je hrubá a řadu ostrovů i přístavů vynechává. Porost, domy a barvu pláží
+tam určí nejbližší pevnina do 33 km. Středomoří, Kanárské ostrovy s Madeirou a okraj
+Grónska mají vlastní pravidlo. Santorini tak má středomořské domy a na pobřeží Grónska
+nerostou smrky. Je to odhad vzhledu, v popisu místa ani při výběru zvířat se nepoužívá.
+Souš jižně od 60. stupně, kterou mapa vynechává, je led. Polární pláže jsou z šedého štěrku.
 O výsadbě rozhoduje [výška a její průběh v okolí](../assets/planeta/koruny.js).
 Na louce vybíráme spíše vrcholy korun. Viditelné mezery zůstávají volné,
 v trávě nadále rostou nízké trsy. Na sportovních hřištích stromy neumisťujeme.

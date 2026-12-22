@@ -60,7 +60,8 @@ barevný kompozit Sentinel-2 z roku 2021 o rozlišení přibližně 10 m.
 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)
 processed by ESA WorldCover consortium. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 [Zpracování](../assets/planeta/snimky.js) váží barvu podle povrchu, snižuje vliv
-stínů a ponechává sníh i skály. U větších střech vyžaduje nejméně dva přijatelné
+stínů a ponechává sníh i skály. Místa s modrým nádechem, tedy sníh, stín a mokro,
+barvu půdy neukazují a zem neobarví. U větších střech vyžaduje nejméně dva přijatelné
 vzorky uvnitř obrysu mimo dvory. Malé střechy mohou sdílet pixel s ulicí nebo stromy.
 Měřítko hry neznamená centimetrovou přesnost podkladů.
 [Zdroje GLAD a ESA pro vegetaci](planeta-porost.md) popisují výšky korun i jejich meze.
@@ -97,8 +98,13 @@ Přepínač i práci se snímky řídí [modul snímků](../assets/planeta/letec
   že je terén rovný a na družicovém snímku převládá modrá. Otevřené moře družice
   nesnímá, za koncem snímku proto pokračuje barva hlubiny.
 - **Krajina na obzoru.** U okraje výřezu navazuje na Ortofoto, dál pokračuje družice.
-  Poměr jasu obou zdrojů se měří přímo na místě. Roční kompozit obsahuje v horách
-  i zimní sníh. Mimo zimu se pod čarou trvalého sněhu vynechá.
+  Poměr jasu obou zdrojů se měří přímo na místě.
+- **Zimní sníh.** Roční kompozit obsahuje v horách a na severu i zimní sníh. Mimo zimu
+  ho hra pod čarou trvalého sněhu nahradí průměrnou barvou okolní souše. Ve výřezu
+  přitom zůstane vidět, kde je louka, les a skála. Sníh se pozná podle barvy a výšky.
+  Měření 24 pohoří ukázalo, že u moře leží sníh na snímku až od 67. stupně a v Alpách
+  zhruba od 1 600 metrů. Hra ho proto hledá jen od výšky, která se zeměpisnou šířkou
+  klesá a leží s rezervou níž. Solná pláň Uyuni, ledové kry a Antarktida zůstanou bílé.
 - **Expozice.** Tmavé místo hra zesvětlí nejvýš o 40 %, jako by ho fotil někdo přímo tam.
 
 Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Mimo Česko je
@@ -109,7 +115,8 @@ a zlepšení je vidět z výšky a na obzoru.
 
 - Za jasného dne pohltí [opar](../assets/planeta/opar.js) na okraji výřezu asi 6 %
   barvy a polovinu na 6 km. Barvu bere z oblohy ve stejném směru. Déšť, mraky a mlha
-  dohlednost zkracují. Nad rudou nebo písečnou krajinou je opar teplejší.
+  dohlednost zkracují. Nad rudou nebo písečnou krajinou je opar teplejší. Pod korunami
+  pralesa má barvu listí, které prosvítá místo oblohy.
 - V poledne je na slunci asi 4,5krát víc světla než ve stínu. V noci se nic nemění.
 - Světlo oblohy svítí shora i daleko od místa přistání, a to i bez snímků. Když hra
   za letu vymění výřez, barva země se proto změní nejvýš o ΔE 1.

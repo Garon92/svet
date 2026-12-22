@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { doMapy } from '../assets/planeta/prostor.js';
-import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vCesku, vynechCerne, barvaSouse, jasObrazu, expozice } from '../assets/planeta/letecky-mapa.js';
+import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vCesku, vynechCerne, barvaSouse, jasObrazu, expozice, dolniSnih, jasPovrchu } from '../assets/planeta/letecky-mapa.js';
 import { spolecnyNaklon, nakloneneStrechy } from '../assets/planeta/naklon-strech.js';
 import { letecky, zapnuto } from '../assets/planeta/letecky.js';
 
@@ -115,6 +115,33 @@ test('Tmavé místo dostane delší expozici, světlé zůstane podle snímku', 
   assert.deepEqual(barvaSouse(plocha(180, 110, 70)).map(v => Math.round(v * 255)), [180, 110, 70]);
   assert.equal(barvaSouse(plocha(20, 40, 90)), null);
   assert.equal(barvaSouse(plocha(240, 242, 245)), null);
+  // Zašedlý sníh ve stínu se nepočítá, šedá skála a světlá poušť ano.
+  assert.equal(barvaSouse(plocha(168, 172, 176)), null);
+  assert.ok(barvaSouse(plocha(128, 126, 120)));
+  assert.ok(barvaSouse(plocha(214, 190, 158)));
+});
+
+// Nejnižší sníh na ročním snímku a světlá země, která sníh není. Výšky
+// jsou z měření 24 pohoří a výškopisu, rezerva dovoluje jen malý přesah.
+test('Průměrný jas povrchu nepočítá vodu ani sníh', () => {
+  const sit = body => ({ body: new Float32Array(body.flatMap(b => [0, b[0], 0])), barvy: new Float32Array(body.flatMap(b => b[1])) });
+  const louka = [5, [.2, .3, .1]], voda = [-2, [.02, .1, .4]], snih = [9, [.9, .95, 1]];
+  const jas = .2126 * .2 + .7152 * .3 + .0722 * .1;
+  // Hra čte každý třináctý vrchol, druhy povrchu se proto střídají po třinácti.
+  const smes = sit(Array.from({ length: 13 * 240 }, (_, i) => [louka, voda, snih][Math.floor(i / 13) % 3]));
+  assert.ok(Math.abs(jasPovrchu(smes) - jas) < 1e-6);
+  assert.equal(jasPovrchu(sit(Array.from({ length: 13 * 240 }, () => voda))), .3);
+  assert.equal(jasPovrchu(), .3);
+});
+
+test('Zimní sníh se od solné pláně a světlých skal pozná podle šířky a výšky', () => {
+  for (const [nazev, lat, vyska] of [['Zermatt', 46.02, 1680], ['Queenstown', -45.03, 1320], ['Pec pod Sněžkou', 50.69, 1270],
+    ['Reykjavík', 64.15, 330], ['Tromsø', 69.65, 30], ['Špicberky', 78.22, 10], ['Kamčatka', 53.2, 650], ['Ushuaia', -54.8, 560], ['Sapporo', 43, 1050]])
+    assert.ok(dolniSnih(lat) + 150 <= vyska, nazev + ': sníh od ' + vyska + ' m, maska od ' + Math.round(dolniSnih(lat)));
+  for (const [nazev, lat, vyska] of [['Uyuni', -20.13, 3656], ['Kappadokie', 38.64, 1300], ['Tuz', 38.8, 905], ['Bonneville', 40.78, 1286],
+    ['Bílá poušť', 27.3, 300], ['White Sands', 32.8, 1220], ['Atacama', -23.5, 2300], ['Namib', -24.7, 700]])
+    assert.ok(dolniSnih(lat) >= vyska, nazev + ': světlá země v ' + vyska + ' m, maska od ' + Math.round(dolniSnih(lat)));
+  for (let lat = -80; lat < 80; lat += .5) assert.ok(Math.abs(dolniSnih(lat) - dolniSnih(lat + .5)) < 230, 'skok u ' + lat);
 });
 
 // Umělá čtvrť: světlé střechy na tmavší zemi, na snímku posunuté o dané
@@ -308,6 +335,23 @@ test('Přechod do sousedního výřezu nesáhne na dlaždice pod hráčem', () =
   const znovu = z.zaznam.dlazdice.length;
   assert.ok(znovu <= 5, 'znovu se stahuje ' + znovu);
   z.s.zrus();
+});
+
+test('Meze sněhu jsou ve výškách hry a pod sněhem je barva okolní souše', () => {
+  const z = zkouska();
+  z.s.pristan(TELC);
+  const { uniformy } = z.s.svet(TELC, { waterLevel: 500, oblast: { snih: 2600 } });
+  assert.deepEqual(uniformy.mezeSnehu.value.toArray(), [dolniSnih(TELC[1]) - 500, 2100, -500]);
+  assert.equal(uniformy.podSnehem.value.w, 0, 'bez snímku se nic nenahrazuje');
+  z.zaznam.druzice.slice().forEach(d => z.dorucDruzici(d));
+  assert.deepEqual(uniformy.podSnehem.value.toArray(), [.4, .4, .3, 1]);
+  // Na souvislém ledu ani na moři žádná souš není, zůstane dnešní povrch.
+  const led = zkouska();
+  led.s.pristan(TELC);
+  const { uniformy: u } = led.s.svet(TELC);
+  led.zaznam.druzice.slice().forEach(d => led.dorucDruzici(d, { stred: null }));
+  assert.equal(u.podSnehem.value.w, 0);
+  z.s.zrus(); led.s.zrus();
 });
 
 test('Ukončení hry uvolní mozaiky, družici i vlákno', () => {

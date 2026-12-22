@@ -78,6 +78,16 @@ test('Shodné zaokrouhlení výřezů, mimo rozsah není žádný obrázek',()=>
   assert.equal(strechaZeSnimku(obraz,{...d,diry:[[[-3,-3],[3,-3],[3,3],[-3,3]]]}),undefined);
   assert.equal(barvaPole(0xaa8741,0,40),0xaa8741);
 });
+test('Odstín půdy z družice nepřevezme sníh, stín ani střechy',()=>{
+  const barva=(r,g,b)=>(r<<16)+(g<<8)+b, zem=0x8d7f69;
+  // Modravý sníh, stín, růžová a červená střecha z Longyearbyenu.
+  for(const c of [barva(150,200,235),barva(90,95,140),barva(230,170,190),barva(178,110,119),barva(250,250,250)])
+    for(const t of [60,30,100]) assert.equal(barvaPole(zem,c,t),zem,c.toString(16));
+  // Hlína, tráva i šedé město se počítají dál, rudá poušť zčervená.
+  for(const [c,t] of [[barva(130,105,80),40],[barva(60,72,45),30],[barva(120,115,110),50]]) assert.notEqual(barvaPole(zem,c,t),zem);
+  const poust=barvaPole(zem,barva(190,95,50),60);
+  assert.ok((poust>>16)>(poust&255)*1.6);
+});
 test('Fotky jen ze známého zdroje a s licencí, za první stěnu není vidět',()=>{
   const id='12345678-1234-1234-1234-1234567890ab';
   const f={id,collection:id,geometry:{type:'Point',coordinates:[0,0]},

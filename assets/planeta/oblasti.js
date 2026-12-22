@@ -1,6 +1,6 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=545396b1';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=1d45c3c0';
 
 let cteni;
 export function atlas() {
@@ -109,6 +109,35 @@ function naPobrezi(vrstva, bod) {
   return null;
 }
 
+// Ostrovy a přístavy, které hrubá mapa krajin vynechává. Porost a domy určí
+// pevnina do 33 km, u kraje ledovce je tundra. Dál od ní rozhodne poloha:
+// Středozemní moře, Kanárské ostrovy s Madeirou a pobřeží Grónska. Odhad
+// slouží jen vzhledu, v popisu místa ani při výběru zvířat se nepoužívá.
+const ostrovy = [[-6, 30, 36.6, 44.5, 12], [-18.6, 27.4, -13.3, 33.3, 12], [-73, 59.5, -11, 84, 11]];
+function blizkaKrajina(vrstva, bod) {
+  const [lon, lat] = bod, sirka = Math.cos(lat * Math.PI / 180), pul = 1e7 * sirka, okraj = .3 / Math.max(.05, sirka);
+  let biom = null, nej = 33000 ** 2;
+  for (const { properties, geometry: g } of vrstva?.features || []) {
+    for (const [r] of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+      if (!mezePrstencu.has(r)) mezePrstencu.set(r, meze(r));
+      const { x0, x1, z0, z1 } = mezePrstencu.get(r);
+      if (lat < z0 - .3 || lat > z1 + .3 || [-360, 0, 360].every(k => lon + k < x0 - okraj || lon + k > x1 + okraj)) continue;
+      let [x, z] = zMapy(bod, r[r.length - 1]);
+      for (const q of r) {
+        const [u, v] = zMapy(bod, q), dx = u - x, dz = v - z;
+        if (Math.abs(dx) < pul) {
+          const t = omez(-(x * dx + z * dz) / (dx * dx + dz * dz || 1), 0, 1);
+          const d = (x + dx * t) ** 2 + (z + dz * t) ** 2;
+          if (d < nej) { nej = d; biom = properties.bid; }
+        }
+        x = u; z = v;
+      }
+    }
+  }
+  if (biom) return biom === 15 ? 11 : biom;
+  return ostrovy.find(([x0, z0, x1, z1]) => lon > x0 && lon < x1 && lat > z0 && lat < z1)?.[4] ?? null;
+}
+
 // Hrubý atlas někdy vynechá celý obydlený poloostrov. Pro odhad
 // dopravy porovnáme vzdálenost ke všem úsekům pobřeží. Druhý stát do
 // 12 km od středu je důvodem odhad vynechat, i kdyby byl první blíž.
@@ -150,8 +179,9 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
     stat = najdi(vrstvy.staty, bod)?.id || null;
     if(!stat) odhadJizdy=dopravaNaPobrezi(vrstvy.staty,bod);
     const kraj = naPobrezi(vrstvy.biomy, bod);
-    biom = kraj?.bid || null;
-    nazev = kraj?.nazev || null;
+    // Hrubá mapa pobřeží Antarktidy některé ostrovy vynechává. Je to led.
+    biom = kraj?.bid || (lat<-60 ? 15 : null);
+    nazev = kraj?.nazev || (lat<-60 ? 'Led a skály' : null);
     const strana = vrstvy.jizda?.[stat||odhadJizdy];
     vlevo = strana ? strana === 'L' : null;
   }
@@ -164,7 +194,7 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
     biom = vyskovyPas;
     nazev = biom === 15 ? 'Led a skály' : 'Horské louky a pastviny';
   }
-  const pas = pasy[biom] || (pasmo > 70 ? 'tundra' : pasmo > 57 ? 'sever' : pasmo < 24 ? 'tropy' : 'mirne');
+  const pas = pasy[biom || blizkaKrajina(vrstvy.biomy, bod)] || (pasmo > 70 ? 'tundra' : pasmo > 57 ? 'sever' : pasmo < 24 ? 'tropy' : 'mirne');
   const styl = region(stat, pas, [lon, lat]);
   const [valba, fasady, strechy] = palety[styl];
   const [stromy, louka, les, skala, hlina] = krajiny[pas];

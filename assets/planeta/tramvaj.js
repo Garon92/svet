@@ -1,7 +1,7 @@
-import { model } from './dily.js?v=545396b1';
-import { povrchCesty } from './meritko.js?v=545396b1';
-import { objev } from './objevy.js?v=545396b1';
-import { omez, povrch, indexBudov } from './prostor.js?v=545396b1';
+import { model } from './dily.js?v=1d45c3c0';
+import { povrchCesty } from './meritko.js?v=1d45c3c0';
+import { objev } from './objevy.js?v=1d45c3c0';
+import { omez, povrch, indexBudov } from './prostor.js?v=1d45c3c0';
 
 // Souřadnice na lomené ose podle ujetých metrů. Každý článek dostane
 // dvě samostatná místa podvozků a v oblouku se natáčí nezávisle.

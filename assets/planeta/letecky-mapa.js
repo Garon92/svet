@@ -1,6 +1,6 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=545396b1';
+import { metry } from './prostor.js?v=1d45c3c0';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -98,13 +98,28 @@ export function jasObrazu(rgba) {
 // zesvětlíme stejně, jako by to udělal fotograf stojící přímo v něm.
 export const expozice = jas => jas>0 ? Math.min(1.4,Math.max(1,(.135/jas)**.85)) : 1;
 
+// Odkud hledat na ročním snímku zimní sníh, metry nad mořem. S rezervou podle
+// 24 pohoří: u moře leží sníh až od 67. stupně, v Alpách od 1 600 metrů.
+// Blíž k rovníku je světlá země skála, písek nebo solná pláň, ne sníh.
+export function dolniSnih(lat) {
+  const s = Math.abs(lat);
+  return 900-42*(s-43)+Math.max(0,42-s)*400;
+}
+
 // Průměrná odrazivost souše. Vodu, sníh a místa bez dat nepočítá.
 export function barvaSouse(rgba) {
   let r=0,g=0,b=0,n=0;
   for(let i=0;i<rgba.length;i+=52) {
     const [x,y,z,a] = [rgba[i],rgba[i+1],rgba[i+2],rgba[i+3]];
-    if(a<200 || z>y*1.12 && z>x || Math.min(x,y,z)>205 || x+y+z<36) continue;
+    if(a<200 || z>y*1.12 && z>x || Math.min(x,y,z)>(x-z<y*.1 ? 150 : 205) || x+y+z<36) continue;
     r+=x; g+=y; b+=z; n++;
   }
   return n>rgba.length/52*.04 ? [r,g,b].map(v=>v/n/255) : null;
+}
+
+// Průměrný jas mapy povrchů ve výřezu, také bez vody a sněhu.
+export function jasPovrchu({body,barvy}={}) {
+  let s=0,n=0;
+  for(let i=0;i<(barvy?.length||0);i+=39) if(body[i+1]>0 && barvy[i+2]<.72) { s += .2126*barvy[i]+.7152*barvy[i+1]+.0722*barvy[i+2]; n++; }
+  return n>50 ? s/n : .3;
 }

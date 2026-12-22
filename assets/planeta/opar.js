@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=545396b1';
+import { vzduchKod } from './obloha.js?v=1d45c3c0';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -32,6 +32,7 @@ const jmena = ['den','teplo','mraky','mlha','vyska','opar','sun'];
 const kod = `
 uniform float o_den, o_teplo, o_mraky, o_mlha, o_vyska;
 uniform vec3 o_opar, o_sun;
+uniform vec4 o_les;
 ${podilKod}
 ${vzduchKod.replace(/\b(den|teplo|mraky|mlha|vyska|opar|sun)\b/g,'o_$1').replace('vec3 vzduch(','vec3 vzduchOparu(')}
 `;
@@ -39,12 +40,17 @@ ${vzduchKod.replace(/\b(den|teplo|mraky|mlha|vyska|opar|sun)\b/g,'o_$1').replace
 // Opar se přidá před převodem na barvy obrazovky, stejně jako u vody a nebe.
 export function sOparem(shader,uniformy,okraj='') {
   shader.uniforms.o_vzduch = uniformy.o_vzduch;
+  shader.uniforms.o_les = uniformy.o_les;
   for(const j of jmena) shader.uniforms['o_'+j] = uniformy[j];
   shader.fragmentShader = kod+shader.fragmentShader.replace('#include <tonemapping_fragment>',`{
     vec3 paprsek=-vViewPosition*mat3(viewMatrix);
     float zakal=podilOparu(cameraPosition,cameraPosition+paprsek);
     ${okraj}
-    if(zakal>.004) gl_FragColor.rgb=mix(gl_FragColor.rgb,vzduchOparu(normalize(vec3(paprsek.x,max(0.,paprsek.y),paprsek.z))),zakal);
+    if(zakal>.004) {
+      // Pod korunami pralesa prosvítá vzduchem listí, ne obloha.
+      vec3 barva=mix(vzduchOparu(normalize(vec3(paprsek.x,max(0.,paprsek.y),paprsek.z))),o_les.rgb,o_les.a);
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,barva,zakal);
+    }
   }
   #include <tonemapping_fragment>`).replace('#include <fog_fragment>','');
 }

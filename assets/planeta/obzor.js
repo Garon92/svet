@@ -1,6 +1,6 @@
-import { omez } from './prostor.js?v=545396b1';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=545396b1';
-import { sOparem } from './opar.js?v=545396b1';
+import { omez } from './prostor.js?v=1d45c3c0';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=1d45c3c0';
+import { sOparem } from './opar.js?v=1d45c3c0';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -47,7 +47,7 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah) {
       ${snimek ? 'varying vec3 ziskDruzice; uniform vec2 more;'+cteniZeme : ''}
       ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         float zeSnimku = 0.;
-        ${snimek ? snimekObzoru.barva+'zeSnimku = krajina.a;' : ''}
+        ${snimek ? snimekObzoru.barva+'zeSnimku = krajina.a*(1.-bezSnehu);' : ''}
         vec2 masiv = hora.xz + hora.y*vec2(.31,.18);
         vec3 usek = texture2D(skalaHor,masiv/8200.).rgb-.5;
         vec3 ryhy = texture2D(skalaHor,masiv/2800.+.012*usek.rb).rgb-.5;
@@ -99,7 +99,7 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
   const body = new Float32Array(pocet*3), barvy = new Float32Array(body.length);
   const Index = pocet>65535 ? Uint32Array : Uint16Array;
   const index = new Index((delka+sirka*(2*pasy.length-3))*3);
-  const barva = data.oblast?.region==='suche' ? [.56,.34,.18] : [.065,.155,.095];
+  const barva = data.oblast?.region==='suche' ? [.56,.34,.18] : { led:[.76,.83,.9], tundra:[.17,.15,.115] }[data.oblast?.pas] || [.065,.155,.095];
   let poradi = 0;
   for(let i=0; i<delka; i++) {
     const s = Math.floor(i/n), t = i%n;
