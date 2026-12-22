@@ -65,6 +65,88 @@ vzorky uvnitř obrysu mimo dvory. Malé střechy mohou sdílet pixel s ulicí ne
 Měřítko hry neznamená centimetrovou přesnost podkladů.
 [Zdroje GLAD a ESA pro vegetaci](planeta-porost.md) popisují výšky korun i jejich meze.
 
+## Skutečné snímky na povrchu krajiny
+
+Nový vzhled ukazuje letecké a družicové snímky přímo ve scéně. Zapíná se adresou
+`?letecky=1`, volba platí do zavření karty a `?letecky=0` ji vypne. Dokud ji autor
+webu neschválí jako výchozí, hra bez přepínače vypadá a měří se jako dřív.
+Přepínač i práci se snímky řídí [modul snímků](../assets/planeta/letecky.js).
+
+| Vrstva | Kde platí | Rozlišení | Dosah |
+| --- | --- | --- | --- |
+| Ortofoto ČR, celý výřez | Česko | 3 m na bod, dlaždice úrovně 15 | 5 × 5 dlaždic, asi 3,9 km |
+| Ortofoto ČR, okolí hráče | Česko | 0,8 m, úroveň 17 | 6 × 6 dlaždic, nejméně 390 m všemi směry |
+| Ortofoto ČR, detail | Česko | 0,4 m, úroveň 18 | 6 × 6 dlaždic, 98 až 490 m |
+| Sentinel-2, vnitřní snímek | celý svět | 12 m | 12,3 km |
+| Sentinel-2, vnější snímek | celý svět | 80 m | 82 km, až k obzoru |
+
+- **Poloha.** [Převod souřadnic](../assets/planeta/letecky-mapa.js) klade každý bod
+  snímku na stejné místo jako půdorysy z mapy. Naměřený posun v šesti českých
+  místech je do 0,6 metru.
+- **Země.** [Shader](../assets/planeta/letecky-kresba.js) ukazuje od 60 m skutečný snímek.
+  Blíž zůstává kresba hry a snímek jí dá jen odstín, jinak by zem pod nohama byla rozmazaná.
+  Kde je jen hrubý snímek, nastoupí až od 220 m. Totéž platí pro střechy.
+  Pruhy na silnicích, chodníky a obrubníky kreslí hra do 150 m.
+- **Střechy.** Vysoký dům má na šikmém leteckém snímku střechu posunutou proti půdorysu.
+  [Společný posun čtvrti](../assets/planeta/naklon-strech.js) se měří podle hran střech
+  a každé stavbě se přidá podle její výšky. Když snímek nerozhodne, posun se nepoužije.
+- **Stromy.** Koruna dostane průměrnou barvu šesti metrů snímku pod sebou. Podzimní
+  zbarvení a zimní větve zůstávají podle ročního období ve hře.
+- **Voda.** Odstín rybníka nebo řeky určí snímek, vlny a odraz kreslí hra dál.
+  Vzdálené jezero nebo moře odráží nebe stejně, jen bez vlnek. Hra ho pozná podle toho,
+  že je terén rovný a na družicovém snímku převládá modrá. Otevřené moře družice
+  nesnímá, za koncem snímku proto pokračuje barva hlubiny.
+- **Krajina na obzoru.** U okraje výřezu navazuje na Ortofoto, dál pokračuje družice.
+  Poměr jasu obou zdrojů se měří přímo na místě. Roční kompozit obsahuje v horách
+  i zimní sníh. Mimo zimu se pod čarou trvalého sněhu vynechá.
+- **Expozice.** Tmavé místo hra zesvětlí nejvýš o 40 %, jako by ho fotil někdo přímo tam.
+
+Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Mimo Česko je
+nejostřejším volným zdrojem Sentinel-2. Zblízka tam proto povrch vypadá jako dřív
+a zlepšení je vidět z výšky a na obzoru.
+
+### Vzduch a světlo
+
+- Za jasného dne pohltí [opar](../assets/planeta/opar.js) na okraji výřezu asi 6 %
+  barvy a polovinu na 6 km. Barvu bere z oblohy ve stejném směru. Déšť, mraky a mlha
+  dohlednost zkracují. Nad rudou nebo písečnou krajinou je opar teplejší.
+- V poledne je na slunci asi 4,5krát víc světla než ve stínu. V noci se nic nemění.
+- Světlo oblohy svítí shora i daleko od místa přistání, a to i bez snímků. Když hra
+  za letu vymění výřez, barva země se proto změní nejvýš o ΔE 1.
+- Polední slunce je bělejší než dřív. Snímky už mají barvy vyvážené na bílou a žluté
+  světlo by je posunulo. Umělé plochy se čtyřmi barvami se na obrazovce liší nejvýš o ΔE 3.
+- Měkké stíny pod stromy, lidmi a auty slábnou v mlze stejně jako zem pod nimi.
+- K barvě každého bodu se přidá šum menší než jeden odstín displeje. V mlze ani
+  na čistém nebi tak nejsou vidět pruhy.
+- Barvy do sedmi desetin nejvyššího jasu zůstávají přesně podle snímku. Jen světlejší
+  se plynule stáčejí k bílé. Hotové křivky z Three.js se nehodily: Neutral ztmaví
+  každou barvu o čtyři setiny, AgX a ACES snímek odbarví.
+
+### Sestup z glóbu
+
+První záběr hry míří kolmo dolů a má stejný střed, natočení i šířku jako mapa ve chvíli
+přistání. [Kamera](../assets/planeta/sestup.js) pak za čtyři sekundy klesne a sklopí se
+k postavě. Dráhu hra spočítá předem, aby neprošla domem. Do prvního snímku zůstává
+na obrazovce poslední obraz glóbu. Zásah do ovládání sestup zkrátí na třetinu sekundy.
+S omezením pohybu v systému hra začne rovnou pohledem ze země.
+
+### Plynulost a ostrost
+
+Logaritmická hloubka se počítá v každém bodě obrazu. Grafický čip kvůli ní neumí
+přeskočit zakryté plochy a v husté čtvrti vybarvuje domy, které nikdo nevidí.
+Nový vzhled proto při startu [vyzkouší](../assets/planeta/presna-hloubka.js), jestli
+zařízení umí obrácenou hloubku v plovoucí čárce. Na počítačích Mac s čipem Apple ji umí
+a stejný pohled na Marrákeš se kreslí za 6 ms místo 21 ms. Kde ji zařízení nemá,
+zůstane logaritmická a hra běží jako dřív. Obě varianty dávají stejný obraz.
+
+Část ušetřeného výkonu jde do [ostrosti](../assets/planeta/rozliseni.js). Na jemném
+displeji hra začíná s 2,25 milionu bodů jako dřív. Když tři vteřiny běží bez zaváhání,
+obraz se po krocích zvětší až na 4,6 milionu, nejvýš na skutečné rozlišení displeje.
+Při poklesu pod 55 snímků za sekundu se o krok vrátí a další pokus počká 25 vteřin.
+V úsporném režimu a na dotykových zařízeních se obraz nezvětšuje.
+
+[Měření proti skutečným snímkům](planeta-shora.md) ukazuje, jak se nový vzhled liší od dnešního.
+
 ## Jak používáme pouliční fotografie
 
 [Panoramax](https://docs.panoramax.fr/federated-catalog/) umožňuje hledat snímky v okolí.
@@ -137,6 +219,25 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 | Panoramax při doplnění na pozadí | katalog 750 kB a až 4 snímky SD do 950 kB, případný náhradní perspektivní náhled do 145 kB | 6,5 s |
 
 Další samostatné rozpočty a přípravu rejstříků popisují [podrobné vrstvy](planeta-podrobnosti.md).
+
+Skutečné snímky na povrchu krajiny mají vlastní pravidla. Hra na ně při startu nečeká,
+do scény se přidají, až dorazí.
+
+| Snímky s `?letecky=1` | Počet při přistání | Strop jednoho souboru | Naměřeno |
+| --- | ---: | ---: | ---: |
+| Dlaždice Ortofota ČR | 97, v úsporném režimu 25 | 240 kB | 1,7–3,2 MB, u hranice 3,4 MB |
+| Družicové snímky | 2 | 620 kB | 0,5–0,9 MB |
+
+- Služba ČÚZK z čísel dlaždic pozná okolí o straně 393 m, ve kterém hráč stojí.
+  Při chůzi se sada dlaždic mění jen na hraně tohoto čtverce.
+  Družicová služba dostane střed zaokrouhlený na 0,004°.
+- Mimo Česko se na Ortofoto hra neptá. Bez internetu, při zákazu od rodiče a při
+  Save-Data nežádá žádný snímek. V úsporném režimu stahuje jen hrubou úroveň.
+- Na státní hranici posílá ČÚZK dlaždice PNG s průhledným okrajem, které jsou asi pětkrát
+  větší. Hra z nich nakreslí skutečnou část a za hranicí pokračuje družicovým snímkem.
+- Chybějící dlaždice nechá na svém místě dosavadní povrch s plynulým přechodem.
+  Jeden výpadek se po chvíli zopakuje, po ztrátě spojení se hra už neptá.
+- Snímky zůstávají v paměti karty. Hra je neukládá do zařízení ani do balíčku offline.
 
 V dotykovém či úsporném režimu bereme u perspektivních záběrů pouze náhledy.
 Při požadavku prohlížeče na úsporu dat se celé pouliční měření vynechá.

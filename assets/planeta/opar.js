@@ -1,0 +1,79 @@
+// Vzdušný opar pro všechno, co je vidět zdaleka: terén, domy, stromy, vodu
+// i krajinu za výřezem. Barvu bere z oblohy ve směru pohledu, vzdálené kopce
+// proto splynou s nebem za nimi a proti slunci je krajina světlejší.
+// Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
+// zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
+import { vzduchKod } from './obloha.js?v=a71cfc10';
+
+export const VRSTVA = 1500, TECNA = 2000;
+export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
+
+export function podilOparu(d,hustota,od=0,k=0) {
+  const x = d*hustota, z = TECNA*hustota, t = d<TECNA ? x*x : z*z+2*z*(x-z);
+  const [a,b] = [od,k].map(v=>Math.exp(-Math.max(0,v)/VRSTVA)), h = Math.max(0,k)-Math.max(0,od);
+  return 1-Math.exp(-t*(Math.abs(h)<1 ? a : (a-b)*VRSTVA/h));
+}
+
+// o_vzduch: hustota, výška země v místě přistání, konec vzdáleného terénu.
+export const podilKod = `
+uniform vec3 o_vzduch;
+float podilOparu(vec3 od, vec3 k){
+  float d=distance(od,k), x=d*o_vzduch.x, z=${TECNA}.*o_vzduch.x;
+  float t=d<${TECNA}.?x*x:z*z+2.*z*(x-z);
+  float a=max(0.,od.y-o_vzduch.y), b=max(0.,k.y-o_vzduch.y), h=b-a;
+  float r=abs(h)<1.?exp(-a/${VRSTVA}.):(exp(-a/${VRSTVA}.)-exp(-b/${VRSTVA}.))*${VRSTVA}./h;
+  return 1.-exp(-t*r);
+}
+`;
+
+// Materiály země a domů mají vlastní proměnné, veličiny oblohy proto
+// dostanou předponu. Hodnoty zůstávají společné s oblohou a vodou.
+const jmena = ['den','teplo','mraky','mlha','vyska','opar','sun'];
+const kod = `
+uniform float o_den, o_teplo, o_mraky, o_mlha, o_vyska;
+uniform vec3 o_opar, o_sun;
+${podilKod}
+${vzduchKod.replace(/\b(den|teplo|mraky|mlha|vyska|opar|sun)\b/g,'o_$1').replace('vec3 vzduch(','vec3 vzduchOparu(')}
+`;
+
+// Opar se přidá před převodem na barvy obrazovky, stejně jako u vody a nebe.
+export function sOparem(shader,uniformy,okraj='') {
+  shader.uniforms.o_vzduch = uniformy.o_vzduch;
+  for(const j of jmena) shader.uniforms['o_'+j] = uniformy[j];
+  shader.fragmentShader = kod+shader.fragmentShader.replace('#include <tonemapping_fragment>',`{
+    vec3 paprsek=-vViewPosition*mat3(viewMatrix);
+    float zakal=podilOparu(cameraPosition,cameraPosition+paprsek);
+    ${okraj}
+    if(zakal>.004) gl_FragColor.rgb=mix(gl_FragColor.rgb,vzduchOparu(normalize(vec3(paprsek.x,max(0.,paprsek.y),paprsek.z))),zakal);
+  }
+  #include <tonemapping_fragment>`).replace('#include <fog_fragment>','');
+}
+
+// Měkký stín na zemi slábne v mlze stejně jako zem pod ním. Bez toho by
+// ze stromu, který v ní zmizel, zůstala tmavá skvrna. Platí pro oba vzhledy.
+export const mlhaStinu = T => ({ fog:true, uniforms:T.UniformsUtils.clone(T.UniformsLib.fog) });
+export const silaVMlze = `
+  #ifdef FOG_EXP2
+    // Zem je asi o polovinu tmavší než mlha, stín proto mizí rychleji než ona.
+    float zeme=.45*exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
+    gl_FragColor.a*=zeme/(zeme+1.-zeme/.45);
+  #endif`;
+
+// Barvy do sedmi desetin jasu zůstávají přesně podle snímku, jen světla se
+// plynule stáčejí k bílé. Hotové křivky jádra by snímek ztmavily (Neutral
+// ubírá od všech barev čtyři setiny) nebo odbarvily (AgX, ACES).
+export function mekkaSvetla(T,grafika) {
+  T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(
+    'vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping( vec3 color ) {
+  color*=toneMappingExposure;
+  float v=max(color.r,max(color.g,color.b));
+  if(v>.7){
+    float n=1.-.09/(v-.4);
+    color=mix(vec3(n),color*n/v,1./(1.+.12*(v-n)));
+  }
+  // Šum menší než jeden odstín displeje. Hladká mlha a nebe by jinak měly pruhy.
+  float zrnko=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
+  return max(vec3(0.),color+zrnko*.0065*sqrt(color));
+}`);
+  grafika.toneMapping = T.CustomToneMapping;
+}

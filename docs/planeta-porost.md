@@ -78,6 +78,8 @@ Blízko očí lístky řídnou, aby bylo možné projít pod větvemi i na svahu
 květy, kameny a houby. V poli vycházejí [brázdy a rozestupy rostlin](../assets/planeta/osev.js)
 ze stejné soustavy souřadnic. Pruhy obilí, kukuřice, řepky a rýže jsou ilustrativní.
 Měsíc a polokoule mění barvu a množství listí, v zimě se stonky zkracují.
+Opadavý strom v zimě ztratí většinu lístků a zbylé trsy mají barvu holých větviček.
+Tahle barva i sníh se kreslí až přes vlastní zeleň stromu.
 V tropech a suchých oblastech hra nepoužívá středoevropský cyklus opadávání.
 
 ## Přenos a odolnost

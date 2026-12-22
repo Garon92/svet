@@ -1,19 +1,19 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=d20a292a';
+import { doplnRelief, doplnVodu } from './relief.js?v=a71cfc10';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=d20a292a';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=a71cfc10';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=d20a292a';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=d20a292a';
-import { typZony } from './provoz.js?v=d20a292a';
-import { zaznamenejBreh } from './brehy.js?v=d20a292a';
-import { rozlisHladiny } from './vodni-plochy.js?v=d20a292a';
-import { vyuziti } from './puda.js?v=d20a292a';
-import { cestaZMapy } from './ulice.js?v=d20a292a';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=a71cfc10';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=a71cfc10';
+import { typZony } from './provoz.js?v=a71cfc10';
+import { zaznamenejBreh } from './brehy.js?v=a71cfc10';
+import { rozlisHladiny } from './vodni-plochy.js?v=a71cfc10';
+import { vyuziti } from './puda.js?v=a71cfc10';
+import { cestaZMapy } from './ulice.js?v=a71cfc10';
 
-import { zDlazdice } from './arealy-data.js?v=d20a292a';
-import { vedeni } from './vedeni.js?v=d20a292a';
+import { zDlazdice } from './arealy-data.js?v=a71cfc10';
+import { vedeni } from './vedeni.js?v=a71cfc10';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -487,7 +487,7 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=d20a292a';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=a71cfc10';
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;

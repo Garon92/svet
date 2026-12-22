@@ -1,8 +1,9 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { druhStromu } from './skladba.js?v=d20a292a';
-import { generator, povrch } from './prostor.js?v=d20a292a';
+import { druhStromu } from './skladba.js?v=a71cfc10';
+import { mlhaStinu, silaVMlze } from './opar.js?v=a71cfc10';
+import { generator, povrch } from './prostor.js?v=a71cfc10';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -516,18 +517,21 @@ export function strom(druhyTyp, detail, oblast) {
 export function podStromy(data) {
   const teren = povrch(data);
   const material = new T.ShaderMaterial({
-    transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
+    ...mlhaStinu(T), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`
       #include <common>
+      #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
       varying vec2 misto;
       void main(){
         misto=uv;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        vec4 mvPosition=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*mvPosition;
       #include <logdepthbuf_vertex>
-
+      #include <fog_vertex>
       }`,
     fragmentShader:`
+      #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       varying vec2 misto;
       void main(){
@@ -536,6 +540,7 @@ export function podStromy(data) {
         float r=dot(misto,misto);
         float stin=.3*exp(-4.3*r)+.4*exp(-96.*r);
         gl_FragColor=vec4(.045,.072,.052,stin);
+        ${silaVMlze}
       }`
   });
   const polomer = data.oblast.stromy.map(d => d === 'palma' ? 2.85 : druhy[d][1]*1.12);

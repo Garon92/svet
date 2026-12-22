@@ -1,17 +1,6 @@
-// Jediná opakovatelná šumová mapa pro kondenzaci v oblacích, vlnky i pěnu.
-// MipMapy odstraní drobné změny jasu v dálce a na horizontu.
-export const zaklad = `
-uniform float cas, sirka, den, teplo, mraky, mlha, vitr, vyska;
-uniform vec3 opar, sun, pocatek;
-uniform float kapky;
-uniform vec2 smerVetru, unos, polohaMraku;
-uniform sampler2D poleSumu, hloubka;
-uniform bool jezero;
-
-float hloubkaVody(vec2 p){
-  return (texture2D(hloubka, p/sirka + .5).r * 255. - 128.) * .125;
-}
-float sum(vec2 p) { return texture2D(poleSumu,(p+.5)/256.).r; }
+// Barva vzduchu v daném směru, bez mraků. Sdílí ji obloha, odraz ve vodě
+// i opar nad krajinou.
+export const vzduchKod = `
 vec3 vzduch(vec3 smer){
   float y=clamp(smer.y,0.,1.);
   float mu=dot(smer,sun);
@@ -35,6 +24,22 @@ vec3 vzduch(vec3 smer){
   return mix(barva,opar,mrholeni);
 }
 `;
+
+// Jediná opakovatelná šumová mapa pro kondenzaci v oblacích, vlnky i pěnu.
+// MipMapy odstraní drobné změny jasu v dálce a na horizontu.
+export const zaklad = `
+uniform float cas, sirka, den, teplo, mraky, mlha, vitr, vyska;
+uniform vec3 opar, sun, pocatek;
+uniform float kapky;
+uniform vec2 smerVetru, unos, polohaMraku;
+uniform sampler2D poleSumu, hloubka;
+uniform bool jezero;
+
+float hloubkaVody(vec2 p){
+  return (texture2D(hloubka, p/sirka + .5).r * 255. - 128.) * .125;
+}
+float sum(vec2 p) { return texture2D(poleSumu,(p+.5)/256.).r; }
+${vzduchKod}`;
 
 export const obloha = `
 // Dvě vrstvy s různou rychlostí. Posun vzorku ke slunci odhaduje

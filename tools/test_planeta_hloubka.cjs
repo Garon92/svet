@@ -14,8 +14,11 @@ const assert=require('node:assert/strict');
     p.on('pageerror',e=>chyby.push(String(e)));
     p.on('console',m=>{if(m.type()==='error' && !m.location().url.endsWith('favicon.ico'))chyby.push(m.text());});
     await p.goto((process.env.PLANETA_URL||'http://127.0.0.1:8000/')+'assets/planeta/hra.css');
-    const vysledek=await p.evaluate(async()=>{
+    // Nový vzhled používá obrácenou hloubku, kde ji zařízení má přesnou.
+    for(const obracena of [false,true]){
+    const vysledek=await p.evaluate(async obracena=>{
       const T=await import('../vendor/three-187/three.module.js');
+      const {presnaHloubka}=await import('./presna-hloubka.js');
       const {materialPovrchu}=await import('./povrchy.js');
       const {rozlisVrstvy}=await import('./vrstvy-zeme.js');
       // Oba úseky mají stejnou šířku, podobný směr a patří jiným dílům.
@@ -23,7 +26,10 @@ const assert=require('node:assert/strict');
       const druhy={...prvni,x:-6,dx:-1};
       rozlisVrstvy([{cesty:[druhy]},{cesty:[prvni]}]);
       if(druhy.vrstva!==prvni.vrstva+1)throw Error('Nerozlišený překryv');
-      const grafika=new T.WebGLRenderer({logarithmicDepthBuffer:true,antialias:false});
+      const platno=document.createElement('canvas'),umi=presnaHloubka(platno,false);
+      if(obracena && !umi)return {umi};
+      const grafika=new T.WebGLRenderer({canvas:platno,logarithmicDepthBuffer:true,reversedDepthBuffer:obracena,antialias:false});
+      if(grafika.capabilities.reversedDepthBuffer!==obracena)throw Error('Jiná hloubka, než test žádal');
       grafika.setSize(128,128);
       const scena=new T.Scene();
       const kamera=new T.PerspectiveCamera(28,1,.075,66000);
@@ -61,10 +67,12 @@ const assert=require('node:assert/strict');
         }
       }
       material.dispose();grafika.dispose();
-      return {spatne,celkem,snimky,pocty};
-    });
-    console.log(vysledek);
+      return {umi,spatne,celkem,snimky,pocty};
+    },obracena);
+    console.log(obracena?'obrácená':'logaritmická',vysledek);
     assert.deepEqual(chyby,[]);
+    if(obracena && !vysledek.umi){console.log('Zařízení přesnou obrácenou hloubku nemá, hra zůstane u logaritmické.');continue;}
     assert.equal(vysledek.spatne,0);
+    }
   } finally {await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

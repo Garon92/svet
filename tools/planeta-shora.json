@@ -1,0 +1,14 @@
+[
+  { "klic": "telc", "nazev": "Telč, náměstí Zachariáše z Hradce", "bod": [15.4537, 49.1841], "cesko": true },
+  { "klic": "praha-stare-mesto", "nazev": "Praha, Staroměstské náměstí", "bod": [14.4213, 50.0875], "cesko": true },
+  { "klic": "praha-haje", "nazev": "Praha, sídliště Háje", "bod": [14.527, 50.0308], "cesko": true },
+  { "klic": "holasovice", "nazev": "Holašovice, náves", "bod": [14.2722, 48.9697], "cesko": true },
+  { "klic": "pec", "nazev": "Pec pod Sněžkou", "bod": [15.7334, 50.6944], "cesko": true },
+  { "klic": "krumlov", "nazev": "Český Krumlov, náměstí Svornosti", "bod": [14.3153, 48.8106], "cesko": true },
+  { "klic": "marrakes", "nazev": "Marrákeš, Džamá al-Fná", "bod": [-7.9892, 31.6258] },
+  { "klic": "queenstown", "nazev": "Queenstown", "bod": [168.6626, -45.0312] },
+  { "klic": "nairobi", "nazev": "Nairobi, centrum", "bod": [36.8219, -1.2864] },
+  { "klic": "new-york", "nazev": "New York, Times Square", "bod": [-73.9855, 40.758] },
+  { "klic": "zermatt", "nazev": "Zermatt", "bod": [7.7491, 46.0207] },
+  { "klic": "uluru", "nazev": "Uluru", "bod": [131.0369, -25.3444] }
+]

@@ -1,5 +1,7 @@
 // Jediný průchod pro kontaktní stíny a odlesky světel na silnici. Rovina se přizpůsobí
 // podélnému i příčnému sklonu. Stíny neúčinkují při fotografickém průzkumu.
+import { mlhaStinu, silaVMlze } from './opar.js?v=a71cfc10';
+
 const rozmery={
   autobus:[3.02,9.49], dodavka:[2.59,5.67], kolo:[.85,2.38],
   skutr:[.96,2.5], terenni:[2.57,5.24], riksa:[1.86,3.54], auto:[2.44,4.91],
@@ -11,20 +13,24 @@ const chodec=[1.11,1.34];
 export function kontaktniStiny(T,scena,teren,uspora) {
   const geo=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
   const material=new T.ShaderMaterial({
-    transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
+    ...mlhaStinu(T), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`
       #include <common>
+      #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
       varying vec2 misto;
     varying vec3 vrstva;
     void main() {
       misto=uv*2.-1.;
       vrstva=instanceColor;
-      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      vec4 mvPosition=modelViewMatrix*instanceMatrix*vec4(position,1.);
+      gl_Position=projectionMatrix*mvPosition;
       #include <logdepthbuf_vertex>
+      #include <fog_vertex>
 
     }`,
     fragmentShader:`
+      #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       varying vec2 misto;
     varying vec3 vrstva;
@@ -36,6 +42,7 @@ export function kontaktniStiny(T,scena,teren,uspora) {
         float d=(abs(misto.x)-vrstva.b)/(u*.42+.133);
         float kuzel=exp(-d*d)*smoothstep(0.,.144,u)*(1.-smoothstep(.19,1.,u));
         gl_FragColor=vec4(.978,.897,.714,kuzel*vrstva.g);
+        ${silaVMlze}
         return;
       }
       vec2 u=misto*misto;
@@ -43,6 +50,7 @@ export function kontaktniStiny(T,scena,teren,uspora) {
       float stred=dot(misto,misto);
       float a=.44*(1.-smoothstep(.07,.96,okraj))+.56*(1.-smoothstep(0.,.61,stred));
       gl_FragColor=vec4(.028,.033,.049,a*vrstva.r);
+      ${silaVMlze}
     }`,
   });
   const limit=uspora ? 60 : 160;

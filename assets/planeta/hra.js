@@ -1,23 +1,28 @@
-import { napoveda } from './ovladani.js?v=d20a292a';
-import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=d20a292a';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=d20a292a';
+import { napoveda } from './ovladani.js?v=a71cfc10';
+import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=a71cfc10';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=a71cfc10';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=d20a292a';
-import { nastup, pobliz } from './rizeni.js?v=d20a292a';
-import { interier } from './kabina.js?v=d20a292a';
-import { modelRidice } from './zivot-ridic.js?v=d20a292a';
-import { panel } from './panel.js?v=d20a292a';
-import { mapaPuvodu } from './puvod.js?v=d20a292a';
-import { srazky } from './srazky.js?v=d20a292a';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=d20a292a';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=d20a292a';
-import { ozvuceni } from './zvuky.js?v=d20a292a';
-import { zacatek } from './cesta.js?v=d20a292a';
-import { proud } from './proud.js?v=d20a292a';
-import { vytvorCestovatele } from './cestovatel.js?v=d20a292a';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=d20a292a';
+import { tipNaZvire } from './zivot.js?v=a71cfc10';
+import { nastup, pobliz } from './rizeni.js?v=a71cfc10';
+import { interier } from './kabina.js?v=a71cfc10';
+import { modelRidice } from './zivot-ridic.js?v=a71cfc10';
+import { panel } from './panel.js?v=a71cfc10';
+import { mapaPuvodu } from './puvod.js?v=a71cfc10';
+import { srazky } from './srazky.js?v=a71cfc10';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=a71cfc10';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=a71cfc10';
+import { ozvuceni } from './zvuky.js?v=a71cfc10';
+import { zacatek } from './cesta.js?v=a71cfc10';
+import { proud } from './proud.js?v=a71cfc10';
+import { letecky, zapnuto } from './letecky.js?v=a71cfc10';
+import { mekkaSvetla } from './opar.js?v=a71cfc10';
+import { sestup, DOBA } from './sestup.js?v=a71cfc10';
+import { presnaHloubka } from './presna-hloubka.js?v=a71cfc10';
+import { rozliseni, JEMNE } from './rozliseni.js?v=a71cfc10';
+import { vytvorCestovatele } from './cestovatel.js?v=a71cfc10';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=a71cfc10';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=d20a292a';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=a71cfc10';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -37,6 +42,7 @@ function prvek(typ, obsah) {
   return el;
 }
 
+export { zapnuto };
 export function otevri(api) {
   if (document.getElementById('zp')) return;
   const d = document.createElement('dialog');
@@ -59,8 +65,11 @@ export function otevri(api) {
     vuz.dispose(); vuz.geometry.dispose(); vuz.material.dispose(); vuz.customDepthMaterial?.dispose();
     vuz=ridic=null;
   }
-  let prvni, dalekohled, uvod, ulozeni = false;
+  let prvni, dalekohled, uvod, klesani, zGlobu, cekani = 0, ulozeni = false;
   const ui = panel(d, akce, prvniMisto, () => pripraveno, signal);
+  // Do prvního snímku hry zůstává pod ukazatelem načítání poslední obraz glóbu.
+  const zaber = zapnuto(api.letecky) ? api.zaber : null;
+  if (zaber?.obraz) ui.globus(zaber.obraz, zaber.zdroje);
   const kamera = new T.PerspectiveCamera(60, 1, .075, 66000);
 
   const uspora = api.uspora || matchMedia('(pointer:coarse)').matches;
@@ -104,17 +113,21 @@ export function otevri(api) {
     if (zapnout && !puvod) ui.rekni('Na tomto místě nemáme v mapě cesty ani domy.');
   }
   const kapky = srazky(ui.platno, uspora, signal);
-  const cesta = proud({ uspora, internet: api.internet, oznam: ui.rekni, zmena, chyba });
+  // Skutečné snímky jsou do schválení jen na vyžádání, ?letecky=1 v adrese.
+  const snimkyZeme = zapnuto(api.letecky) ? letecky({ uspora, internet: api.internet }) : null;
+  const cesta = proud({ uspora, internet: api.internet, letecky: snimkyZeme, oznam: ui.rekni, zmena, chyba });
   // Základní měření je dostupné i bez vývojářských nástrojů v panelu Data.
   d.mereni = merit;
-  let posledni, start, okno, pocet, meritko, snimky;
+  if (snimkyZeme) merit.letecky = snimkyZeme.stav;
+  let posledni, start, okno, pocet, snimky, jemnost = rozliseni();
   let zmenitVelikost=false;
   let rychlych=0, pomalych=0, kvalita=uspora ? 1 : 2;
   function velikost() {
     if (!grafika) return;
     const w = Math.max(1, d.clientWidth), h = Math.max(1, d.clientHeight);
     const pomer = Math.min(devicePixelRatio, Math.sqrt((uspora ? 1250000 : 2250000) / (w * h)));
-    const sirka=Math.round(w*pomer*meritko), vyska=Math.round(h*pomer*meritko);
+    const m = Math.min(devicePixelRatio, pomer * jemnost.meritko);
+    const sirka=Math.round(w*m), vyska=Math.round(h*m);
     if(ui.platno.width!==sirka || ui.platno.height!==vyska)grafika.setSize(sirka,vyska,false);
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
@@ -160,6 +173,7 @@ export function otevri(api) {
     zivot.abort();
     zvuk.zrus();
     zrusVypravu();
+    snimkyZeme?.zrus();
     grafika?.dispose();
     grafika?.forceContextLoss();
     d.remove();
@@ -172,8 +186,11 @@ export function otevri(api) {
     d.classList.remove('zp-ciste');
     ui.zacni(m);
     prvni = dalekohled = false;
-    uvod = api.bezPohybu ? 0 : 3.2;
-    meritko = 1;
+    uvod = api.bezPohybu ? 0 : snimkyZeme ? DOBA : 3.2;
+    klesani = null;
+    zGlobu = m === prvniMisto && zaber;
+    // Obrácená hloubka nechá grafickému čipu výkon na ostřejší obraz.
+    jemnost = rozliseni(merit.hloubka==='obracena' && !uspora ? JEMNE : 1);
     rychlych=pomalych=0;
     kvalita=uspora ? 1 : 2;
     velikost();
@@ -217,7 +234,9 @@ export function otevri(api) {
       patra: data.domy.filter(d => d.zdroj === 'patra').length,
       vysky: data.domy.filter(d => d.zdroj === 'vyska').length,
       worldcover: !data.meta || !!data.meta.worldcover, porost: snimky.pocetKorun, ghsl: snimky.odhady, populace: snimky.populace,
-      druzice: snimky.druzice, strechy: snimky.strechy, foto: snimky.prameny?.length || 0,
+      druzice: snimky.druzice, strechy: snimky.strechy,
+      // Fotky z ulic se vyhodnocují i po startu, počet proto čteme průběžně.
+      get foto() { return snimky.prameny?.length || 0; },
       fasady: snimky.fasady || 0, obrysy: snimky.vysky || 0,
       fotodetail:snimky.detail?.pocet||0, fotopixely:snimky.detail?.pixely||0, fotopamet:!!snimky.pamet,
       fotopozadi:snimky.detail?.podrobne||false, fotoplochy:snimky.fotodomy?.textury||0,
@@ -276,6 +295,10 @@ export function otevri(api) {
     else if (!navazuje && lokalita.ukol && !mam(lokalita) && !lokalita.start) ui.rekni(lokalita.ukol, 6800);
     else if (!navazuje && fyzika.p.leti) ui.rekni('Jsme nad vodou. Doleť na břeh a přistaň.');
     else if (!navazuje) ui.rekni(uspora ? 'Táhni po krajině a rozhlédni se. Kolečkem vlevo se rozejdeš.' : 'Pohybuj se šipkami nebo WASD. Tažením myši se rozhlédneš.', 5600);
+    if (!navazuje && snimkyZeme && uvod) {
+      klesani = sestup(zGlobu || { metru:.45 }, zMapy(data.origin, lokalita.origin || data.origin),
+        zGlobu ? (api.smer || 0) * Math.PI / 180 : fyzika.p.smer);
+    }
     if (!navazuje) {
       posledni = okno = performance.now();
       snimek = requestAnimationFrame(krok);
@@ -493,6 +516,8 @@ export function otevri(api) {
       if (sn.odhady) radek('Výška okolních domů', 'U ' + sn.odhady + ' staveb jsme využili průměr z okolí podle družicové mapy GHSL z roku 2018. Na výšku konkrétního domu je taková mapa příliš hrubá.');
       if (sn.populace) radek('Ruch v ulicích', 'Počet lidí a vozidel hra odhaduje podle místních cest, domů, zastávek, denní doby a hustoty obyvatel z roku 2020.');
       if (sn.druzice) radek('Pohled z družice', 'Barvy země a některých střech vycházejí ze snímků Sentinel-2 z roku 2021. Jeden bod zachycuje asi 10 × 10 m. Ze všech dostupných snímků máme odhad pro ' + sn.strechy + ' střešních ploch.');
+      if (snimkyZeme?.vidim('ortofoto')) radek('Letecký snímek', 'Povrch země, střechy a odstín stromů kolem tebe ukazují skutečný snímek z letadla. Vidíš na něm i auta a stíny ze dne, kdy vznikl. Ulice a trávu pod nohama a stěny domů kreslí hra.');
+      if (snimkyZeme?.vidim('druzice')) radek('Krajina z družice', 'Barvy krajiny na obzoru pocházejí z družice Sentinel-2. Snímek je složený z celého roku 2021 a jeden bod zachycuje asi 10 × 10 m.');
       if (sn.prameny?.length) {
         const pocet=(n,jeden,malo,hodne)=>n+' '+(n===1?jeden:n<5?malo:hodne);
         radek('Fotky z ulic', 'V okolí jsme využili ' + pocet(sn.prameny.length,'snímek','snímky','snímků') + ' z Panoramaxu.' +
@@ -548,7 +573,8 @@ export function otevri(api) {
         '© OpenStreetMap contributors (ODbL 1.0) · openstreetmap.org/copyright' + (online ? '' :
           ' · © ESA WorldCover project 2021 v200 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.')));
       obsah.append(prvek('small','Povrchové materiály z ambientCG.com · CC0'));
-      if (v.ortofoto) obsah.append(prvek('small','© ČÚZK · Ortofoto ČR · odvozené barvy a pokryv · CC BY 4.0 · ags.cuzk.gov.cz/opendata/'));
+      const ortofoto = snimkyZeme?.vidim('ortofoto');
+      if (v.ortofoto || ortofoto) obsah.append(prvek('small','© ČÚZK · Ortofoto ČR · ' + (ortofoto ? 'upravený snímek na povrchu krajiny, ' : '') + 'odvozené barvy a pokryv · CC BY 4.0 · ags.cuzk.gov.cz/opendata/'));
       if (v.rso) {
         const a = prvek(api.odkazy() ? 'a' : 'small','© ČSÚ · Registr sčítacích obvodů a budov · odvozené údaje · CC BY 4.0');
         if(api.odkazy()) {
@@ -567,7 +593,7 @@ export function otevri(api) {
         [v.sportEsri && 'OSM Leisure, Esri',v.versatiles && 'VersaTiles',v.detailyOSM && 'Overpass, OSM France'].filter(Boolean).join(' · ')));
       if (v.osmBudovy) obsah.append(prvek('small','© OpenStreetMap contributors · ODbL 1.0 · OpenStreetMap Buildings, Esri'));
       if (v.overture) obsah.append(prvek('small','© Overture Maps Foundation · © OpenStreetMap contributors · ODbL 1.0 · otevřené půdorysy včetně Google Open Buildings a Microsoft ML Buildings'));
-      if (online && (sn.druzice || data.meta?.worldcover)) obsah.append(prvek('small', '© ESA WorldCover project 2021 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.'));
+      if (online && (sn.druzice || data.meta?.worldcover || snimkyZeme?.vidim('druzice'))) obsah.append(prvek('small', '© ESA WorldCover project 2021 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.'));
       if (sn.odhady) obsah.append(prvek('small','© Evropská unie, JRC · Pesaresi a Politis (2023), GHS-BUILT-H R2023A · CC BY 4.0'));
       if (sn.populace) obsah.append(prvek('small','© Evropská unie, JRC · Schiavina, Freire, Carioli a MacManus (2023), GHS-POP R2023A · CC BY 4.0'));
       if (sn.porost) obsah.append(prvek('small','GLAD / University of Maryland 2020 · Potapov et al. (2022), CC BY 4.0'));
@@ -725,7 +751,7 @@ export function otevri(api) {
       const radky = c.width >= 850 ? [titulky.join(' · ')] : titulky;
       const sn = data.oblast.snimky;
       const navic = [data.meta?.overture && '© Overture Maps Foundation',
-        (sn.druzice || data.meta?.worldcover) && 'ESA WorldCover / Sentinel-2 2021',
+        (sn.druzice || data.meta?.worldcover || snimkyZeme?.vidim('druzice')) && 'ESA WorldCover / Sentinel-2 2021',
         sn.porost && 'GLAD / UMD 2020', (sn.odhady || sn.populace) && 'EU, JRC GHSL'].filter(Boolean);
       if (navic.length) radky.push(navic.join(' · ') + ' · podrobnosti v Data');
       if (data.meta?.vida) radky.push('Google–Microsoft–OSM Open Buildings © VIDA · © OpenStreetMap contributors · ODbL 1.0');
@@ -734,7 +760,8 @@ export function otevri(api) {
       if (data.meta?.detailyOSM) radky.push('Overpass, OSM France');
       if (data.meta?.osmBudovy) radky.push('© OpenStreetMap contributors · ODbL 1.0 · OpenStreetMap Buildings, Esri');
       if (data.meta?.rso) radky.push('© ČSÚ · Registr sčítacích obvodů a budov · odvozené údaje · CC BY 4.0');
-      if (data.meta?.ortofoto) radky.push('© ČÚZK · Ortofoto ČR · odvozené barvy a pokryv · CC BY 4.0');
+      if (snimkyZeme?.vidim('ortofoto')) radky.push('© ČÚZK · Ortofoto ČR · upraveno · CC BY 4.0');
+      else if (data.meta?.ortofoto) radky.push('© ČÚZK · Ortofoto ČR · odvozené barvy a pokryv · CC BY 4.0');
       if (data.meta?.dmr5g || data.meta?.dmp) radky.push('© ČÚZK · odvozený výškopis · CC BY 4.0');
       if (data.meta?.usgs3dep) radky.push('USGS · NED / 3DEP · The National Map přes Mapzen');
       if (data.meta?.gem15) radky.push('GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno');
@@ -827,7 +854,8 @@ export function otevri(api) {
     const dt = omez(rozdil / 1000, .001, .08);
     posledni = t;
     const vstup = ui.vstup(!!ridic);
-    uvod = vstup.some(Boolean) ? 0 : Math.max(0, uvod - dt);
+    cekani = Math.max(0, cekani - dt);
+    uvod = vstup.some(Boolean) ? 0 : Math.max(0, uvod - (cekani ? 0 : dt));
     if(ridic) ridic.krok(fyzika,svet.auta,dt,...vstup);
     else fyzika.krok(dt, ...vstup);
     // Po přistání z glóbu i u okraje balíčku počkej, až se hráč vydá na cestu.
@@ -836,11 +864,15 @@ export function otevri(api) {
     den.krok(dt, data, p);
     zvuk.krok(p, stav, data, false);
     const { model } = postava;
-    const pristani = (uvod / 3.2) ** 3;
+    const pristani = klesani ? 0 : (uvod / 3.2) ** 3;
     const y = p.y + pristani * 140;
     const smer = vstup[1] < 0 && !p.leti ? -1 : 1;
     const bokem = vstup[0] && p.stoji ? Math.atan2(smer*vstup[0], Math.abs(vstup[1])) : 0;
-    const videt = pohled(kamera, p, zem, y, pristani, prvni, dalekohled);
+    let videt = pohled(kamera, p, zem, y, pristani, prvni, dalekohled);
+    if (klesani) {
+      videt = klesani.krok(kamera, p, zem, dt, uvod, d.clientHeight, videt);
+      if (klesani.konec()) klesani = null;
+    }
     model.visible = videt && !ridic;
     if(ridic) {
       ridic.zobraz(vuz,p,dt,1-stav.den,videt);
@@ -858,6 +890,7 @@ export function otevri(api) {
     scena.position.copy(pocatek).negate();
     svet.krok(model.position, kamera.position, dt, pocatek, p.vyska + pristani * 140, stav, p);
     kamera.position.sub(pocatek);
+    snimkyZeme?.krok(grafika, data.origin, p, dt);
     if(zmenitVelikost){velikost();zmenitVelikost=false;}
     kapky.priprav(scena, kamera, stav, pocatek);
     grafika.render(scena, kamera);
@@ -866,9 +899,13 @@ export function otevri(api) {
       Object.assign(merit,{ridi:!!ridic,autoPobliz:p.autoPobliz,kmh:Math.round((ridic?.rychlost||0)*3.6),smer:p.smer});
       ui.ukaz(p, prvni, dalekohled, casNaHodinach(stav.hodina),cil);
       Object.assign(merit,{cil:cil?.typ,otacky:p.otacky,stupen:p.stupen,motor:p.motor});
+      if (snimkyZeme && pripraveno) ui.snimky(snimkyZeme.vidim('ortofoto'), snimkyZeme.vidim('druzice'));
       Object.assign(merit, { srazky: kapky.zdroj(), hodina: stav.hodina, pocasi: stav.pocasi, obdobi: stav.rok?.jmeno, meteo: !!stav.zdroj, zvuk: zvuk.zapnuto(), x: p.x, z: p.z, vyska: p.vyska, rychlost: p.rychlost, vyskaKamery: kamera.position.y-y, leti: p.leti, stoji: p.stoji, uvod, sirka: ui.platno.width, vyskaPlatna: ui.platno.height });
     }
-    if (!merit.startMs) merit.startMs = Math.round(performance.now() - start);
+    if (!merit.startMs) {
+      merit.startMs = Math.round(performance.now() - start);
+      cekani = ui.odkryj(klesani ? klesani.zvetseni(d.clientHeight, kamera.fov) : 1, zaber?.posun, !api.bezPohybu);
+    }
     if (rozdil > 50) merit.dlouhe++;
     pocet++;
     if (t - okno >= 1000) {
@@ -882,22 +919,26 @@ export function otevri(api) {
       if(merit.startMs && t-start>3400 && !document.hidden){
         rychlych=merit.fps>=49 ? rychlych+1 : 0;
         pomalych=merit.fps<29 ? pomalych+1 : 0;
-        if(pomalych>=3 || rychlych>=9 && meritko>=.95){
+        if(pomalych>=3 || rychlych>=9 && jemnost.meritko>=.95){
           kvalita=svet.detail(kvalita+(pomalych>=3 ? -1 : 1));
           rychlych=pomalych=0;
         }
       }
       merit.detail=kvalita;
-      const nova = omez(meritko + (merit.fps < 26 ? -.12 : merit.fps > 53 ? .04 : 0), .58, 1);
-      if (nova !== meritko) { meritko = nova; zmenitVelikost=true; }
+      merit.obraz=ui.platno.width+' × '+ui.platno.height;
+      if (jemnost.vterina(merit.fps)) zmenitVelikost=true;
       okno = t; pocet = 0;
     }
   }
 
   css.onload = () => {
     if (signal.aborted) return;
+    d.style.opacity = '';
     try {
-      grafika = new T.WebGLRenderer({ canvas: ui.platno, antialias: !uspora, alpha: false, logarithmicDepthBuffer:true });
+      grafika = new T.WebGLRenderer({ canvas: ui.platno, antialias: !uspora, alpha: false, logarithmicDepthBuffer:true,
+        reversedDepthBuffer: !!snimkyZeme && presnaHloubka(ui.platno, !uspora) });
+      merit.hloubka = grafika.capabilities.reversedDepthBuffer ? 'obracena' : 'logaritmicka';
+      if (snimkyZeme) mekkaSvetla(T, grafika);
       grafika.shadowMap.enabled = !uspora;
       grafika.shadowMap.type = T.PCFShadowMap;
     } catch {
@@ -910,6 +951,8 @@ export function otevri(api) {
   };
   css.onerror = () => { d.close(); api.chyba(); };
   document.body.append(d);
+  // Než dorazí styly, je dál vidět glóbus.
+  if (zaber?.obraz) d.style.opacity = 0;
   d.showModal();
   document.head.append(css);
 }

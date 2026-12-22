@@ -141,6 +141,9 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   Vzdálená okna mají při zmenšení plynulý přechod ke svítící ploše. Noční svícení je simulace.
 - Vykreslení používá logaritmickou hloubku. U souběžných vrstev povrchu přidává malý odstup
   podle druhu povrchu, šířky a směru cesty. Značení má přednost před vozovkou.
+  Se skutečnými snímky hra [zjistí](../assets/planeta/presna-hloubka.js), jestli zařízení
+  umí přesnou obrácenou hloubku. Ta zakryté plochy nevybarvuje a v husté zástavbě šetří
+  většinu práce grafického čipu. Jinak zůstane u logaritmické.
   Sníh pokrývá také parkovací plochy bez průběžných vyjetých kolejí.
 - [Barva moře](../assets/planeta/barva-more.js) a pěna využívají i vzdálenost od břehu.
   Odhad ovlivňuje vykreslení, hloubku vody pro pohyb hráče nemění.
@@ -246,11 +249,18 @@ node tools/test_planeta_offline.cjs
 node tools/test_planeta_pristani.cjs
 DOTYK=1 node tools/test_planeta_pristani.cjs
 WEBKIT=1 node tools/test_planeta_pristani.cjs
+node tools/test_planeta_letecky.cjs
+node tools/test_planeta_sestup.cjs
 ```
 
 Sada výprav používá živou mapu a kontroluje sedm fotografií včetně pasu. S volbou
 `CESTA=1` ověřuje i rychlý let do sousední oblasti a zpět. Test offline stáhne
 balíček v čistém místním profilu a odpojí síť. Ověří také zákaz internetu v druhé kartě.
+
+Poslední dva příkazy zkoušejí [nový vzhled](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny)
+s `?letecky=1`. První kreslí umělé dlaždice a kontroluje jejich polohu, barvu, výpadky
+služeb a přechod do sousedního výřezu. Druhý porovná první záběr hry s mapou glóbu.
+Srovnání se skutečnými snímky popisuje [samostatná stránka](planeta-shora.md).
 
 Pro test veřejného webu nastav `PLANETA_URL=https://garon92.github.io/svet/`.
 Prohlížeč běží v čistém dočasném profilu. Ověřuje i fotku, přepnutí pohledu,

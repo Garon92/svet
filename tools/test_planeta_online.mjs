@@ -253,3 +253,47 @@ test('Přehledy mají rozumný rozsah i na datové hranici, výpadek smí postih
   const polar = await online([179.9,87]);
   assert.ok(polar.meta.zaloha && polar.pohori.pole.every(Number.isFinite));
 });
+
+// Skutečný kód vlákna se snímky, jen bez sítě a bez kreslení.
+test('Družicové snímky zvládnou oceán, oba póly i datovou hranici', async t => {
+  const adresy = [], sitTestu = globalThis.fetch;
+  let vlakno;
+  Object.assign(globalThis, {
+    self: {},
+    postMessage: data => vlakno.onmessage({ data }),
+    // Nad otevřeným oceánem služba vrací malý prázdný obrázek.
+    fetch: async url => { adresy.push(new URL(url)); return new Response(new Uint8Array(900), { headers: { 'content-type': 'image/png' } }); },
+  });
+  t.after(() => { globalThis.fetch = sitTestu; delete globalThis.self; delete globalThis.postMessage; });
+  const { letecky } = await import('../assets/planeta/letecky.js');
+  await import('../assets/planeta/letecky-prace.js');
+  const prijmi = globalThis.self.onmessage;
+  for (const [nazev, misto, strany] of [
+    ['oceán', [-150.2, 5.1], [12300, 82000]],
+    ['severní pól', [70, 90], []],
+    ['jižní pól', [-32, -90], []],
+    ['Severní ledový oceán', [20, 86], []],
+    ['Antarktida', [20, -75], []],
+    ['datová hranice', [179.999, -17], []],
+    ['za datovou hranicí', [180.001, 0], []],
+    // Třicet kilometrů od hranice se menší snímek ještě vejde, větší už ne.
+    ['Fidži', [-179.7, -17], [12300]],
+  ]) {
+    adresy.length = 0;
+    const s = letecky({ uspora: false, internet: () => true, vlakno: () => vlakno = { postMessage: data => prijmi({ data }), terminate() {} } });
+    s.pristan(misto);
+    for (let i = 0; i < 50 && s.stav.druzice > 0; i++) await new Promise(r => setTimeout(r, 4));
+    assert.equal(s.stav.druzice, 0, nazev + ': hra na snímek dál čeká');
+    assert.deepEqual([s.stav.chyb, s.stav.chybDruzice || 0, s.stav.dlazdic], [0, 0, 0], nazev);
+    assert.ok(adresy.every(u => u.hostname === 'titiler.terrascope.be'), nazev + ': dotaz na ortofoto mimo Česko');
+    const naZemi = adresy.map(u => {
+      const [x0, y0, x1, y1] = u.searchParams.get('bbox').split(',').map(Number);
+      assert.ok([x0, y0, x1, y1].every(v => Math.abs(v) <= 20037508.4), nazev + ': čtverec přesahuje mapu');
+      assert.ok(Math.abs((x1 - x0) - (y1 - y0)) < 1, nazev + ': snímek není čtverec');
+      return (x1 - x0) * Math.cos(misto[1] * Math.PI / 180);
+    }).sort((a, b) => a - b);
+    assert.equal(naZemi.length, strany.length, nazev);
+    naZemi.forEach((v, i) => assert.ok(Math.abs(v / strany[i] - 1) < .01, `${nazev}: strana ${v.toFixed(0)} m`));
+    s.zrus();
+  }
+});

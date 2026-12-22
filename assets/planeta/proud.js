@@ -1,17 +1,17 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=d20a292a';
-import { krajina } from './krajina.js?v=d20a292a';
-import { pohyb } from './pohyb.js?v=d20a292a';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=d20a292a';
+import { pametFotografii } from './foto-pamet.js?v=a71cfc10';
+import { krajina } from './krajina.js?v=a71cfc10';
+import { pohyb } from './pohyb.js?v=a71cfc10';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=a71cfc10';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
 const adresa = new URL('./svet.js', import.meta.url);
 adresa.search = new URL(import.meta.url).search;
 
-export function proud({ uspora, internet, oznam, zmena, chyba }) {
+export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
   let aktivni, dalsi, odklad = 0, kandidat, od = 0;
 
   function zahod(a) {
@@ -22,6 +22,8 @@ export function proud({ uspora, internet, oznam, zmena, chyba }) {
   }
   function nacti(m, navazat) {
     const a = { m, scena: new T.Scene() };
+    if (navazat) letecky?.chystej(m.origin);
+    else letecky?.pristan(m.origin, m.start);
     function selhani(text) {
       if (a.zavreno) return;
       zahod(a);
@@ -50,7 +52,7 @@ export function proud({ uspora, internet, oznam, zmena, chyba }) {
         }
         a.zaklad = z;
         a.data = z.data;
-        a.svet = krajina(a.scena, w, z, m.id, uspora);
+        a.svet = krajina(a.scena, w, z, m.id, uspora, letecky);
         const bod = navazat ? mistniBod(aktivni.m, aktivni.fyzika.p, m) : m.start || z.data.spawn;
         a.fyzika = pohyb(z.data, bod, m.smer, oznam);
         if (!navazat) zmena(a, false);
@@ -64,7 +66,7 @@ export function proud({ uspora, internet, oznam, zmena, chyba }) {
       if(!online)fotografie.smaz();
       const fotoPamet=online && m.id==='online' && !navigator.connection?.saveData ?
         fotografie.najdi(m.origin,performance.now()) : undefined;
-      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, uspora, soused:navazat, internet:online, okraje, puvod: m.puvod, mrizka: m.mrizka });
+      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, uspora, soused:navazat, internet:online, letecky:!!letecky?.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka });
     } catch { queueMicrotask(() => selhani('Prohlížeč neumí připravit mapu na pozadí.')); }
     return a;
   }

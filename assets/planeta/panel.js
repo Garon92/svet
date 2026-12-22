@@ -1,5 +1,5 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=d20a292a';
+import { stavPodkladu } from './podklady.js?v=a71cfc10';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -191,7 +191,7 @@ export function panel(d, akce, misto, hrat, signal) {
   };
   const drzi = (...k) => +k.some((j) => klavesy.has(j));
   const mapka = $('mapa canvas').getContext('2d');
-  let podklad;
+  let podklad, zdrojeMapy = '';
   return {
     platno, rekni, otevri, zavri, zacni, uvolni,
     reproduktor(hraje){
@@ -214,6 +214,36 @@ export function panel(d, akce, misto, hrat, signal) {
       $('start').hidden = false;
       $('start p').textContent = text;
       $('start [data-zp=mista]').hidden = !dalsi;
+    },
+    globus(obraz, zdroje) {
+      obraz.className = 'zp-globus';
+      platno.after(obraz);
+      d.classList.add('zp-nad-globem');
+      if (zdroje) $('zdroje').textContent = zdroje;
+    },
+    // Uvedení zdroje u snímků, které jsou právě v krajině vidět.
+    snimky(ortofoto, druzice) {
+      const text = zdrojeMapy + (ortofoto && !zdrojeMapy.includes('ČÚZK') ? ' · © ČÚZK' : '') +
+        (druzice && !/ESA/.test(zdrojeMapy) ? ' · ESA' : '');
+      if ($('zdroje').textContent !== text) $('zdroje').textContent = text;
+    },
+    // První snímek hry je hotový. Obraz glóbu se podle potřeby přiblíží na
+    // stejné měřítko a rozplyne se. Vrací, kolik vteřin má sestup počkat.
+    odkryj(zvetseni, [x, y] = [0, 0], plynule) {
+      const obraz = $('globus');
+      d.classList.remove('zp-nad-globem');
+      if (!obraz) return 0;
+      if (!plynule) { obraz.remove(); return 0; }
+      const doba = zvetseni > 1.04 ? Math.min(1, .3 + .22 * Math.log2(zvetseni)) : 0;
+      obraz.style.transformOrigin = `calc(50% + ${x}px) calc(50% + ${y}px)`;
+      obraz.style.transition = `transform ${doba}s cubic-bezier(.45,0,.7,1), opacity .36s linear ${Math.max(0, doba - .16)}s`;
+      obraz.addEventListener('transitionend', (e) => { if (e.propertyName === 'opacity') obraz.remove(); });
+      // Přechod začne až po prvním zobrazení hry pod obrazem.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (doba) obraz.style.transform = `scale(${zvetseni})`;
+        obraz.style.opacity = 0;
+      }));
+      return doba;
     },
     prolinani() {
       const vrstva = document.createElement('canvas');
@@ -242,6 +272,7 @@ export function panel(d, akce, misto, hrat, signal) {
       if (oblast.snimky.porost) $('zdroje').textContent += ' · GLAD';
       if (oblast.snimky.odhady || oblast.snimky.populace) $('zdroje').textContent += ' · GHSL';
       if (oblast.snimky.prameny) $('zdroje').textContent += ' · Panoramax';
+      zdrojeMapy = $('zdroje').textContent;
       $('start').hidden = true;
       platno.focus({ preventScroll: true });
       const { size, domy } = zaklad.data;

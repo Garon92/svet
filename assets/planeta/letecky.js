@@ -1,0 +1,342 @@
+// Skutečný letecký snímek jako povrch země. V Česku Ortofoto ČR ve třech
+// úrovních: celý výřez, okolí hráče a po přistání i ostrý detail. Dlaždice
+// leží v mozaice, kterou při cestě přepisujeme po řadách, takže přechod
+// mezi výřezy nic znovu nestahuje ani nepřepíná. Všude na světě se přidá
+// dvojice družicových snímků pro krajinu za výřezem, mimo Česko i pod ním.
+import * as T from '../vendor/three-187/three.module.js';
+import { doMapy } from './prostor.js?v=a71cfc10';
+import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice } from './letecky-mapa.js?v=a71cfc10';
+
+// Dokud nový vzhled není schválený, zapíná se jen adresou s ?letecky=1.
+const VYCHOZI = false;
+export const zapnuto = volba => volba==null ? VYCHOZI : volba==='1';
+
+// Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
+const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
+// Bloky kolem hráče se oba posouvají po 393 m, aby služba nepoznala přesné
+// místo. Okolí tak sahá aspoň 390 m daleko, detail 98 až 490 m.
+const BLOKY = { okoli:{z:17,n:6,hrana:2}, detail:{z:18,n:6,hrana:4} };
+
+// Družice: vnitřní snímek 12 m na bod, vnější 80 m. Nový se žádá, až se hráč
+// od středu vzdálí o „posun“ metrů, ve výřezu ho tak vždy obklopuje rezerva.
+const DRUZICE = { vnitrni:{strana:12300,posun:2600}, vnejsi:{strana:82000,posun:14000} };
+
+function mozaika(nazev,z,N) {
+  const strana = N*256;
+  const textura = new T.DataTexture(null,strana,strana);
+  textura.source.dataReady = false;
+  textura.colorSpace = T.SRGBColorSpace;
+  textura.wrapS = textura.wrapT = T.RepeatWrapping;
+  textura.magFilter = T.LinearFilter;
+  textura.minFilter = T.LinearMipmapLinearFilter;
+  textura.anisotropy = 8;
+  textura.generateMipmaps = textura.needsUpdate = true;
+  // Síla každé dlaždice. Lineární odběr mezi sousedy dává hladký přechod
+  // k dnešnímu povrchu i kolem dlaždice, která nedorazila.
+  const sila = new Uint8Array(N*N), platnost = new T.DataTexture(sila,N,N,T.RedFormat);
+  platnost.wrapS = platnost.wrapT = T.RepeatWrapping;
+  platnost.magFilter = platnost.minFilter = T.LinearFilter;
+  platnost.needsUpdate = true;
+  const m = { nazev, z, n:N, textura, platnost, sila, pole:Array(N*N).fill(null), okno:null, cil:null, posun:0 };
+  m.misto = (x,y) => ((x%N)+N)%N+N*(((y%N)+N)%N);
+  m.vymaz = i => { m.pole[i]=null; if(sila[i]) { sila[i]=0; platnost.needsUpdate=true; } };
+  m.vycisti = () => { m.pole.fill(null); sila.fill(0); platnost.needsUpdate=true; m.okno=m.cil=null; m.posun=0; };
+  return m;
+}
+
+export function letecky({ uspora, internet, vlakno=() => {
+  const adresa = new URL('./letecky-prace.js',import.meta.url);
+  adresa.search = new URL(import.meta.url).search;
+  return new Worker(adresa,{type:'module'});
+} }) {
+  const stav = { stav:'vypnuto', dlazdic:0, bajtu:0, chyb:0, ceka:0 };
+  const svety = new Set(), prijato = [];
+  let vyrez, okoli, detail, prace, aktivni, sila = 0, jas = 1, grafika, prvni = true;
+  const mozaiky = () => [vyrez,okoli,detail].filter(Boolean);
+  // Jeden snímek celého okolí: {ctverec, textura, sila}.
+  const obrazy = { vnitrni:null, vnejsi:null }, cekaObraz = { vnitrni:null, vnejsi:null };
+  const vzdal = ({stred},[lon,lat]) => Math.hypot((lon-stred[0])*Math.cos(lat*Math.PI/180),lat-stred[1])*111320;
+
+  function pozadej(origin) {
+    const seznam = [];
+    for(const [k,{strana,posun}] of Object.entries(DRUZICE)) {
+      const drzi = cekaObraz[k]?.ctverec || obrazy[k]?.ctverec;
+      if(drzi && vzdal(drzi,origin)<posun) continue;
+      const ctverec = ctverecDruzice(origin,strana);
+      if(!ctverec) continue;
+      cekaObraz[k] = {ctverec};
+      stav.druzice++;
+      seznam.push({uroven:k,klic:ctverec.box,box:ctverec.box,bodu:uspora ? 512 : 1024});
+    }
+    if(seznam.length) prace.postMessage({druzice:seznam});
+  }
+  function hotovyObraz({uroven,klic,obraz,stred,bajty,chyba}) {
+    const c = cekaObraz[uroven];
+    stav.bajtuDruzice += bajty;
+    if(c?.ctverec.box!==klic) { obraz?.close(); return; }
+    cekaObraz[uroven] = null;
+    stav.druzice--;
+    if(chyba) stav.chybDruzice++;
+    // Neúspěšný čtverec si pamatujeme, aby se hra neptala v každém snímku.
+    if(!obraz) { if(!obrazy[uroven]) obrazy[uroven] = {ctverec:c.ctverec,sila:0}; else obrazy[uroven].ctverec = {...obrazy[uroven].ctverec,stred:c.ctverec.stred}; return; }
+    const textura = new T.Texture(obraz);
+    textura.flipY = false;
+    // Odstíny jsou přímo odrazivost, ne barvy obrazovky. Převod je v shaderu.
+    textura.colorSpace = T.NoColorSpace;
+    textura.minFilter = T.LinearMipmapLinearFilter;
+    textura.anisotropy = 8;
+    textura.onUpdate = () => { obraz.close(); textura.onUpdate = null; };
+    textura.needsUpdate = true;
+    const stary = obrazy[uroven];
+    obrazy[uroven] = {ctverec:c.ctverec,textura,stred,sila:stary?.textura ? stary.sila : 0};
+    for(const s of svety) spoj(s);
+    stary?.textura?.dispose();
+  }
+
+  function posli(m,seznam) {
+    const nove = [], smi = online();
+    for(const [x,y] of seznam) {
+      const i = m.misto(x,y), stary = m.pole[i];
+      if(stary?.x===x && stary.y===y && !(stary.chyba && performance.now()-stary.chyba>8000)) continue;
+      m.vymaz(i);
+      // Bez spojení zůstane místo prázdné a hra se zeptá až po dalším posunu.
+      m.pole[i] = smi ? {x,y,od:0,ceka:true} : {x,y,od:0,prazdna:true,chyba:performance.now()};
+      if(smi) nove.push({uroven:m.nazev,z:m.z,x,y});
+    }
+    if(!nove.length) return;
+    stav.ceka += nove.length;
+    stav.stav = 'nacita';
+    prace.postMessage({dlazdice:nove});
+  }
+  // Od okraje výřezu zbývá k okraji bloku vždy aspoň třetina dlaždice.
+  const ctverec = origin => {
+    const [x,y] = dlazdice(origin,15).map(v=>Math.round(v-VYREZ/2));
+    return [x,y,x+VYREZ,y+VYREZ];
+  };
+  // Dlaždice souseda nesmí přepsat výřez, na kterém hráč ještě stojí.
+  function pokryj(origin) {
+    const [x0,y0,x1,y1] = ctverec(origin), drzi = aktivni && ctverec(aktivni), seznam = [];
+    const stred = [(x0+x1-1)/2,(y0+y1-1)/2];
+    for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) {
+      const p = vyrez.pole[vyrez.misto(x,y)];
+      const obsazeno = drzi && p && (p.x!==x || p.y!==y) && p.x>=drzi[0] && p.x<drzi[2] && p.y>=drzi[1] && p.y<drzi[3];
+      if(!obsazeno) seznam.push([x,y]);
+    }
+    posli(vyrez,seznam.sort((a,b)=>Math.hypot(a[0]-stred[0],a[1]-stred[1])-Math.hypot(b[0]-stred[0],b[1]-stred[1])));
+  }
+
+  // Expozice místa. V Česku podle Ortofota, na které je družice sladěná.
+  function cilovyJas() {
+    const znam = vyrez ? vyrez.pole.filter(d=>d?.jas>0) : [];
+    if(znam.length>5) return expozice(znam.reduce((s,d)=>s+d.jas,0)/znam.length);
+    const b = obrazy.vnitrni?.stred;
+    return vyrez || !b ? jas : expozice(.109*b[0]+.374*b[1]+.042*b[2]);
+  }
+
+  function hotovaDlazdice({uroven,x,y,obraz,jas:svetlost,bajty,chyba}) {
+    const m = uroven==='okoli' ? okoli : uroven==='detail' ? detail : vyrez;
+    const i = m?.misto(x,y), p = m?.pole[i];
+    stav.ceka--; stav.bajtu += bajty;
+    if(!p || p.x!==x || p.y!==y) { obraz?.close(); return; }
+    p.ceka = false;
+    p.jas = svetlost;
+    if(chyba) { stav.chyb++; p.chyba = performance.now(); }
+    if(obraz) prijato.push({m,i,p,obraz});
+    else { p.prazdna = true; if(!chyba) stav.mimo = (stav.mimo||0)+1; }
+  }
+  function nahraj(limit) {
+    const davka = [];
+    for(let k=0;k<prijato.length && davka.length<limit;k++) {
+      const v = prijato[k];
+      if(v.m.pole[v.i]!==v.p) { v.obraz.close(); prijato.splice(k--,1); }
+      else davka.push(...prijato.splice(k--,1));
+    }
+    for(const m of mozaiky()) {
+      const moje = davka.filter(v=>v.m===m);
+      // Paměť i se zmenšeninami se zakládá před první dlaždicí. S vypnutým
+      // generateMipmaps by textura zůstala navždy bez hrubších úrovní.
+      if(moje.length && !m.zalozena) { grafika.initTexture(m.textura); m.zalozena = true; }
+      moje.forEach(({i,p,obraz},k) => {
+        const zdroj = new T.Texture(obraz);
+        zdroj.flipY = false;
+        // Zmenšeniny stačí spočítat jednou za celou dávku.
+        m.textura.generateMipmaps = k===moje.length-1;
+        grafika.copyTextureToTexture(zdroj,m.textura,null,new T.Vector2(i%m.n*256,Math.floor(i/m.n)*256));
+        zdroj.dispose();
+        obraz.close();
+        p.od = performance.now();
+        stav.dlazdic++;
+      });
+      m.textura.generateMipmaps = true;
+    }
+  }
+
+  function posunBloku(m,origin,p,dt) {
+    const {hrana} = BLOKY[m.nazev], bod = dlazdice(doMapy(origin,p.x,p.z),m.z);
+    if(!m.okno) {
+      m.okno = okno(bod,m.n,hrana,null);
+      return posli(m,poradi(m.okno,m.n));
+    }
+    if(m.cil) {
+      // Nejdřív se za hráčem ztratí řada, kterou nové dlaždice přepíšou.
+      m.posun = Math.min(1,m.posun+dt/POSUN);
+      if(m.posun<1) return;
+      m.okno = m.cil;
+      m.cil = null;
+      return posli(m,poradi(m.okno,m.n));
+    }
+    const nove = okno(bod,m.n,hrana,m.okno);
+    if(nove[0]!==m.okno[0] || nove[1]!==m.okno[1]) { m.cil = nove; m.posun = 0; }
+  }
+  // Rohy viditelné části mozaiky. Při posunu zmizí jen strana za hráčem.
+  function rohy(m) {
+    const [x,y] = m.okno, k = m.posun*m.posun*(3-2*m.posun);
+    const r = [x,y,x+m.n,y+m.n];
+    if(m.cil) for(const o of [0,1]) {
+      const d = m.cil[o]-m.okno[o];
+      if(d>0) r[o] += Math.min(m.n,d)*k; else if(d<0) r[o+2] += Math.max(-m.n,d)*k;
+    }
+    return r;
+  }
+
+  function nastav(s) {
+    const zapis = (cil,z,r) => cil.set(r[0]-z[0],r[1]-z[1],r[2]-z[0],r[3]-z[1]);
+    s.uniformy.silaDruzice.value.set(obrazy.vnitrni?.textura ? obrazy.vnitrni.sila : 0,obrazy.vnejsi?.textura ? obrazy.vnejsi.sila : 0);
+    s.uniformy.silaSnimku.value = vyrez ? sila : 0;
+    s.uniformy.jasMista.value = jas;
+    if(!vyrez) return;
+    zapis(s.uniformy.oknoVyrezu.value,s.vyrez.zaklad,ctverec(s.origin));
+    for(const [m,cil,k] of [[okoli,s.uniformy.oknoOkoli.value,s.okoli],[detail,s.uniformy.oknoDetailu.value,s.detail]])
+      if(m?.okno) zapis(cil,k.zaklad,rohy(m)); else cil.set(0,0,0,0);
+  }
+
+  const prazdna = new T.DataTexture(new Uint8Array(4),1,1);
+  prazdna.needsUpdate = true;
+  const online = () => internet() && navigator.onLine!==false && !navigator.connection?.saveData;
+  const lze = origin => online() && vCesku(origin);
+
+  function zastav() {
+    prace?.terminate(); prace = null;
+    for(const {obraz} of prijato) obraz.close();
+    prijato.length = 0;
+    for(const m of mozaiky()) { m.textura.dispose(); m.platnost.dispose(); }
+    for(const k in obrazy) { obrazy[k]?.textura?.dispose(); obrazy[k] = cekaObraz[k] = null; }
+    vyrez = okoli = detail = aktivni = null;
+    sila = 0;
+    jas = 1;
+  }
+  const spoj = s => {
+    const u = s.uniformy;
+    u.snimekVyrezu.value = vyrez?.textura || prazdna;
+    u.platnostVyrezu.value = vyrez?.platnost || prazdna;
+    u.snimekOkoli.value = okoli?.textura || prazdna;
+    u.platnostOkoli.value = okoli?.platnost || prazdna;
+    u.snimekDetailu.value = detail?.textura || prazdna;
+    u.platnostDetailu.value = detail?.platnost || prazdna;
+    for(const [k,obraz,misto] of [['vnitrni','snimekVnitrni','mistoVnitrni'],['vnejsi','snimekVnejsi','mistoVnejsi']]) {
+      u[obraz].value = obrazy[k]?.textura || prazdna;
+      if(obrazy[k]?.textura) u[misto].value.set(...umisteniObrazu(s.origin,obrazy[k].ctverec));
+    }
+    nastav(s);
+  };
+
+  function zalozMozaiky(origin,bod) {
+    vyrez = mozaika('vyrez',15,SIRE);
+    if(!uspora) for(const [k,{z,n}] of Object.entries(BLOKY)) { const m = mozaika(k,z,n); if(k==='okoli') okoli = m; else detail = m; }
+    pokryj(origin);
+    if(okoli) posunBloku(okoli,origin,{x:bod[0],z:bod[1]},0);
+  }
+
+  return {
+    stav,
+    aktivni:origin => !!vyrez && lze(origin),
+    // Nové přistání. Dotazy začnou hned, spolu s ostatními podklady.
+    pristan(origin,bod=[0,0]) {
+      zastav();
+      Object.assign(stav,{stav:'vypnuto',dlazdic:0,bajtu:0,chyb:0,ceka:0,mimo:0,druzice:0,bajtuDruzice:0,chybDruzice:0});
+      prvni = true;
+      if(!online()) return;
+      try { prace = vlakno(); } catch { return; }
+      const moje = prace;
+      prace.onmessage = ({data}) => {
+        if(prace!==moje) data.obraz?.close();
+        else if(data.klic) hotovyObraz(data);
+        else hotovaDlazdice(data);
+      };
+      prace.onerror = () => { stav.chyb++; };
+      if(lze(origin)) zalozMozaiky(origin,bod);
+      pozadej(origin);
+      for(const s of svety) spoj(s);
+    },
+    // Sousední výřez si řekne o své dlaždice dřív, než do něj hráč vstoupí.
+    chystej(origin) {
+      if(!prace || !online()) return;
+      // Cestou ze sousední země začíná ortofoto až za českou hranicí.
+      if(lze(origin)) {
+        if(vyrez) pokryj(origin);
+        else { zalozMozaiky(origin,[0,0]); for(const s of svety) spoj(s); }
+      }
+      pozadej(origin);
+    },
+    svet(origin) {
+      const s = { origin, vyrez:umisteni(origin,15,SIRE) };
+      for(const [k,{z,n}] of Object.entries(BLOKY)) s[k] = umisteni(origin,z,n);
+      const vektor = v => ({value:new T.Vector4(...v)});
+      s.uniformy = {
+        silaSnimku:{value:0}, jasMista:{value:1}, snimekVyrezu:{value:prazdna}, platnostVyrezu:{value:prazdna},
+        snimekOkoli:{value:prazdna}, platnostOkoli:{value:prazdna},
+        snimekDetailu:{value:prazdna}, platnostDetailu:{value:prazdna},
+        snimekVnitrni:{value:prazdna}, snimekVnejsi:{value:prazdna}, silaDruzice:{value:new T.Vector2()},
+        mistoVnitrni:vektor([0,0,0,0]), mistoVnejsi:vektor([0,0,0,0]),
+        mistoVyrezu:vektor(s.vyrez.misto), mistoOkoli:vektor(s.okoli.misto), mistoDetailu:vektor(s.detail.misto),
+        oknoVyrezu:vektor([0,0,0,0]), oknoOkoli:vektor([0,0,0,0]), oknoDetailu:vektor([0,0,0,0]),
+      };
+      svety.add(s);
+      spoj(s);
+      return { uniformy:s.uniformy, zrus:()=>svety.delete(s) };
+    },
+    // Co je v krajině právě vidět, podle toho hra uvádí zdroje.
+    vidim:co => co==='ortofoto' ? !!vyrez && sila>0 && vyrez.sila.some(Boolean) : !!(obrazy.vnitrni?.textura || obrazy.vnejsi?.textura),
+    // Barva okolní souše pro vzdušný opar, dokud snímek nedorazí, nic.
+    krajina:() => obrazy.vnejsi?.stred || obrazy.vnitrni?.stred || null,
+    krok(g,origin,p,dt) {
+      if(!prace) return;
+      grafika = g;
+      const zmena = aktivni!==origin;
+      aktivni = origin;
+      if(zmena && online()) pozadej(origin);
+      let kresli = false;
+      const cil = cilovyJas();
+      if(Math.abs(cil-jas)>.002) { jas = prvni ? cil : jas+(cil-jas)*(1-Math.exp(-1.6*dt)); kresli = true; }
+      stav.jas = +jas.toFixed(2);
+      for(const o of Object.values(obrazy)) if(o?.textura && o.sila<1) { o.sila = prvni ? 1 : Math.min(1,o.sila+dt/PRECHOD); kresli = true; }
+      if(!vyrez) {
+        prvni = false;
+        if(kresli) for(const s of svety) nastav(s);
+        stav.stav = stav.druzice>0 || kresli ? 'nacita' : 'hotovo';
+        return;
+      }
+      if(zmena) pokryj(origin);
+      if(okoli) posunBloku(okoli,origin,p,dt);
+      // Detail se dotáhne až po základu. V rychlém nebo vysokém letu by se
+      // ztratil dřív, než by ho hráč uviděl.
+      if(detail && (detail.cil || (detail.okno || !stav.ceka) && (p.rychlost||0)<45 && (p.vyska||0)<240)) posunBloku(detail,origin,p,dt);
+      if(prijato.length) nahraj(prvni ? 99 : 3);
+      const t = performance.now();
+      let bezi = kresli || stav.druzice>0 || prijato.length>0 || !!okoli?.cil || !!detail && !detail.okno;
+      for(const m of mozaiky()) for(let i=0;i<m.pole.length;i++) {
+        const d = m.pole[i];
+        if(!d?.od || m.sila[i]===255) continue;
+        // Co dorazilo před prvním snímkem, nemá z čeho prolínat.
+        m.sila[i] = prvni ? 255 : Math.min(255,Math.round((t-d.od)/PRECHOD*.255));
+        m.platnost.needsUpdate = true;
+        bezi ||= m.sila[i]<255;
+      }
+      sila = prvni ? 1 : Math.min(1,sila+dt/PRECHOD);
+      prvni = false;
+      for(const s of svety) nastav(s);
+      stav.stav = stav.ceka>0 || bezi ? 'nacita' : 'hotovo';
+    },
+    zrus() { zastav(); svety.clear(); prazdna.dispose(); }
+  };
+}

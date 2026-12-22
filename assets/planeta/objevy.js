@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=d20a292a';
+import { popisDomu } from './podklady.js?v=a71cfc10';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=d20a292a';
+import { vBudove, zMapy } from './prostor.js?v=a71cfc10';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -230,7 +230,7 @@ export function vZaberu(scena, kamera, cil) {
       stred.copy(koule.center).applyMatrix4(matice);
       const r = koule.radius * matice.getMaxScaleOnAxis();
       projekce.copy(stred).project(kamera);
-      if (projekce.z < -1 || projekce.z > 1 || Math.max(Math.abs(projekce.x), Math.abs(projekce.y)) > .99) continue;
+      if (projekce.z < (kamera.reversedDepth ? 0 : -1) || projekce.z > 1 || Math.max(Math.abs(projekce.x), Math.abs(projekce.y)) > .99) continue;
       const delka = stred.distanceTo(kamera.position);
       if (delka > 190 * r / Math.tan(kamera.fov * Math.PI / 360)) continue;
       const zasah = paprsek(scena, kamera, projekce.x, projekce.y, Math.max(0, delka - r));

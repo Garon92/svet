@@ -18,6 +18,18 @@ nepotřebuje posílat dotazy do databází poskytovatelů.
 
 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
 [Zanaga et al. (2022)](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### Snímky zobrazené přímo v krajině
+
+S `?letecky=1` hra ukazuje [skutečné snímky na povrchu země](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny).
+Podmínky ověřeny 21. 12. 2026.
+
+| Snímek | Podmínky | Uvedení zdroje |
+| --- | --- | --- |
+| [Ortofoto ČR](https://geoportal.cuzk.gov.cz/Default.aspx?mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&menu=2309&side=ortofoto), dlaždice [ORTOFOTO_WM](https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer) | Popis datové sady: „Bez poplatků“, licence CC BY 4.0. Popis služby výslovně počítá s využitím „ve 3D prostředí“. | „© ČÚZK“ na obrazovce, dokud je snímek vidět. V panelu Data a na fotkách i licence. |
+| Roční kompozit Sentinel-2 z projektu [ESA WorldCover 2021](https://esa-worldcover.org/en/data-access) | CC BY 4.0 | „ESA“ na obrazovce, plné znění v panelu Data. |
+
+Snímky Esri (World Imagery), které zobrazuje glóbus, hra nepoužívá a nic z nich neodvozuje.
 Čtení z AWS i opakované čtení z mezipaměti jsme vyzkoušeli pro dlaždice
 `S24W045` (Rio), `N09E075` (Kóčin) a `S03E036` (Naivasha).
 

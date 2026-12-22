@@ -7,6 +7,8 @@
   font: 600 15px/1.35 system-ui, sans-serif; user-select: none; -webkit-user-select: none;
 }
 #zp::backdrop { background: #103047 }
+#zp.zp-nad-globem, #zp.zp-nad-globem::backdrop { background:transparent }
+#zp .zp-globus { position:absolute; pointer-events:none }
 #zp button, #zp .zp-mereni, #zp .zp-nastroje, #zp .zp-zprava {
   display:flex; align-items:center; justify-content:center; gap:9px; color:white; background:var(--sklo);
   border:1px solid #ffffff47; border-radius:20px; font:inherit; font-weight:700; padding:0 16px; height:54px;
@@ -77,6 +79,8 @@
 #zp .zp-obsah button span:first-child { font-size:26px; margin-right:4px }
 #zp .zp-obsah a { color:var(--min); display:block; overflow-wrap:anywhere; padding:6px 14px 0 0; font-size:13px }
 #zp .zp-start { background:radial-gradient(ellipse at 50% 0%, #227684, #0d293e 74%); flex-direction:column; gap:12px; text-align:center }
+#zp.zp-nad-globem .zp-start { background:radial-gradient(ellipse at 50% 48%, #0a2436d6, #0a243699 38%, #0a24363d 78%) }
+#zp.zp-nad-globem:has(> .zp-start:not([hidden])) > :is(.zp-horni, .zp-dolni) { visibility:hidden }
 #zp .zp-start small { font-size:13px }
 #zp .zp-start strong { font-size:clamp(25px,4vw,47px); letter-spacing:-1px }
 #zp .zp-start i { display:grid; place-items:center; width:72px; height:72px; border-radius:50%; color:var(--ink); background:var(--slunce); margin-bottom:8px }

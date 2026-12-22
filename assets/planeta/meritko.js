@@ -1,8 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=d20a292a';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=a71cfc10';
 
-import { stupne, nastup } from './mosty.js?v=d20a292a';
-import { vyskaLoze } from './koleje.js?v=d20a292a';
-import { obruba } from './krizovatka.js?v=d20a292a';
+import { stupne, nastup } from './mosty.js?v=a71cfc10';
+import { vyskaLoze } from './koleje.js?v=a71cfc10';
+import { obruba } from './krizovatka.js?v=a71cfc10';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({

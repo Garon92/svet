@@ -1,7 +1,7 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=d20a292a';
-import { vBudove, omez } from './prostor.js?v=d20a292a';
+import { nacti, rastr, ramec } from './snimky.js?v=a71cfc10';
+import { vBudove, omez } from './prostor.js?v=a71cfc10';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8;
 export function vyuziti(vrstva,trida,druh) {
@@ -44,6 +44,8 @@ export async function ortofoto(bod) {
       if(s>715||s<68) return;
       return (rgba[p]<<16)|(rgba[p+1]<<8)|rgba[p+2];
     };
+    // Náklon střech se hledá podle hran, k těm patří i stíny a přesvětlená místa.
+    vzorek.obraz={rgba,n:1024,krok:1.5,dx:r.dx,dz:r.dz};
     for(let i=-450;i<=450;i+=150) for(let j=-450;j<=450;j+=150) if(vzorek(i,j)) return vzorek;
   }catch{ /* I při výpadku zůstávají polygony mapy a celosvětový Sentinel. */ }
   finally {clearTimeout(cas);}
@@ -115,11 +117,11 @@ function zelenNaSnimku(rgb,kod,kryte) {
 // odstín, aniž bychom přenesli do hry aktuální stíny a zeleň okolí.
 export function krytina(orto,d) {
   if(!orto||d.barvaStrechy!=null||d.kamen||d.sklenik||d.x1-d.x0<5||d.z1-d.z0<5) return;
-  const vz=[];
+  const vz=[], nx=(d.naklon?.[0]||0)*d.vyska, nz=(d.naklon?.[1]||0)*d.vyska;
   const krok=Math.max(1.7,(d.x1-d.x0)/10,(d.z1-d.z0)/10);
   for(let x=d.x0+1.6;x<d.x1-1.3;x+=krok) for(let z=d.z0+1.6;z<d.z1-1.3;z+=krok){
     if(!vBudove(d,x,z)) continue;
-    const c=orto(x,z);
+    const c=orto(x+nx,z+nz);
     if(!c) continue;
     const r=c>>16,g=c>>8&255,b=c&255;
     if(g<39 || g>221 || g>r*1.08+4 || b>r*1.52+9 || zelen(c)>.62) continue;

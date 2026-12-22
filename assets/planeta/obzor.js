@@ -1,4 +1,6 @@
-import { omez } from './prostor.js?v=d20a292a';
+import { omez } from './prostor.js?v=a71cfc10';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=a71cfc10';
+import { sOparem } from './opar.js?v=a71cfc10';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -23,34 +25,52 @@ function odstup(dosah, uspora) {
 
 // Přízemní opar pohlcuje sídla u paty hor. Nad ním záleží na celé
 // dráze paprsku, výšce a počasí. V mlze zůstane i hřeben skrytý.
-function vzdusnaPerspektiva(material, data, osvetleni) {
+function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah) {
+  const hory = !!data.pohori;
+  material.customProgramCacheKey = () => 'obzor'+hory+!!snimek;
   material.onBeforeCompile = shader => {
+    // Výška místní hladiny nad mořem a jestli moře zasahuje do výřezu.
+    if(snimek) Object.assign(shader.uniforms,snimek,{more:{value:[data.waterLevel,data.meta?.more ? 1 : 0]}});
     shader.uniforms.sezonaHor = osvetleni.sezona;
     shader.uniforms.skalaHor = osvetleni.zrno;
     shader.uniforms.hraniceSnehu = {value: (data.oblast?.snih ?? 4500)-data.waterLevel};
-    shader.vertexShader = 'varying vec3 hora; varying float sklonHor;\n' +
+    shader.vertexShader = 'varying vec3 hora; varying float sklonHor;\n' + (snimek ? snimekObzoru.vrchol : '') +
       shader.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
         hora = position;
-        sklonHor = normal.y;`);
+        sklonHor = normal.y;
+        ${snimek ? snimekObzoru.zapis : ''}`);
     shader.fragmentShader = `varying vec3 hora;
       varying float sklonHor;
       uniform vec3 sezonaHor;
       uniform sampler2D skalaHor;
       uniform float hraniceSnehu;
+      ${snimek ? 'varying vec3 ziskDruzice; uniform vec2 more;'+cteniZeme : ''}
       ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float zeSnimku = 0.;
+        ${snimek ? snimekObzoru.barva+'zeSnimku = krajina.a;' : ''}
         vec2 masiv = hora.xz + hora.y*vec2(.31,.18);
         vec3 usek = texture2D(skalaHor,masiv/8200.).rgb-.5;
         vec3 ryhy = texture2D(skalaHor,masiv/2800.+.012*usek.rb).rgb-.5;
         float kamen = max(1.-smoothstep(.68,.985,sklonHor),smoothstep(-1320.,-650.,hora.y-hraniceSnehu));
         float zavete = hora.y-hraniceSnehu+sezonaHor.z*880.+(sklonHor-.89)*1350.+240.*usek.r+380.*ryhy.b;
+        // Trvalý sníh ukazuje snímek sám. V létě by druhá čára ležela jinde.
+        zavete -= 420.*zeSnimku*(1.-sezonaHor.z);
         float led = smoothstep(-100.,70.,zavete)*smoothstep(.47,.89,sklonHor+usek.b*.4+ryhy.r*.33);
         vec3 skala = vec3(.19,.178,.175)*(.79+.16*sklonHor);
         vec3 svah = mix(diffuseColor.rgb,skala,kamen);
-        svah *= clamp(.86+usek.r*.62+ryhy.b*.97+ryhy.g*.34,.28,1.42);
+        svah = mix(svah,diffuseColor.rgb,.86*zeSnimku);
+        svah *= mix(1.,clamp(.86+usek.r*.62+ryhy.b*.97+ryhy.g*.34,.28,1.42),1.-.72*zeSnimku);
         vec3 zima = vec3(.84,.9,.98)*(.97+usek.b*.23+ryhy.r*.29);
         float mira = smoothstep(1280.,1900.,max(abs(hora.x),abs(hora.z)));
-        diffuseColor.rgb = mix(diffuseColor.rgb,mix(svah,zima,led),mira);
-      `).replace('#include <fog_fragment>', `
+        ${hory ? 'diffuseColor.rgb = mix(diffuseColor.rgb,mix(svah,zima,led),mira);' : ''}
+      `);
+    if(snimek) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      // Světlo na svazích už je na snímku, vlastní výpočet ho jen doplní.
+      normal = normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.6*zeSnimku));`);
+    if(vzduch) return sOparem(shader,vzduch,`${snimek ? snimekObzoru.voda : ''}
+      // Konec dat vždy zmizí v oparu.
+      zakal=max(zakal,smoothstep(${(dosah*.8).toFixed(0)}.,${(dosah*.99).toFixed(0)}.,max(abs(hora.x),abs(hora.z))));`);
+    if(hory) shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', `
       #ifdef USE_FOG
         float draha = distance(hora,cameraPosition);
         float vyska = hora.y-cameraPosition.y;
@@ -65,7 +85,7 @@ function vzdusnaPerspektiva(material, data, osvetleni) {
   };
 }
 
-export function obzor(T, data, teren, uspora, osvetleni) {
+export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
   const {size, step, dalka, waterLevel, predhuri, pohori} = data;
   const n = size-1, r = n*step/2, delka = 4*n;
   const blizko = dalka && {pole:dalka, n:161, krok:64};
@@ -99,6 +119,8 @@ export function obzor(T, data, teren, uspora, osvetleni) {
       if(Number.isFinite(daleko)) dal = daleko-waterLevel;
       if(Number.isFinite(stred)) dal += (stred-waterLevel-dal)*(pohori ? omez((6080-d)/1580,0,1) : 1);
       if(Number.isFinite(mistni)) dal += (mistni-waterLevel-dal)*(posledni ? omez((3700-d)/1650,0,1) : 1);
+      // Moře za okrajem vodní plochy pokračuje hladinou, ne propadlým dnem.
+      if(snimek && data.meta?.more) dal = Math.max(dal,-1.2);
       const f = omez(krok/(predhuri ? 260 : 530),0,1);
       const zakriveni = (xx*xx+zz*zz)/12742000;
       body.set([xx,h+f*(dal-h-zakriveni),zz],a*3);
@@ -119,7 +141,7 @@ export function obzor(T, data, teren, uspora, osvetleni) {
   geo.setIndex(new T.BufferAttribute(index,1));
   geo.computeVertexNormals();
   const material = new T.MeshLambertMaterial({vertexColors:true});
-  if(pohori && osvetleni) vzdusnaPerspektiva(material,data,osvetleni);
+  if((pohori || snimek) && osvetleni) vzdusnaPerspektiva(material,data,osvetleni,snimek,vzduch,dosah);
   const sit = new T.Mesh(geo,material);
   sit.userData.druh = 'obzor';
   return sit;

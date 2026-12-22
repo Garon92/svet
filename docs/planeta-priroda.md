@@ -26,6 +26,11 @@ s krokem dva metry uprostřed výřezu a odhady barev. Hranice mohou být posunu
 a rok, počasí i roční období se u jednotlivých snímků liší. V ostatních zemích
 pomáhá zejména [Sentinel-2](planeta-snimky.md).
 
+S přepínačem `?letecky=1` se skutečné snímky kreslí i přímo na zem a střechy a koruny
+stromů podle nich dostanou odstín. Postup je v kapitole
+[Skutečné snímky na povrchu krajiny](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny),
+výsledky ve [srovnání shora](planeta-shora.md).
+
 ## Kde vyrostou stromy
 
 Hra spojuje [typ biomu](../assets/planeta/oblasti.js), [pokryv a odhad výšek](planeta-porost.md)

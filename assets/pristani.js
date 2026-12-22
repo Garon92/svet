@@ -23,6 +23,27 @@ export function pristani(map, povoleno, otevri) {
     panel.style.top = bod.y + 'px';
     napoveda.hidden = navrat || z < SESTUP - 3;
   }
+  // Co je právě na glóbu vidět: měřítko, místo přistání proti středu okna a kopie
+  // obrazu. Hra na ně naváže. Obraz lze přečíst jen hned po vykreslení mapy.
+  function zaber(stred) {
+    const platno = map.getCanvas(), r = platno.getBoundingClientRect(), bod = map.project(stred);
+    const kopie = document.createElement('canvas');
+    Object.assign(kopie, { width: platno.width, height: platno.height });
+    kopie.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    const udaje = {
+      metru: 40075016.686 * Math.cos(stred.lat * Math.PI / 180) / (512 * 2 ** map.getZoom()),
+      posun: [r.left + bod.x - innerWidth / 2, r.top + bod.y - innerHeight / 2],
+      zdroje: document.querySelector('.maplibregl-ctrl-attrib-inner')?.textContent || '',
+    };
+    return new Promise((hotovo) => {
+      const nejpozdeji = setTimeout(() => hotovo(udaje), 300);
+      map.once('render', () => {
+        clearTimeout(nejpozdeji);
+        try { kopie.getContext('2d').drawImage(platno, 0, 0); hotovo({ ...udaje, obraz: kopie }); } catch { hotovo(udaje); }
+      });
+      map.triggerRepaint();
+    });
+  }
   async function pristat() {
     if (!lze() || map.getZoom() < ZOOM_PRISTANI) return;
     sestup = false;
@@ -32,7 +53,7 @@ export function pristani(map, povoleno, otevri) {
     const smer = map.getBearing();
     panel.hidden = true;
     try {
-      await otevri([stred.lng, stred.lat], smer);
+      await otevri([stred.lng, stred.lat], smer, () => zaber(stred));
     } finally {
       nacitani = false;
       obnov();

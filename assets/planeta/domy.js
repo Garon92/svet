@@ -1,17 +1,17 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=d20a292a';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=d20a292a';
-import { prizemi, prvkySteny } from './parter.js?v=d20a292a';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=d20a292a';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=d20a292a';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=a71cfc10';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=a71cfc10';
+import { prizemi, prvkySteny } from './parter.js?v=a71cfc10';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=a71cfc10';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=a71cfc10';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=d20a292a';
-import { zed } from './ucel.js?v=d20a292a';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=d20a292a';
-import { stavPodloubi } from './podloubi.js?v=d20a292a';
-import { vykresliNastavby } from './vybaveni-strech.js?v=d20a292a';
-import { klenba, rezyZdi } from './klenba.js?v=d20a292a';
-import { stenaProdejny } from './obchodni-dum.js?v=d20a292a';
+import { bodySedla, svahySedla } from './prostor.js?v=a71cfc10';
+import { zed } from './ucel.js?v=a71cfc10';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=a71cfc10';
+import { stavPodloubi } from './podloubi.js?v=a71cfc10';
+import { vykresliNastavby } from './vybaveni-strech.js?v=a71cfc10';
+import { klenba, rezyZdi } from './klenba.js?v=a71cfc10';
+import { stenaProdejny } from './obchodni-dum.js?v=a71cfc10';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -134,6 +134,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       const l=Math.hypot(dx,dz);
       if (l>nej) { nej=l; sx=dx/l; sz=dz/l; }
     }
+    okoli?.dum?.(d,sx,sz);
     const otevrene=d.pruchod?.oblouk===0 ? new Set() : null;
     const vedlejsi=celo?.vedlejsi?.slice(0,vchod ? Math.max(0,Math.min(rozpocet.vchody-1,
       Math.floor((rozpocet.vyzdoba-32)/16))) : 0) || [];

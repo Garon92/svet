@@ -1,4 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
+import { barvaVody } from './letecky-kresba.js?v=a71cfc10';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -118,6 +119,19 @@ vec3 vykresli(vec3 dir){
   return mix(rgb,opar,1.-exp(-mlha*mlha*d*d));
 }`;
 
+// Voda mezi skutečnými snímky. Barvu hloubky, mělčiny i dna určí snímek
+// místa, rybník proto není tyrkysový a nemá pěnu. Opar je společný se zemí.
+// Scéna se posouvá s hráčem, snímek proto čteme v souřadnicích výřezu p.
+export const vodaVOparu = barvaVody+voda
+  .replace('  float draha=',`  vec4 foto=barvaVody(p);
+  dno=mix(dno,foto.rgb*1.5+vec3(.006),foto.a);
+  melcina=mix(melcina,foto.rgb*1.12,foto.a);
+  hlubina=mix(hlubina,foto.rgb*.84,foto.a);
+  float draha=`)
+  .replace('(jezero?.25:1.)','(jezero?mix(.25,.04,foto.a):1.)')
+  .replace('return mix(rgb,opar,1.-exp(-mlha*mlha*d*d));',
+    'return mix(rgb,vzduch(normalize(vec3(dir.x,max(0.,dir.y),dir.z))),podilOparu(cameraPosition,bod));');
+
 // Kamera zrcadlená podle vodní hladiny. Posunutá blízká rovina ořízne
 // podvodní terén ještě před rasterizací. Stávající stíny se znovu nepočítají.
 export function odrazy(voda, nebe, uniformy) {
@@ -163,13 +177,16 @@ export function odrazy(voda, nebe, uniformy) {
     zrcadlo.up.y *= -1;
     zrcadlo.lookAt(stred.copy(zrcadlo.position).add(smer));
     zrcadlo.updateMatrixWorld();
+    // Příznak musí souhlasit s maticí, three.js by ji jinak přepočítal bez ořezu.
+    const obracene = zrcadlo._reversedDepth = kamera.reversedDepth;
     zrcadlo.projectionMatrix.copy(kamera.projectionMatrix);
     rovina.set(svisle, -.025).applyMatrix4(zrcadlo.matrixWorldInverse);
     orez.set(rovina.normal.x, rovina.normal.y, rovina.normal.z, rovina.constant);
     const m = zrcadlo.projectionMatrix.elements;
-    protilehly.set((Math.sign(orez.x) + m[8]) / m[0], (Math.sign(orez.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]);
-    orez.multiplyScalar(2 / orez.dot(protilehly));
-    m[2] = orez.x; m[6] = orez.y; m[10] = orez.z + 1; m[14] = orez.w;
+    protilehly.set((Math.sign(orez.x) + m[8]) / m[0], (Math.sign(orez.y) + m[9]) / m[5], -1, ((obracene ? 0 : 1) + m[10]) / m[14]);
+    // Blízká rovina má v běžné hloubce -1, v obrácené +1 a vzdálená nulu.
+    orez.multiplyScalar((obracene ? -1 : 2) / orez.dot(protilehly));
+    m[2] = orez.x; m[6] = orez.y; m[10] = orez.z + (obracene ? -1 : 1); m[14] = orez.w;
     const p = uniformy.pocatek.value;
     uniformy.promitni.value.multiplyMatrices(zrcadlo.projectionMatrix, zrcadlo.matrixWorldInverse)
       .multiply(posun.makeTranslation(-p.x, 0, -p.z));
