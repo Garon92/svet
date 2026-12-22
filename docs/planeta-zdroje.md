@@ -21,7 +21,7 @@ nepotřebuje posílat dotazy do databází poskytovatelů.
 
 ### Snímky zobrazené přímo v krajině
 
-S `?letecky=1` hra ukazuje [skutečné snímky na povrchu země](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny).
+Hra ukazuje [skutečné snímky na povrchu země](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny).
 Podmínky ověřeny 21. a 22. 12. 2026.
 
 | Snímek | Podmínky | Uvedení zdroje |

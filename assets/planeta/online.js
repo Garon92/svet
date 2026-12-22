@@ -1,19 +1,19 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=5c6dfae2';
+import { doplnRelief, doplnVodu } from './relief.js?v=272d72eb';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=5c6dfae2';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=272d72eb';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=5c6dfae2';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=5c6dfae2';
-import { typZony } from './provoz.js?v=5c6dfae2';
-import { zaznamenejBreh } from './brehy.js?v=5c6dfae2';
-import { rozlisHladiny } from './vodni-plochy.js?v=5c6dfae2';
-import { vyuziti } from './puda.js?v=5c6dfae2';
-import { cestaZMapy } from './ulice.js?v=5c6dfae2';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=272d72eb';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=272d72eb';
+import { typZony } from './provoz.js?v=272d72eb';
+import { zaznamenejBreh } from './brehy.js?v=272d72eb';
+import { rozlisHladiny } from './vodni-plochy.js?v=272d72eb';
+import { vyuziti } from './puda.js?v=272d72eb';
+import { cestaZMapy } from './ulice.js?v=272d72eb';
 
-import { zDlazdice } from './arealy-data.js?v=5c6dfae2';
-import { vedeni } from './vedeni.js?v=5c6dfae2';
+import { zDlazdice } from './arealy-data.js?v=272d72eb';
+import { vedeni } from './vedeni.js?v=272d72eb';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -534,9 +534,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=5c6dfae2';
-import { usadMore } from './geoid.js?v=5c6dfae2';
-import { srovnejMore } from './okolni-more.js?v=5c6dfae2';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=272d72eb';
+import { usadMore } from './geoid.js?v=272d72eb';
+import { srovnejMore } from './okolni-more.js?v=272d72eb';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {

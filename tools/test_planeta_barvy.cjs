@@ -1,6 +1,6 @@
 // Skutečný WebGL test barev podle družice: moře ve výřezu i na obzoru, pěna v laguně
 // a koruny stromů. Krajina i snímek jsou vymyšlené, žádná mapová služba se nevolá.
-// Na závěr obzor za mořem v dnešním vzhledu bez snímků.
+// Na závěr obzor za mořem bez internetu, tedy bez jediného snímku.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 
@@ -38,8 +38,8 @@ const assert=require('node:assert/strict');
         for(let k=0;k<n*n;k++) teren.body.set([(k%n-160)*krok,heights[k],(Math.floor(k/n)-160)*krok],k*3);
         const pohori={n:257,krok:320,pole:Float32Array.from({length:257*257},(_,k)=>vyskyDal((k%257-128)*320,(Math.floor(k/257)-128)*320))};
         const data={size:n,step:krok,heights,waterLevel,origin:[-151.7,-16.5],meta,pohori,oblast:{snih:4500,pas:'tropy'}};
-        const snimek=snimky ? letecky({uspora:false,internet:()=>false}).svet(data.origin,data,teren).uniformy : undefined;
-        if(snimek) {
+        const snimek=letecky({uspora:false,internet:()=>false}).svet(data.origin,data,teren).uniformy;
+        if(snimky) {
           snimek.snimekVnitrni.value=obraz;
           snimek.silaDruzice.value.set(1,0);
           snimek.mistoVnitrni.value.set(.5+posun/sirka,.5,1/sirka,0);
@@ -48,16 +48,16 @@ const assert=require('node:assert/strict');
         const hloubka=Uint8Array.from(heights,h=>Math.min(255,Math.max(0,Math.round(128-8*h))));
         const vzduch=ovzdusi(scena,cas,hloubka,data,false,snimek);
         // Bez oparu, odlesku slunce a vln je vidět jen vlastní barva vody.
-        if(snimek) vzduch.uniformy.o_vzduch.value.x=0;
+        vzduch.uniformy.o_vzduch.value.x=0;
         vzduch.uniformy.vitr.value=0;
         vzduch.uniformy.sun.value.set(.9,.35,.2).normalize();
         const zrno=new T.DataTexture(new Uint8Array(4).fill(128),1,1);
         zrno.needsUpdate=true;
-        const dal=obzor(T,data,teren,false,{sezona:{value:new T.Vector3()},zrno:{value:zrno}},snimek,snimek && vzduch.uniformy);
+        const dal=obzor(T,data,teren,false,{sezona:{value:new T.Vector3()},zrno:{value:zrno}},snimek,vzduch.uniformy);
         scena.add(dal);
         scena.traverse(o=>{if(o.userData.druh==='nebe')o.visible=false;});
         const voda=scena.children.find(o=>o.userData.druh==='voda');
-        return {cas,voda,dal,opar:scena.fog.color,foto(x,z,vyska=300,uhel=20){
+        return {cas,voda,dal,foto(x,z,vyska=300,uhel=20){
           const kamera=new T.PerspectiveCamera(uhel,1,1,60000);
           kamera.position.set(x,vyska,z+.01); kamera.lookAt(x,0,z);
           grafika.render(scena,kamera);
@@ -85,13 +85,12 @@ const assert=require('node:assert/strict');
       const breh=svet(x=>x<0 ? 1.4 : .6+.03*(x%100)); breh.dal.visible=false;
       for(let i=0;i<8;i++) { breh.cas.value=i*.4; vysledek.pena.push([breh.foto(-600,0,200,30).bile,breh.foto(600,0,200,30).bile]); }
 
-      // Dnešní vzhled: mořské dno za koncem vodní plochy splyne s oparem, pevnina zůstane vidět.
+      // Bez snímků má moře za koncem vodní plochy barvu hlubiny a pevnina zůstane pevninou.
       // Připravená výprava nemá meta. Jezero vysoko v horách mořem není.
       const zaVodou=v=>{const s=svet(()=>14,{snimky:false,vyskyDal:(x,z)=>(z<-4000?60:-40)+(v.waterLevel||0),...v}); s.voda.visible=false; return s;};
-      const dnesni=zaVodou({});
-      vysledek.dnesni={more:dnesni.foto(9000,2600,900).barva,sous:dnesni.foto(9000,-9000,900).barva,
-        vyprava:zaVodou({meta:null}).foto(9000,2600,900).barva,jezero:zaVodou({meta:null,waterLevel:1884}).foto(9000,2600,900).barva,
-        opar:dnesni.opar.clone().convertLinearToSRGB().toArray().map(q=>Math.round(q*255))};
+      const odpojene=zaVodou({});
+      vysledek.odpojene={more:odpojene.foto(9000,2600,900).barva,sous:odpojene.foto(9000,-9000,900).barva,
+        vyprava:zaVodou({meta:null}).foto(9000,2600,900).barva,jezero:zaVodou({meta:null,waterLevel:1884}).foto(9000,2600,900).barva};
 
       // Koruny. Vrcholový program vrátí odstín přímo jako barvu.
       const jedna=(c,f=T.UnsignedByteType)=>{const t=new T.DataTexture(f===T.FloatType?new Float32Array(c):new Uint8Array(c),1,1,T.RGBAFormat,f);t.needsUpdate=true;return t;};
@@ -129,9 +128,8 @@ const assert=require('node:assert/strict');
     assert.ok(v.obzor.kal[0]>v.obzor.kal[2]+15,`kalné ústí ${v.obzor.kal}`);
     // Hrb výškopisu v moři je voda, jen když je na snímku modrý.
     assert.ok(v.hrb.modra[2]>v.hrb.modra[1]+8 && v.hrb.les[1]>v.hrb.les[2]+5,`hrb ${JSON.stringify(v.hrb)}`);
-    assert.ok(blizko(v.dnesni.more,v.dnesni.opar,4),`moře v dnešním vzhledu ${v.dnesni.more}, opar ${v.dnesni.opar}`);
-    assert.ok(blizko(v.dnesni.vyprava,v.dnesni.opar,4),`moře u výpravy ${v.dnesni.vyprava}`);
-    for(const j of ['sous','jezero']) assert.ok(!blizko(v.dnesni[j],v.dnesni.opar,25),`${j} v dnešním vzhledu ${v.dnesni[j]}`);
+    for(const j of ['more','vyprava']) assert.ok(blizko(v.odpojene[j],v.mimo,14),`${j} bez snímků ${v.odpojene[j]}, otevřené moře ${v.mimo}`);
+    for(const j of ['sous','jezero']) assert.ok(v.odpojene[j][1]>v.odpojene[j][2]+5,`${j} bez snímků ${v.odpojene[j]}`);
     // Laguna s rovným dnem nezbělá v žádné chvíli, u svahu pěna je.
     assert.ok(v.pena.every(([rovna])=>rovna<.02),`rovné dno ${v.pena.map(q=>q[0])}`);
     assert.ok(v.pena.reduce((s,[,svah])=>s+svah,0)/8>.03,`svah ${v.pena.map(q=>q[1])}`);

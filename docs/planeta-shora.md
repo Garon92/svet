@@ -11,14 +11,14 @@ Sada se nemění a místo, kde hra vyjde špatně, se nenahrazuje.
 Snímky patří mimo repozitář. Složku určuje `PLANETA_FOTO`, adresu webu `PLANETA_URL`.
 
 ```sh
-node tools/test_planeta_shora.cjs dnes
-LETECKY=1 node tools/test_planeta_shora.cjs novy
-python3 tools/planeta_shora.py dnes novy
-VYKON=1 node tools/test_planeta_shora.cjs dnes telc
+node tools/test_planeta_shora.cjs pred
+node tools/test_planeta_shora.cjs po
+python3 tools/planeta_shora.py pred po
+VYKON=1 node tools/test_planeta_shora.cjs po telc
 ```
 
-- První dva příkazy přistanou na všech místech a vyfotí je kolmo dolů, z výšky 97 m
-  a ze země. Je letní poledne a jasno. Za názvem varianty lze vyjmenovat jen některá místa.
+- První dva příkazy, jeden před úpravou hry a druhý po ní, přistanou na všech místech
+  a vyfotí je kolmo dolů, z výšky 97 m a ze země. Je letní poledne a jasno. Za názvem varianty lze vyjmenovat jen některá místa.
   `HODINA=18.3` fotí za soumraku, `HODINA=23` v noci.
 - Třetí příkaz stáhne předlohy do složky `predlohy`, spočítá čísla do `shora.json`
   a připraví galerii `souhrn.html`. Potřebuje NumPy a Pillow.
@@ -45,13 +45,13 @@ posun i rozdíl najít.
 ΔE je vzdálenost v prostoru Lab (CIE76). Do dvou ji oko skoro nepozná, nad deset je zřetelná.
 Průměrný jas se před srovnáním vyrovná, protože snímek i hra mají jinou expozici.
 V Česku je předlohou Ortofoto ČR, jinde roční kompozit Sentinel-2.
-Nový vzhled používá stejné zdroje, proto čísla ověřují polohu, převod barev
+Hra kreslí na povrch stejné zdroje, proto čísla ověřují polohu, převod barev
 a osvětlení. Neříkají, jak přesně snímek zachytil skutečnost.
 
 ## Výsledky
 
 <!-- tabulky -->
-Letní poledne a jasno, dřívější vzhled → nový. U rozdílů barev je lepší menší číslo, u pestrosti větší.
+Letní poledne a jasno, hra bez snímků na povrchu → se snímky. U rozdílů barev je lepší menší číslo, u pestrosti větší.
 
 | Místo v Česku | Posun (m) | Země | Střechy | Kresba střech | Koruny |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -95,12 +95,12 @@ Cíle, které nevyšly nebo vyšly jen zčásti:
 - **Koruny v Praze** zůstávají sytější než na našedlém snímku. Podle něj by stromy
   ze země vypadaly zaprášeně.
 - **Kresba země zblízka.** V Českém Krumlově a Nairobi má spodní třetina záběru asi
-  o třetinu menší kontrast než dřív. Ve stínu je teď tmavší, po vyrovnání jasu je
+  o třetinu menší kontrast než bez snímků. Ve stínu je teď tmavší, po vyrovnání jasu je
   kresby stejně.
 
 ## Plynulost
 
-Čísla jsou z počítače Mac s čipem M1 Pro a okna 1280 × 720, dřívější vzhled → nový.
+Čísla jsou z počítače Mac s čipem M1 Pro a okna 1280 × 720, hra bez snímků na povrchu → se snímky.
 Let trvá 14 vteřin stálou rychlostí ve výšce 60 m. Displej ukáže nejvýš 120 snímků za sekundu.
 
 | Místo | Stání (snímků/s) | Let (snímků/s) | Snímky nad 50 ms za letu | Start (s) | Textury |
@@ -122,7 +122,7 @@ Let trvá 14 vteřin stálou rychlostí ve výšce 60 m. Displej ukáže nejvý�
 U pěti velkých střech jsme sledovali barvu od snímku až na obrazovku. Souřadnice
 jsou metry na východ a na jih od místa přistání, číslo v závorce je ΔE proti snímku.
 
-| Střecha | Snímek | Odhad krytiny | Vrchol sítě | Dnes na obrazovce | Se snímky |
+| Střecha | Snímek | Odhad krytiny | Vrchol sítě | Dříve na obrazovce | Se snímky |
 | --- | --- | --- | --- | --- | --- |
 | −55, −121 (822 m²) | 168, 104, 88 | 183, 111, 92 (5,6) | 181, 121, 100 | 174, 114, 92 (4,6) | 179, 109, 87 (5,7) |
 | −117, −61 (468 m²) | 187, 122, 101 | 184, 122, 102 (1,6) | 183, 125, 105 | 181, 121, 99 (2,3) | 199, 126, 99 (5,9) |
@@ -133,7 +133,7 @@ jsou metry na východ a na jih od místa přistání, číslo v závorce je ΔE 
 - Průměrná barva se po cestě neztrácí. V převodu na barvy obrazovky chyba není.
 - Odhad krytiny posouvá všechny střechy k obvyklému odstínu. Tmavší střecha proto
   zesvětlá, na čtvrtém řádku o třetinu. Vrchol sítě pak syté barvy ještě trochu ztlumí.
-- Hlavní rozdíl je v kresbě. Dnešní střecha má jednu barvu po celé ploše, skutečná má
+- Hlavní rozdíl je v kresbě. Střecha bez snímku má jednu barvu po celé ploše, skutečná má
   tmavou a světlou stranu, vikýře, komíny a stopy oprav. Se snímky ji hra ukazuje celou.
 
 Proto se u střech neporovnává jen průměrná barva, ale i jejich kresba.

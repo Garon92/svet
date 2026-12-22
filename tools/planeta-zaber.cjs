@@ -46,9 +46,9 @@ exports.zpristupni = src => {
 
 // Hotová krajina: všechny díly i snímky dorazily a přílet skončil.
 exports.hotovo = () => { const m = document.getElementById('zp')?.mereni;
-  return m && m.startMs > 0 && !m.uvod && m.hotovo > 0 && m.hotovo === m.celkem && (!m.letecky || m.letecky.stav !== 'nacita'); };
+  return m && m.startMs > 0 && !m.uvod && m.hotovo > 0 && m.hotovo === m.celkem && m.letecky.stav !== 'nacita'; };
 
-exports.stranka = async (b, { letecky = 0, hodina = 12, priprav } = {}) => {
+exports.stranka = async (b, { hodina = 12, priprav } = {}) => {
   const kontext = await b.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   await kontext.addInitScript(h => { window.shoraHodina = h; }, hodina);
   await kontext.addInitScript(() => {
@@ -63,7 +63,7 @@ exports.stranka = async (b, { letecky = 0, hodina = 12, priprav } = {}) => {
   p.chyby = [];
   p.on('pageerror', e => p.chyby.push(String(e)));
   p.on('console', z => { if (z.type() === 'error' && /shader|WebGL|THREE|program/i.test(z.text())) p.chyby.push(z.text().slice(0, 900)); });
-  await p.goto(exports.adresa + '?test=1&letecky=' + letecky, { waitUntil: 'domcontentloaded' });
+  await p.goto(exports.adresa + '?test=1', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.globus?.map?.loaded());
   return { kontext, p };
 };

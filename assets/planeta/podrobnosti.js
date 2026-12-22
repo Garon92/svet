@@ -1,15 +1,15 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=5c6dfae2';
-import { ceskeBudovy } from './rso.js?v=5c6dfae2';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=5c6dfae2';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=5c6dfae2';
-import { openBuildings } from './open-buildings.js?v=5c6dfae2';
-import { chm } from './chm.js?v=5c6dfae2';
-import { gem15 } from './gem.js?v=5c6dfae2';
-import { atlas, najdi } from './oblasti.js?v=5c6dfae2';
-import { meze, vBudove } from './prostor.js?v=5c6dfae2';
-import { plocha } from './zastavba.js?v=5c6dfae2';
-import { srovnejPodklady } from './vodni-plochy.js?v=5c6dfae2';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=272d72eb';
+import { ceskeBudovy } from './rso.js?v=272d72eb';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=272d72eb';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=272d72eb';
+import { openBuildings } from './open-buildings.js?v=272d72eb';
+import { chm } from './chm.js?v=272d72eb';
+import { gem15 } from './gem.js?v=272d72eb';
+import { atlas, najdi } from './oblasti.js?v=272d72eb';
+import { meze, vBudove } from './prostor.js?v=272d72eb';
+import { plocha } from './zastavba.js?v=272d72eb';
+import { srovnejPodklady } from './vodni-plochy.js?v=272d72eb';
 
 const vrstvy = new WeakMap();
 

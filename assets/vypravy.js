@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, vlna, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=5c6dfae2';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=5c6dfae2';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=5c6dfae2';
+import { h, vlna, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=272d72eb';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=272d72eb';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=272d72eb';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -1388,8 +1388,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=5c6dfae2'), import('./denik.js?v=5c6dfae2').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=5c6dfae2').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=272d72eb'), import('./denik.js?v=272d72eb').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=272d72eb').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));

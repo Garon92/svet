@@ -261,8 +261,8 @@ balíček v čistém místním profilu a odpojí síť. Ověří také zákaz in
 Test barev vykreslí vymyšlené pobřeží a změří moře, lagunu, pěnu a koruny stromů podle
 umělého družicového snímku. Bez snímků zkouší i obzor za mořem.
 
-Poslední dva příkazy zkoušejí [nový vzhled](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny)
-s `?letecky=1`. První kreslí umělé dlaždice a kontroluje jejich polohu, barvu, výpadky
+Poslední dva příkazy zkoušejí [snímky na povrchu](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny)
+a přílet. První kreslí umělé dlaždice a kontroluje jejich polohu, barvu, výpadky
 služeb a přechod do sousedního výřezu. Druhý porovná první záběr hry s mapou glóbu.
 Srovnání se skutečnými snímky popisuje [samostatná stránka](planeta-shora.md).
 

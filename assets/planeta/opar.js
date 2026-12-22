@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=5c6dfae2';
+import { vzduchKod } from './obloha.js?v=272d72eb';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -56,7 +56,7 @@ export function sOparem(shader,uniformy,okraj='') {
 }
 
 // Měkký stín na zemi slábne v mlze stejně jako zem pod ním. Bez toho by
-// ze stromu, který v ní zmizel, zůstala tmavá skvrna. Platí pro oba vzhledy.
+// ze stromu, který v ní zmizel, zůstala tmavá skvrna.
 export const mlhaStinu = T => ({ fog:true, uniforms:T.UniformsUtils.clone(T.UniformsLib.fog) });
 export const silaVMlze = `
   #ifdef FOG_EXP2

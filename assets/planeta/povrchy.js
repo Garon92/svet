@@ -1,10 +1,11 @@
-import { N, prameny, osvetli } from './horizont.js?v=5c6dfae2';
-import { povetrnost, jemnyRelief } from './materialy.js?v=5c6dfae2';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=5c6dfae2';
-import { texturaTerenu } from './podlozi.js?v=5c6dfae2';
-import { fasada } from './fasada.js?v=5c6dfae2';
-import { sOparem } from './opar.js?v=5c6dfae2';
-import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=5c6dfae2';
+import { N, prameny, osvetli } from './horizont.js?v=272d72eb';
+import { povetrnost, jemnyRelief } from './materialy.js?v=272d72eb';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=272d72eb';
+import { texturaTerenu } from './podlozi.js?v=272d72eb';
+import { fasada } from './fasada.js?v=272d72eb';
+import { sOparem } from './opar.js?v=272d72eb';
+import { snimky, cteniZeme, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=272d72eb';
+import { prazdneSnimky } from './letecky.js?v=272d72eb';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -121,7 +122,7 @@ if (dlazba>.01 && dal<115.) {
   vec3 ton = mix(vec3(1.09,.84,.64),vec3(.67,.92,.82),trava);
   diffuseColor.rgb *= mix(ton*(.68+.54*zrnka.r),vec3(1.),smoothstep(17.,124.,dal));
 }
-//snimek
+${snimekZeme}
 float mokro = pocasiZeme.x * (1.-svah);
 if (mokro > .001) {
   diffuseColor.rgb *= 1.-mokro*.32;
@@ -156,7 +157,7 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
     zakryti:{value:0}, detailSvetla:{value:uspora ? 0 : 1}, ...snimek
   };
   return {
-    uniformy, snimek:!!snimek, vzduch:vzduch.uniformy,
+    uniformy, vzduch:vzduch.uniformy,
     krok(stav, detail, hrac) {
       const svetla=uniformy.svetlomety.value;
       if(hrac?.ridi) {
@@ -181,11 +182,10 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   // Samotný materiál bez výřezu (izolované náhledy) vlastní své textury.
   if (!osvetleni) {
     osvetleni=osvit({body:new Uint8Array(N*N*4),zaklad:-4096},
-      {sun:new T.Vector3(0,1,0),opar:new T.Color(0xc3e6ee)},{value:0},true);
+      {sun:new T.Vector3(0,1,0),opar:new T.Color(0xc3e6ee)},{value:0},true,null,prazdneSnimky());
     mat.addEventListener('dispose',()=>osvetleni.zrus());
   }
-  const foto = osvetleni.snimek;
-  mat.customProgramCacheKey = () => (domy ? 'fasada' : 'zem') + (foto ? '-foto' : '');
+  mat.customProgramCacheKey = () => domy ? 'fasada' : 'zem';
   if(domy) mat.defines={...mat.defines,STAVBY:1};
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms,osvetleni.uniformy);
@@ -212,10 +212,10 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
           gl_Position.z*=1.-projectionMatrix[2][3]*.000032*poradi;
         #endif
       `);
-    if(domy && foto) shader.vertexShader='attribute vec2 naklon; varying vec2 posunFoto;\n'+shader.vertexShader.replace(
+    if(domy) shader.vertexShader='attribute vec2 naklon; varying vec2 posunFoto;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n posunFoto=naklon*.01;');
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
-      ${domy && foto ? 'varying vec2 posunFoto;' : ''}
+      ${domy ? 'varying vec2 posunFoto;' : ''}
       uniform float noc;
       uniform vec4 tonUlice;
       uniform float snih;
@@ -228,20 +228,19 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       uniform bool okenice, evropa;
       ${sum}
       ${prameny}
-      ${foto ? domy ? snimky : cteniZeme : ''}
+      ${domy ? snimky : cteniZeme}
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       float dal=length(vViewPosition);
       float mapaLesku=0.;
-      ${foto ? 'float vahaFota=0.;' : ''}
-      ${domy ? fasada : zem.replace('//snimek',foto ? snimekZeme : '')}
-      ${foto && domy ? snimekStaveb : ''}
+      float vahaFota=0.;
+      ${domy ? fasada+snimekStaveb : zem}
       ${povrchSkenu}
       // Plynulý přechod k původním materiálům mimo dosah kamer.
       // Změna se týká odrazivosti před osvětlením, bez vlivu na světla,
       // oblohu, mlhu, déšť a sníh přidané až v dalších krocích.
       if(tonUlice.z+tonUlice.w>.001){
-        float vaha=(1.-smoothstep(42.,116.,length(misto.xz-tonUlice.xy)))*(1.-noc)${foto ? '*(1.-vahaFota)' : ''};
+        float vaha=(1.-smoothstep(42.,116.,length(misto.xz-tonUlice.xy)))*(1.-noc)*(1.-vahaFota);
         vec3 c=diffuseColor.rgb;
         float l=dot(c,vec3(.243,.689,.068));
         float nedejZelen=1.-smoothstep(.01,.08,c.g-max(c.r,c.b));
@@ -253,12 +252,11 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       ${povetrnost}
     `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n ${jemnyRelief}
  ${normalySkenu}
- ${foto ? stinyFota : ''}`)
-      .replace('#include <aomap_fragment>',`#include <aomap_fragment>\n ${foto ? osvetli.replace('1.-.85*temno','1.-mix(.97,.85,noc)*temno') : osvetli}`);
-    if(foto) sOparem(shader,osvetleni.vzduch);
-
+ ${stinyFota}`)
+      .replace('#include <aomap_fragment>',`#include <aomap_fragment>\n ${osvetli}`);
+    if(osvetleni.vzduch) sOparem(shader,osvetleni.vzduch);
   };
   return mat;
 }
 
-export { strom } from './vegetace.js?v=5c6dfae2';
+export { strom } from './vegetace.js?v=272d72eb';

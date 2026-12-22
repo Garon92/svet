@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=5c6dfae2';
-import { nacti } from './snimky.js?v=5c6dfae2';
+import { omez } from './prostor.js?v=272d72eb';
+import { nacti } from './snimky.js?v=272d72eb';
 
 export const obdobi = { ted:'Podle data', jaro:'Jaro', leto:'Léto', podzim:'Podzim', zima:'Zima' };
 const cyklus = ['zima','jaro','leto','podzim'];

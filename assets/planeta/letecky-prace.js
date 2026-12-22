@@ -2,9 +2,9 @@
 // čekání na ně nebrzdí přípravu výřezu ani vykreslování. © ČÚZK, CC BY 4.0.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=5c6dfae2';
-import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto } from './letni-mozaika.js?v=5c6dfae2';
-import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=5c6dfae2';
+import { nacti, zacelDiry } from './snimky.js?v=272d72eb';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto } from './letni-mozaika.js?v=272d72eb';
+import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=272d72eb';
 
 const CUZK = 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/';
 const DRUZICE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +

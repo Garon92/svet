@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=5c6dfae2';
+import { barvaVody } from './letecky-kresba.js?v=272d72eb';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -22,7 +22,10 @@ vec3 vlna(vec2 p,float h){
     dot(amplituda,sin(faze)));
 }`;
 
-export const voda = `
+// Barvu hloubky, mělčiny i dna určí skutečný snímek místa, rybník proto není
+// tyrkysový a nemá pěnu. Bez snímku zůstanou barvy odhadnuté podle hloubky.
+// Scéna se posouvá s hráčem, snímek proto čteme v souřadnicích výřezu p.
+export const voda = barvaVody+`
 uniform sampler2D zrcadlo;
 uniform mat4 promitni;
 uniform float zrcadlit;
@@ -68,6 +71,11 @@ vec3 vykresli(vec3 dir){
   vec3 dno=jezero?vec3(.217,.292,.134):vec3(.47,.608,.415);
   vec3 melcina=jezero?vec3(.072,.234,.171):vec3(.022,.432,.414);
   vec3 hlubina=jezero?vec3(.022,.094,.087):vec3(.004,.069,.154);
+  vec4 foto=barvaVody(p);
+  if(!jezero) foto.rgb=mix(foto.rgb,hlubinaMore,1.-smoothstep(.0145,.05,dot(foto.rgb,vec3(.2126,.7152,.0722))));
+  dno=mix(dno,foto.rgb*1.5+vec3(.006),foto.a);
+  melcina=mix(melcina,foto.rgb*1.12,foto.a);
+  hlubina=mix(hlubina,foto.rgb*.84,foto.a);
   float draha=h/max(.64,cosinus);
   vec3 barva=mix(hlubina,melcina,exp(-draha*(jezero?.61:.18)));
   // Posun vzorku dna podle lomu paprsku, písčiny v mělčinách
@@ -117,23 +125,10 @@ vec3 vykresli(vec3 dir){
   float hrebinek=smoothstep(.57,.84,abs(sklon.x)+abs(sklon.y)+drobne.x*.48)*smoothstep(.72,1.81,vitr);
   float trhani=smoothstep(.11,.58,sum(p*4.9+proud)+.44*stredni.x);
   float bubliny=mix(.53,1.1,trhani);
-  rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,clamp((bile*bubliny+hrebinek)* (jezero?.25:1.),.0,1.));
-  return mix(rgb,opar,1.-exp(-mlha*mlha*d*d));
+  rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,clamp((bile*bubliny+hrebinek)*(jezero?mix(.25,.04,foto.a):1.),.0,1.));
+  // Opar je společný se zemí.
+  return mix(rgb,vzduch(normalize(vec3(dir.x,max(0.,dir.y),dir.z))),podilOparu(cameraPosition,bod));
 }`;
-
-// Voda mezi skutečnými snímky. Barvu hloubky, mělčiny i dna určí snímek
-// místa, rybník proto není tyrkysový a nemá pěnu. Opar je společný se zemí.
-// Scéna se posouvá s hráčem, snímek proto čteme v souřadnicích výřezu p.
-export const vodaVOparu = barvaVody+voda
-  .replace('  float draha=',`  vec4 foto=barvaVody(p);
-  if(!jezero) foto.rgb=mix(foto.rgb,hlubinaMore,1.-smoothstep(.0145,.05,dot(foto.rgb,vec3(.2126,.7152,.0722))));
-  dno=mix(dno,foto.rgb*1.5+vec3(.006),foto.a);
-  melcina=mix(melcina,foto.rgb*1.12,foto.a);
-  hlubina=mix(hlubina,foto.rgb*.84,foto.a);
-  float draha=`)
-  .replace('(jezero?.25:1.)','(jezero?mix(.25,.04,foto.a):1.)')
-  .replace('return mix(rgb,opar,1.-exp(-mlha*mlha*d*d));',
-    'return mix(rgb,vzduch(normalize(vec3(dir.x,max(0.,dir.y),dir.z))),podilOparu(cameraPosition,bod));');
 
 // Kamera zrcadlená podle vodní hladiny. Posunutá blízká rovina ořízne
 // podvodní terén ještě před rasterizací. Stávající stíny se znovu nepočítají.

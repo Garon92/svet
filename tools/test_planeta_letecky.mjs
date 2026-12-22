@@ -6,7 +6,8 @@ import * as T from '../assets/vendor/three-187/three.module.js';
 import { doMapy } from '../assets/planeta/prostor.js';
 import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vCesku, vynechCerne, barvaSouse, jasObrazu, expozice, dolniSnih, jasPovrchu } from '../assets/planeta/letecky-mapa.js';
 import { spolecnyNaklon, nakloneneStrechy } from '../assets/planeta/naklon-strech.js';
-import { letecky, zapnuto } from '../assets/planeta/letecky.js';
+import * as kresba from '../assets/planeta/letecky-kresba.js';
+import { letecky, prazdneSnimky } from '../assets/planeta/letecky.js';
 
 const TELC = [15.4537, 49.1841], ULURU = [131.0369, -25.345], QUEENSTOWN = [168.6616, -45.0312];
 
@@ -80,11 +81,20 @@ test('Žádané dlaždice se při chůzi mění jen na hraně, ne podle přesné
   assert.deepEqual(p.slice(0, 4).map(String).sort(), ['2,2', '2,3', '3,2', '3,3']);
 });
 
-test('Ortofoto platí jen v Česku a zapíná se zvlášť', () => {
+test('Ortofoto platí jen v Česku', () => {
   for (const m of [TELC, [14.42, 50.09], [18.8, 49.68], [12.1, 50.25]]) assert.ok(vCesku(m));
   for (const m of [ULURU, [13.4, 52.5], [16.37, 48.2], [21, 49.2]]) assert.ok(!vCesku(m));
-  assert.equal(zapnuto('1'), true);
-  assert.equal(zapnuto('0'), false);
+});
+
+test('Shader má všechny proměnné i bez snímků a každý výřez své vlastní', () => {
+  const kod = [kresba.snimky, kresba.druzice, kresba.cteniZeme, kresba.barvaVody, kresba.snimekKoruny.vrchol, kresba.snimekObzoru.vrchol].join('\n');
+  const jmena = new Set([...kod.matchAll(/uniform \w+ ([^;]+);/g)].flatMap(m => m[1].split(',').map(j => j.trim())));
+  const u = prazdneSnimky(), v = prazdneSnimky();
+  assert.ok(jmena.size > 20 && jmena.has('snimekDetailu') && jmena.has('podSnehem'));
+  assert.deepEqual([...jmena].filter(j => u[j]?.value == null), []);
+  assert.deepEqual(Object.keys(u).filter(j => !jmena.has(j)), [], 'proměnná, kterou shader nečte');
+  for (const j in u) assert.notEqual(u[j], v[j]);
+  assert.equal(u.silaSnimku.value + u.silaDruzice.value.x + u.silaDruzice.value.y, 0);
 });
 
 test('Za hranicí se vynechá černá plocha, tmavé střechy a stíny zůstanou', () => {

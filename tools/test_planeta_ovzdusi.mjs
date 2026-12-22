@@ -81,10 +81,10 @@ test('V úsporném režimu odraz naběhne až po ustálení a při zátěži ust
   vzduch.zrus();
 });
 
-// Nový vzhled: dohlednost, světlo a barva oparu.
+// Dohlednost, světlo a barva oparu.
 const jasno = { uhel: Math.asin(.82), den: 1, soumrak: 0, mraky: .14, mlha: 0, vitr: .3 };
-function noveOvzdusi(nastaveni = jasno, novy = {}, data = {}) {
-  const s = new T.Scene(), v = ovzdusi(s, { value: 0 }, new Uint8Array(9), { size: 3, step: 8, origin: [15, 49], waterLevel: 500, pohori: {}, ...data }, true, novy);
+function denniOvzdusi(nastaveni = jasno, data = {}) {
+  const s = new T.Scene(), v = ovzdusi(s, { value: 0 }, new Uint8Array(9), { size: 3, step: 8, origin: [15, 49], waterLevel: 500, pohori: {}, ...data }, true);
   v.krok(new T.Vector3(), new T.Vector3(0, 2, 0), new T.Vector3(), nastaveni);
   return { v, s, slunce: s.children.find(o => o.isDirectionalLight), nebe: s.children.find(o => o.isHemisphereLight) };
 }
@@ -92,31 +92,29 @@ function noveOvzdusi(nastaveni = jasno, novy = {}, data = {}) {
 // Three.js bere směr světla oblohy z jeho polohy ve světě. Hra celou scénu
 // posouvá po 256 metrech, aby souřadnice u hráče zůstaly malé a přesné.
 test('Světlo oblohy svítí shora i daleko od místa přistání', () => {
-  for (const novy of [null, {}]) {
-    const { v, s, nebe } = noveOvzdusi(jasno, novy);
-    for (const misto of [[0, 0, 0], [256, 0, 0], [-1024, 0, 768]]) {
-      const pocatek = new T.Vector3(...misto);
-      v.krok(pocatek.clone(), pocatek.clone().setY(2), pocatek, jasno);
-      s.position.copy(pocatek).negate();
-      s.updateMatrixWorld(true);
-      const smer = new T.Vector3().setFromMatrixPosition(nebe.matrixWorld).normalize();
-      assert.ok(smer.y > .9999, `Počátek ${misto} · směr ${smer.toArray().map(q => q.toFixed(2))}`);
-    }
-    v.zrus();
+  const { v, s, nebe } = denniOvzdusi();
+  for (const misto of [[0, 0, 0], [256, 0, 0], [-1024, 0, 768]]) {
+    const pocatek = new T.Vector3(...misto);
+    v.krok(pocatek.clone(), pocatek.clone().setY(2), pocatek, jasno);
+    s.position.copy(pocatek).negate();
+    s.updateMatrixWorld(true);
+    const smer = new T.Vector3().setFromMatrixPosition(nebe.matrixWorld).normalize();
+    assert.ok(smer.y > .9999, `Počátek ${misto} · směr ${smer.toArray().map(q => q.toFixed(2))}`);
   }
+  v.zrus();
 });
 
 test('Za jasného dne je vidět na kilometry, déšť a mlha krajinu skryjí', () => {
   const podily = Object.entries({
     jasno, zatazeno: { ...jasno, mraky: .95 }, dest: { ...jasno, mraky: .95, mlha: .12 }, mlha: { ...jasno, mraky: .8, mlha: 1 },
   }).map(([nazev, n]) => {
-    const { v } = noveOvzdusi(n), hustota = v.uniformy.o_vzduch.value.x;
+    const { v } = denniOvzdusi(n), hustota = v.uniformy.o_vzduch.value.x;
     v.zrus();
     return [nazev, [500, 1280, 5000, 20000].map(d => podilOparu(d, hustota))];
   });
   const [, dJasno] = podily[0];
   assert.ok(dJasno[0] <= .02 && dJasno[1] <= .08, 'zblízka ' + dJasno);
-  const { v } = noveOvzdusi(), hustota = v.uniformy.o_vzduch.value.x;
+  const { v } = denniOvzdusi(), hustota = v.uniformy.o_vzduch.value.x;
   v.zrus();
   let pul = 0;
   while (podilOparu(pul, hustota) < .5) pul += 10;
@@ -130,7 +128,7 @@ test('Za jasného dne je vidět na kilometry, déšť a mlha krajinu skryjí', (
 test('Pod korunami pralesa je opar zelený od listí, nad nimi a ve městě ne', () => {
   const zeme = kod => ({ oblast: { prales: true }, size: 9, kod: new Uint8Array(81).fill(kod) });
   const sila = (kod, nadZemi) => {
-    const { v } = noveOvzdusi(jasno, {}, zeme(kod)), o = new T.Vector3();
+    const { v } = denniOvzdusi(jasno, zeme(kod)), o = new T.Vector3();
     for (let i = 0; i < 40; i++) v.krok(o, new T.Vector3(0, 2, 0), o, jasno, nadZemi, .1);
     const { x, y, z, w } = v.uniformy.o_les.value;
     v.zrus();
@@ -155,30 +153,29 @@ test('Opar na okraji výřezu navazuje a ve výšce řídne', () => {
 
 test('Slunce a stín mají v poledne skutečný poměr, noc se neztmaví', () => {
   const jas = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
-  const svetla = (n, novy) => {
-    const { v, slunce, nebe } = noveOvzdusi(n, novy);
+  const svetla = n => {
+    const { v, slunce, nebe } = denniOvzdusi(n);
     const smer = v.sun.clone();
     if (smer.y < 0) smer.negate();
     // Vodorovná plocha: přímé světlo a obloha, ve stínu zbude tři setiny přímého.
     const prime = jas(slunce.color) * slunce.intensity * smer.y, okoli = jas(nebe.color) * nebe.intensity;
     v.zrus();
-    return { slunce: prime + okoli, stin: prime * (novy ? .03 : .15) + okoli };
+    return { slunce: prime + okoli, stin: prime * .03 + okoli };
   };
-  const nove = svetla(jasno, {}), dnes = svetla(jasno);
-  const pomer = nove.slunce / nove.stin, stary = dnes.slunce / dnes.stin;
+  const den = svetla(jasno), pomer = den.slunce / den.stin;
   assert.ok(pomer > 3 && pomer < 6, 'poměr v poledne ' + pomer.toFixed(2));
-  assert.ok(pomer > stary * 1.3, `dnes ${stary.toFixed(2)}, nově ${pomer.toFixed(2)}`);
   // Šedá plocha s odrazivostí jedna polovina nemá být přepálená ani tmavá.
-  const seda = .5 * nove.slunce / Math.PI, srgb = 255 * (1.055 * seda ** (1 / 2.4) - .055);
+  const seda = .5 * den.slunce / Math.PI, srgb = 255 * (1.055 * seda ** (1 / 2.4) - .055);
   assert.ok(srgb > 150 && srgb < 215, 'šedá na slunci ' + srgb.toFixed(0));
-  const zatazeno = svetla({ ...jasno, mraky: .95 }, {});
+  const zatazeno = svetla({ ...jasno, mraky: .95 });
   assert.ok(zatazeno.slunce / zatazeno.stin < 2, 'pod mrakem jsou stíny měkké');
-  const noc = { ...jasno, uhel: -1, den: 0 };
-  assert.ok(Math.abs(svetla(noc, {}).slunce / svetla(noc).slunce - 1) < .1);
+  // Měsíční noc: tmavší než den, ale zem je vidět.
+  const noc = svetla({ ...jasno, uhel: -1, den: 0 });
+  assert.ok(noc.slunce > .3 && noc.slunce < .16 * den.slunce, `noc ${noc.slunce.toFixed(2)}, den ${den.slunce.toFixed(2)}`);
 });
 
 test('Opar, voda a obloha sdílejí jednu barvu a rudá krajina ji oteplí', () => {
-  const { v } = noveOvzdusi(jasno, { jasMista: { value: 1 } });
+  const { v } = denniOvzdusi();
   const material = { uniforms: {}, fragmentShader: '#include <tonemapping_fragment>\n#include <fog_fragment>' };
   sOparem(material, v.uniformy);
   assert.equal(material.uniforms.o_opar, v.uniformy.opar);

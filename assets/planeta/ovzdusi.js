@@ -1,9 +1,9 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=5c6dfae2';
-import { zaklad, obloha } from './obloha.js?v=5c6dfae2';
-import { sitToku } from './spad.js?v=5c6dfae2';
-import { hladina, vlny, voda, vodaVOparu, odrazy } from './hladina.js?v=5c6dfae2';
-import { podilKod, HUSTOTA } from './opar.js?v=5c6dfae2';
+import { generator } from './prostor.js?v=272d72eb';
+import { zaklad, obloha } from './obloha.js?v=272d72eb';
+import { sitToku } from './spad.js?v=272d72eb';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=272d72eb';
+import { podilKod, HUSTOTA } from './opar.js?v=272d72eb';
 
 function sum() {
   const gen = generator('obloha');
@@ -16,7 +16,7 @@ function sum() {
   return textura;
 }
 
-function sit(geo, uniforms, nebe, novy) {
+function sit(geo, uniforms, nebe) {
   const material = new T.ShaderMaterial({
     uniforms, side: nebe ? T.BackSide : T.FrontSide, depthWrite: !nebe,
     vertexShader: `
@@ -45,12 +45,12 @@ function sit(geo, uniforms, nebe, novy) {
       #include <logdepthbuf_pars_fragment>
       varying vec3 bod;
     ${zaklad}
-    ${nebe ? obloha : vlny + (novy ? podilKod + vodaVOparu : voda)}
+    ${nebe ? obloha : vlny + podilKod + voda}
     void main(){
       ${nebe ? '' : '#include <logdepthbuf_fragment>'}
 
       gl_FragColor=vec4(vykresli(normalize(bod-cameraPosition)),1.);
-      ${novy ? '#include <tonemapping_fragment>' : ''}
+      #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
   });
@@ -60,34 +60,30 @@ function sit(geo, uniforms, nebe, novy) {
   return mesh;
 }
 
-// Nový vzhled dostane proměnné skutečných snímků: řidší opar podle skutečné
-// dohlednosti, výraznější slunce a vodu v barvě daného místa.
-export function ovzdusi(s, cas, hloubka, data, jezero, novy) {
+// Proměnné skutečných snímků dají vodě barvu daného místa.
+export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
   const textura = new T.DataTexture(hloubka, data.size, data.size, T.RedFormat);
   textura.magFilter = textura.minFilter = T.LinearFilter;
   textura.needsUpdate = true;
   const mracna = sum();
   const sun = new T.Vector3(-.55, .82, .46).normalize();
   const opar = new T.Color(0xc3e6ee);
-  s.fog = new T.FogExp2(opar, .00098);
+  s.fog = new T.FogExp2(opar, HUSTOTA.jasno);
   const svitListi=new T.Color(0x9dcaab);
   let prales=0;
   const uniformy = {
     polohaMraku:{value:new T.Vector2()},
     unos:{value:new T.Vector2()}, smerVetru:{value:new T.Vector2(1,0)}, kapky:{value:0},
-    cas, den: { value: 1 }, teplo: { value: 0 }, mraky: { value: .14 }, mlha: { value: .00098 },
+    cas, den: { value: 1 }, teplo: { value: 0 }, mraky: { value: .14 }, mlha: { value: HUSTOTA.jasno },
     vyska: { value: 0 }, vitr: { value: .4 }, pocatek: { value: new T.Vector3() },
     sun: { value: sun }, opar: { value: opar }, hloubka: { value: textura }, poleSumu: { value: mracna },
     sirka: { value: data.size * data.step }, jezero: { value: jezero },
     zrcadlit: { value: 0 }, zrcadlo: { value: null }, promitni: { value: new T.Matrix4() },
+    // Do výšky města se opar nepočítá celý, horský vzduch je čistší.
+    o_vzduch: { value: new T.Vector3(HUSTOTA.jasno,.7*Math.max(0,data.heights?.[(data.size**2-1)/2]||0),0) },
+    o_les: { value: new T.Vector4(svitListi.r,svitListi.g,svitListi.b,0) }, ...snimek,
   };
-  // Do výšky města se opar nepočítá celý, horský vzduch je čistší.
-  if(novy) Object.assign(uniformy,novy);
-  if(novy) {
-    uniformy.o_vzduch = {value:new T.Vector3(HUSTOTA.jasno,.7*Math.max(0,data.heights?.[(data.size**2-1)/2]||0),0)};
-    uniformy.o_les = {value:new T.Vector4(svitListi.r,svitListi.g,svitListi.b,0)};
-  }
-  const nebe = sit(new T.SphereGeometry(4400, 32, 16), uniformy, true, novy);
+  const nebe = sit(new T.SphereGeometry(4400, 32, 16), uniformy, true);
   let povrch, nadrze;
   if (data.hloubky) {
     const { body, pole } = sitToku(data);
@@ -97,20 +93,20 @@ export function ovzdusi(s, cas, hloubka, data, jezero, novy) {
     if(data.meta?.pobrezi) {
       // Na pobřeží zůstane rovina moře až k obzoru. Samostatná síť
       // zvýšených jezer nesmí převzít odraz z nulové hladiny.
-      nadrze=sit(povrch,{...uniformy,jezero:{value:true},zrcadlit:{value:0},zrcadlo:{value:null}},false,novy);
+      nadrze=sit(povrch,{...uniformy,jezero:{value:true},zrcadlit:{value:0},zrcadlo:{value:null}},false);
       s.add(nadrze);
       povrch=hladina();
     } else uniformy.jezero.value = true;
   } else povrch = hladina();
-  const more = sit(povrch, uniformy, false, novy);
+  const more = sit(povrch, uniformy, false);
   // Zrcadlová kamera pro jedinou rovinu by na svahu odrážela dno.
   const rovina=!data.hloubky || !!nadrze;
   const zrusOdrazy = rovina && hloubka.some(h => h > 128) ? odrazy(more, nebe, uniformy) : null;
   const okolni = new T.HemisphereLight(0xfffaff, 0x9f907c, 1.73);
   // Barvy na snímcích jsou vyvážené na bílou. Žlutší slunce by je v poledne posunulo.
   const zlata = new T.Color(0xff9951), mesic = new T.Color(0x9bc7ff);
-  const denni = novy ? new T.Color(0xfff6e6).multiplyScalar(.937) : new T.Color(0xffefd6);
-  const rano = new T.Color(0xff995d), nocni = new T.Color(0x182b48), denniOpar = new T.Color(novy ? 0xccdfea : 0xc2e0ed);
+  const denni = new T.Color(0xfff6e6).multiplyScalar(.937);
+  const rano = new T.Color(0xff995d), nocni = new T.Color(0x182b48), denniOpar = new T.Color(0xccdfea);
   const prach = new T.Color(0xe3d2bb);
   let sucho = 0;
   const vysoko = new T.Color(0x7fa2ca), soumrak = new T.Color(0xe4abc6), podMrakem = new T.Color(0x9caab5);
@@ -151,13 +147,9 @@ export function ovzdusi(s, cas, hloubka, data, jezero, novy) {
       }
       prales+=(hustota-prales)*(1-Math.exp(-dt*2.7));
       s.fog.color.copy(opar).lerp(svitListi,prales*den*.64);
-      s.fog.density = (data.pohori ? .00055 - .000224 * vyska : .000855 - .000326 * vyska) + .0067 * mlha + zakryti * .00068 + prales*.0091;
-      if(novy) {
-        s.fog.density = (data.pohori ? HUSTOTA.jasno : HUSTOTA.bezHor) + HUSTOTA.mlha * mlha + zakryti * HUSTOTA.zatazeno + prales * .0091;
-        uniformy.o_vzduch.value.x = s.fog.density;
-        uniformy.o_les.value.w = prales * den * .64;
-      }
-      uniformy.mlha.value = s.fog.density;
+      s.fog.density = (data.pohori ? HUSTOTA.jasno : HUSTOTA.bezHor) + HUSTOTA.mlha * mlha + zakryti * HUSTOTA.zatazeno + prales * .0091;
+      uniformy.o_vzduch.value.x = uniformy.mlha.value = s.fog.density;
+      uniformy.o_les.value.w = prales * den * .64;
       uniformy.den.value = den;
       uniformy.teplo.value = teplo;
       uniformy.mraky.value = mraky;
@@ -170,17 +162,13 @@ export function ovzdusi(s, cas, hloubka, data, jezero, novy) {
       uniformy.kapky.value=stav.snih ? 0 : (stav.voda||0);
       uniformy.pocatek.value.copy(pocatek);
       svetlo.color.copy(denni).lerp(zlata, teplo).lerp(mesic, 1 - T.MathUtils.smoothstep(sun.y, -.085, -.006));
-      svetlo.intensity = (.44 + 2.16 * den) * (1 - zakryti * .88);
       okolni.color.setHex(0x93bafc).lerp(barva.setHex(0xe1ecff).lerp(podMrakem, zakryti), den)
         .lerp(soumrak, teplo * .6);
-      okolni.intensity = .28 + den * 1.29 + teplo * .42 + zakryti * den * .8;
-      if(novy) {
-        // V poledne za jasna je na slunci přes čtyři a půl krát víc světla než
-        // ve stínu. Nízké zimní slunce vyrovná delší expozice jako u fotky.
-        const expozice = 1 + .3 * den * (1 - T.MathUtils.smoothstep(sun.y, .15, .75));
-        svetlo.intensity = (.44 + 2.96 * den) * (1 - zakryti * .88) * expozice;
-        okolni.intensity = (.28 + den * .53 + teplo * (.42 + .35 * den) + zakryti * den * 1.56) * expozice;
-      }
+      // V poledne za jasna je na slunci přes čtyři a půl krát víc světla než
+      // ve stínu. Nízké zimní slunce vyrovná delší expozice jako u fotky.
+      const expozice = 1 + .3 * den * (1 - T.MathUtils.smoothstep(sun.y, .15, .75));
+      svetlo.intensity = (.44 + 2.96 * den) * (1 - zakryti * .88) * expozice;
+      okolni.intensity = (.28 + den * .53 + teplo * (.42 + .35 * den) + zakryti * den * 1.56) * expozice;
       okolni.color.lerp(svitListi,prales*.21);
       svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
       nebe.position.copy(kamera);

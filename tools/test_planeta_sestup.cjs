@@ -1,4 +1,4 @@
-// Plynulý sestup z glóbu do hry (jen s ?letecky=1): první záběr navazuje na mapu,
+// Plynulý sestup z glóbu do hry: první záběr navazuje na mapu,
 // mezi glóbem a hrou není jednobarevná obrazovka a zásah do ovládání sestup ukončí.
 //   PLANETA_URL=http://127.0.0.1:8000/ [PLANETA_FOTO=složka] node tools/test_planeta_sestup.cjs [klíče]
 const { chromium } = require('playwright');
@@ -30,7 +30,7 @@ async function stranka(b, bezPohybu) {
   p.chyby = [];
   p.on('pageerror', (e) => p.chyby.push(String(e)));
   p.on('console', (z) => { if (z.type() === 'error' && /shader|WebGL|THREE|program/i.test(z.text())) p.chyby.push(z.text().slice(0, 700)); });
-  await p.goto(adresa + '?test=1&letecky=1', { waitUntil: 'domcontentloaded' });
+  await p.goto(adresa + '?test=1', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.globus?.map?.loaded());
   return p;
 }

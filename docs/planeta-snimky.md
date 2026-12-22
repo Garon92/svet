@@ -71,10 +71,9 @@ Měřítko hry neznamená centimetrovou přesnost podkladů.
 
 ## Skutečné snímky na povrchu krajiny
 
-Nový vzhled ukazuje letecké a družicové snímky přímo ve scéně. Zapíná se adresou
-`?letecky=1`, volba platí do zavření karty a `?letecky=0` ji vypne. Dokud ji autor
-webu neschválí jako výchozí, hra bez přepínače vypadá a měří se jako dřív.
-Přepínač i práci se snímky řídí [modul snímků](../assets/planeta/letecky.js).
+Hra ukazuje letecké a družicové snímky přímo ve scéně. Práci s nimi řídí
+[modul snímků](../assets/planeta/letecky.js). Bez internetu, při zákazu od rodiče
+a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jsou stejné.
 
 | Vrstva | Kde platí | Rozlišení | Dosah |
 | --- | --- | --- | --- |
@@ -177,7 +176,7 @@ S omezením pohybu v systému hra začne rovnou pohledem ze země.
 
 Logaritmická hloubka se počítá v každém bodě obrazu. Grafický čip kvůli ní neumí
 přeskočit zakryté plochy a v husté čtvrti vybarvuje domy, které nikdo nevidí.
-Nový vzhled proto při startu [vyzkouší](../assets/planeta/presna-hloubka.js), jestli
+Hra proto při startu [vyzkouší](../assets/planeta/presna-hloubka.js), jestli
 zařízení umí obrácenou hloubku v plovoucí čárce. Na počítačích Mac s čipem Apple ji umí
 a stejný pohled na Marrákeš se kreslí za 6 ms místo 21 ms. Kde ji zařízení nemá,
 zůstane logaritmická a hra běží jako dřív. Obě varianty dávají stejný obraz.
@@ -188,7 +187,7 @@ obraz se po krocích zvětší až na 4,6 milionu, nejvýš na skutečné rozli�
 Při poklesu pod 55 snímků za sekundu se o krok vrátí a další pokus počká 25 vteřin.
 V úsporném režimu a na dotykových zařízeních se obraz nezvětšuje.
 
-[Měření proti skutečným snímkům](planeta-shora.md) ukazuje, jak se nový vzhled liší od dnešního.
+[Měření proti skutečným snímkům](planeta-shora.md) ukazuje, co snímky na povrchu změnily.
 
 ## Jak používáme pouliční fotografie
 
@@ -266,7 +265,7 @@ Další samostatné rozpočty a přípravu rejstříků popisují [podrobné vrs
 Skutečné snímky na povrchu krajiny mají vlastní pravidla. Hra na ně při startu nečeká,
 do scény se přidají, až dorazí.
 
-| Snímky s `?letecky=1` | Počet při přistání | Strop jednoho souboru | Naměřeno |
+| Snímky na povrchu | Počet při přistání | Strop jednoho souboru | Naměřeno |
 | --- | ---: | ---: | ---: |
 | Dlaždice Ortofota ČR | 97, v úsporném režimu 25 | 240 kB | 1,7–3,2 MB, u hranice 3,4 MB |
 | Družicové snímky | 2 | 620 kB | 0,5–0,9 MB |

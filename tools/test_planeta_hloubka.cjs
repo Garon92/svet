@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
     p.on('pageerror',e=>chyby.push(String(e)));
     p.on('console',m=>{if(m.type()==='error' && !m.location().url.endsWith('favicon.ico'))chyby.push(m.text());});
     await p.goto((process.env.PLANETA_URL||'http://127.0.0.1:8000/')+'assets/planeta/hra.css');
-    // Nový vzhled používá obrácenou hloubku, kde ji zařízení má přesnou.
+    // Hra používá obrácenou hloubku, kde ji zařízení má přesnou.
     for(const obracena of [false,true]){
     const vysledek=await p.evaluate(async obracena=>{
       const T=await import('../vendor/three-187/three.module.js');

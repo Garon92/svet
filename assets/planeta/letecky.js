@@ -4,12 +4,8 @@
 // mezi výřezy nic znovu nestahuje ani nepřepíná. Všude na světě se přidá
 // dvojice družicových snímků pro krajinu za výřezem, mimo Česko i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=5c6dfae2';
-import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu } from './letecky-mapa.js?v=5c6dfae2';
-
-// Dokud nový vzhled není schválený, zapíná se jen adresou s ?letecky=1.
-const VYCHOZI = false;
-export const zapnuto = volba => volba==null ? VYCHOZI : volba==='1';
+import { doMapy } from './prostor.js?v=272d72eb';
+import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu } from './letecky-mapa.js?v=272d72eb';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -42,6 +38,21 @@ function mozaika(nazev,z,N) {
   m.vymaz = i => { m.pole[i]=null; if(sila[i]) { sila[i]=0; platnost.needsUpdate=true; } };
   m.vycisti = () => { m.pole.fill(null); sila.fill(0); platnost.needsUpdate=true; m.okno=m.cil=null; m.posun=0; };
   return m;
+}
+
+// Proměnné shaderů bez jediného snímku. Doplní je skutečná místa a obrazy,
+// samy o sobě stačí náhledu materiálu a krajině bez internetu.
+export function prazdneSnimky(prazdna = new T.DataTexture(new Uint8Array(4),1,1)) {
+  const vektor = () => ({value:new T.Vector4()}), textura = () => ({value:prazdna});
+  prazdna.needsUpdate = true;
+  return {
+    silaSnimku:{value:0}, jasMista:{value:1}, silaDruzice:{value:new T.Vector2()},
+    snimekVyrezu:textura(), platnostVyrezu:textura(), snimekOkoli:textura(), platnostOkoli:textura(),
+    snimekDetailu:textura(), platnostDetailu:textura(), snimekVnitrni:textura(), snimekVnejsi:textura(),
+    mistoVyrezu:vektor(), mistoOkoli:vektor(), mistoDetailu:vektor(), mistoVnitrni:vektor(), mistoVnejsi:vektor(),
+    oknoVyrezu:vektor(), oknoOkoli:vektor(), oknoDetailu:vektor(),
+    mezeSnehu:{value:new T.Vector3()}, podSnehem:vektor(), jasPovrchu:{value:.3},
+  };
 }
 
 export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
@@ -223,7 +234,6 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
   }
 
   const prazdna = new T.DataTexture(new Uint8Array(4),1,1);
-  prazdna.needsUpdate = true;
   const online = () => internet() && navigator.onLine!==false && !navigator.connection?.saveData;
   const lze = origin => online() && vCesku(origin);
 
@@ -298,20 +308,14 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     svet(origin,{waterLevel=0,oblast}={},teren) {
       const s = { origin, vyrez:umisteni(origin,15,SIRE), odSnehu:dolniSnih(origin[1])-waterLevel };
       for(const [k,{z,n}] of Object.entries(BLOKY)) s[k] = umisteni(origin,z,n);
-      const vektor = v => ({value:new T.Vector4(...v)});
-      s.uniformy = {
-        silaSnimku:{value:0}, jasMista:{value:1}, snimekVyrezu:{value:prazdna}, platnostVyrezu:{value:prazdna},
-        snimekOkoli:{value:prazdna}, platnostOkoli:{value:prazdna},
-        snimekDetailu:{value:prazdna}, platnostDetailu:{value:prazdna},
-        snimekVnitrni:{value:prazdna}, snimekVnejsi:{value:prazdna}, silaDruzice:{value:new T.Vector2()},
-        mistoVnitrni:vektor([0,0,0,0]), mistoVnejsi:vektor([0,0,0,0]),
-        // Sníh na snímku: spodní mez, čára trvalého sněhu a moře ve výškách
-        // hry. Pod sněhem je průměrná barva okolní souše.
-        mezeSnehu:{value:new T.Vector3(s.odSnehu,(oblast?.snih ?? 4500)-waterLevel,-waterLevel)},
-        podSnehem:vektor([0,0,0,0]), jasPovrchu:{value:jasPovrchu(teren)},
-        mistoVyrezu:vektor(s.vyrez.misto), mistoOkoli:vektor(s.okoli.misto), mistoDetailu:vektor(s.detail.misto),
-        oknoVyrezu:vektor([0,0,0,0]), oknoOkoli:vektor([0,0,0,0]), oknoDetailu:vektor([0,0,0,0]),
-      };
+      const u = s.uniformy = prazdneSnimky(prazdna);
+      u.mistoVyrezu.value.set(...s.vyrez.misto);
+      u.mistoOkoli.value.set(...s.okoli.misto);
+      u.mistoDetailu.value.set(...s.detail.misto);
+      // Sníh na snímku: spodní mez, čára trvalého sněhu a moře ve výškách
+      // hry. Pod sněhem je průměrná barva okolní souše.
+      u.mezeSnehu.value.set(s.odSnehu,(oblast?.snih ?? 4500)-waterLevel,-waterLevel);
+      u.jasPovrchu.value = jasPovrchu(teren);
       svety.add(s);
       spoj(s);
       return { uniformy:s.uniformy, zrus:()=>svety.delete(s) };

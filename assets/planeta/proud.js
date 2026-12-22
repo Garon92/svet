@@ -1,10 +1,10 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=5c6dfae2';
-import { krajina } from './krajina.js?v=5c6dfae2';
-import { pohyb } from './pohyb.js?v=5c6dfae2';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=5c6dfae2';
+import { pametFotografii } from './foto-pamet.js?v=272d72eb';
+import { krajina } from './krajina.js?v=272d72eb';
+import { pohyb } from './pohyb.js?v=272d72eb';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=272d72eb';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
@@ -22,8 +22,8 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
   }
   function nacti(m, navazat) {
     const a = { m, scena: new T.Scene() };
-    if (navazat) letecky?.chystej(m.origin);
-    else letecky?.pristan(m.origin, m.start);
+    if (navazat) letecky.chystej(m.origin);
+    else letecky.pristan(m.origin, m.start);
     function selhani(text) {
       if (a.zavreno) return;
       zahod(a);
@@ -66,7 +66,7 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
       if(!online)fotografie.smaz();
       const fotoPamet=online && m.id==='online' && !navigator.connection?.saveData ?
         fotografie.najdi(m.origin,performance.now()) : undefined;
-      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, uspora, soused:navazat, internet:online, letecky:!!letecky?.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka });
+      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, uspora, soused:navazat, internet:online, letecky:letecky.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka });
     } catch { queueMicrotask(() => selhani('Prohlížeč neumí připravit mapu na pozadí.')); }
     return a;
   }

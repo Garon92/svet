@@ -1,9 +1,9 @@
 // Registr sčítacích obvodů a budov, © ČSÚ, CC BY 4.0. Hra využívá
 // odvozenou třídu stavby a počet nadzemních podlaží podle SLDB.
 // Nežádá adresy, identifikátory, údaje o obyvatelích ani počty bytů.
-import { nacti, ramec } from './snimky.js?v=5c6dfae2';
-import { meze, vBudove, zMapy } from './prostor.js?v=5c6dfae2';
-import { plocha } from './zastavba.js?v=5c6dfae2';
+import { nacti, ramec } from './snimky.js?v=272d72eb';
+import { meze, vBudove, zMapy } from './prostor.js?v=272d72eb';
+import { plocha } from './zastavba.js?v=272d72eb';
 
 const SLUZBA='https://geodata.csu.gov.cz/server/rest/services/Hosted/Open_data_RSO/FeatureServer/3/query';
 const LIMIT=9000;

@@ -120,7 +120,7 @@ const zkousky = {
     for (const [x, z] of [[860, -700], [-820, 760]]) krize.push({ x, z, r: 70, s: 14 });
     for (const posun of [0, 1]) {
       let dotazy;
-      const { kontext, p } = await stranka(b, { letecky: 1, priprav: async k => { dotazy = await sluzby(k, kresli, POLE, { dlazdice: () => ({ krize, posun }) }); } });
+      const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, POLE, { dlazdice: () => ({ krize, posun }) }); } });
       await pristan(p, POLE);
       const { y, strop } = await postav(p);
       await p.waitForTimeout(1500);
@@ -145,7 +145,7 @@ const zkousky = {
   async barvy(b, kresli) {
     const ctvrtiny = [[96, 112, 62], [150, 96, 74], [168, 166, 158], [122, 100, 74]];
     let dotazy;
-    const { kontext, p } = await stranka(b, { letecky: 1, priprav: async k => { dotazy = await sluzby(k, kresli, POLE, { dlazdice: () => ({ ctvrtiny }) }); } });
+    const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, POLE, { dlazdice: () => ({ ctvrtiny }) }); } });
     await pristan(p, POLE);
     const { y, strop } = await postav(p);
     await p.waitForTimeout(1500);
@@ -174,7 +174,7 @@ const zkousky = {
   // a scéna se s ním posune. Rybník v Telči dostane purpurový čtverec.
   async voda(b, kresli) {
     const ctverec = { x: 300, z: -120, r: 90, s: 90 };
-    const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, TELC, { dlazdice: () => ({ krize: [ctverec] }) }) });
+    const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, TELC, { dlazdice: () => ({ krize: [ctverec] }) }) });
     await pristan(p, TELC);
     const { y } = await postav(p);
     const cervena = [];
@@ -200,7 +200,7 @@ const zkousky = {
     // Bez zrna by byl JPEG tak malý, že by ho hra brala jako prázdný oceán.
     const jasny = await kresli({ x0: 0, z0: 0, x1: 1, z1: 1, zaklad: 'rgb(98,104,80)', zrno: 4 });
     const stav = {}, dosud = {};
-    const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, POLE, {
+    const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, POLE, {
       dlazdice: d => stav.dlazdice(d), druzice: u => stav.druzice(u, jasny), zaloha: () => stav.zaloha && jasny,
     }) });
     for (const [nazev, dlazdice, druzice, ceka, zaloha] of [
@@ -253,7 +253,7 @@ const zkousky = {
   // a chyby stránky se nehodnotí.
   async odpojeni(b, kresli) {
     let dotazu = 0;
-    const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, POLE, {
+    const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, POLE, {
       dlazdice: () => { dotazu++; return 'chyba'; }, druzice: () => { dotazu++; return 503; },
     }) });
     const pristani = pristan(p, POLE).catch(() => {});
@@ -275,7 +275,7 @@ const zkousky = {
     // Hranice půlí dlaždici pod hráčem.
     const x = Math.floor((POLE[0] + 180) / 360 * 2 ** 18), hranice = (rohDlazdice(18, x, 0, POLE)[0] + rohDlazdice(18, x + 1, 0, POLE)[0]) / 2;
     let dotazy;
-    const { kontext, p } = await stranka(b, { letecky: 1, priprav: async k => { dotazy = await sluzby(k, kresli, POLE, {
+    const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, POLE, {
       dlazdice: d => rohDlazdice(d.z, d.x + 1, d.y, POLE)[0] <= hranice ? { zaklad: 'rgb(60,90,170)' } : { zaklad: 'rgb(170,80,60)', hranice }, druzice: () => 503,
     }); } });
     await pristan(p, POLE);
@@ -302,7 +302,7 @@ const zkousky = {
       ['prales', NICE, 180, 0, 'rgb(32,55,39)', [5000, 5500]],
     ]) {
       const obraz = await kresli({ x0: 0, z0: 0, x1: 1, z1: 1, zaklad, zrno: 4 });
-      const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => obraz }) });
+      const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => obraz }) });
       await pristan(p, bod);
       await postav(p);
       await p.waitForTimeout(1500);
@@ -336,7 +336,7 @@ const zkousky = {
     for (const [nazev, bod, ctvrtiny, letni] of [['solná pláň', UYUNI, [bila, bila, bila, bila]], ['hory', ZERMATT, [zeme, bila, zeme, bila]],
       ['hory s ledovcem', ZERMATT, [zeme, bila, zeme, bila], [louka, louka, louka, bila]]]) {
       const cely = o => kresli({ x0: 0, z0: 0, x1: 1, z1: 1, ctvrtiny: o, zrno: 4 });
-      const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => cely(ctvrtiny), zaloha: letni && (() => cely(letni)) }) });
+      const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => cely(ctvrtiny), zaloha: letni && (() => cely(letni)) }) });
       await pristan(p, bod, 14);
       await postav(p);
       // Průměrná barva krajiny za výřezem vlevo a vpravo od místa přistání.
@@ -383,7 +383,7 @@ const zkousky = {
       ['Save-Data v Česku', POLE, k => k.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true })), 0],
     ]) {
       let dotazy;
-      const { kontext, p } = await stranka(b, { letecky: 1, priprav: async k => { await priprav?.(k); dotazy = await sluzby(k, kresli, bod, { dlazdice: () => ({}), druzice: () => 503 }); } });
+      const { kontext, p } = await stranka(b, { priprav: async k => { await priprav?.(k); dotazy = await sluzby(k, kresli, bod, { dlazdice: () => ({}), druzice: () => 503 }); } });
       await pristan(p, bod, 12);
       const stav = await p.evaluate(() => document.getElementById('zp').mereni.letecky);
       const adresy = new Set(dotazy.filter(d => d.druzice).map(d => d.druzice));
@@ -410,7 +410,7 @@ const zkousky = {
       }
       await r.fulfill({ response: o, body: s });
     };
-    const { kontext, p } = await stranka(b, { letecky: 1, priprav: async k => { await k.route('**/planeta/krajina.js*', bezStromu); await sluzby(k, kresli, POLE, {
+    const { kontext, p } = await stranka(b, { priprav: async k => { await k.route('**/planeta/krajina.js*', bezStromu); await sluzby(k, kresli, POLE, {
       dlazdice: ({ x, y, z }) => { const k = 2 ** (z - 15), u = Math.floor(x / k), v = Math.floor(y / k); return { zaklad: `rgb(${92 + u % 4 * 14},${104 + v % 3 * 12},${70 + (u + v) % 3 * 12})` }; },
       druzice: async () => kresli({ x0: 0, z0: 0, x1: 1, z1: 1, zaklad: 'rgb(120,122,96)' }),
     }); } });

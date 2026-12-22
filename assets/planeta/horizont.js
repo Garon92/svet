@@ -92,7 +92,7 @@ if(vDosahu>.01){
     temno=stinOkoli(misto,ven)*vDosahu*(1.-zakryti);
   }
 }
-reflectedLight.directDiffuse*=1.-.85*temno;
+reflectedLight.directDiffuse*=1.-mix(.97,.85,noc)*temno;
 reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.67,.75,.91),.47*temno);
 reflectedLight.indirectDiffuse*=1.-zaclona;
 // Světlo odražené od chodníku, teplejší na svislých plochách.

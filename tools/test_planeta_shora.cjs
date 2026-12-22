@@ -1,17 +1,17 @@
 // Snímky hry kolmo dolů, z výšky a ze země pro srovnání se skutečným snímkem.
 // PLANETA_URL  adresa webu (výchozí místní server na portu 8000)
 // PLANETA_FOTO složka pro výstup, vždy mimo repozitář
-// node tools/test_planeta_shora.cjs <varianta> [klíč…]   LETECKY=1 zapne snímky, VYKON=1 měří rychlost
+// node tools/test_planeta_shora.cjs <varianta> [klíč…]   VYKON=1 měří rychlost
 const {chromium}=require('playwright'), assert=require('node:assert/strict'), fs=require('node:fs');
 const {prohlizec,stranka:otevri,pristan:pristanNa,opust,hotovo,postav,kolmo}=require('./planeta-zaber.cjs');
-const letecky=process.env.LETECKY==='1'?1:0, hodina=+(process.env.HODINA||12);
+const hodina=+(process.env.HODINA||12);
 const varianta=process.argv[2], pouze=process.argv.slice(3), vykon=process.env.VYKON==='1';
 assert(process.env.PLANETA_FOTO && varianta,'Chybí PLANETA_FOTO nebo název varianty.');
 const slozka=process.env.PLANETA_FOTO+'/'+varianta;
 const mista=JSON.parse(fs.readFileSync(__dirname+'/planeta-shora.json')).filter(m=>!pouze.length||pouze.includes(m.klic));
 fs.mkdirSync(slozka,{recursive:true});
 
-const stranka=b=>otevri(b,{letecky,hodina}), pristan=(p,m)=>pristanNa(p,m.bod);
+const stranka=b=>otevri(b,{hodina}), pristan=(p,m)=>pristanNa(p,m.bod);
 const uloz=(soubor,url)=>fs.writeFileSync(slozka+'/'+soubor,Buffer.from(url.slice(url.indexOf(',')+1),'base64'));
 // Hra čeká na veřejné služby jen krátce. Porovnávají se jen úplná přistání,
 // jinak by výpadek serveru vypadal jako změna vzhledu.
@@ -21,7 +21,7 @@ async function pristanUplne(p,m){
     const chybi=await p.evaluate(cesko=>{
       const {meta,oblast}=window.shora.data, stav=document.getElementById('zp').mereni.letecky;
       return [cesko&&!meta?.ortofoto&&'ortofoto',!oblast.snimky.druzice&&'druzice',!meta?.worldcover&&'worldcover',
-        !meta?.vectorLoaded&&'mapa',(stav?.chyb>0||stav?.chybDruzice>0)&&'letecky'].filter(Boolean);
+        !meta?.vectorLoaded&&'mapa',(stav.chyb>0||stav.chybDruzice>0)&&'letecky'].filter(Boolean);
     },!!m.cesko);
     if(!chybi.length||pokus===3)return chybi;
     await opust(p);
@@ -82,7 +82,7 @@ async function vyfot(p,m){
   });
   const mereni=await p.evaluate(()=>{const {vrstvy,startMs,letecky}=document.getElementById('zp').mereni;return {vrstvy,startMs,letecky}});
   fs.writeFileSync(slozka+'/'+m.klic+'.json',JSON.stringify({klic:m.klic,bod:m.bod,chybi,y,strop,...zaklad,mereni}));
-  console.log(m.klic,'· domů',zaklad.pocetDomu,chybi.length?'· chybí '+chybi:'','·',JSON.stringify(mereni.letecky||null));
+  console.log(m.klic,'· domů',zaklad.pocetDomu,chybi.length?'· chybí '+chybi:'','·',JSON.stringify(mereni.letecky));
 }
 
 // Tři studené starty, stání a pevný let. Přenos se sčítá podle serveru z odpovědí v prohlížeči.
