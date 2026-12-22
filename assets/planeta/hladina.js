@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=fadfaa62';
+import { barvaVody } from './letecky-kresba.js?v=b526d5a5';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -71,8 +71,11 @@ vec3 vykresli(vec3 dir){
   vec3 dno=jezero?vec3(.217,.292,.134):vec3(.47,.608,.415);
   vec3 melcina=jezero?vec3(.072,.234,.171):vec3(.022,.432,.414);
   vec3 hlubina=jezero?vec3(.022,.094,.087):vec3(.004,.069,.154);
-  vec4 foto=barvaVody(p);
+  vec4 foto=barvaVody(p,h);
   if(!jezero) foto.rgb=mix(foto.rgb,hlubinaMore,1.-smoothstep(.0145,.05,dot(foto.rgb,vec3(.2126,.7152,.0722))));
+  // Nebe je proti osvětlené zemi jasnější než ve skutečnosti. Tyrkysovou
+  // lagunu nebo růžové jezero by jeho odraz zbělil.
+  float svetla=foto.a*smoothstep(.05,.22,dot(foto.rgb,vec3(.2126,.7152,.0722)));
   dno=mix(dno,foto.rgb*1.5+vec3(.006),foto.a);
   melcina=mix(melcina,foto.rgb*1.12,foto.a);
   hlubina=mix(hlubina,foto.rgb*.84,foto.a);
@@ -105,9 +108,13 @@ vec3 vykresli(vec3 dir){
     vec2 okraj=min(uv,1.-uv);
     float vaha=smoothstep(.002,.066,min(okraj.x,okraj.y))*step(.01,q.w);
     vec3 okoli=texture2D(zrcadlo,uv).rgb;
-    obraz=mix(obraz,okoli,zrcadlit*vaha);
+    // Vlnky obraz v dálce svisle rozmažou, mrak by jinak na moři vypadal jako
+    // písečná mělčina. Klidné jezero zrcadlí i z dálky.
+    vec2 rozmaz=vec2(0.,.05*(1.-dal));
+    okoli=mix(okoli,.5*(texture2D(zrcadlo,uv+rozmaz).rgb+texture2D(zrcadlo,uv-rozmaz).rgb),.6*(1.-dal));
+    obraz=mix(obraz,okoli,zrcadlit*vaha*mix(jezero?.75:.3,1.,dal));
   }
-  vec3 rgb=mix(barva,obraz,clamp(.068+.74*fresnel,.0,.85));
+  vec3 rgb=mix(barva,obraz,clamp((.068+.74*fresnel)*(1.-.5*svetla),.0,.85));
   // Sluneční i měsíční stopa. Delší vlny rozšiřují odlesk ve směru větru.
   vec3 zdroj=sun.y>-.025?sun:-sun;
   vec3 pulka=normalize(zdroj-dir);

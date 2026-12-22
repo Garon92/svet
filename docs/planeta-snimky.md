@@ -105,6 +105,11 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
   podle rovného terénu a převahy modré. Otevřené moře družice
   nesnímá, za koncem snímku proto pokračuje barva hlubiny. Stejnou dostane i tmavé moře
   na snímku, ve kterém bývají skvrny po mracích. Laguna a kalné ústí si nechají svou barvu.
+  Jas běžné vody má strop, aby ji nepřebarvil odlesk slunce ani strom nad břehem. Mléčné
+  ledovcové jezero, mělká laguna nad pískem i růžové jezero Hillier jsou ale opravdu světlé.
+  Hra je pozná podle syté barvy dál od břehu a jas jim nechá. Odlesk, mrak a loď jsou bílé nebo šedé.
+  Světlou vodu navíc méně bělí odraz nebe. Mraky se na moři v dálce rozmažou, protože ostrý obrys
+  vypadal jako písečná mělčina. Klidné jezero je zrcadlí i z dálky.
 - **Krajina na obzoru.** U okraje výřezu navazuje na letecký snímek, dál pokračuje družice.
   Poměr jasu obou zdrojů i [odstín leteckého snímku](planeta-ortofota.md#barvy) se měří přímo na místě.
 - **Zimní sníh.** Roční kompozit obsahuje v horách a na severu i zimní sníh. V zimě do
@@ -137,7 +142,9 @@ Její kresba je asi třikrát měkčí a tmavá místa mají modrý závoj, zato
 a bez děr. Hra ji používá [ve třech případech](../assets/planeta/letni-mozaika.js):
 
 - **Hlavní služba neodpovídá.** Po chybě se hra zeptá hned, při tichu po pěti vteřinách.
-  Ostřejší snímek má přednost do deváté vteřiny, potom se ukáže záložní. Barvy střech
+  Ostřejší snímek má přednost do deváté vteřiny, potom se ukáže záložní. Jakmile se hlavní
+  služba ozve, hra záložní snímek za běhu vymění. Čeká na první dotaz a pak se zeptá ještě dvakrát,
+  po dvanácti a po dalších třiceti vteřinách. Úsporný režim zůstane u záložního. Barvy střech
   a země ve výřezu mají lhůtu kratší, asi tři vteřiny, protože na ně čeká přistání.
   Na pomalé síti se [prodlouží](planeta-online.md#limity-pro-jedno-přistání).
 - **Na snímku je mimo zimu sníh.** Hledá se jen dál než 34 stupňů od rovníku, blíž bývá
@@ -146,12 +153,15 @@ a bez děr. Hra ji používá [ve třech případech](../assets/planeta/letni-mo
   letní snímek celý, jinak by zůstal sníh a stín pod stromy. Kde je bílý i letní snímek,
   leží ledovec nebo solná pláň a barva se nemění. Bílé střechy a skleníky se od sněhu
   poznají tak, že i na letním snímku zůstanou světlé. Přepneš-li ve hře roční období na zimu,
-  vrátí se do hor původní snímek se sněhem.
+  vrátí se do hor původní snímek se sněhem. Tmavá voda je na letním snímku mdlá. Horské jezero, které
+  na hlavním snímku nezamrzlo, si proto nechá barvu z něj, jinak by Moraine Lake přišlo o tyrkys.
 - **Ve snímku velehor jsou díry.** Hlavní mozaika měla nejjasnější sníh za mraky a vynechala ho.
   Ve čtverci 12 km kolem vrcholu tak chybí na Everestu 59 % plochy, na K2 47 %, na Huascaránu 32 %,
   na Mont Blancu 21 % a na Cotopaxi celá bílá čepice. Dřív je hra vyplnila průměrnou barvou okolí a hrany
   děr byly na svazích vidět. Teď je v každém ročním období doplní druhá mozaika. Díru od moře
-  bez snímku rozliší mapa pokryvu. V zimě se nepřevezmou zelená místa, na zasněžené hoře by svítila.
+  bez snímku rozliší mapa pokryvu. Děravý snímek na ni čeká až čtyři vteřiny. Dorazí-li ještě později,
+  díry se doplní dodatečně a do té doby je ve velkých vidět kreslený sníh a skála.
+  V zimě se nepřevezmou zelená místa, na zasněžené hoře by svítila.
 
 Barvy obou zdrojů srovnává jeden násobek a posun pro každou složku. Vyšly z 36 míst
 po celém světě a rozdíl zmenšily z ΔE 8 na 6. Zbytek jsou hlavně roční období a rok pořízení.

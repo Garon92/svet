@@ -1,11 +1,11 @@
 // Skutečné snímky ve hře, ověřené na umělých dlaždicích: poloha, barva,
 // výpadky služeb a přechod do sousedního výřezu. Cizí snímky test nestahuje.
-//   PLANETA_URL=http://127.0.0.1:8000/ node tools/test_planeta_letecky.cjs [kriz|zdroje|barvy|voda|jezero|snih|vypadky|odpojeni|hranice|svet|cesta]
+//   PLANETA_URL=http://127.0.0.1:8000/ node tools/test_planeta_letecky.cjs [kriz|zdroje|barvy|voda|laguna|jezero|snih|vypadky|odpojeni|hranice|svet|cesta]
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { prohlizec, stranka, pristan, opust, postav, kolmo } = require('./planeta-zaber.cjs');
 
-const POLE = [14.2722, 48.9697], TELC = [15.4537, 49.1841], ULURU = [131.0369, -25.3444], QUEENSTOWN = [168.6616, -45.0312], NICE = [7.267, 43.694], UYUNI = [-67.49, -20.13], ZERMATT = [7.7491, 46.0207];
+const POLE = [14.2722, 48.9697], TELC = [15.4537, 49.1841], ULURU = [131.0369, -25.3444], QUEENSTOWN = [168.6616, -45.0312], NICE = [7.267, 43.694], UYUNI = [-67.49, -20.13], ZENEVA = [6.55, 46.45], ZERMATT = [7.7491, 46.0207];
 const NITRA = [18.0667, 48.3300], UTAH = [-110.105, 37.003], HODONIN = [17.1080, 48.8390];
 const RAD = Math.PI / 180, STUPEN = 111320;
 // Výpočet nezávislý na kódu hry: dlaždice → metry od místa přistání.
@@ -245,6 +245,26 @@ const zkousky = {
     }
     console.log('voda · poměr červené k zelené ve čtverci a mimo něj', cervena.map(v => v.map(c => c.toFixed(2)).join(' : ')).join(' · po posunu scény '), '· země', y.toFixed(0), 'm');
     for (const [uvnitr, vne] of cervena) assert.ok(uvnitr > vne * 1.25, 'Voda má barvu jiného místa');
+    assert.deepEqual(p.chyby, []);
+    await kontext.close();
+  },
+
+  // Ledovcové jezero, laguna nad pískem i růžové jezero zůstanou světlé.
+  // Šedobílý odlesk slunce nebo mrak na snímku vodu nerozsvítí.
+  async laguna(b, kresli) {
+    const ctverec = { x0: 0, z0: 0, x1: 1, z1: 1 }, ctvrtiny = [[9, 52, 78], [91, 220, 225], [205, 212, 216], [226, 124, 100]];
+    const obraz = await kresli({ ...ctverec, bodu: 1024, ctvrtiny, zrno: 2 }), mapa = await kresli({ ...ctverec, zaklad: 'rgb(0,100,200)', png: true });
+    const { kontext, p } = await stranka(b, { priprav: k => sluzby(k, kresli, ZENEVA, { dlazdice: () => 404, druzice: () => obraz, voda: () => mapa }) });
+    await pristan(p, ZENEVA);
+    await postav(p);
+    await p.waitForTimeout(1500);
+    const barvy = await cti(p, await kolmo(p, 1000, 400), 1000, [[-300, -300], [300, -300], [-300, 300], [300, 300]], 60);
+    const [tmava, laguna, odlesk, ruzova] = barvy.map(v => lab(v)[0]);
+    console.log('laguna · světlost L tmavá', tmava.toFixed(0), '· laguna', laguna.toFixed(0), '· odlesk', odlesk.toFixed(0), '· růžová', ruzova.toFixed(0), '· na obrazovce', barvy.map(v => v.map(Math.round).join('/')).join(' '));
+    // Dokud měla všechna voda stejný strop jasu, vyšlo 42, 43, 46 a 46.
+    assert.ok(laguna > tmava + 15 && laguna > odlesk + 12, 'Laguna ztratila jas');
+    assert.ok(ruzova > odlesk + 3 && barvy[3][0] > barvy[3][2] * 1.15, 'Růžové jezero ztratilo barvu');
+    assert.ok(odlesk < 55, 'Odlesk na snímku vodu rozsvítil');
     assert.deepEqual(p.chyby, []);
     await kontext.close();
   },

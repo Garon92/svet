@@ -174,11 +174,13 @@ test('Díru na souši doplní, moře bez snímku nechá být', () => {
 // Skutečný kód vlákna a čtení barev, jen síť a kreslení zastupují pole bodů.
 // První bajt odpovědi říká, který obrázek přišel.
 function sit(t, snimky) {
-  const dotazy = [], puvodni = Object.fromEntries(['self', 'postMessage', 'createImageBitmap', 'OffscreenCanvas', 'fetch'].map(k => [k, globalThis[k]]));
+  const dotazy = [], puvodni = Object.fromEntries(['self', 'postMessage', 'createImageBitmap', 'OffscreenCanvas', 'fetch', 'setTimeout'].map(k => [k, globalThis[k]]));
   t.after(() => { for (const [k, v] of Object.entries(puvodni)) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; });
   const zpravy = [], mapy = [];
   Object.assign(globalThis, {
     self: {},
+    // Dlouhá čekání zkrátíme stokrát, pořadí událostí zůstane.
+    setTimeout: (f, ms, ...a) => puvodni.setTimeout(f, ms > 3000 ? ms / 100 : ms, ...a),
     postMessage: z => zpravy.push(z),
     createImageBitmap: async z => {
       const data = z.data || Object.values(snimky)[new Uint8Array(await z.slice(0, 1).arrayBuffer())[0]];
@@ -189,6 +191,7 @@ function sit(t, snimky) {
       const u = new URL(url), pokryv = u.searchParams.get('layers')?.includes('-map-');
       const sluzba = pokryv ? 'pokryv' : u.hostname.includes('eox') ? 'eox' : 'terrascope';
       if (pokryv) await snimky.zdrzeni;
+      if (sluzba === 'terrascope') await snimky.pomalu;
       (pokryv ? mapy : dotazy).push(sluzba + ' ' + u.searchParams.get('bbox') + ' ' + u.searchParams.get('width'));
       if (!snimky[sluzba]) return new Response('', { status: 503 });
       const telo = new Uint8Array(4000).fill(Object.keys(snimky).indexOf(sluzba));
@@ -197,6 +200,7 @@ function sit(t, snimky) {
   });
   return { dotazy, zpravy, mapy };
 }
+const pockej = async podminka => { for (let i = 0; i < 700 && !podminka(); i++) await new Promise(r => setTimeout(r, 5)); };
 const zaslech = async zpravy => { for (let i = 0; i < 700 && !zpravy.length; i++) await new Promise(r => setTimeout(r, 5)); return zpravy.shift(); };
 
 test('Vlákno při výpadku vezme zálohu a sníh vymění jen mimo zimu', async t => {
@@ -276,7 +280,7 @@ test('Díry ve velehorách vyplní druhá mozaika, moře bez snímku ne', () => 
 
 test('Vlákno se na díry v horách zeptá druhé služby v každém období', async t => {
   const dira = () => obraz((x, y) => x >= 28 && x < 52 && y >= 12 && y < 44 ? null : pole(y));
-  const snimky = { terrascope: dira(), eox: obraz(() => BILA), pokryv: mapaHor() }, { dotazy, zpravy } = sit(t, snimky);
+  const snimky = { terrascope: dira(), eox: obraz(() => BILA), pokryv: mapaHor() }, { dotazy, zpravy, mapy } = sit(t, snimky);
   await import('../assets/planeta/letecky-prace.js?diry');
   const zadej = zima => globalThis.self.onmessage({ data: { druzice: [{ uroven: 'vnitrni', klic: 'k', box: '1,2,3,4', bodu: S, leto: false, zima }] } });
   for (const zima of [true, false]) {
@@ -285,11 +289,148 @@ test('Vlákno se na díry v horách zeptá druhé služby v každém období', a
     assert.deepEqual(dotazy.splice(0), ['terrascope 1,2,3,4 64', 'eox 1,2,3,4 64']);
     assert.ok(z.diry > .15 && blizko(bod(z.obraz.data, 40, 28), BILA, 6), 'díra ' + bod(z.obraz.data, 40, 28));
   }
-  // Bez mapy pokryvu se nepozná moře od hor, hra si vystačí s jedním dotazem.
+  // Bez mapy pokryvu se nepozná moře od hor. Hra se na ni zeptá ještě jednou.
   snimky.pokryv = undefined;
+  mapy.length = 0;
   zadej(false);
   const z = await zaslech(zpravy);
   assert.deepEqual([dotazy.splice(0).length, z.diry, !!z.obraz], [1, undefined, true]);
+  await pockej(() => mapy.length === 2);
+  await new Promise(r => setTimeout(r, 60));
+  assert.deepEqual([zpravy.length, dotazy.length, mapy.length], [0, 0, 2]);
+});
+
+test('Ledovcové jezero si v letní krajině nechá tyrkys, led ani stín ne', async t => {
+  // Zasněžené hory převezme hra z letního snímku celé. Vlevo je jezero: nahoře
+  // ještě zamrzlé, uprostřed tyrkysové a dole ve stínu hory.
+  const TYRKYS = [57, 102, 140], MDLA = [28, 53, 57], STIN = [4, 14, 22];
+  const snimky = { terrascope: obraz((x, y) => x >= 16 ? BILA : y < 16 ? BILA : y < 48 ? TYRKYS : STIN), eox: obraz(x => x < 16 ? MDLA : LOUKA), pokryv: mapaHor() };
+  const { zpravy } = sit(t, snimky);
+  await import('../assets/planeta/letecky-prace.js?jezero');
+  const zadej = klic => globalThis.self.onmessage({ data: { druzice: [{ uroven: 'vnitrni', klic, box: '1,2,3,4', bodu: S, leto: true }] } });
+  const barva = (z, x, y) => { const [r, g, b, a] = bod(z.obraz.data, x, y); return [r, g, b].map(v => v * 255 / a); };
+  const zkontroluj = z => {
+    assert.equal(z.leto, 1);
+    assert.ok(blizko(barva(z, 6, 32), TYRKYS, 2), 'jezero ' + barva(z, 6, 32));
+    // Letní snímek se ladí podle okolí, jezero v něm zůstane tmavé.
+    for (const y of [5, 58]) { const m = Math.max(...barva(z, 6, y)); assert.ok(m > 35 && m < 75, 'led a stín ' + barva(z, 6, y)); }
+    assert.ok(barva(z, 40, 32)[1] > barva(z, 40, 32)[2] + 20, 'louka ' + barva(z, 40, 32));
+  };
+  zadej('hned');
+  zkontroluj(await zaslech(zpravy));
+  // S pozdní mapou se nejdřív ukáže letní jezero a tyrkys přijde s vodou.
+  let pust;
+  snimky.zdrzeni = new Promise(r => { pust = r; });
+  zadej('pozde');
+  let z = await zaslech(zpravy);
+  assert.ok(!z.znovu && Math.max(...barva(z, 6, 32)) < 75, 'bez mapy ' + barva(z, 6, 32));
+  pust();
+  z = await zaslech(zpravy);
+  assert.ok(z.znovu);
+  zkontroluj(z);
+});
+
+test('Pozdní mapa pokryvu doplní díru dodatečně, i když napoprvé selže', async t => {
+  const dira = () => obraz((x, y) => x >= 28 && x < 52 && y >= 12 && y < 44 ? null : pole(y));
+  const snimky = { terrascope: dira(), eox: obraz(() => BILA), pokryv: mapaHor() }, { dotazy, zpravy, mapy } = sit(t, snimky);
+  await import('../assets/planeta/letecky-prace.js?pozdni');
+  const zadej = klic => globalThis.self.onmessage({ data: { druzice: [{ uroven: 'vnitrni', klic, box: '1,2,3,4', bodu: S, leto: true }] } });
+  let pust;
+  snimky.zdrzeni = new Promise(r => { pust = r; });
+  zadej('pomala');
+  let z = await zaslech(zpravy);
+  assert.deepEqual([z.znovu, z.diry, z.leto, z.bajty, dotazy.splice(0).length], [undefined, undefined, 0, 4000, 1]);
+  // Zatím v díře zůstane kreslená hora, ne průměrná barva okolních polí.
+  assert.equal(bod(z.obraz.data, 40, 28)[3], 0);
+  pust();
+  z = await zaslech(zpravy);
+  assert.ok(z.znovu && z.klic === 'pomala' && z.diry > .15 && z.leto === 0 && z.stred && z.sito);
+  assert.ok(blizko(bod(z.obraz.data, 40, 28), BILA, 6), 'díra ' + bod(z.obraz.data, 40, 28));
+  assert.deepEqual([bod(z.obraz.data, 5, 30)[3], bod(z.obraz.data, 20, 30)[3]], [214, 255], 'voda i souš');
+  // Podruhé se počítá jen to, co přibylo: letní snímek a mapa.
+  assert.deepEqual([z.bajty, dotazy.splice(0)], [8000, ['eox 1,2,3,4 64']]);
+  // Mapa napoprvé selže, druhý dotaz už díru doplní.
+  const mapa = snimky.pokryv;
+  snimky.pokryv = undefined;
+  mapy.length = 0;
+  zadej('vypadla');
+  z = await zaslech(zpravy);
+  assert.deepEqual([z.znovu, z.diry, z.chyba], [undefined, undefined, false]);
+  snimky.pokryv = mapa;
+  z = await zaslech(zpravy);
+  assert.ok(z.znovu && z.klic === 'vypadla' && z.diry > .15);
+  assert.equal(mapy.length, 2);
+  // Zimní sníh vedle díry se podruhé vymění znovu, z původních bodů.
+  snimky.terrascope = obraz((x, y) => x >= 28 && x < 52 && y >= 12 && y < 44 ? null : y >= 48 ? BILA : pole(y));
+  snimky.eox = obraz((x, y) => y >= 48 ? LOUKA : BILA);
+  snimky.zdrzeni = new Promise(r => { pust = r; });
+  zadej('sneh');
+  z = await zaslech(zpravy);
+  assert.ok(!z.znovu && z.leto > .2 && z.diry === undefined);
+  const louka = bod(z.obraz.data, 30, 60);
+  assert.ok(!blizko(louka, BILA, 60));
+  pust();
+  z = await zaslech(zpravy);
+  assert.ok(z.znovu && z.leto > .2 && bod(z.obraz.data, 40, 28)[3] === 255);
+  assert.ok(blizko(bod(z.obraz.data, 30, 60), louka, 12), 'louka ' + bod(z.obraz.data, 30, 60) + ' / ' + louka);
+});
+
+test('Záložní snímek vystřídá ostřejší, jakmile se hlavní služba ozve', async t => {
+  const velky = (barva, n = 1024) => { const o = new Uint32Array(n * n).fill(255 << 24 | barva[2] << 16 | barva[1] << 8 | barva[0]); return new Uint8ClampedArray(o.buffer); };
+  const snimky = { terrascope: undefined, eox: velky(LOUKA), pokryv: undefined }, { dotazy, zpravy } = sit(t, snimky);
+  await import('../assets/planeta/letecky-prace.js?vymena');
+  const zadej = (klic, bodu = 1024, uroven = 'vnejsi') => globalThis.self.onmessage({ data: { druzice: [{ uroven, klic, box: '1,2,3,4', bodu, leto: true }] } });
+  const jeHlavni = z => blizko(bod(z.obraz.data, 32, 32), ZEM, 0);
+  // Služba nejdřív neodpovídá. Druhý dotaz po chvíli uspěje, bez mapy pokryvu
+  // by ale ve velehorách nešly doplnit díry. Výměna na ni počká a snímek už
+  // znovu nestahuje.
+  zadej('a');
+  let z = await zaslech(zpravy);
+  assert.deepEqual([z.klic, z.znovu, z.leto, jeHlavni(z)], ['a', undefined, 1, false]);
+  snimky.terrascope = velky(ZEM);
+  await pockej(() => dotazy.length === 3);
+  await new Promise(r => setTimeout(r, 80));
+  assert.equal(zpravy.length, 0, 'bez mapy zůstane úplný záložní snímek');
+  snimky.pokryv = velky([0, 100, 0], 768);
+  z = await zaslech(zpravy);
+  assert.deepEqual([z.klic, z.znovu, z.leto, z.chyba, z.bajty, jeHlavni(z)], ['a', true, 0, false, 8000, true]);
+  assert.deepEqual(dotazy.splice(0).map(d => d.split(' ')[0]), ['terrascope', 'eox', 'terrascope']);
+  await new Promise(r => setTimeout(r, 450));
+  assert.deepEqual([zpravy.length, dotazy.length], [0, 0], 'po výměně je klid');
+  // Pomalá služba stačí dopovědět, nový dotaz není potřeba.
+  let pust;
+  snimky.pomalu = new Promise(r => { pust = r; });
+  zadej('b');
+  z = await zaslech(zpravy);
+  assert.deepEqual([z.klic, z.znovu, z.leto], ['b', undefined, 1]);
+  pust();
+  z = await zaslech(zpravy);
+  assert.deepEqual([z.klic, z.znovu, jeHlavni(z), dotazy.splice(0).length], ['b', true, true, 2]);
+  // Kdo mezitím odletí jinam, starý čtverec už nestahuje. Druhá úroveň nevadí.
+  snimky.terrascope = snimky.pomalu = undefined;
+  zadej('c');
+  assert.equal((await zaslech(zpravy)).klic, 'c');
+  zadej('vedle', 1024, 'vnitrni');
+  assert.equal((await zaslech(zpravy)).klic, 'vedle');
+  zadej('d');
+  assert.equal((await zaslech(zpravy)).klic, 'd');
+  snimky.terrascope = velky(ZEM);
+  const dalsi = [await zaslech(zpravy), await zaslech(zpravy)];
+  assert.deepEqual(dalsi.map(v => v.klic + v.znovu).sort(), ['dtrue', 'vedletrue']);
+  await new Promise(r => setTimeout(r, 450));
+  assert.deepEqual([zpravy.length, dotazy.length], [0, 8], 'tři místa po dvou dotazech, dvě výměny');
+  // Úsporný režim zůstane u prvního snímku. Mrtvé služby se hra zeptá třikrát.
+  dotazy.length = 0;
+  snimky.terrascope = undefined;
+  snimky.eox = velky(LOUKA, 512);
+  zadej('uspora', 512);
+  assert.equal((await zaslech(zpravy)).leto, 1);
+  snimky.eox = velky(LOUKA);
+  zadej('mrtva');
+  assert.equal((await zaslech(zpravy)).klic, 'mrtva');
+  await new Promise(r => setTimeout(r, 700));
+  assert.equal(zpravy.length, 0);
+  assert.deepEqual(dotazy.map(d => d.replace(' 1,2,3,4 ', ' ')), ['terrascope 512', 'eox 512', 'terrascope 1024', 'eox 1024', 'terrascope 1024', 'terrascope 1024']);
 });
 
 test('Voda z mapy pokryvu přijde hned se snímkem, nebo ho později vymění', async t => {

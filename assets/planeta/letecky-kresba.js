@@ -304,15 +304,17 @@ vec4 barvaKoruny(vec2 b){
   listi: `diffuseColor.rgb*=mix(vec3(1.),tonKoruny.rgb,tonKoruny.a*(1.-.8*sezona.y*opadavost));`,
 };
 
-// Voda. Rozmazaný snímek dá odstín, jas zůstane v rozsahu skutečné vody.
-// Stromy nad břehem ani odlesk slunce na snímku ji nepřebarví.
+// Voda. Rozmazaný snímek dá odstín, jas zůstane v rozsahu běžné vody. Stromy
+// nad břehem ani odlesk slunce na snímku ji nepřebarví. Mléčné ledovcové
+// jezero, laguna nad pískem i růžové jezero jsou ale opravdu světlé. Poznají
+// se podle syté barvy dál od břehu, odlesk, mrak a loď jsou bílé nebo šedé.
 export const barvaVody = `
 uniform sampler2D snimekVyrezu, platnostVyrezu;
 uniform vec4 mistoVyrezu, oknoVyrezu;
 uniform float silaSnimku;
 uniform vec3 ladeniSnimku;
 ${druzice}
-vec4 barvaVody(vec2 b){
+vec4 barvaVody(vec2 b, float hloubka){
   vec4 c=vec4(0.);
   float siroka=0.;
   vec2 u=naObraze(mistoVnitrni,b), k=min(u,1.-u);
@@ -329,8 +331,10 @@ vec4 barvaVody(vec2 b){
     v=silaSnimku*smoothstep(.75,1.,textureLod(platnostVyrezu,clamp(t,oknoVyrezu.xy+.5,oknoVyrezu.zw-.5)/8.,0.).r)*smoothstep(.5,.97,z.a);
     c=vec4(mix(c.rgb,z.rgb*ladeniSnimku/max(.02,z.a),c.a>0.?v*(1.-siroka):1.),max(c.a,v));
   }
-  float l=dot(c.rgb,vec3(.2126,.7152,.0722));
-  return vec4(c.rgb*clamp(l,.014,.1)/max(.002,l),c.a);
+  float l=dot(c.rgb,vec3(.2126,.7152,.0722)), nej=max(c.r,max(c.g,c.b));
+  float syta=smoothstep(.4,.72,1.-min(c.r,min(c.g,c.b))/max(.002,nej));
+  float strop=mix(.1,.36,syta*max(siroka,smoothstep(.5,2.,hloubka)));
+  return vec4(c.rgb*clamp(l,.014,strop)/max(.002,l),c.a);
 }
 `;
 

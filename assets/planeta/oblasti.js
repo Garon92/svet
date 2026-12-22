@@ -1,7 +1,7 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=fadfaa62';
-import { lhuta } from './sit.js?v=fadfaa62';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=b526d5a5';
+import { lhuta } from './sit.js?v=b526d5a5';
 
 let cteni;
 export function atlas() {
@@ -180,6 +180,40 @@ const krida = [
 ];
 export const jeKrida = ([lon, lat]) => krida.some(([z, j, v, s]) => lon >= z && lon <= v && lat >= j && lat <= s);
 
+// Kam až roste les a odkud leží sníh celý rok: [zeměpisná šířka, metry].
+// Obojí je nejvýš v suchých horách kolem 25. rovnoběžky. Lhasa ve 3 650 metrech
+// má topoly, v Alpách je v téže výšce ledovec. Blízko moře roste les níž než
+// uvnitř světadílů: na Fudži končí ve 2 400 metrech, v Tibetu až nad 4 500.
+const LES = {
+  evropa: [[27, 2800], [31.5, 3000], [34, 2500], [37, 2350], [43, 2350], [46.5, 2350], [47.5, 2150], [48.5, 1750], [49.3, 1620], [50.7, 1330],
+    [52, 1120], [55, 900], [57, 800], [61, 1200], [63, 1000], [66, 800], [68.3, 680], [70, 350], [72, 250]],
+  uMore: [[15, 3000], [20, 2950], [28, 2300], [36, 2450], [40, 2000], [43.5, 1550], [50, 1000], [56, 900], [60, 650], [66, 350], [72, 250]],
+  sever: [[0, 3900], [10, 4000], [19, 4150], [28, 4500], [31, 4500], [36, 3900], [39, 3600], [44, 3000], [49, 2400], [52, 2200],
+    [56, 1700], [60, 1400], [64, 1200], [68, 700], [72, 250]],
+  jih: [[0, 3900], [10, 4200], [18, 4500], [23, 4200], [30, 3500], [33, 2700], [36, 2050], [40, 1700], [44, 1350], [50, 1100], [55, 650], [60, 250]],
+};
+const SNIH = {
+  afrika: [[0, 5700]],
+  sever: [[0, 4900], [10, 5000], [19, 5200], [25, 5500], [31, 5600], [36, 5100], [39.5, 4500], [42, 3900], [44, 3500], [46, 3050], [48, 2850],
+    [50, 2700], [56, 2300], [62, 2050], [70, 1700], [75.6, 1450]],
+  jih: [[0, 4900], [10, 5000], [15, 5200], [19, 5500], [22, 6100], [27, 6200], [30, 5400], [33, 4700], [36, 3500], [39, 2650], [42, 2250],
+    [46, 2050], [50, 1600], [55, 1050], [60, 600], [66, 250]],
+};
+// Japonsko, Sachalin a Kamčatka, východ Severní Ameriky, Havaj a ostrovy v Atlantiku.
+const U_MORE = [[127, 30, 141, 47], [141, 30, 180, 60], [-90, 34, -50, 60], [-165, 15, -150, 30], [-32, 13, -13.3, 40]];
+function podleSirky(krivka, sirka) {
+  const i = krivka.findIndex(([s]) => s > sirka);
+  if (i < 1) return krivka.at(i)[1];
+  const [a, dole] = krivka[i - 1], [b, nahore] = krivka[i];
+  return dole + (nahore - dole) * (sirka - a) / (b - a);
+}
+export function vyskovaPasma([lon, lat]) {
+  const s = Math.abs(lat), uMore = U_MORE.some(([a, b, c, d]) => lon >= a && lon < c && lat >= b && lat < d);
+  const les = lat < 0 ? 'jih' : uMore ? 'uMore' : lon > -25 && lon < 45 && lat > 27 ? 'evropa' : 'sever';
+  const snih = lon > -20 && lon < 52 && s < 20 ? 'afrika' : lat < 0 ? 'jih' : 'sever';
+  return { hranice: podleSirky(LES[les], s), snih: podleSirky(SNIH[snih], s) };
+}
+
 export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [lon, lat] = bod;
   const pasmo = Math.abs(lat);
@@ -198,8 +232,7 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   }
   // Hrubá výšková pásma jsou herní odhad. Střed i jednotlivé body terénu
   // porovnáváme v metrech nad mořem, i když voda v údolí leží vysoko v horách.
-  const hranice = omez(3650 - 45 * pasmo, 250, 3500);
-  const snih = hranice + 1200;
+  const { hranice, snih } = vyskovaPasma(bod);
   const vyskovyPas = nadMorem > snih ? 15 : nadMorem > hranice && biom !== 15 ? 10 : null;
   if (vyskovyPas) {
     biom = vyskovyPas;

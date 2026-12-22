@@ -1,7 +1,7 @@
-import { vBudove, omez } from './prostor.js?v=fadfaa62';
-import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=fadfaa62';
-import { otvorKridla } from './rez-pruchodu.js?v=fadfaa62';
-import { zed } from './ucel.js?v=fadfaa62';
+import { vBudove, omez } from './prostor.js?v=b526d5a5';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=b526d5a5';
+import { otvorKridla } from './rez-pruchodu.js?v=b526d5a5';
+import { zed } from './ucel.js?v=b526d5a5';
 
 // Fotografie dovoluje zpřesnit rozměr už doloženého průchodu, nikdy
 // sama neotevře průchozí díru ve zdi. Osa zůstává na mapové trase.

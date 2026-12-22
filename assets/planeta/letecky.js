@@ -5,9 +5,9 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=fadfaa62';
-import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=fadfaa62';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=fadfaa62';
+import { doMapy } from './prostor.js?v=b526d5a5';
+import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=b526d5a5';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=b526d5a5';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -109,20 +109,12 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     return textura;
   }
   function hotovyObraz({uroven,klic,obraz,stred,sito,leto,diry,bajty,chyba,znovu}) {
+    // Podruhé přijde tentýž čtverec s vyznačenou vodou a doplněnými dírami,
+    // nebo ostřejší z hlavní služby místo záložního.
     const c = znovu ? obrazy[uroven] : cekaObraz[uroven];
     stav.bajtuDruzice += bajty;
     if(c?.klic!==klic || znovu && !c.textura) { obraz?.close(); return; }
-    if(znovu) {
-      // Tentýž snímek, jen s dodatečně vyznačenou vodou.
-      const stara = c.textura;
-      c.textura = druzicova(obraz);
-      c.sito = sito || c.sito;
-      for(const s of svety) spoj(s);
-      stara.dispose();
-      return;
-    }
-    cekaObraz[uroven] = null;
-    stav.druzice--;
+    if(!znovu) { cekaObraz[uroven] = null; stav.druzice--; }
     if(chyba) stav.chybDruzice++;
     // Neúspěšný čtverec si pamatujeme, aby se hra neptala v každém snímku.
     if(!obraz) {

@@ -3,10 +3,10 @@
 // Letecké snímky: úřady ze seznamu v ortofota.js.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=fadfaa62';
-import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=fadfaa62';
-import { vynechPrazdne, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu } from './letecky-mapa.js?v=fadfaa62';
-import { ORTOFOTA, adresa, mapovy, nejvic } from './ortofota.js?v=fadfaa62';
+import { nacti, zacelDiry } from './snimky.js?v=b526d5a5';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=b526d5a5';
+import { vynechPrazdne, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=b526d5a5';
+import { ORTOFOTA, adresa, mapovy, nejvic } from './ortofota.js?v=b526d5a5';
 
 const TERRASCOPE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
   '&styles=&crs=EPSG:3857&time=2021-01-01&layers=esa-worldcover-';
@@ -133,57 +133,122 @@ async function letni(u,signal) {
   const v = await stahni(MERCATOR,u,signal);
   if(v.mimo) throw new Error('Prázdný snímek.');
   slad(v.body.data);
+  u.letni = v.body.data.slice();
   return {...v,leto:1};
 }
+
+// Doplní sníh a díry, vyznačí vodu a připraví obrázek. Mapa pokryvu ho
+// nezdrží: když nestihne dorazit, zůstane slib v `mapa` a doplní se později.
+async function dokonci(v,u,voda,signal) {
+  const {data} = v.body;
+  let prazdnych = 0;
+  for(let i=3;i<data.length;i+=4) prazdnych += data[i]<128;
+  // Bez mapy se díra v ledovci nepozná od moře bez snímku. Děravý snímek na ni
+  // počká déle a jeho původní body zůstanou, dokud nedorazí.
+  const diry = !v.leto && prazdnych>.01*u.bodu**2, m = await doCasu(voda,diry ? 4000 : 1200);
+  const sneh = v.leto ? 0 : podilSnehu(data,u.bodu);
+  v.mapa = m ? null : voda;
+  v.surova = !m && diry ? data.slice() : null;
+  // Leto je podíl letního snímku. Zůstane prázdné, dokud je v krajině
+  // zimní sníh: v zimě tam patří, jindy ho zakryje aspoň shader. Kvůli
+  // pár bílým střechám a skleníkům se na zálohu neptáme.
+  if(sneh<.003) v.leto ??= 0;
+  const tani = sneh>.01 && u.leto, deravy = m && podilDer(data,u.bodu,m)>.01;
+  if((tani || deravy) && !u.letni) v.bajty += (await doCasu(letni(u,signal),8000))?.bajty || 0;
+  if((tani || deravy) && u.letni) {
+    const leto = u.letni.slice(), puvodni = tani && data.slice();
+    if(tani) v.leto = doplnLeto(data,leto,u.bodu);
+    // Barvu jezer z hlavního snímku vrátí až mapa pokryvu.
+    if(v.leto===1) v.jezera = puvodni;
+    if(deravy) v.diry = doplnDiry(data,leto,u.bodu,m,u.zima);
+  }
+  // Průměr okolí by z velké díry v ledovci udělal hnědou desku. Dokud ji nemá
+  // čím vyplnit, ukáže hra radši kreslený sníh a skálu.
+  zacelDiry(data,u.bodu,v.surova || deravy && !u.letni ? 8 : 64);
+  v.stred = barvaSouse(data);
+  if(m) vyznacVodu(v,u,m);
+  if(u.uroven==='vnitrni') v.sito = sitoDruzice(data,u.bodu);
+  v.obraz = await createImageBitmap(v.body,{premultiplyAlpha:'none'});
+}
+function vyznacVodu(v,u,m) {
+  if(v.jezera) barvaJezer(v.body.data,v.jezera,u.bodu,m.body,m.n);
+  v.jezera = null;
+  oznacVodu(v.body.data,u.bodu,m.body,m.n);
+  v.bajty += m.bajty;
+}
+function posliDruzici(u,v,znovu) {
+  postMessage({uroven:u.uroven,klic:u.klic,obraz:v.obraz,stred:v.stred,sito:v.sito,leto:v.leto,diry:v.diry,
+    bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo,znovu},v.obraz ? [v.obraz] : []);
+  v.bajty = 0;
+}
+const pauza = ms => new Promise(ok=>setTimeout(ok,ms));
 
 // Družicový snímek celého okolí. Služba chladné místo připravuje i patnáct
 // vteřin a občas vypadne. Hra na něj proto nečeká, do obrazu ho přidá, až
 // dorazí, a po pěti vteřinách se zeptá i záložní služby. Její snímek ukáže,
-// když se hlavní do devíti vteřin neozve. Mapa vody ho nezdrží: když dorazí
-// později, pošle se snímek s vyznačenou vodou znovu.
+// když se hlavní do devíti vteřin neozve.
+const zadano = {};
 async function druzice(u,pokus=0) {
   const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),28000);
-  let v, obraz, voda, pozde;
+  let v, voda, hlavni;
   try {
     if(bezSite()) throw new Error('Bez spojení.');
     voda = pokryv(u,konec.signal).catch(()=>null);
-    v = await sZalohou(stahni(DRUZICE,u,konec.signal),()=>letni(u,konec.signal),5000,9000);
-    if(!v.mimo) {
-      const {data} = v.body, sneh = v.leto ? 0 : podilSnehu(data,u.bodu);
-      // Leto je podíl letního snímku. Zůstane prázdné, dokud je v krajině
-      // zimní sníh: v zimě tam patří, jindy ho zakryje aspoň shader. Kvůli
-      // pár bílým střechám a skleníkům se na zálohu neptáme.
-      if(sneh<.003) v.leto ??= 0;
-      const m = await doCasu(voda,1200), tani = sneh>.01 && u.leto, deravy = m && podilDer(data,u.bodu,m)>.01;
-      if(tani || deravy) {
-        const l = await doCasu(letni(u,konec.signal),8000);
-        if(l) {
-          v.bajty += l.bajty;
-          if(tani) v.leto = doplnLeto(data,l.body.data,u.bodu);
-          if(deravy) v.diry = doplnDiry(data,l.body.data,u.bodu,m,u.zima);
-        }
-      }
-      zacelDiry(data,u.bodu);
-      v.stred = barvaSouse(data);
-      if(m) { oznacVodu(data,u.bodu,m.body,m.n); v.bajty += m.bajty; }
-      else pozde = voda;
-      if(u.uroven==='vnitrni') v.sito = sitoDruzice(data,u.bodu);
-      obraz = await createImageBitmap(v.body,{premultiplyAlpha:'none'});
-    }
+    hlavni = stahni(DRUZICE,u,konec.signal);
+    v = await sZalohou(hlavni,async ()=>({...await letni(u,konec.signal),zalozni:true}),5000,9000);
+    if(!v.mimo) await dokonci(v,u,voda,konec.signal);
   } catch { v = {chyba:true}; }
-  finally { if(!pozde) { clearTimeout(cas); konec.abort(); } }
-  if(v.chyba && !pokus && !bezSite()) { setTimeout(()=>druzice(u,1),2500); return; }
-  postMessage({uroven:u.uroven,klic:u.klic,obraz,stred:v.stred,sito:v.sito,leto:v.leto,diry:v.diry,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},obraz ? [obraz] : []);
-  const m = await pozde;
+  if(v.chyba && !pokus && !bezSite()) pauza(2500).then(()=>druzice(u,1));
+  else {
+    u.platny = v;
+    posliDruzici(u,v);
+    // Úsporný režim zůstane u záložního snímku, druhý by jen zatížil připojení.
+    await Promise.all([v.mapa && dopln(u,v,konec.signal),v.zalozni && u.bodu>600 && vymen(u,hlavni,voda)]);
+  }
   clearTimeout(cas);
   konec.abort();
-  if(!m) return;
-  oznacVodu(v.body.data,u.bodu,m.body,m.n);
-  obraz = await createImageBitmap(v.body,{premultiplyAlpha:'none'});
-  postMessage({uroven:u.uroven,klic:u.klic,obraz,sito:v.sito && sitoDruzice(v.body.data,u.bodu),bajty:m.bajty,znovu:true},[obraz]);
+}
+// Mapa pokryvu dorazila až po snímku. Doplní díry i vodu a pošle ho znovu.
+async function dopln(u,v,signal) {
+  let m = await v.mapa;
+  if(!m && v.surova) { await pauza(4000); m = await pokryv(u,signal).catch(()=>null); }
+  if(!m || u.platny!==v) return;
+  if(v.surova) {
+    v.body.data.set(v.surova);
+    v.leto = undefined;
+    await dokonci(v,u,Promise.resolve(m),signal);
+  } else {
+    vyznacVodu(v,u,m);
+    if(v.sito) v.sito = sitoDruzice(v.body.data,u.bodu);
+    v.obraz = await createImageBitmap(v.body,{premultiplyAlpha:'none'});
+  }
+  if(u.platny===v) posliDruzici(u,v,true);
+  else v.obraz.close();
+}
+// Záložní snímek je měkčí a v deštivých horách v něm zůstaly mraky. Jakmile se
+// hlavní služba ozve, hra ho za běhu vymění. Dvakrát se zeptá znovu, pak už ne.
+// Čeká i na mapu pokryvu: bez ní by se místo úplného snímku ukázal děravý.
+async function vymen(u,hlavni,voda) {
+  let v, m;
+  for(const cekani of [0,12000,30000]) {
+    if(cekani) await pauza(cekani);
+    if(zadano[u.uroven]!==u.klic) return;
+    if(cekani && bezSite()) continue;
+    const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),28000);
+    try {
+      v ??= await (cekani ? stahni(DRUZICE,u,konec.signal) : hlavni);
+      if(v.mimo) return;
+      m ??= await voda || await pokryv(u,konec.signal);
+      await dokonci(v,u,Promise.resolve(m),konec.signal);
+      if(zadano[u.uroven]!==u.klic) return v.obraz.close();
+      u.platny = v;
+      return posliDruzici(u,v,true);
+    } catch { /* Hlavní služba zatím neodpovídá. */ }
+    finally { clearTimeout(cas); konec.abort(); }
+  }
 }
 
 self.onmessage = ({data}) => {
-  data.druzice?.forEach(u=>druzice(u));
+  data.druzice?.forEach(u=>{ zadano[u.uroven] = u.klic; druzice(u); });
   data.dlazdice?.forEach(hotova);
 };

@@ -1,10 +1,10 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=fadfaa62';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=b526d5a5';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=fadfaa62';
-import { lzeZastresit } from './domy.js?v=fadfaa62';
-import { zed, rozlis, odhadPrvku } from './ucel.js?v=fadfaa62';
-import { sikmyPrurez } from './strechy.js?v=fadfaa62';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=fadfaa62';
+import { meze, omez, generator } from './prostor.js?v=b526d5a5';
+import { lzeZastresit } from './domy.js?v=b526d5a5';
+import { zed, rozlis, odhadPrvku } from './ucel.js?v=b526d5a5';
+import { sikmyPrurez } from './strechy.js?v=b526d5a5';
+import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=b526d5a5';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,

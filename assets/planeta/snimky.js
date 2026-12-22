@@ -1,8 +1,8 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=fadfaa62';
-import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=fadfaa62';
-import { lhuta, prislo } from './sit.js?v=fadfaa62';
+import { metry, omez, vBudove } from './prostor.js?v=b526d5a5';
+import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=b526d5a5';
+import { lhuta, prislo } from './sit.js?v=b526d5a5';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -84,7 +84,7 @@ function tmaveDiry(rgba,strana) {
 // Mozaika vynechala nejjasnější body, považovala je za mraky. Na solné pláni
 // a na ledu po nich zbyly černé díry. Zacelíme je barvou nejbližšího okolí.
 // Velkou díru v tmavé krajině necháme, bývá to moře bez jediného snímku.
-export function zacelDiry(rgba,strana) {
+export function zacelDiry(rgba,strana,nejvetsi=64) {
   tmaveDiry(rgba,strana);
   const dira = i => rgba[i+3]<192 || rgba[i]<4 && rgba[i+1]<4 && rgba[i+2]<4;
   // Součty platných bodů po čtvercích 4 × 4, 8 × 8 a tak dál.
@@ -113,7 +113,7 @@ export function zacelDiry(rgba,strana) {
       const vaha = (l&1 ? p-b : 1-p+b)*(l>>1 ? q-d : 1-q+d);
       for(let c=0;c<4;c++) v[c]+=vaha*a[4*(n*w+m)+c];
     }
-    if(!v[3] || s>64 && Math.min(v[0],v[1],v[2])<150*v[3]) continue;
+    if(!v[3] || s>nejvetsi && Math.min(v[0],v[1],v[2])<150*v[3]) continue;
     for(let c=0;c<3;c++) rgba[j+c] = v[c]/v[3];
     rgba[j+3] = 255; zaceleno++;
   }

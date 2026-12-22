@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Color, ShaderLib } from '../assets/vendor/three-187/three.module.js';
-import { atlas, jeKrida, lesVTundre, najdi, oblast } from '../assets/planeta/oblasti.js';
+import { atlas, jeKrida, lesVTundre, najdi, oblast, vyskovaPasma } from '../assets/planeta/oblasti.js';
 import { strom, materialPovrchu } from '../assets/planeta/povrchy.js';
 import { postavDomy } from '../assets/planeta/domy.js';
 
@@ -54,6 +54,46 @@ test('Ostrovy a přístavy mimo hrubou mapu krajin mají správný porost i domy
   for (const bod of [[166.67, -77.85], [0, -72], [-62, -64.8]]) {
     const o = oblast(bod, 'online', mapy, 50);
     assert.deepEqual([o.biom, o.nazev, o.pas], [15, 'Led a skály', 'led'], 'Antarktida ' + bod);
+  }
+});
+
+test('Věčný sníh leží jen tam, kde opravdu je, a horská města mají stromy', () => {
+  // Himálajské vesnice, Tibet i vysoké Andy bývaly celý rok pod sněhem.
+  for (const [nazev, lon, lat, vyska] of [
+    ['Lhasa', 91.11, 29.65, 3650], ['Leh', 77.58, 34.15, 3500], ['Tengboche', 86.764, 27.836, 3867], ['Potosí', -65.75, -19.58, 4067],
+    ['El Alto', -68.19, -16.5, 4061], ['Puno', -70.02, -15.84, 3830], ['Leadville', -106.29, 39.25, 3096], ['Zermatt', 7.75, 46.02, 1608],
+    ['Moraine Lake', -116.18, 51.32, 1884], ['Popradské pleso', 20.08, 49.15, 1494], ['Obergurgl', 11.03, 46.87, 1907], ['Abisko', 18.8, 68.35, 385],
+    ['Mandara na Kilimandžáru', 37.51, -3.18, 2720], ['Kawaguči pod Fudži', 138.76, 35.5, 850], ['Teide, El Portillo', -16.57, 28.3, 2050], ['Ojmjakon', 142.8, 63.46, 745], ['Mount Cook Village', 170.1, -43.74, 760], ['Ušuaia', -68.3, -54.8, 30],
+  ]) assert.ok(vyska < vyskovaPasma([lon, lat]).hranice, nazev + ' leží pod hranicí lesa');
+  for (const [nazev, lon, lat, vyska] of [
+    ['Základní tábor Everestu', 86.85, 28, 5364], ['Laguna Colorada', -67.78, -22.2, 4278], ['La Rinconada', -69.45, -14.63, 5100],
+    ['Pikes Peak', -105.04, 38.84, 4302], ['Fudži', 138.73, 35.36, 3776], ['Toubkal', -7.92, 31.06, 4167], ['Teide', -16.64, 28.27, 3715],
+    ['Etna', 15, 37.75, 3357], ['Mauna Kea', -155.47, 19.82, 4207], ['Licancabur', -67.88, -22.83, 5916], ['Lomnický štít', 20.21, 49.2, 2634],
+    ['Labská bouda', 15.54, 50.77, 1340], ['Ben Nevis', -5, 56.8, 1345], ['Mount Washington', -71.3, 44.27, 1916], ['Pico na Azorech', -28.4, 38.47, 2351],
+    ['Kibo Hut', 37.39, -3.08, 4720], ['Jeskyně Hanse Meyera', 37.376, -3.078, 5151], ['Kinabalu', 116.56, 6.07, 4095],
+  ]) {
+    const o = oblast([lon, lat], 'online', {}, vyska);
+    assert.ok(vyska < o.snih, nazev + ' není celý rok pod sněhem');
+    assert.ok(vyska >= o.hranice, nazev + ' leží nad hranicí lesa');
+    assert.deepEqual([o.vyskovyPas, o.biom, o.pas], [true, 10, 'hory'], nazev);
+  }
+  // Chladná poušť Pamíru leží níž než nejvyšší lesy, ale sníh tam celý rok také není.
+  assert.notEqual(oblast([73.97, 38.17], 'online', {}, 3650).pas, 'led', 'Murghab');
+  for (const [nazev, lon, lat, vyska] of [
+    ['Everest', 86.925, 27.988, 8849], ['K2', 76.51, 35.88, 8611], ['Kailáš', 81.31, 31.07, 6638], ['Kilimandžáro', 37.355, -3.07, 5895],
+    ['Cotopaxi', -78.44, -.68, 5897], ['Huascarán', -77.6, -9.12, 6768], ['Ojos del Salado', -68.54, -27.11, 6893], ['Jungfraujoch', 7.98, 46.55, 3463],
+    ['Mont Blanc', 6.865, 45.833, 4806], ['Rainier', -121.76, 46.85, 4392], ['Galdhøpiggen', 8.31, 61.64, 2469], ['Aoraki', 170.14, -43.6, 3724],
+    ['Fitz Roy', -73.04, -49.27, 3405], ['Denali', -151, 63.07, 6190],
+  ]) {
+    const o = oblast([lon, lat], 'online', {}, vyska);
+    assert.ok(vyska > o.snih, nazev + ' má věčný sníh');
+    assert.equal(o.pas, 'led', nazev);
+  }
+  // Uvnitř jedné oblasti nesmí vzniknout skok a les nikde nesahá až do věčného sněhu.
+  for (const [lon, od, po] of [[90, -60, 89], [-70, -60, 33], [15, 27.5, 89], [139, 30, 46], [37, -19, 19]]) for (let s = od; s <= po; s += .5) {
+    const zde = vyskovaPasma([lon, s]), vedle = vyskovaPasma([lon, s + .49]);
+    assert.ok(zde.hranice > 0 && zde.snih - zde.hranice > 250, `${lon} ${s}° ${JSON.stringify(zde)}`);
+    for (const k of ['hranice', 'snih']) assert.ok(Math.abs(zde[k] - vedle[k]) < 250, `${k} ${lon} ${s}° ${zde[k]} ${vedle[k]}`);
   }
 });
 

@@ -1,7 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=fadfaa62';
-export { dolniSnih } from './snimky.js?v=fadfaa62';
+import { metry } from './prostor.js?v=b526d5a5';
+export { dolniSnih } from './snimky.js?v=b526d5a5';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -80,13 +80,27 @@ function bilychPoli(rgba,strana) {
 // stejném poměru, shader ji proto přečte beze změny a vodu pozná podle krytí.
 export const KRYTI_VODY = 214;
 export function oznacVodu(rgba,strana,mapa,n) {
+  naVode(rgba,strana,mapa,n,p => {
+    for(let c=0;c<3;c++) rgba[p+c] = Math.round(rgba[p+c]*KRYTI_VODY/255);
+    rgba[p+3] = KRYTI_VODY;
+  });
+}
+function naVode(rgba,strana,mapa,n,udelej) {
   const k = n/strana;
   for(let y=0;y<strana;y++) for(let x=0;x<strana;x++) {
     const m = 4*(Math.floor((y+.5)*k)*n+Math.floor((x+.5)*k)), p = 4*(y*strana+x);
-    if(rgba[p+3]!==255 || mapa[m]>12 || Math.abs(mapa[m+1]-100)>12 || Math.abs(mapa[m+2]-200)>12) continue;
-    for(let c=0;c<3;c++) rgba[p+c] = Math.round(rgba[p+c]*KRYTI_VODY/255);
-    rgba[p+3] = KRYTI_VODY;
+    if(rgba[p+3]===255 && mapa[m]<13 && Math.abs(mapa[m+1]-100)<13 && Math.abs(mapa[m+2]-200)<13) udelej(p);
   }
+}
+// Letní mozaika má tmavou vodu mdlou, ledovcové jezero v ní přijde o tyrkys.
+// Kde jezero na hlavním snímku nezamrzlo, nechá si barvu z něj. Led i stín na
+// něm jsou bílé nebo šedé, nezamrzlá voda je sytě modrá.
+export function barvaJezer(rgba,hlavni,strana,mapa,n) {
+  naVode(rgba,strana,mapa,n,p => {
+    const r = hlavni[p], g = hlavni[p+1], b = hlavni[p+2];
+    if(hlavni[p+3]<192 || b<r || Math.min(r,g,b)>.55*Math.max(r,g,b) || r+g+b<=rgba[p]+rgba[p+1]+rgba[p+2]) return;
+    rgba[p] = r; rgba[p+1] = g; rgba[p+2] = b;
+  });
 }
 
 // Za hranicí území je snímek průhledný, černý nebo u některých služeb bílý.

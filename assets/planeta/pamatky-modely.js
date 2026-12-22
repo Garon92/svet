@@ -1,8 +1,8 @@
 // Trojrozměrné modely slavných staveb. Rozměry a zdroje jsou v docs/planeta-pamatky.md,
 // polohu a srážky řeší pamatky.js. Tvary jsou zjednodušené, poměry skutečné.
-import { stavebnice } from './stavebnice.js?v=fadfaa62';
-import { srazkyModelu } from './pamatky-srazky.js?v=fadfaa62';
-import { generator, omez } from './prostor.js?v=fadfaa62';
+import { stavebnice } from './stavebnice.js?v=b526d5a5';
+import { srazkyModelu } from './pamatky-srazky.js?v=b526d5a5';
+import { generator, omez } from './prostor.js?v=b526d5a5';
 
 const PI = Math.PI, zn = [-1, 1];
 const plynule = (a, b, x) => { const t = omez((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

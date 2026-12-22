@@ -66,6 +66,20 @@ Pokud střed výřezu překročí odhadovanou hranici lesa či sněhu, hra zvol�
 horský profil a nastaví `oblast.vyskovyPas`. Na prudkých svazích vystupují
 ze sněhu pásy skály. Jejich kresbu i rozsah sněhu dopočítává shader.
 
+Hranice lesa i trvalého sněhu závisí na zeměpisné šířce a na části světa. Obě leží
+nejvýš v suchých horách kolem 25. rovnoběžky a k rovníku i k pólům klesají. Jediný
+vzorec pro celý svět dával ve 31 z 68 zkoušených míst sníh tam, kde není: Lhasa,
+Leh, Potosí i Tengboche ležely pod sněhem celý rok. Teď hra čte
+[křivky podle šířky](../assets/planeta/oblasti.js) zvlášť pro Evropu, pro ostrovy a pobřeží
+s vlhkým podnebím (Japonsko, Havaj, východ Severní Ameriky), pro zbytek severní
+polokoule a pro jižní polokouli. Afrika má vlastní čáru sněhu. Ze 125 zkoušených
+míst nesedí dvě, Mount Kenya a Puncak Jaya. Jejich malé ledovce hra pozná z mapy
+pokryvu. Mezi oblastmi je přechod skokem a křivky neznají srážky jednotlivého
+pohoří, skutečná hranice se proto může o pár set metrů lišit.
+
+Kde les vidí družice, rostou stromy i nad odhadnutou hranicí. Alpské
+vesnice a sady v Himálaji o ně tak nepřijdou.
+
 Výšková dlaždice v okolí Everestu vyhlazuje špičku hory. Pro podrobný
 online reliéf upravujeme nejbližší uzel sítě podle
 [souřadnic nepálské asociace horských vůdců](https://www.nnmga.org/mountainsofnepal/mount-everest/)

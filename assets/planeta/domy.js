@@ -1,17 +1,17 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=fadfaa62';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=fadfaa62';
-import { prizemi, prvkySteny } from './parter.js?v=fadfaa62';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=fadfaa62';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=fadfaa62';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=b526d5a5';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=b526d5a5';
+import { prizemi, prvkySteny } from './parter.js?v=b526d5a5';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=b526d5a5';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=b526d5a5';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=fadfaa62';
-import { zed } from './ucel.js?v=fadfaa62';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=fadfaa62';
-import { stavPodloubi } from './podloubi.js?v=fadfaa62';
-import { vykresliNastavby } from './vybaveni-strech.js?v=fadfaa62';
-import { klenba, rezyZdi } from './klenba.js?v=fadfaa62';
-import { stenaProdejny } from './obchodni-dum.js?v=fadfaa62';
+import { bodySedla, svahySedla } from './prostor.js?v=b526d5a5';
+import { zed } from './ucel.js?v=b526d5a5';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=b526d5a5';
+import { stavPodloubi } from './podloubi.js?v=b526d5a5';
+import { vykresliNastavby } from './vybaveni-strech.js?v=b526d5a5';
+import { klenba, rezyZdi } from './klenba.js?v=b526d5a5';
+import { stenaProdejny } from './obchodni-dum.js?v=b526d5a5';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
