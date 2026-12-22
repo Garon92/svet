@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
       // MapLibre po návratu na glóbus žádá vlastní světový přehled (úrovně 0–3).
       // Pro výřez hry jsou výšky na úrovni 5–13 včetně hor a vektory od úrovně 11.
       const doplnek = ['overpass.openstreetmap.fr','tiles.versatiles.org'].includes(new URL(r.url()).hostname) ||
-        /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
+        /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|tiles\.maps\.eox\.at|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
         r.url().startsWith('https://storage.googleapis.com/earthenginepartners-hansen/GLCLU') ||
         r.url().startsWith('https://ags.cuzk.gov.cz/') ||
         r.url().startsWith('https://geodata.csu.gov.cz/') || /\.(?:arcgis\.com|source\.coop)$/.test(new URL(r.url()).hostname) ||

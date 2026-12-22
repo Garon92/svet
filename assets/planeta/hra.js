@@ -1,28 +1,28 @@
-import { napoveda } from './ovladani.js?v=8a4861b3';
-import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=8a4861b3';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=8a4861b3';
+import { napoveda } from './ovladani.js?v=5c6dfae2';
+import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=5c6dfae2';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=5c6dfae2';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=8a4861b3';
-import { nastup, pobliz } from './rizeni.js?v=8a4861b3';
-import { interier } from './kabina.js?v=8a4861b3';
-import { modelRidice } from './zivot-ridic.js?v=8a4861b3';
-import { panel } from './panel.js?v=8a4861b3';
-import { mapaPuvodu } from './puvod.js?v=8a4861b3';
-import { srazky } from './srazky.js?v=8a4861b3';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=8a4861b3';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=8a4861b3';
-import { ozvuceni } from './zvuky.js?v=8a4861b3';
-import { zacatek } from './cesta.js?v=8a4861b3';
-import { proud } from './proud.js?v=8a4861b3';
-import { letecky, zapnuto } from './letecky.js?v=8a4861b3';
-import { mekkaSvetla } from './opar.js?v=8a4861b3';
-import { sestup, DOBA } from './sestup.js?v=8a4861b3';
-import { presnaHloubka } from './presna-hloubka.js?v=8a4861b3';
-import { rozliseni, JEMNE } from './rozliseni.js?v=8a4861b3';
-import { vytvorCestovatele } from './cestovatel.js?v=8a4861b3';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=8a4861b3';
+import { tipNaZvire } from './zivot.js?v=5c6dfae2';
+import { nastup, pobliz } from './rizeni.js?v=5c6dfae2';
+import { interier } from './kabina.js?v=5c6dfae2';
+import { modelRidice } from './zivot-ridic.js?v=5c6dfae2';
+import { panel } from './panel.js?v=5c6dfae2';
+import { mapaPuvodu } from './puvod.js?v=5c6dfae2';
+import { srazky } from './srazky.js?v=5c6dfae2';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=5c6dfae2';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=5c6dfae2';
+import { ozvuceni } from './zvuky.js?v=5c6dfae2';
+import { zacatek } from './cesta.js?v=5c6dfae2';
+import { proud } from './proud.js?v=5c6dfae2';
+import { letecky, zapnuto } from './letecky.js?v=5c6dfae2';
+import { mekkaSvetla } from './opar.js?v=5c6dfae2';
+import { sestup, DOBA } from './sestup.js?v=5c6dfae2';
+import { presnaHloubka } from './presna-hloubka.js?v=5c6dfae2';
+import { rozliseni, JEMNE } from './rozliseni.js?v=5c6dfae2';
+import { vytvorCestovatele } from './cestovatel.js?v=5c6dfae2';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=5c6dfae2';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=8a4861b3';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=5c6dfae2';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -114,7 +114,8 @@ export function otevri(api) {
   }
   const kapky = srazky(ui.platno, uspora, signal);
   // Skutečné snímky jsou do schválení jen na vyžádání, ?letecky=1 v adrese.
-  const snimkyZeme = zapnuto(api.letecky) ? letecky({ uspora, internet: api.internet }) : null;
+  const snimkyZeme = zapnuto(api.letecky) ? letecky({ uspora, internet: api.internet,
+    zima: lat => sezona(lat, stav.obdobi, new Date().getUTCMonth()).zima > .4 }) : null;
   const cesta = proud({ uspora, internet: api.internet, letecky: snimkyZeme, oznam: ui.rekni, zmena, chyba });
   // Základní měření je dostupné i bez vývojářských nástrojů v panelu Data.
   d.mereni = merit;
@@ -515,9 +516,10 @@ export function otevri(api) {
       if (v.openBuildings) radek('Výška ze snímků', 'U ' + v.openBuildings + ' částí staveb vycházíme z modelu Open Buildings Temporal pro rok 2023.');
       if (sn.odhady) radek('Výška okolních domů', 'U ' + sn.odhady + ' staveb jsme využili průměr z okolí podle družicové mapy GHSL z roku 2018. Na výšku konkrétního domu je taková mapa příliš hrubá.');
       if (sn.populace) radek('Ruch v ulicích', 'Počet lidí a vozidel hra odhaduje podle místních cest, domů, zastávek, denní doby a hustoty obyvatel z roku 2020.');
-      if (sn.druzice) radek('Pohled z družice', 'Barvy země a některých střech vycházejí ze snímků Sentinel-2 z roku 2021. Jeden bod zachycuje asi 10 × 10 m. Ze všech dostupných snímků máme odhad pro ' + sn.strechy + ' střešních ploch.');
+      if (sn.druzice) radek('Pohled z družice', 'Barvy země a některých střech vycházejí ze snímků Sentinel-2 z ' + (sn.letni ? 'let 2016 a 2017' : 'roku 2021') + '. Jeden bod zachycuje asi 10 × 10 m. Ze všech dostupných snímků máme odhad pro ' + sn.strechy + ' střešních ploch.');
       if (snimkyZeme?.vidim('ortofoto')) radek('Letecký snímek', 'Povrch země, střechy a odstín stromů kolem tebe ukazují skutečný snímek z letadla. Vidíš na něm i auta a stíny ze dne, kdy vznikl. Ulice a trávu pod nohama a stěny domů kreslí hra.');
       if (snimkyZeme?.vidim('druzice')) radek('Krajina z družice', 'Barvy krajiny na obzoru pocházejí z družice Sentinel-2. Snímek je složený z celého roku 2021 a jeden bod zachycuje asi 10 × 10 m.');
+      if (snimkyZeme?.vidim('leto')) radek('Letní krajina', 'Snímek hor z roku 2021 může mít zimní sníh a jeho služba občas neodpovídá. Taková místa ukazuje letní snímek stejné družice z let 2016 a 2017.');
       if (sn.prameny?.length) {
         const pocet=(n,jeden,malo,hodne)=>n+' '+(n===1?jeden:n<5?malo:hodne);
         radek('Fotky z ulic', 'V okolí jsme využili ' + pocet(sn.prameny.length,'snímek','snímky','snímků') + ' z Panoramaxu.' +
@@ -593,7 +595,12 @@ export function otevri(api) {
         [v.sportEsri && 'OSM Leisure, Esri',v.versatiles && 'VersaTiles',v.detailyOSM && 'Overpass, OSM France'].filter(Boolean).join(' · ')));
       if (v.osmBudovy) obsah.append(prvek('small','© OpenStreetMap contributors · ODbL 1.0 · OpenStreetMap Buildings, Esri'));
       if (v.overture) obsah.append(prvek('small','© Overture Maps Foundation · © OpenStreetMap contributors · ODbL 1.0 · otevřené půdorysy včetně Google Open Buildings a Microsoft ML Buildings'));
-      if (online && (sn.druzice || data.meta?.worldcover || snimkyZeme?.vidim('druzice'))) obsah.append(prvek('small', '© ESA WorldCover project 2021 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.'));
+      if (sn.letni || snimkyZeme?.vidim('leto')) {
+        const a = prvek(api.odkazy() ? 'a' : 'small', 'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · CC BY 4.0 · upraveno');
+        if (api.odkazy()) { a.href='https://cloudless.eox.at'; a.target='_blank'; a.rel='noopener noreferrer'; }
+        obsah.append(a);
+      }
+      if (online && (sn.druzice && !sn.letni || data.meta?.worldcover || snimkyZeme?.vidim('druzice'))) obsah.append(prvek('small', '© ESA WorldCover project 2021 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.'));
       if (sn.odhady) obsah.append(prvek('small','© Evropská unie, JRC · Pesaresi a Politis (2023), GHS-BUILT-H R2023A · CC BY 4.0'));
       if (sn.populace) obsah.append(prvek('small','© Evropská unie, JRC · Schiavina, Freire, Carioli a MacManus (2023), GHS-POP R2023A · CC BY 4.0'));
       if (sn.porost) obsah.append(prvek('small','GLAD / University of Maryland 2020 · Potapov et al. (2022), CC BY 4.0'));
@@ -751,7 +758,8 @@ export function otevri(api) {
       const radky = c.width >= 850 ? [titulky.join(' · ')] : titulky;
       const sn = data.oblast.snimky;
       const navic = [data.meta?.overture && '© Overture Maps Foundation',
-        (sn.druzice || data.meta?.worldcover || snimkyZeme?.vidim('druzice')) && 'ESA WorldCover / Sentinel-2 2021',
+        (sn.druzice && !sn.letni || data.meta?.worldcover || snimkyZeme?.vidim('druzice')) && 'ESA WorldCover / Sentinel-2 2021',
+        (sn.letni || snimkyZeme?.vidim('leto')) && 'EOxCloudless (cloudless.eox.at) by EOX IT Services GmbH',
         sn.porost && 'GLAD / UMD 2020', (sn.odhady || sn.populace) && 'EU, JRC GHSL'].filter(Boolean);
       if (navic.length) radky.push(navic.join(' · ') + ' · podrobnosti v Data');
       if (data.meta?.vida) radky.push('Google–Microsoft–OSM Open Buildings © VIDA · © OpenStreetMap contributors · ODbL 1.0');
@@ -899,7 +907,7 @@ export function otevri(api) {
       Object.assign(merit,{ridi:!!ridic,autoPobliz:p.autoPobliz,kmh:Math.round((ridic?.rychlost||0)*3.6),smer:p.smer});
       ui.ukaz(p, prvni, dalekohled, casNaHodinach(stav.hodina),cil);
       Object.assign(merit,{cil:cil?.typ,otacky:p.otacky,stupen:p.stupen,motor:p.motor});
-      if (snimkyZeme && pripraveno) ui.snimky(snimkyZeme.vidim('ortofoto'), snimkyZeme.vidim('druzice'));
+      if (snimkyZeme && pripraveno) ui.snimky(snimkyZeme.vidim('ortofoto'), snimkyZeme.vidim('druzice'), snimkyZeme.vidim('leto'));
       Object.assign(merit, { srazky: kapky.zdroj(), hodina: stav.hodina, pocasi: stav.pocasi, obdobi: stav.rok?.jmeno, meteo: !!stav.zdroj, zvuk: zvuk.zapnuto(), x: p.x, z: p.z, vyska: p.vyska, rychlost: p.rychlost, vyskaKamery: kamera.position.y-y, leti: p.leti, stoji: p.stoji, uvod, sirka: ui.platno.width, vyskaPlatna: ui.platno.height });
     }
     if (!merit.startMs) {

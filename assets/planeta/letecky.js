@@ -4,8 +4,8 @@
 // mezi výřezy nic znovu nestahuje ani nepřepíná. Všude na světě se přidá
 // dvojice družicových snímků pro krajinu za výřezem, mimo Česko i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=8a4861b3';
-import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu } from './letecky-mapa.js?v=8a4861b3';
+import { doMapy } from './prostor.js?v=5c6dfae2';
+import { dlazdice, umisteni, okno, poradi, vCesku, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu } from './letecky-mapa.js?v=5c6dfae2';
 
 // Dokud nový vzhled není schválený, zapíná se jen adresou s ?letecky=1.
 const VYCHOZI = false;
@@ -44,7 +44,7 @@ function mozaika(nazev,z,N) {
   return m;
 }
 
-export function letecky({ uspora, internet, vlakno=() => {
+export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
   const adresa = new URL('./letecky-prace.js',import.meta.url);
   adresa.search = new URL(import.meta.url).search;
   return new Worker(adresa,{type:'module'});
@@ -53,32 +53,43 @@ export function letecky({ uspora, internet, vlakno=() => {
   const svety = new Set(), prijato = [];
   let vyrez, okoli, detail, prace, aktivni, sila = 0, jas = 1, grafika, prvni = true;
   const mozaiky = () => [vyrez,okoli,detail].filter(Boolean);
-  // Jeden snímek celého okolí: {ctverec, textura, sila}.
+  // Jeden snímek celého okolí: {ctverec, textura, sila, leto, obdobi}. Leto je
+  // podíl letní mozaiky, prázdné znamená, že na snímku zůstal zimní sníh.
   const obrazy = { vnitrni:null, vnejsi:null }, cekaObraz = { vnitrni:null, vnejsi:null };
   const vzdal = ({stred},[lon,lat]) => Math.hypot((lon-stred[0])*Math.cos(lat*Math.PI/180),lat-stred[1])*111320;
 
+  // Blíž k rovníku než 34 stupňů je bílá laguna, písek nebo sůl, ne sníh.
+  const obdobi = ([,lat]) => dolniSnih(lat)>4500 ? '' : zima(lat) ? 'zima' : 'leto';
+  // Hory se po změně ročního období ve hře vymění: v létě za snímek bez
+  // zimního sněhu, v zimě zpátky. Krajina, kde sníh nebyl, zůstane.
+  const zmeniSe = (o,ted) => !!o?.textura && o.obdobi!==ted && (ted==='zima' ? o.leto>0 : o.leto==null);
   function pozadej(origin) {
-    const seznam = [];
+    const seznam = [], ted = obdobi(origin);
     for(const [k,{strana,posun}] of Object.entries(DRUZICE)) {
-      const drzi = cekaObraz[k]?.ctverec || obrazy[k]?.ctverec;
-      if(drzi && vzdal(drzi,origin)<posun) continue;
+      const drzi = cekaObraz[k] || obrazy[k];
+      if(drzi && vzdal(drzi.ctverec,origin)<posun && !zmeniSe(drzi,ted)) continue;
       const ctverec = ctverecDruzice(origin,strana);
       if(!ctverec) continue;
-      cekaObraz[k] = {ctverec};
+      const klic = ctverec.box+' '+ted;
+      cekaObraz[k] = {ctverec,klic,obdobi:ted};
       stav.druzice++;
-      seznam.push({uroven:k,klic:ctverec.box,box:ctverec.box,bodu:uspora ? 512 : 1024});
+      seznam.push({uroven:k,klic,box:ctverec.box,leto:ted==='leto',bodu:uspora ? 512 : 1024});
     }
     if(seznam.length) prace.postMessage({druzice:seznam});
   }
-  function hotovyObraz({uroven,klic,obraz,stred,bajty,chyba}) {
+  function hotovyObraz({uroven,klic,obraz,stred,leto,bajty,chyba}) {
     const c = cekaObraz[uroven];
     stav.bajtuDruzice += bajty;
-    if(c?.ctverec.box!==klic) { obraz?.close(); return; }
+    if(c?.klic!==klic) { obraz?.close(); return; }
     cekaObraz[uroven] = null;
     stav.druzice--;
     if(chyba) stav.chybDruzice++;
     // Neúspěšný čtverec si pamatujeme, aby se hra neptala v každém snímku.
-    if(!obraz) { if(!obrazy[uroven]) obrazy[uroven] = {ctverec:c.ctverec,sila:0}; else obrazy[uroven].ctverec = {...obrazy[uroven].ctverec,stred:c.ctverec.stred}; return; }
+    if(!obraz) {
+      if(!obrazy[uroven]) obrazy[uroven] = {ctverec:c.ctverec,sila:0};
+      else Object.assign(obrazy[uroven],{ctverec:{...obrazy[uroven].ctverec,stred:c.ctverec.stred},obdobi:c.obdobi});
+      return;
+    }
     const textura = new T.Texture(obraz);
     textura.flipY = false;
     // Odstíny jsou přímo odrazivost, ne barvy obrazovky. Převod je v shaderu.
@@ -88,7 +99,8 @@ export function letecky({ uspora, internet, vlakno=() => {
     textura.onUpdate = () => { obraz.close(); textura.onUpdate = null; };
     textura.needsUpdate = true;
     const stary = obrazy[uroven];
-    obrazy[uroven] = {ctverec:c.ctverec,textura,stred,sila:stary?.textura ? stary.sila : 0};
+    obrazy[uroven] = {ctverec:c.ctverec,textura,stred,leto,obdobi:c.obdobi,sila:stary?.textura ? stary.sila : 0};
+    stav.leto = [obrazy.vnitrni,obrazy.vnejsi].map(o=>o?.leto ?? null);
     for(const s of svety) spoj(s);
     stary?.textura?.dispose();
   }
@@ -239,6 +251,9 @@ export function letecky({ uspora, internet, vlakno=() => {
     }
     const zeme = obrazy.vnitrni?.stred || obrazy.vnejsi?.stred;
     u.podSnehem.value.set(...(zeme || [0,0,0]),zeme ? 1 : 0);
+    // Na letních snímcích je bílé jen to, co bílé zůstává celý rok.
+    const videt = Object.values(obrazy).filter(o => o?.textura);
+    u.mezeSnehu.value.x = videt.length && videt.every(o => o.leto!=null) ? 1e5 : s.odSnehu;
     nastav(s);
   };
 
@@ -255,7 +270,7 @@ export function letecky({ uspora, internet, vlakno=() => {
     // Nové přistání. Dotazy začnou hned, spolu s ostatními podklady.
     pristan(origin,bod=[0,0]) {
       zastav();
-      Object.assign(stav,{stav:'vypnuto',dlazdic:0,bajtu:0,chyb:0,ceka:0,mimo:0,druzice:0,bajtuDruzice:0,chybDruzice:0});
+      Object.assign(stav,{stav:'vypnuto',dlazdic:0,bajtu:0,chyb:0,ceka:0,mimo:0,druzice:0,bajtuDruzice:0,chybDruzice:0,leto:[]});
       prvni = true;
       if(!online()) return;
       try { prace = vlakno(); } catch { return; }
@@ -281,7 +296,7 @@ export function letecky({ uspora, internet, vlakno=() => {
       pozadej(origin);
     },
     svet(origin,{waterLevel=0,oblast}={},teren) {
-      const s = { origin, vyrez:umisteni(origin,15,SIRE) };
+      const s = { origin, vyrez:umisteni(origin,15,SIRE), odSnehu:dolniSnih(origin[1])-waterLevel };
       for(const [k,{z,n}] of Object.entries(BLOKY)) s[k] = umisteni(origin,z,n);
       const vektor = v => ({value:new T.Vector4(...v)});
       s.uniformy = {
@@ -292,7 +307,7 @@ export function letecky({ uspora, internet, vlakno=() => {
         mistoVnitrni:vektor([0,0,0,0]), mistoVnejsi:vektor([0,0,0,0]),
         // Sníh na snímku: spodní mez, čára trvalého sněhu a moře ve výškách
         // hry. Pod sněhem je průměrná barva okolní souše.
-        mezeSnehu:{value:new T.Vector3(dolniSnih(origin[1])-waterLevel,(oblast?.snih ?? 4500)-waterLevel,-waterLevel)},
+        mezeSnehu:{value:new T.Vector3(s.odSnehu,(oblast?.snih ?? 4500)-waterLevel,-waterLevel)},
         podSnehem:vektor([0,0,0,0]), jasPovrchu:{value:jasPovrchu(teren)},
         mistoVyrezu:vektor(s.vyrez.misto), mistoOkoli:vektor(s.okoli.misto), mistoDetailu:vektor(s.detail.misto),
         oknoVyrezu:vektor([0,0,0,0]), oknoOkoli:vektor([0,0,0,0]), oknoDetailu:vektor([0,0,0,0]),
@@ -302,7 +317,8 @@ export function letecky({ uspora, internet, vlakno=() => {
       return { uniformy:s.uniformy, zrus:()=>svety.delete(s) };
     },
     // Co je v krajině právě vidět, podle toho hra uvádí zdroje.
-    vidim:co => co==='ortofoto' ? !!vyrez && sila>0 && vyrez.sila.some(Boolean) : !!(obrazy.vnitrni?.textura || obrazy.vnejsi?.textura),
+    vidim:co => co==='ortofoto' ? !!vyrez && sila>0 && vyrez.sila.some(Boolean) :
+      Object.values(obrazy).some(o => o?.textura && (co==='leto' ? o.leto>0 : o.leto!==1)),
     // Barva okolní souše pro vzdušný opar, dokud snímek nedorazí, nic.
     krajina:() => obrazy.vnejsi?.stred || obrazy.vnitrni?.stred || null,
     krok(g,origin,p,dt) {
@@ -310,7 +326,8 @@ export function letecky({ uspora, internet, vlakno=() => {
       grafika = g;
       const zmena = aktivni!==origin;
       aktivni = origin;
-      if(zmena && online()) pozadej(origin);
+      const ted = obdobi(origin);
+      if((zmena || zmeniSe(obrazy.vnitrni,ted) || zmeniSe(obrazy.vnejsi,ted)) && online()) pozadej(origin);
       let kresli = false;
       const cil = cilovyJas();
       if(Math.abs(cil-jas)>.002) { jas = prvni ? cil : jas+(cil-jas)*(1-Math.exp(-1.6*dt)); kresli = true; }

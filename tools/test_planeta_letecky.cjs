@@ -40,8 +40,9 @@ async function kreslic(b) {
 }
 const jpeg = { contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } };
 
-// Odpovědi obou služeb řídí test. Zapisuje i adresy, na které se hra ptá.
-async function sluzby(kontext, kresli, bod, { dlazdice, druzice }) {
+// Odpovědi všech tří služeb řídí test. Zapisuje i adresy, na které se hra ptá.
+// Záložní letní mozaika bez vlastní odpovědi neexistuje.
+async function sluzby(kontext, kresli, bod, { dlazdice, druzice, zaloha }) {
   const dotazy = [];
   await kontext.route('**/ORTOFOTO_WM/MapServer/tile/**', async r => {
     const [z, y, x] = r.request().url().match(/tile\/(\d+)\/(\d+)\/(\d+)/).slice(1).map(Number);
@@ -58,6 +59,12 @@ async function sluzby(kontext, kresli, bod, { dlazdice, druzice }) {
     dotazy.push({ druzice: r.request().url() });
     const o = await (druzice ? druzice(r.request().url()) : 503);
     if (typeof o === 'number') return r.fulfill({ status: o, body: '' }).catch(() => {});
+    await r.fulfill({ ...jpeg, body: o }).catch(() => {});
+  });
+  await kontext.route('**/tiles.maps.eox.at/**', async r => {
+    dotazy.push({ zaloha: r.request().url() });
+    const o = /height=(512|1024)/.test(r.request().url()) && await zaloha?.();
+    if (!o) return r.abort('failed').catch(() => {});
     await r.fulfill({ ...jpeg, body: o }).catch(() => {});
   });
   return dotazy;
@@ -190,20 +197,22 @@ const zkousky = {
 
   // Výpadky. Scéna se vždy načte a nikde nezůstane černá ani bílá plocha.
   async vypadky(b, kresli) {
-    const jasny = await kresli({ x0: 0, z0: 0, x1: 1, z1: 1, zaklad: 'rgb(98,104,80)' });
+    // Bez zrna by byl JPEG tak malý, že by ho hra brala jako prázdný oceán.
+    const jasny = await kresli({ x0: 0, z0: 0, x1: 1, z1: 1, zaklad: 'rgb(98,104,80)', zrno: 4 });
     const stav = {}, dosud = {};
     const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, POLE, {
-      dlazdice: d => stav.dlazdice(d), druzice: u => stav.druzice(u, jasny),
+      dlazdice: d => stav.dlazdice(d), druzice: u => stav.druzice(u, jasny), zaloha: () => stav.zaloha && jasny,
     }) });
-    for (const [nazev, dlazdice, druzice, ceka] of [
+    for (const [nazev, dlazdice, druzice, ceka, zaloha] of [
       ['vše selže', () => 500, () => 503, { chyb: [61, 97], dlazdic: 0 }],
       ['každá třetí selže', ({ x, y }) => (x + y) % 3 ? {} : 'chyba', (_, j) => j],
       ['odpověď až po startu', async () => { await stav.brana; return {}; }, async (_, j) => { await stav.brana; return j; }, { dlazdic: [61, 97] }],
       ['hranice bez dlaždic', ({ x, y, z }) => rohDlazdice(z, x, y, POLE)[0] > 40 ? 404 : {}, (_, j) => j],
       ['jen vnitřní družice selže', () => ({}), (u, j) => /bbox=(-?[\d.]+),[^,]+,(-?[\d.]+)/.exec(u).slice(1).reduce((a, v) => v - a, 0) < 40000 ? 503 : j],
+      ['družici zastoupí záloha', () => 404, () => 503, { dlazdic: 0, chybDruzice: 0 }, true],
     ]) {
       let pust;
-      Object.assign(stav, { dlazdice, druzice, brana: new Promise(ok => { pust = ok; }) });
+      Object.assign(stav, { dlazdice, druzice, zaloha, brana: new Promise(ok => { pust = ok; }) });
       const pristani = pristan(p, POLE);
       const naStartu = await (await p.waitForFunction(() => {
         const m = document.getElementById('zp')?.mereni;
@@ -213,7 +222,10 @@ const zkousky = {
       await pristani;
       const { y, strop } = await postav(p);
       await p.waitForTimeout(900);
-      const m = await p.evaluate(() => { const { startMs, letecky } = document.getElementById('zp').mereni; return { startMs, letecky }; });
+      const m = await p.evaluate(() => { const { startMs, letecky } = document.getElementById('zp').mereni; return { startMs, letecky, zdroje: document.querySelector('.zp-zdroje').textContent }; });
+      // Podíl letního snímku a jméno poskytovatele jen tehdy, když je opravdu vidět.
+      assert.deepEqual(m.letecky.leto.filter(Boolean), zaloha ? [1, 1] : [], nazev + ': záloha ' + JSON.stringify(m.letecky.leto));
+      assert.equal(m.zdroje.includes('EOxCloudless'), !!zaloha, nazev + ': ' + m.zdroje);
       const url = await kolmo(p, 1200, Math.max(250, strop - y + 60));
       const [cerne, bile] = await p.evaluate(async url => {
         const o = await createImageBitmap(await (await fetch(url)).blob()), g = new OffscreenCanvas(256, 256).getContext('2d', { willReadFrequently: true });
@@ -316,23 +328,38 @@ const zkousky = {
   },
 
   // Bílá na družicovém snímku: solná pláň zůstane bílá až k obzoru. Zimní sníh
-  // v horách v létě nahradí barva okolní země, v zimě se zase ukáže.
+  // v horách v létě nahradí letní mozaika, bez ní barva okolní země. Ledovec,
+  // který je bílý i v létě, zůstane. V zimě se sníh zase ukáže.
   async snih(b, kresli) {
-    const bila = [255, 255, 255], zeme = [128, 104, 76], mista = [];
+    const bila = [255, 255, 255], zeme = [128, 104, 76], louka = [70, 112, 52], mista = [];
     for (let z = -1900; z <= 1900; z += 380) for (const x of [-1950, -1750, 1750, 1950]) mista.push([x, z]);
-    for (const [nazev, bod, ctvrtiny] of [['solná pláň', UYUNI, [bila, bila, bila, bila]], ['hory', ZERMATT, [zeme, bila, zeme, bila]]]) {
-      const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => kresli({ x0: 0, z0: 0, x1: 1, z1: 1, ctvrtiny, zrno: 4 }) }) });
+    for (const [nazev, bod, ctvrtiny, letni] of [['solná pláň', UYUNI, [bila, bila, bila, bila]], ['hory', ZERMATT, [zeme, bila, zeme, bila]],
+      ['hory s ledovcem', ZERMATT, [zeme, bila, zeme, bila], [louka, louka, louka, bila]]]) {
+      const cely = o => kresli({ x0: 0, z0: 0, x1: 1, z1: 1, ctvrtiny: o, zrno: 4 });
+      const { kontext, p } = await stranka(b, { letecky: 1, priprav: k => sluzby(k, kresli, bod, { dlazdice: () => 404, druzice: () => cely(ctvrtiny), zaloha: letni && (() => cely(letni)) }) });
       await pristan(p, bod, 14);
       await postav(p);
       // Průměrná barva krajiny za výřezem vlevo a vpravo od místa přistání.
       const strany = async obdobi => {
         await p.evaluate(o => { window.shora.stav.obdobi = o; }, obdobi);
-        await p.waitForTimeout(1200);
+        await p.waitForTimeout(500);
+        // Selhání zálohy hra po dvou a půl vteřinách nezkouší, hlavní snímek má.
+        await p.waitForFunction(() => !document.getElementById('zp').mereni.letecky.druzice);
+        await p.waitForTimeout(700);
         const barvy = (await cti(p, await kolmo(p, 4200, 3000), 4200, mista, 40)).map(lab);
-        return [-1, 1].map(s => { const v = barvy.filter((_, i) => mista[i][0] * s > 0); return [0, 1, 2].map(j => v.reduce((a, b) => a + b[j], 0) / v.length); });
+        const prumer = kde => { const v = barvy.filter((_, i) => kde(...mista[i])); return [0, 1, 2].map(j => v.reduce((a, b) => a + b[j], 0) / v.length); };
+        return letni ? [prumer((x, z) => x < 0), prumer((x, z) => x > 0 && z < -300), prumer((x, z) => x > 0 && z > 300)] : [prumer(x => x < 0), prumer(x => x > 0)];
       };
       const leto = await strany('leto'), text = v => v.map(b => b.map(Math.round).join('/')).join(' a ');
-      if (nazev === 'hory') {
+      if (letni) {
+        const zima = await strany('zima'), znovu = await strany('leto');
+        console.log('sníh ·', nazev, '· léto', text(leto), '· zima', text(zima), '· znovu léto', text(znovu));
+        for (const [zem, svah, led] of [leto, znovu]) {
+          assert.ok(svah[1] < -8 && svah[0] < 60 && deltaE(zem, svah) < 14, 'Sníh nenahradila letní louka: ' + text(leto));
+          assert.ok(led[0] - svah[0] > 20 && Math.hypot(led[1], led[2]) < 12, 'Ledovec zmizel: ' + text(leto));
+        }
+        assert.ok(zima[1][0] - leto[1][0] > 20 && zima[0][1] > leto[0][1] + 6, 'V zimě sníh chybí: ' + text(zima));
+      } else if (nazev === 'hory') {
         const zima = await strany('zima');
         console.log('sníh ·', nazev, '· léto', text(leto), '· zima', text(zima));
         // Vpravo se doplní i kresba skal, odstín ale zůstane po okolní zemi.

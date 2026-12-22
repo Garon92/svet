@@ -1,4 +1,4 @@
-import { vyskaStrechy } from './strechy.js?v=8a4861b3';
+import { vyskaStrechy } from './strechy.js?v=5c6dfae2';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;

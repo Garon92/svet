@@ -1,8 +1,10 @@
 // Samostatné vlákno pro skutečné snímky. Stahuje a dekóduje je, takže
 // čekání na ně nebrzdí přípravu výřezu ani vykreslování. © ČÚZK, CC BY 4.0.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=8a4861b3';
-import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=8a4861b3';
+// Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
+import { nacti, zacelDiry } from './snimky.js?v=5c6dfae2';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto } from './letni-mozaika.js?v=5c6dfae2';
+import { vynechCerne, barvaSouse, jasObrazu } from './letecky-mapa.js?v=5c6dfae2';
 
 const CUZK = 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/';
 const DRUZICE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
@@ -47,30 +49,52 @@ function dalsi() {
   }
 }
 
+async function stahni(sluzba,u,signal) {
+  const blob = await nacti(`${sluzba}&width=${u.bodu}&height=${u.bodu}&bbox=${u.box}`,signal,620000,'image/');
+  // Oceán bez snímků služba vrací jako prázdný průhledný obrázek.
+  if(blob.size<3000) return {bajty:blob.size,mimo:true};
+  const obraz = await createImageBitmap(blob);
+  const g = new OffscreenCanvas(u.bodu,u.bodu).getContext('2d',{ willReadFrequently:true });
+  g.drawImage(obraz,0,0,u.bodu,u.bodu);
+  obraz.close();
+  const body = g.getImageData(0,0,u.bodu,u.bodu);
+  return {body, bajty:blob.size, mimo:vynechCerne(body.data,u.bodu)>.98};
+}
+async function letni(u,signal) {
+  const v = await stahni(MERCATOR,u,signal);
+  if(v.mimo) throw new Error('Prázdný snímek.');
+  slad(v.body.data);
+  return {...v,leto:1};
+}
+
 // Družicový snímek celého okolí. Služba chladné místo připravuje i patnáct
-// vteřin, hra na něj proto nečeká a do obrazu ho přidá, až dorazí.
+// vteřin a občas vypadne. Hra na něj proto nečeká, do obrazu ho přidá, až
+// dorazí, a po pěti vteřinách se zeptá i záložní služby. Její snímek ukáže,
+// když se hlavní do devíti vteřin neozve.
 async function druzice(u,pokus=0) {
   const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),28000);
-  let v;
+  let v, obraz;
   try {
     if(bezSite()) throw new Error('Bez spojení.');
-    const blob = await nacti(`${DRUZICE}&width=${u.bodu}&height=${u.bodu}&bbox=${u.box}`,konec.signal,620000,'image/');
-    // Oceán bez snímků služba vrací jako prázdný průhledný obrázek.
-    if(blob.size<3000) v = {bajty:blob.size,mimo:true};
-    else {
-      const puvodni = await createImageBitmap(blob);
-      const g = new OffscreenCanvas(u.bodu,u.bodu).getContext('2d',{ willReadFrequently:true });
-      g.drawImage(puvodni,0,0,u.bodu,u.bodu);
-      puvodni.close();
-      const body = g.getImageData(0,0,u.bodu,u.bodu), pryc = vynechCerne(body.data,u.bodu);
-      if(pryc<.98) zacelDiry(body.data,u.bodu);
-      v = pryc>.98 ? {bajty:blob.size,mimo:true} :
-        {bajty:blob.size, stred:barvaSouse(body.data), obraz:await createImageBitmap(body,{premultiplyAlpha:'none'})};
+    v = await sZalohou(stahni(DRUZICE,u,konec.signal),()=>letni(u,konec.signal),5000,9000);
+    if(!v.mimo) {
+      const {data} = v.body, sneh = v.leto ? 0 : podilSnehu(data,u.bodu);
+      // Leto je podíl letního snímku. Zůstane prázdné, dokud je v krajině
+      // zimní sníh: v zimě tam patří, jindy ho zakryje aspoň shader. Kvůli
+      // pár bílým střechám a skleníkům se na zálohu neptáme.
+      if(sneh<.003) v.leto ??= 0;
+      if(sneh>.01 && u.leto) {
+        const l = await doCasu(letni(u,konec.signal),8000);
+        if(l) { v.leto = doplnLeto(data,l.body.data,u.bodu); v.bajty += l.bajty; }
+      }
+      zacelDiry(data,u.bodu);
+      v.stred = barvaSouse(data);
+      obraz = await createImageBitmap(v.body,{premultiplyAlpha:'none'});
     }
   } catch { v = {chyba:true}; }
-  finally { clearTimeout(cas); }
+  finally { clearTimeout(cas); konec.abort(); }
   if(v.chyba && !pokus && !bezSite()) { setTimeout(()=>druzice(u,1),2500); return; }
-  postMessage({uroven:u.uroven,klic:u.klic,obraz:v.obraz,stred:v.stred,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},v.obraz ? [v.obraz] : []);
+  postMessage({uroven:u.uroven,klic:u.klic,obraz,stred:v.stred,leto:v.leto,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},obraz ? [obraz] : []);
 }
 
 self.onmessage = ({data}) => {

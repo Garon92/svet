@@ -63,7 +63,8 @@ processed by ESA WorldCover consortium. [CC BY 4.0](https://creativecommons.org/
 stínů a ponechává sníh i skály. Místa s modrým nádechem, tedy sníh, stín a mokro,
 barvu půdy neukazují a zem neobarví. Jasně bílá holá země pod čarou zimního sněhu je
 sůl nebo bílý písek, proto zůstane bílá až k obzoru. Mozaika vynechala nejjasnější body,
-které považovala za mraky. Díry po nich hra zacelí barvou okolí. U větších střech vyžaduje nejméně dva přijatelné
+které považovala za mraky. Díry po nich hra zacelí barvou okolí. Když služba
+do tří vteřin neodpoví, barvy dodá [záložní mozaika](#letní-mozaika-a-výpadek-služby). U větších střech vyžaduje nejméně dva přijatelné
 vzorky uvnitř obrysu mimo dvory. Malé střechy mohou sdílet pixel s ulicí nebo stromy.
 Měřítko hry neznamená centimetrovou přesnost podkladů.
 [Zdroje GLAD a ESA pro vegetaci](planeta-porost.md) popisují výšky korun i jejich meze.
@@ -82,6 +83,7 @@ Přepínač i práci se snímky řídí [modul snímků](../assets/planeta/letec
 | Ortofoto ČR, detail | Česko | 0,4 m, úroveň 18 | 6 × 6 dlaždic, 98 až 490 m |
 | Sentinel-2, vnitřní snímek | celý svět | 12 m | 12,3 km |
 | Sentinel-2, vnější snímek | celý svět | 80 m | 82 km, až k obzoru |
+| Letní mozaika EOxCloudless | hory a sever mimo zimu, jinde při výpadku | stejné rozlišení, měkčí kresba | stejné čtverce |
 
 - **Poloha.** [Převod souřadnic](../assets/planeta/letecky-mapa.js) klade každý bod
   snímku na stejné místo jako půdorysy z mapy. Naměřený posun v šesti českých
@@ -105,9 +107,10 @@ Přepínač i práci se snímky řídí [modul snímků](../assets/planeta/letec
   na snímku, ve kterém bývají skvrny po mracích. Laguna a kalné ústí si nechají svou barvu.
 - **Krajina na obzoru.** U okraje výřezu navazuje na Ortofoto, dál pokračuje družice.
   Poměr jasu obou zdrojů se měří přímo na místě.
-- **Zimní sníh.** Roční kompozit obsahuje v horách a na severu i zimní sníh. Mimo zimu
-  ho hra pod čarou trvalého sněhu nahradí průměrnou barvou okolní souše. Ve výřezu
-  přitom zůstane vidět, kde je louka, les a skála. Sníh se pozná podle barvy a výšky.
+- **Zimní sníh.** Roční kompozit obsahuje v horách a na severu i zimní sníh. V zimě do
+  krajiny patří, jindy ho nahradí [letní mozaika](#letní-mozaika-a-výpadek-služby).
+  Kdyby nedorazila, hra sníh pod čarou trvalého sněhu zakryje průměrnou barvou okolní
+  souše. Ve výřezu přitom zůstane vidět, kde je louka, les a skála. Sníh se pozná podle barvy a výšky.
   Měření 24 pohoří ukázalo, že u moře leží sníh na snímku až od 67. stupně a v Alpách
   zhruba od 1 600 metrů. Hra ho proto hledá jen od výšky, která se zeměpisnou šířkou
   klesá a leží s rezervou níž. Solná pláň Uyuni, ledové kry a Antarktida zůstanou bílé.
@@ -116,6 +119,33 @@ Přepínač i práci se snímky řídí [modul snímků](../assets/planeta/letec
 Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Mimo Česko je
 nejostřejším volným zdrojem Sentinel-2. Zblízka tam proto povrch vypadá jako dřív
 a zlepšení je vidět z výšky a na obzoru.
+
+### Letní mozaika a výpadek služby
+
+Snímky pro celý svět dodává jediná služba a 22. 12. 2026 asi deset minut neodpovídala.
+Krajina za výřezem by při takovém výpadku přišla o skutečné barvy. Druhým zdrojem je proto
+[EOxCloudless](https://cloudless.eox.at), mozaika snímků stejné družice z let 2016 a 2017.
+Její kresba je asi třikrát měkčí a tmavá místa mají modrý závoj, zato je letní
+a bez děr. Hra ji používá [ve dvou případech](../assets/planeta/letni-mozaika.js):
+
+- **Hlavní služba neodpovídá.** Po chybě se hra zeptá hned, při tichu po pěti vteřinách.
+  Ostřejší snímek má přednost do deváté vteřiny, potom se ukáže záložní. Barvy střech
+  a země ve výřezu mají lhůtu kratší, asi tři vteřiny, protože na ně čeká přistání.
+- **Na snímku je mimo zimu sníh.** Hledá se jen dál než 34 stupňů od rovníku, blíž bývá
+  bílý písek, sůl nebo mělká laguna. Jednotlivé skvrny nahradí letní barva s okrajem
+  prolnutým na několik set metrů. Pokrývá-li takový sníh víc než desetinu snímku, převezme hra
+  letní snímek celý, jinak by zůstal sníh a stín pod stromy. Kde je bílý i letní snímek,
+  leží ledovec nebo solná pláň a barva se nemění. Bílé střechy a skleníky se od sněhu
+  poznají tak, že i na letním snímku zůstanou světlé. Přepneš-li ve hře roční období na zimu,
+  vrátí se do hor původní snímek se sněhem.
+
+Barvy obou zdrojů srovnává jeden násobek a posun pro každou složku. Vyšly z 36 míst
+po celém světě a rozdíl zmenšily z ΔE 8 na 6. Zbytek jsou hlavně roční období a rok pořízení.
+Jednotlivé skvrny se navíc doladí podle okolní souše, kterou mají oba snímky bez sněhu,
+takže z krajiny nevystupují. Celý letní snímek se takto ladí, jen když je jeho zem
+výrazně modřejší než tatáž zem na hlavním snímku. To se stává na dalekém severu.
+Kde na snímku sníh není a služba funguje, na záložní se hra neptá. Provozovatel ji nabízí
+zdarma bez záruky a prosí o šetrné využití.
 
 ### Vzduch a světlo
 

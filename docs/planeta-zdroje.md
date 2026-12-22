@@ -22,12 +22,13 @@ nepotřebuje posílat dotazy do databází poskytovatelů.
 ### Snímky zobrazené přímo v krajině
 
 S `?letecky=1` hra ukazuje [skutečné snímky na povrchu země](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny).
-Podmínky ověřeny 21. 12. 2026.
+Podmínky ověřeny 21. a 22. 12. 2026.
 
 | Snímek | Podmínky | Uvedení zdroje |
 | --- | --- | --- |
 | [Ortofoto ČR](https://geoportal.cuzk.gov.cz/Default.aspx?mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&menu=2309&side=ortofoto), dlaždice [ORTOFOTO_WM](https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer) | Popis datové sady: „Bez poplatků“, licence CC BY 4.0. Popis služby výslovně počítá s využitím „ve 3D prostředí“. | „© ČÚZK“ na obrazovce, dokud je snímek vidět. V panelu Data a na fotkách i licence. |
 | Roční kompozit Sentinel-2 z projektu [ESA WorldCover 2021](https://esa-worldcover.org/en/data-access) | CC BY 4.0 | „ESA“ na obrazovce, plné znění v panelu Data. |
+| Letní mozaika [EOxCloudless 2016](https://cloudless.eox.at), služba [tiles.maps.eox.at](https://tiles.maps.eox.at/) | Ročník 2016 má CC BY 4.0, novější jen pro nekomerční užití. Služba je bez záruky a omezuje počet dotazů. | „EOxCloudless“ na obrazovce, dokud je snímek vidět. V panelu Data „EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)“. |
 
 Snímky Esri (World Imagery), které zobrazuje glóbus, hra nepoužívá a nic z nich neodvozuje.
 Čtení z AWS i opakované čtení z mezipaměti jsme vyzkoušeli pro dlaždice

@@ -1,5 +1,5 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=8a4861b3';
+import { stavPodkladu } from './podklady.js?v=5c6dfae2';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -222,9 +222,9 @@ export function panel(d, akce, misto, hrat, signal) {
       if (zdroje) $('zdroje').textContent = zdroje;
     },
     // Uvedení zdroje u snímků, které jsou právě v krajině vidět.
-    snimky(ortofoto, druzice) {
+    snimky(ortofoto, druzice, leto) {
       const text = zdrojeMapy + (ortofoto && !zdrojeMapy.includes('ČÚZK') ? ' · © ČÚZK' : '') +
-        (druzice && !/ESA/.test(zdrojeMapy) ? ' · ESA' : '');
+        (druzice && !/ESA/.test(zdrojeMapy) ? ' · ESA' : '') + (leto && !/EOx/.test(zdrojeMapy) ? ' · EOxCloudless' : '');
       if ($('zdroje').textContent !== text) $('zdroje').textContent = text;
     },
     // První snímek hry je hotový. Obraz glóbu se podle potřeby přiblíží na
@@ -268,7 +268,8 @@ export function panel(d, akce, misto, hrat, signal) {
       if (oblast.snimky.chm) $('zdroje').textContent += ' · Meta/WRI';
       if (meta?.gem15) $('zdroje').textContent += ' · Google GEM-15';
       if (meta?.overture) $('zdroje').textContent += ' · Overture';
-      if (m.id === 'online' && (meta?.worldcover || oblast.snimky.druzice)) $('zdroje').textContent += ' · ESA';
+      if (m.id === 'online' && (meta?.worldcover || oblast.snimky.druzice && !oblast.snimky.letni)) $('zdroje').textContent += ' · ESA';
+      if (oblast.snimky.letni) $('zdroje').textContent += ' · EOxCloudless';
       if (oblast.snimky.porost) $('zdroje').textContent += ' · GLAD';
       if (oblast.snimky.odhady || oblast.snimky.populace) $('zdroje').textContent += ' · GHSL';
       if (oblast.snimky.prameny) $('zdroje').textContent += ' · Panoramax';

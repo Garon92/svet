@@ -1,4 +1,4 @@
-import { omez, vBudove } from './prostor.js?v=8a4861b3';
+import { omez, vBudove } from './prostor.js?v=5c6dfae2';
 
 // Pokrytí dat není měření přesnosti. Ani všechny načtené dlaždice nezaručí,
 // že mapa obsahuje každou cestu nebo že je na ní správná výška domu.

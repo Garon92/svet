@@ -74,22 +74,24 @@ Letní poledne a jasno, dřívější vzhled → nový. U rozdílů barev je lep
 | Queenstown | 20,7 → 6,5 | 14,8 → 6,3 | 7,8 → 5,3 | 7,4 → 14,9 | – |
 | Nairobi | 19,1 → 5,3 | 15,7 → 7,7 | 8,6 → 5,7 | 6,9 → 10,3 | 4,8 → 2,3 |
 | New York | 19,9 → 7,0 | 16,3 → 9,7 | 5,8 → 11,3 | 6,2 → 12,8 | – |
-| Zermatt | 16,6 → 9,2 | 18,1 → 8,7 | 5,4 → 6,5 | 7,3 → 9,0 | – |
+| Zermatt | 16,6 → 15,1 | 18,1 → 15,0 | 5,4 → 4,7 | 7,3 → 11,2 | – |
 | Uluru | 17,4 → 5,1 | 21,0 → 5,2 | 10,0 → 6,5 | 5,6 → 11,7 | 2,5 → 0,9 |
 <!-- konec tabulek -->
 
 Barva země se v Česku přiblížila skutečnosti třikrát až šestkrát, celé okolí ve světě
-většinou třikrát až čtyřikrát. V Zermattu klesl rozdíl okolí jen o 45 %, jinde o 65 až 82 %.
-Družicový snímek tam totiž zachytil hodně zimního sněhu a hra ho v létě pod čarou trvalého
-sněhu nahrazuje barvou okolní země. New York vychází podle toho, jak daleko hra při volném
-výkonu kreslí domy: uvnitř výřezu mezi 8,0 a 9,7. Cíle, které nevyšly nebo vyšly jen zčásti:
+většinou třikrát až čtyřikrát, rozdíl okolí klesl o 65 až 82 %. Výjimkou je Zermatt.
+Předlohou je tu roční kompozit s polovinou plochy pod sněhem, hra ale mimo zimu ukazuje
+[letní krajinu](planeta-snimky.md#letní-mozaika-a-výpadek-služby). Shoda s kompozitem proto
+o kvalitě jeho okolí nevypovídá. New York a Pec vycházejí podle toho, jak daleko hra při volném
+výkonu kreslí domy a stromy: uvnitř výřezu mezi 8,0 a 9,7, v Peci mezi 5,3 a 6,7.
+Cíle, které nevyšly nebo vyšly jen zčásti:
 
 - **Pestrost obzoru** měla být dvojnásobná. Splňuje to pět míst z dvanácti. V Hájích,
-  Holašovicích a Peci chybí málo, v Krumlově, Marrákeši a Nairobi vzrostla o polovinu
-  a v Zermattu o čtvrtinu.
+  Holašovicích a Peci chybí málo, v Krumlově, Marrákeši, Nairobi a Zermattu vzrostla
+  asi o polovinu.
 - **Přechod na okraji výřezu** měl mít ΔE do 6. V českých městech a v New Yorku má
   8 až 12, protože uvnitř stojí stromy a domy a za okrajem leží jen plochý snímek.
-  V Peci, Zermattu a u Uluru má 6,5 až 7,5.
+  V Peci a u Uluru má 6,5 až 7,5.
 - **Koruny v Praze** zůstávají sytější než na našedlém snímku. Podle něj by stromy
   ze země vypadaly zaprášeně.
 - **Kresba země zblízka.** V Českém Krumlově a Nairobi má spodní třetina záběru asi

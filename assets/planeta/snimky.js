@@ -1,6 +1,7 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=8a4861b3';
+import { metry, omez, vBudove } from './prostor.js?v=5c6dfae2';
+import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=5c6dfae2';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -117,14 +118,22 @@ export function zacelDiry(rgba,strana) {
   return zaceleno/strana**2;
 }
 
+const BARVY = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
+  '&layers=esa-worldcover-s2rgbnir-10m-2021-v2_tcc&styles=&format=image/png&crs=EPSG:4326&time=2021-01-01';
+// Barvy výřezu pro střechy a zem. Přistání na ně čeká asi tři vteřiny.
+// Po půldruhé vteřině se zeptá i záložní služby, aby bylo z čeho vybrat.
 export async function druzice(r) {
   if (!r) return;
-  const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),3000);
-  try {
-    const url = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0&layers=esa-worldcover-s2rgbnir-10m-2021-v2_tcc&styles=&format=image/png&width=384&height=384&crs=EPSG:4326&time=2021-01-01&bbox=' + r.snimek;
-    const blob = await nacti(url,konec.signal,680000,'image/png');
+  const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),3400);
+  const cti = async (sluzba,typ) => {
+    const blob = await nacti(sluzba+'&width=384&height=384&bbox='+r.snimek,konec.signal,680000,typ);
     const rgba = await rastr(blob,384,384,true);
-    if (!rgba) return;
+    if (!rgba) throw new Error('Nevhodný snímek.');
+    return {rgba,leto:sluzba===STUPNE};
+  };
+  try {
+    const {rgba,leto} = await sZalohou(cti(BARVY,'image/png'),()=>cti(STUPNE,'image/jpeg'),1500,2900);
+    if (leto) slad(rgba);
     zacelDiry(rgba,384);
     const x0 = Math.floor(32+r.dx/8), z0 = Math.floor(32+r.dz/8);
     const rgb = new Uint32Array(321*321);
@@ -135,9 +144,9 @@ export async function druzice(r) {
       rgb[z*321+x] = (rgba[i]<<16) + (rgba[i+1]<<8) + rgba[i+2];
       ok++;
     }
-    if (ok>80) return rgb;
+    if (ok>80) return {rgb,leto};
   } catch { /* Původní povrch atlasu zůstává k dispozici. */ }
-  finally { clearTimeout(cas); }
+  finally { clearTimeout(cas); konec.abort(); }
 }
 
 const rgb = (r,g,b) => (Math.round(omez(r,0,255))<<16) | (Math.round(omez(g,0,255))<<8) | Math.round(omez(b,0,255));

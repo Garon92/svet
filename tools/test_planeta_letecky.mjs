@@ -188,10 +188,10 @@ test('Posun střechy na šikmém snímku se změří a jednobarevný snímek nic
 });
 
 // Místo vlákna a grafiky jen záznam, co po nich hra chtěla.
-function zkouska({ internet = () => true, uspora = false } = {}) {
+function zkouska({ internet = () => true, uspora = false, zima = () => false } = {}) {
   const zaznam = { vlaken: 0, dlazdice: [], druzice: [], ukonceno: 0, kopii: 0 };
   let vlakno;
-  const s = letecky({ uspora, internet, vlakno: () => {
+  const s = letecky({ uspora, internet, zima, vlakno: () => {
     zaznam.vlaken++;
     return vlakno = { postMessage: z => { zaznam.dlazdice.push(...z.dlazdice || []); zaznam.druzice.push(...z.druzice || []); }, terminate: () => { zaznam.ukonceno++; } };
   } });
@@ -352,6 +352,84 @@ test('Meze sněhu jsou ve výškách hry a pod sněhem je barva okolní souše',
   led.zaznam.druzice.slice().forEach(d => led.dorucDruzici(d, { stred: null }));
   assert.equal(u.podSnehem.value.w, 0);
   z.s.zrus(); led.s.zrus();
+});
+
+test('Snímek se sněhem se při změně ročního období vymění a jiný zůstane', () => {
+  let mraz = true;
+  const z = zkouska({ zima: lat => { assert.equal(lat, QUEENSTOWN[1]); return mraz; } });
+  z.s.pristan(QUEENSTOWN);
+  const { uniformy: u } = z.s.svet(QUEENSTOWN), mez = dolniSnih(QUEENSTOWN[1]);
+  const zimni = z.zaznam.druzice.splice(0);
+  assert.deepEqual(zimni.map(d => d.leto), [false, false]);
+  // Vnitřní snímek je bez sněhu, na vnějším zůstal.
+  z.dorucDruzici(zimni[0], { leto: 0 });
+  z.dorucDruzici(zimni[1], { leto: undefined });
+  for (let i = 0; i < 20; i++) z.krok(QUEENSTOWN, .1);
+  assert.equal(z.zaznam.druzice.length, 0, 'v zimě sníh do krajiny patří');
+  assert.equal(u.mezeSnehu.value.x, mez);
+  assert.deepEqual([z.s.vidim('druzice'), z.s.vidim('leto')], [true, false]);
+  mraz = false;
+  for (let i = 0; i < 20; i++) z.krok(QUEENSTOWN, .1);
+  const letni = z.zaznam.druzice.splice(0);
+  assert.deepEqual(letni.map(d => [d.uroven, d.leto]), [['vnejsi', true]]);
+  assert.equal(letni[0].box, zimni[1].box);
+  // Opožděná odpověď na zimní dotaz se už nepoužije.
+  z.dorucDruzici(zimni[1]);
+  assert.equal(z.zaznam.obrazy.at(-1).zavreno, 1);
+  z.dorucDruzici(letni[0], { leto: .3 });
+  z.krok(QUEENSTOWN, .1);
+  assert.ok(u.mezeSnehu.value.x > 9000, 'na letním snímku je bílé jen to, co je bílé celý rok');
+  assert.deepEqual([z.s.vidim('druzice'), z.s.vidim('leto')], [true, true]);
+  for (let i = 0; i < 20; i++) z.krok(QUEENSTOWN, .1);
+  assert.equal(z.zaznam.druzice.length, 0);
+  // Zpátky v zimě se sníh na hory vrátí.
+  mraz = true;
+  for (let i = 0; i < 20; i++) z.krok(QUEENSTOWN, .1);
+  const zpet = z.zaznam.druzice.splice(0);
+  assert.deepEqual(zpet.map(d => [d.uroven, d.leto]), [['vnejsi', false]]);
+  z.dorucDruzici(zpet[0], { leto: undefined });
+  for (let i = 0; i < 20; i++) z.krok(QUEENSTOWN, .1);
+  assert.equal(z.zaznam.druzice.length, 0);
+  assert.equal(u.mezeSnehu.value.x, mez);
+  z.s.zrus();
+  // Když výměna selže, zůstane zimní snímek i dosavadní náhrada a hra se už neptá.
+  mraz = true;
+  const v = zkouska({ zima: () => mraz });
+  v.s.pristan(QUEENSTOWN);
+  const { uniformy: w } = v.s.svet(QUEENSTOWN);
+  v.zaznam.druzice.splice(0).forEach(d => v.dorucDruzici(d));
+  v.krok(QUEENSTOWN);
+  mraz = false;
+  v.krok(QUEENSTOWN);
+  v.zaznam.druzice.splice(0).forEach(d => v.dorucDruzici(d, { chyba: true }));
+  for (let i = 0; i < 20; i++) v.krok(QUEENSTOWN, .1);
+  assert.equal(v.zaznam.druzice.length, 0);
+  assert.equal(w.mezeSnehu.value.x, mez);
+  assert.equal(w.silaDruzice.value.x, 1);
+  v.s.zrus();
+  // V poušti ani v tropech zimní sníh není, bílá je písek, sůl nebo laguna.
+  mraz = true;
+  const p = zkouska({ zima: () => mraz });
+  p.s.pristan(ULURU);
+  p.s.svet(ULURU);
+  const poust = p.zaznam.druzice.splice(0);
+  assert.deepEqual(poust.map(d => d.leto), [false, false]);
+  poust.forEach(d => p.dorucDruzici(d));
+  p.krok(ULURU);
+  mraz = false;
+  for (let i = 0; i < 20; i++) p.krok(ULURU, .1);
+  assert.equal(p.zaznam.druzice.length, 0);
+  p.s.zrus();
+});
+
+test('Při výpadku hra uvádí jen službu, ze které snímek opravdu je', () => {
+  const z = zkouska();
+  z.s.pristan(ULURU);
+  z.s.svet(ULURU);
+  z.zaznam.druzice.splice(0).forEach(d => z.dorucDruzici(d, { leto: 1 }));
+  z.krok(ULURU);
+  assert.deepEqual([z.s.vidim('druzice'), z.s.vidim('leto'), z.s.vidim('ortofoto')], [false, true, false]);
+  z.s.zrus();
 });
 
 test('Ukončení hry uvolní mozaiky, družici i vlákno', () => {
