@@ -1,19 +1,19 @@
 // Snímky z veřejného katalogu Panoramax s otevřenou licencí, směrem,
 // autorem a známým úhlem záběru. Ponecháme jen číselné údaje a zdroje.
-import { kalibruj } from './fotokalibrace.js?v=7eec9d6c';
-import { spojBody } from './fotobody.js?v=7eec9d6c';
-import { pohledyDomu } from './foto-rovina.js?v=7eec9d6c';
-import { fotovysky } from './fotovyska.js?v=7eec9d6c';
-import { barevnost } from './foto-ton.js?v=7eec9d6c';
-import { dolozPovrchy } from './foto-obklad.js?v=7eec9d6c';
-import { fotodomy, souhrnDomu } from './fotodomy.js?v=7eec9d6c';
-import { fotovegetace } from './fotovegetace.js?v=7eec9d6c';
-import { nactiDetail } from './foto-rastr.js?v=7eec9d6c';
-import { doplnKamery, vyberKamery } from './fotopary.js?v=7eec9d6c';
-import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=7eec9d6c';
-import { doMapy, zMapy, meze, omez, uvnitr } from './prostor.js?v=7eec9d6c';
-import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=7eec9d6c';
-import { nacti, ramec } from './snimky.js?v=7eec9d6c';
+import { kalibruj } from './fotokalibrace.js?v=fadfaa62';
+import { spojBody } from './fotobody.js?v=fadfaa62';
+import { pohledyDomu } from './foto-rovina.js?v=fadfaa62';
+import { fotovysky } from './fotovyska.js?v=fadfaa62';
+import { barevnost } from './foto-ton.js?v=fadfaa62';
+import { dolozPovrchy } from './foto-obklad.js?v=fadfaa62';
+import { fotodomy, souhrnDomu } from './fotodomy.js?v=fadfaa62';
+import { fotovegetace } from './fotovegetace.js?v=fadfaa62';
+import { nactiDetail } from './foto-rastr.js?v=fadfaa62';
+import { doplnKamery, vyberKamery } from './fotopary.js?v=fadfaa62';
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=fadfaa62';
+import { doMapy, zMapy, meze, omez, uvnitr } from './prostor.js?v=fadfaa62';
+import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=fadfaa62';
+import { nacti, ramec } from './snimky.js?v=fadfaa62';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',

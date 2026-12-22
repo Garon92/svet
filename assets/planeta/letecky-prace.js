@@ -3,10 +3,10 @@
 // Letecké snímky: úřady ze seznamu v ortofota.js.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=7eec9d6c';
-import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto } from './letni-mozaika.js?v=7eec9d6c';
-import { vynechPrazdne, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu } from './letecky-mapa.js?v=7eec9d6c';
-import { ORTOFOTA, adresa, mapovy, nejvic } from './ortofota.js?v=7eec9d6c';
+import { nacti, zacelDiry } from './snimky.js?v=fadfaa62';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=fadfaa62';
+import { vynechPrazdne, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu } from './letecky-mapa.js?v=fadfaa62';
+import { ORTOFOTA, adresa, mapovy, nejvic } from './ortofota.js?v=fadfaa62';
 
 const TERRASCOPE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
   '&styles=&crs=EPSG:3857&time=2021-01-01&layers=esa-worldcover-';
@@ -154,13 +154,17 @@ async function druzice(u,pokus=0) {
       // zimní sníh: v zimě tam patří, jindy ho zakryje aspoň shader. Kvůli
       // pár bílým střechám a skleníkům se na zálohu neptáme.
       if(sneh<.003) v.leto ??= 0;
-      if(sneh>.01 && u.leto) {
+      const m = await doCasu(voda,1200), tani = sneh>.01 && u.leto, deravy = m && podilDer(data,u.bodu,m)>.01;
+      if(tani || deravy) {
         const l = await doCasu(letni(u,konec.signal),8000);
-        if(l) { v.leto = doplnLeto(data,l.body.data,u.bodu); v.bajty += l.bajty; }
+        if(l) {
+          v.bajty += l.bajty;
+          if(tani) v.leto = doplnLeto(data,l.body.data,u.bodu);
+          if(deravy) v.diry = doplnDiry(data,l.body.data,u.bodu,m,u.zima);
+        }
       }
       zacelDiry(data,u.bodu);
       v.stred = barvaSouse(data);
-      const m = await doCasu(voda,1200);
       if(m) { oznacVodu(data,u.bodu,m.body,m.n); v.bajty += m.bajty; }
       else pozde = voda;
       if(u.uroven==='vnitrni') v.sito = sitoDruzice(data,u.bodu);
@@ -169,7 +173,7 @@ async function druzice(u,pokus=0) {
   } catch { v = {chyba:true}; }
   finally { if(!pozde) { clearTimeout(cas); konec.abort(); } }
   if(v.chyba && !pokus && !bezSite()) { setTimeout(()=>druzice(u,1),2500); return; }
-  postMessage({uroven:u.uroven,klic:u.klic,obraz,stred:v.stred,sito:v.sito,leto:v.leto,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},obraz ? [obraz] : []);
+  postMessage({uroven:u.uroven,klic:u.klic,obraz,stred:v.stred,sito:v.sito,leto:v.leto,diry:v.diry,bajty:v.bajty||0,chyba:!!v.chyba,mimo:!!v.mimo},obraz ? [obraz] : []);
   const m = await pozde;
   clearTimeout(cas);
   konec.abort();

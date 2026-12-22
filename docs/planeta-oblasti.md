@@ -74,7 +74,8 @@ online reliéf upravujeme nejbližší uzel sítě podle
 8 848,86 m. Korekce se provede jen při chybějících méně než 250 m výšky
 a směrem od vrcholu slábne až k nule ve vzdálenosti 300 m. Tvar tohoto úseku
 je výtvarný odhad. Upravený reliéf používají mapa, pohyb i vykreslení.
-Příznak `oblast.everest` oznamuje, že se tato úprava provedla.
+Příznak `oblast.everest` oznamuje, že se tato úprava provedla. Ostatní štíty zvedá
+[obecný postup podle mapy](planeta-vyskopis.md#vrcholy-hor).
 
 ## Rozpočet a opakovatelnost
 

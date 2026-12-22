@@ -15,6 +15,9 @@ priroda_popisky.json	Mount Vsevidof	– bez českého článku –
 priroda_popisky.json	Outlook Peak	– bez českého článku –
 priroda_popisky.json	Mount Meharry	– bez českého článku –
 priroda_popisky.json	Mount Obama	Boggy Peak
+priroda_popisky.json	Mount Liamuiga	Liamuiga
+priroda_popisky.json	Diana's Peak	– bez českého článku –
+priroda_popisky.json	Mount Agrihan	– bez českého článku –
 unesco.json	Baskická velrybářská osada v Red Bay	– bez českého článku –
 unesco.json	Jižní laguna Rock Islands	– bez českého článku –
 unesco.json	Kulturní krajina Mount Mulanje	– bez českého článku –

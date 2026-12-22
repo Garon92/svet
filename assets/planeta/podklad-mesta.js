@@ -221,6 +221,8 @@ export function terenMesta(data) {
   const {size:n,heights:h,cover,meta,buildings}=data;
   if (!meta || meta.dmr5g || meta.laser || meta.zaloha || !buildings.length || !cover) return;
   const {m,domy}=maskaMesta(data),src=new Float32Array(h);
+  // Štít dotažený k výšce z mapy (vrcholy.js) není zbytek střechy.
+  if(data.stit) for(let i=0;i<m.length;i++) if(data.stit[i]) m[i]=domy[i]=0;
   const b=new Float32Array(h.length), d=new Float32Array(h.length);
   if(meta.spad) for(let i=0;i<h.length;i++) if(cover[i]===80) src[i]=0;
   odstranStrechy(src,n,domy,b,d,meta.usgs3dep);

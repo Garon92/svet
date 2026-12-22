@@ -203,6 +203,21 @@ if(foto.vaha<.99 && silaDruzice.x>.004){
   vec2 ubrat=odStinu;
   if(jasOkoli>0.) ubrat.x=clamp(jasOkoli/max(.003,dot(z.rgb,jasnost)),1.,odStinu.x);
   z.rgb=bezTravy(bezStinu(z.rgb,ubrat),strme);
+  // Na prudké stěně se sníh udrží jen na lavicích. Mozaika je v horách
+  // přesvícená, i skála na slunci v ní vychází bílá. Mezi lavicemi proto
+  // ukážeme kámen v odstínu okolí. Ledovce u moře a jezer zůstanou bílé.
+  float stenaVeSnehu=smoothstep(0.,.12,strme)*smoothstep(mezeSnehu.y-600.,mezeSnehu.y-200.,misto.y)*smoothstep(400.,900.,misto.y-mezeSnehu.z);
+  if(stenaVeSnehu>.004){
+    vec3 kamen=podSnehem.a>.5 ? bezTravy(odrazivost(podSnehem),1.) : vec3(.19);
+    kamen*=clamp(dot(kamen,jasnost),.11,.21)/max(.01,dot(kamen,jasnost))*jasMista;
+    stenaVeSnehu*=smoothstep(.4,.66,min(z.r,min(z.g,z.b))/jasMista)*smoothstep(-.16,.16,1.25*strme-.3-.9*(kresba-1.));
+    z.rgb=mix(z.rgb,kamen,.9*stenaVeSnehu);
+  }
+  // Stín na sněhu je na snímku modrý. Modrou už přidává obloha ve hře, po
+  // zesvětlení by zbyly tyrkysové a fialové fleky. Skála mezi ledem by zase
+  // svítila okrově.
+  float naLedu=smoothstep(mezeSnehu.y-300.,mezeSnehu.y,misto.y)*smoothstep(400.,900.,misto.y-mezeSnehu.z), modrost=(z.b-z.r)/max(.02,z.r+z.g+z.b);
+  z.rgb=mix(z.rgb,(modrost>0. ? vec3(.965,1.,1.05) : vec3(1.08,.99,.87))*dot(z.rgb,jasnost),naLedu*max(.85*smoothstep(0.,.09,modrost),.75*smoothstep(.1,.26,-modrost)));
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(z.rgb*kresba,podnim,sneh*podSnehem.a),w);
   vahaFota=max(vahaFota,w);
 }

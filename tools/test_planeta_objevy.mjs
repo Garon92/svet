@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { ovzdusi, casNaHodinach } from '../assets/planeta/pocasi.js';
-import { splneno, rozpoznej, vypravaNaBodu, vypravy } from '../assets/planeta/objevy.js';
+import { splneno, rozpoznej, horaVPohledu, vypravaNaBodu, vypravy } from '../assets/planeta/objevy.js';
 import { obzor } from '../assets/planeta/obzor.js';
 
 test('Úkoly jsou navázané na polohu, také bez vstupu z menu', () => {
@@ -134,4 +134,71 @@ test('Poloha vzdáleného hřebene, zakřivení a spojitost terénu platí i na 
     }
     m.geometry.dispose(); m.material.dispose();
   }
+});
+
+// Oko 100 m nad zemí u počátku se dívá na sever (−z). Obloha je koule o poloměru 4,4 km kolem oka,
+// hora stojí za ní; přesně jako ve hře.
+const hory = (dalkaHory, druh, vyska = 2400) => {
+  const s = new T.Scene(), kamera = new T.PerspectiveCamera(60, 1, .07, 60000);
+  kamera.position.set(0, 100, 0);
+  const nebe = new T.Mesh(new T.SphereGeometry(4400, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide }));
+  nebe.userData.druh = 'nebe';
+  nebe.position.copy(kamera.position);
+  const hora = new T.Mesh(new T.ConeGeometry(vyska * 1.5, vyska, 48), new T.MeshBasicMaterial());
+  hora.userData.druh = druh;
+  // Zakřivení Země: vzdálený terén je ve hře posunutý dolů.
+  hora.position.set(0, vyska / 2 - dalkaHory ** 2 / 12742000, -dalkaHory);
+  s.add(nebe, hora);
+  const mir = (x, y) => { kamera.lookAt(x, y, -dalkaHory); s.updateMatrixWorld(true); kamera.updateMatrixWorld(true); };
+  const data = { meta: {}, waterLevel: 600, vrcholy: [{ x: 0, z: -dalkaHory, nazev: 'Velký štít', ele: 600 + vyska }] };
+  return { s, kamera, mir, data };
+};
+test('Hora na obzoru za kopulí oblohy se pozná jménem, výškou a vzdáleností', () => {
+  const { s, kamera, mir, data } = hory(12000, 'obzor');
+  mir(0, 2000);
+  const h = rozpoznej(s, kamera, 0, 0, data, {});
+  assert.deepEqual([h.id, h.nazev], ['hora', 'Velký štít']);
+  assert.match(h.popis, /3\s000 metrů nad mořem a je od tebe asi 12 km/);
+  assert.match(h.puvod, /V dálce/);
+  // Nebe těsně nad špičkou patří hoře, nebe daleko od ní ne.
+  mir(0, 2650);
+  assert.equal(rozpoznej(s, kamera, 0, 0, data, {}).id, 'hora');
+  mir(4000, 6000);
+  assert.equal(rozpoznej(s, kamera, 0, 0, data, {}).id, 'nebe');
+  // Úpatí stejné hory dál než pět stupňů od vrcholu už jméno nedostane.
+  mir(3000, 200);
+  assert.equal(rozpoznej(s, kamera, 0, 0, data, {}).id, 'obzor');
+});
+test('Horu bez jména, za kopcem ani bez výšky hra nevymýšlí', () => {
+  const { s, kamera, mir, data } = hory(12000, 'obzor');
+  mir(0, 2000);
+  const jmeno = v => rozpoznej(s, kamera, 0, 0, { ...data, vrcholy: v }, {});
+  assert.equal(jmeno(undefined).id, 'obzor');
+  assert.equal(jmeno([{ ...data.vrcholy[0], nazev: '' }]).id, 'obzor');
+  // Jiný vrchol ve stejném směru, ale daleko za místem, kam pohled dopadl.
+  assert.equal(jmeno([{ x: 0, z: -30000, nazev: 'Schovaný', ele: 6000 }]).id, 'obzor');
+  const bez = jmeno([{ x: 0, z: -12000, nazev: 'Neměřená', ele: null }]);
+  assert.equal(bez.id, 'hora');
+  assert.ok(/neuvádí/.test(bez.popis) && !/NaN|null|undefined/.test(bez.popis + bez.puvod));
+  // Bližší hřeben zakrývá špičku: nebe těsně nad ní pak jméno nedá.
+  mir(0, 2650);
+  assert.equal(rozpoznej(s, kamera, 0, 0, data, {}).id, 'hora');
+  const hreben = new T.Mesh(new T.BoxGeometry(9000, 1100, 60), new T.MeshBasicMaterial());
+  hreben.userData.druh = 'obzor';
+  hreben.position.set(0, 550, -5000);
+  s.add(hreben); s.updateMatrixWorld(true);
+  assert.equal(horaVPohledu(kamera, s.position, 0, 0, data)?.nazev, 'Velký štít');
+  assert.equal(rozpoznej(s, kamera, 0, 0, data, {}).id, 'nebe');
+});
+test('Sopku blízko hráče hra popíše i po posunu počátku světa', () => {
+  const { s, kamera, mir, data } = hory(900, 'teren', 500);
+  Object.assign(data.vrcholy[0], { ele: 1100, sopka: true, nazev: 'Kouřová' });
+  data.kod = new Uint8Array(321 * 321).fill(60);
+  data.povrch = data.zem = { vyska: () => 0 };
+  s.position.set(320, 0, -640);
+  kamera.position.add(s.position);
+  mir(320, 440); kamera.lookAt(320, 440, -640 - 900); kamera.updateMatrixWorld(true);
+  const v = horaVPohledu(kamera, s.position, 0, 0, data, 760);
+  assert.equal(v?.nazev, 'Kouřová');
+  assert.ok(Math.abs(v.dalka - 900) < 1);
 });

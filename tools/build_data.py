@@ -34,6 +34,8 @@ from shapely.geometry import shape, mapping, Point, MultiLineString, Polygon, Mu
 from shapely.ops import linemerge, polylabel, unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hory_vystupy  # noqa: E402
+import priroda_opravy  # noqa: E402
 import wikidata  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -674,9 +676,6 @@ def build_priroda(lab, cesko):
         pr = p['properties']
         if pr['vrstva'] != 'pohori':
             pr['name'], pr['wiki'] = cesky_tvar(pr['name'], pr['vrstva'], pr.get('wiki'))
-    # První výstupy na slavné hory (G031) – ruční seznam v hory_vystupy.py.
-    import hory_vystupy
-    hory_vystupy.dopln(points)
     return points, ranges
 
 
@@ -946,6 +945,12 @@ def main():
     for f in priroda:
         if f['properties']['vrstva'] in ('more', 'ocean'):
             f['properties']['atlas'] = oblast([shape(f['geometry'])])
+    # Ověřené polohy a výšky hor, chybná jména a odkazy (priroda_opravy.json), první výstupy na slavné hory (G031).
+    popisky = jezera_popisky + priroda
+    for chyba in priroda_opravy.oprav_popisky(popisky, pohori, priroda_opravy.natoceni):
+        print('  oprava nenašla popisek:', chyba)
+    hory_vystupy.dopln(popisky)
+    priroda_opravy.oprav_staty(info)
     pasma, pasma_body = build_casova_pasma()
     unesco = build_unesco(lab, {P(f, 'WIKIDATAID'): P(f, 'ADM0_A3') for f in countries})
     zvirata = build_zvirata()
@@ -964,7 +969,7 @@ def main():
     write('jezera.json', [f for f in jezera if f['properties']['sr'] <= 5])
     write('jezera_vse.json', bez_vnitrozemi(jezera, vnitrek))
     write('pohori.json', pohori)
-    write('priroda_popisky.json', jezera_popisky + priroda)
+    write('priroda_popisky.json', popisky)
     write('casova_pasma.json', pasma)
     write('casova_pasma_popisky.json', pasma_body)
     write('unesco.json', unesco)

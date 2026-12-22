@@ -8,7 +8,7 @@ import { planCHM } from '../assets/planeta/chm.js';
 import { oblastCZ, rozbalCZ } from '../assets/planeta/cz-vyskopis.js';
 import { cestaGEM } from '../assets/planeta/gem.js';
 import { bunkaS2, utm, poleF32 } from '../assets/planeta/open-buildings.js';
-import { podrobnosti, zpresniTeren, odhadStrechy, dokonciPodrobnosti, dokonciVypravu } from '../assets/planeta/podrobnosti.js';
+import { podrobnosti, zpresniTeren, vynechOsamele, srazTrny, odhadStrechy, dokonciPodrobnosti, dokonciVypravu } from '../assets/planeta/podrobnosti.js';
 import { vyrezSouboru } from '../assets/planeta/vyrezy.js';
 import { porost } from '../assets/planeta/porost.js';
 
@@ -126,6 +126,47 @@ test('Google vyplní chybějící údaje, výprava si ponechá vlastní podklad'
   assert.equal(e.koruna(0,0),22);
   assert.equal(e.heights[220],100);
   assert.equal(e.buildings[0].h,5);
+});
+
+test('Osamělé body mezi dírami se nepoužijí, souvislá plocha ano',()=>{
+  const n=41, ok=new Uint8Array(n*n);
+  // Levá půlka je platná. Vpravo zbyl jediný bod a pruh široký tři body.
+  for(let i=0;i<ok.length;i++) if(i%n<20 || i%n>29 && i%n<33 || i===5*n+26) ok[i]=8;
+  const male=ok.slice(), velke=ok.slice();
+  vynechOsamele(male,n,3);
+  vynechOsamele(velke,n,8);
+  assert.equal(male[5*n+26],0);
+  assert.equal(velke[20*n+31],0,'úzký pruh ve velehorách');
+  for(const o of [male,velke]) for(let y=0;y<n;y++) for(let x=0;x<20;x++) assert.equal(o[y*n+x],8,'rovný okraj '+[x,y]);
+  const cele=new Uint8Array(n*n).fill(8);
+  vynechOsamele(cele,n,8);
+  assert(cele.every(v=>v===8),'bez děr se nic nemění');
+});
+
+test('Trn u okraje díry klesne k okolí, skutečná skála dál od ní zůstane',()=>{
+  const n=31, h=Float32Array.from({length:n*n},(_,i)=>100+i%n), ok=new Uint8Array(n*n).fill(8);
+  const u=8*n+8, dal=22*n+22;
+  h[u]=180;h[dal]=180;ok[8*n+10]=0;
+  srazTrny(h,ok,n);
+  // Tři body od trnu je terén ve výšce 111 m.
+  assert.equal(h[u],115);
+  assert.equal(h[dal],180);
+  assert.equal(h[8*n+7],107);
+});
+
+test('Ve velehorách s většinou děr zůstane základní výškopis',()=>{
+  const hory=strme=>{ const d=scena(); d.heights=Float32Array.from({length:441},(_,i)=>i%21*strme); return d; };
+  const teren=podil=>x=>x<-80+160*podil ? 5000 : undefined;
+  const d=hory(40), pred=[...d.heights];
+  zpresniTeren(d,{gem:true,teren:teren(.3)});
+  assert.deepEqual([...d.heights],pred);
+  assert(!d.meta.gem15,'zdroj se neuvede');
+  // Většina bodů platí, nebo je krajina nízká: podrobnější model se použije.
+  const e=hory(40);
+  zpresniTeren(e,{gem:true,teren:teren(.8)});
+  const f=hory(4);
+  zpresniTeren(f,{gem:true,teren:teren(.3)});
+  for(const v of [e,f]) { assert.equal(v.heights[210],5000); assert(v.meta.gem15); }
 });
 
 test('Při úspoře dat a offline neproběhne ani místní dotaz', async t=>{

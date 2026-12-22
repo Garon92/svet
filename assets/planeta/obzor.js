@@ -1,6 +1,7 @@
-import { omez } from './prostor.js?v=7eec9d6c';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=7eec9d6c';
-import { sOparem } from './opar.js?v=7eec9d6c';
+import { omez } from './prostor.js?v=fadfaa62';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=fadfaa62';
+import { sOparem } from './opar.js?v=fadfaa62';
+import { zvysObzor } from './vrcholy.js?v=fadfaa62';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -62,7 +63,11 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, su
         float led = smoothstep(-100.,70.,zavete)*smoothstep(.47,.89,sklonHor+usek.b*.4+ryhy.r*.33);
         vec3 skala = vec3(.19,.178,.175)*(.79+.16*sklonHor);
         vec3 svah = mix(diffuseColor.rgb,skala,kamen);
-        svah = mix(svah,diffuseColor.rgb,.86*zeSnimku);
+        // Snímek velehor je přesvícený, i skála na slunci je na něm bílá.
+        // Na prudkém svahu se sníh neudrží, prosvitne tam kámen.
+        float hola = smoothstep(.8,.6,sklonHor+usek.b*.3+ryhy.r*.26)*smoothstep(-600.,-200.,hora.y-hraniceSnehu)*
+          smoothstep(.4,.66,min(krajina.r,min(krajina.g,krajina.b))/jasMista);
+        svah = mix(svah,diffuseColor.rgb,.86*zeSnimku*(1.-.85*hola));
         svah *= mix(1.,clamp(.86+usek.r*.62+ryhy.b*.97+ryhy.g*.34,.28,1.42),1.-.72*zeSnimku);
         vec3 zima = vec3(.84,.9,.98)*(.97+usek.b*.23+ryhy.r*.29);
         float mira = smoothstep(1280.,1900.,max(abs(hora.x),abs(hora.z)));
@@ -135,6 +140,7 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
       }
     }
   }
+  zvysObzor(body,{delka,sirka,pasy,r,step,waterLevel},data.vrcholy);
   const geo = new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(body,3));
   geo.setAttribute('color',new T.BufferAttribute(barvy,3));

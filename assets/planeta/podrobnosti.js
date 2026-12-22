@@ -1,16 +1,16 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=7eec9d6c';
-import { ceskeBudovy } from './rso.js?v=7eec9d6c';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=7eec9d6c';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=7eec9d6c';
-import { openBuildings } from './open-buildings.js?v=7eec9d6c';
-import { chm } from './chm.js?v=7eec9d6c';
-import { gem15 } from './gem.js?v=7eec9d6c';
-import { atlas, najdi } from './oblasti.js?v=7eec9d6c';
-import { meze, vBudove } from './prostor.js?v=7eec9d6c';
-import { plocha } from './zastavba.js?v=7eec9d6c';
-import { srovnejPodklady } from './vodni-plochy.js?v=7eec9d6c';
-import { lhuta } from './sit.js?v=7eec9d6c';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=fadfaa62';
+import { ceskeBudovy } from './rso.js?v=fadfaa62';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=fadfaa62';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=fadfaa62';
+import { openBuildings } from './open-buildings.js?v=fadfaa62';
+import { chm } from './chm.js?v=fadfaa62';
+import { gem15 } from './gem.js?v=fadfaa62';
+import { atlas, najdi } from './oblasti.js?v=fadfaa62';
+import { meze, vBudove } from './prostor.js?v=fadfaa62';
+import { plocha } from './zastavba.js?v=fadfaa62';
+import { srovnejPodklady } from './vodni-plochy.js?v=fadfaa62';
+import { lhuta } from './sit.js?v=fadfaa62';
 
 const vrstvy = new WeakMap();
 
@@ -75,6 +75,44 @@ function blend(a,n) {
   }
 }
 
+function prevyseni(h) {
+  let a=Infinity, b=-Infinity;
+  for (const v of h) { if (v<a) a=v; if (v>b) b=v; }
+  return b-a;
+}
+// Kde v GEM-15 převažují díry, mají zbylé osamělé body chybu desítek metrů a na
+// hřebenech by z nich trčely trny. Platí jen body, které mají kolem sebe aspoň
+// polovinu platných sousedů. Ve velehorách zbývají i úzké pruhy bodů, proto se
+// tam díváme na větší okolí.
+export function vynechOsamele(ok, n, r=3) {
+  const m=n+1, s=new Int32Array(m*m);
+  for (let i=0;i<ok.length;i++) {
+    const k=(Math.floor(i/n)+1)*m+i%n+1;
+    s[k]=(ok[i] ? 1 : 0)+s[k-1]+s[k-m]-s[k-m-1];
+  }
+  for (let i=0;i<ok.length;i++) {
+    if (!ok[i]) continue;
+    const x=i%n, y=Math.floor(i/n), a=Math.max(0,x-r), b=Math.max(0,y-r), c=Math.min(n,x+r+1), d=Math.min(n,y+r+1);
+    if (2*(s[d*m+c]-s[b*m+c]-s[d*m+a]+s[b*m+a]) < (c-a)*(d-b)) ok[i]=0;
+  }
+}
+
+// U okraje díry občas zůstane jediný bod o desítky metrů výš než všechno kolem.
+// Skutečná jehla by se v síti po osmi metrech nepoznala od chyby, proto ji
+// srovnáme s okolím. Pojmenovaný štít zvedne až výška z mapy.
+export function srazTrny(h, ok, n) {
+  for (let j=3;j<n-3;j++) for (let i=3;i<n-3;i++) {
+    const k=j*n+i;
+    if (h[k]<h[k-1] || h[k]<h[k+1] || h[k]<h[k-n] || h[k]<h[k+n]) continue;
+    let kolem=-Infinity, dira=false;
+    for (let b=-3;b<=3;b++) for (let a=-3;a<=3;a++) {
+      dira ||= !ok[k+b*n+a];
+      if (Math.max(Math.abs(a),Math.abs(b))>1) kolem=Math.max(kolem,h[k+b*n+a]);
+    }
+    if (dira) for (let b=-1;b<=1;b++) for (let a=-1;a<=1;a++) h[k+b*n+a]=Math.min(h[k+b*n+a],kolem+4);
+  }
+}
+
 // GEM-15 nemá údaje pod sněhem, ve stínu skal, na vodě a pod vysokými domy.
 // Díru zaplní základní výšky posunuté o rozdíl obou modelů na jejím okraji.
 // Rozdíl přechází mezi okraji plynule, na hraně díry proto nevznikne schod.
@@ -124,12 +162,20 @@ export function zpresniTeren(data, jemne) {
     const v=jemne.teren((i%n-c)*step,(Math.floor(i/n)-c)*step);
     if (Number.isFinite(v)) { h[i]=v; ok[i]=8; }
   }
+  if (jemne.gem) {
+    // Pod věčným sněhem chybí většina bodů a zbylé mají u děr chybu až sto
+    // metrů. Základní výškopis je tam hladší a přesnější.
+    const hory=prevyseni(heights)>700;
+    if (hory && ok.reduce((s,v)=>s+(v>0),0)<.5*ok.length) return;
+    vynechOsamele(ok,n,hory ? 8 : 3);
+  }
   if (!ok.some(Boolean)) return;
   if (jemne.gem) {
     if (ok.includes(0)) srovnejPodklady(data,h,ok);
     const rozdil=zaplnDiry(heights,h,ok,n);
     // Hladina moře zůstává v nule, jezero se posune i s břehy.
     for (let i=0;i<h.length;i++) if (ok[i] || data.cover?.[i]!==81) heights[i]+=rozdil[i];
+    srazTrny(heights,ok,n);
   } else {
     if (ok.includes(0)) blend(ok,n);
     for (let i=0;i<h.length;i++) heights[i]+=(h[i]-heights[i])*ok[i]/8;

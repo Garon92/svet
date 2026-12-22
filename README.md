@@ -25,6 +25,8 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
 <summary>Úplný seznam zdrojů, autorů a licencí</summary>
 
 - Geografická data: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+- Polohy a výšky hor v `data/priroda_popisky.json`: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  (ODbL), porovnané s Wikidaty (CC0) – `tools/priroda_opravy.json`.
 - Tektonické desky: P. Bird (2003), *An updated digital model of plate boundaries* (PB2002), data
   [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates) pod licencí
   [Open Data Commons Attribution 1.0](https://opendatacommons.org/licenses/by/1-0/) – `data/desky.json`.

@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=7eec9d6c';
+import { popisDomu } from './podklady.js?v=fadfaa62';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=7eec9d6c';
+import { vBudove, zMapy } from './prostor.js?v=fadfaa62';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -39,16 +39,49 @@ function paprsek(scena, kamera, x, y, dosah = 5800) {
   r.far = dosah;
   const site = [];
   scena.traverseVisible((m) => { if (m.userData.objev || m.userData.druh) site.push(m); });
-  return r.intersectObjects(site, false)[0];
+  // Kopule oblohy má poloměr jen čtyři kilometry a vzdálené hory leží až za ní.
+  const zasahy = r.intersectObjects(site, false);
+  return zasahy.find(z => z.object.userData.druh !== 'nebe') || zasahy[0];
 }
 
+// Hora ve směru pohledu. Klepnout na samotnou špičku je v dálce těžké, stačí
+// svah pod ní nebo nebe těsně vedle. Vrchol nesmí být o moc blíž ani dál než
+// místo, kam pohled dopadl.
+export function horaVPohledu(kamera, posun, x, y, { vrcholy, waterLevel }, dalka) {
+  const smer = new T.Vector3(x, y, .5).unproject(kamera).sub(kamera.position).normalize();
+  const oko = kamera.position.clone().sub(posun);
+  let nej, mez = Math.cos((dalka ? 5 : 1.6) * Math.PI / 180);
+  for (const v of vrcholy || []) {
+    const u = v.x - oko.x, w = v.z - oko.z, d = Math.hypot(u, w);
+    if (!v.nazev || dalka && (d < .75 * dalka - 60 || d > 1.35 * dalka + (dalka > 1500 ? 700 : 40))) continue;
+    const h = (v.ele ?? oko.y + waterLevel + smer.y * d) - waterLevel - d * d / 12742000 - oko.y;
+    const shoda = (u * smer.x + h * smer.y + w * smer.z) / Math.hypot(d, h);
+    if (shoda > mez) { mez = shoda; nej = { ...v, dalka: d, bod: new T.Vector3(v.x, h + oko.y - .06 * d, v.z).add(posun) }; }
+  }
+  return nej;
+}
+const oHore = ({ nazev, ele, sopka, dalka }, blizko) => {
+  const km = dalka < 950 ? Math.round(dalka / 50) * 50 + ' m' : (dalka < 9500 ? Math.round(dalka / 100) / 10 : Math.round(dalka / 1000)).toLocaleString('cs-CZ') + ' km';
+  return { id: 'hora', nazev, popis: (sopka ? 'Tahle hora je sopka. ' : '') +
+    (ele ? 'Vrchol leží ve výšce ' + Math.round(ele).toLocaleString('cs-CZ') + ' metrů nad mořem' : 'Výšku vrcholu mapa neuvádí') +
+    (dalka < 120 ? ' a stojíš skoro na něm.' : ele ? ' a je od tebe asi ' + km + '.' : '. Je od tebe asi ' + km + '.'),
+    puvod: 'Jméno' + (ele ? ', polohu i výšku' : ' a polohu') + ' vrcholu zná mapa.' + (blizko ? ' Tvar okolních svahů mohla hra upravit, aby se s mapou shodoval.' : ' V dálce hra kreslí jen hrubý tvar hory.') };
+};
+
 export function rozpoznej(scena, kamera, x, y, data, misto) {
-  const zasah = paprsek(scena, kamera, x, y);
+  const zasah = paprsek(scena, kamera, x, y, 60000);
   const odhad = data.meta?.zaloha;
   const { objev: popis, druh } = zasah?.object?.userData || {};
   if (popis) return popis;
+  const vedle = (!zasah || druh === 'nebe') && horaVPohledu(kamera, scena.position, x, y, data);
+  if (vedle) {
+    const { x: a, y: b } = vedle.bod.project(kamera), za = paprsek(scena, kamera, a, b, 60000);
+    if (['obzor', 'teren'].includes(za?.object.userData.druh) && za.distance > .75 * vedle.dalka - 60) return oHore(vedle, za.object.userData.druh === 'teren');
+  }
   if (!zasah || druh === 'nebe') return { id: 'nebe', nazev: 'Obloha', popis: 'Otáčení Země způsobuje střídání dne a noci. Vyber sluníčko a porovnej ráno s večerem.',
     puvod: 'Hra simuluje postup Slunce, mraky i hvězdy. Čas a počasí si volíš sám.' };
+  const hora = (druh === 'obzor' || druh === 'teren') && horaVPohledu(kamera, scena.position, x, y, data, zasah.distance);
+  if (hora && druh === 'obzor') return oHore(hora);
   if (druh === 'obzor') return { id: 'obzor', nazev: 'V dálce', popis: 'Přileť blíž a prohlédni si krajinu zblízka.',
     puvod: 'Za okrajem podrobné mapy se kreslí jen hrubý reliéf. Kde nám údaje chybějí, protáhneme poslední známý okraj do oparu.' };
   const bod = zasah.point.sub(scena.position);
@@ -211,6 +244,7 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       popis: 'Vrcholek nejvyšší hory světa leží ve výšce téměř 8 849 metrů nad mořem. ' + h,
       puvod: 'Poloha a výška vrcholu pocházejí z měření. Tvar přilehlých svahů hra upravila, aby se mapa s měřením shodovala.' };
   }
+  if (hora) return oHore(hora, true);
   if (data.meta?.led && data.kod[i] === 70) return { id: 'led', nazev: 'Mořský led', popis: 'Pod severním pólem je oceán. Led na jeho hladině se může pohybovat.', puvod: 'Rozmístění ker je vymyšlené.' };
   return { id: 'teren', nazev: popisy[data.kod[i]] || 'Reliéf krajiny', popis: h + ' Zkus se podívat ze stejného místa očima cestovatele i z výšky.', puvod };
 }

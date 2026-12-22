@@ -1064,6 +1064,28 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       return pocet;
     });
     ocekavej(dvakrat === 1, `kvíz: dvojí start spustí kvíz jen jednou (${dvakrat})`);
+    // Pohoří se stejným jménem (Sierra Nevada v USA a ve Španělsku): otázka je jedna a správně jsou obě místa.
+    const stejna = await page.evaluate(async () => {
+      const k = window.globus.kviz, puvodni = { ...k.nastaveni };
+      const stav = { cil: k.cil, hraje: k.hraje, vyreseno: k.vyreseno };
+      const vyber = async (oblast) => { Object.assign(k.nastaveni, { tema: 'pohori', oblast, vyber: 'vse' }); return k.vyberPolozky(); };
+      const [svet, evropa] = [await vyber('07_Cely_svet'), await vyber('01_Evropa')];
+      const sierra = svet.find((p) => p.name === 'Sierra Nevada'), spravne = [];
+      k.spravne = () => spravne.push(1);
+      k.nastaveni.rezim = 'najdi';
+      Object.assign(k, { cil: sierra, hraje: true });
+      for (const pid of sierra.ids) {
+        k.vyreseno = false;
+        k.map.queryRenderedFeatures = () => [{ id: pid, properties: { pid } }];
+        k.klik({ point: { x: 400, y: 300 }, lngLat: { lng: 0, lat: 0 } });
+      }
+      delete k.spravne;
+      delete k.map.queryRenderedFeatures;
+      Object.assign(k, stav, { nastaveni: puvodni });
+      const jmena = svet.map((p) => p.name);
+      return { mist: sierra.ids.length, spravne: spravne.length, evropa: evropa.find((p) => p.name === 'Sierra Nevada')?.bod[0] > -10, dvakrat: jmena.filter((n, i) => jmena.indexOf(n) !== i) };
+    });
+    ocekavej(stejna.mist === 2 && stejna.spravne === 2 && stejna.evropa && !stejna.dvakrat.length, `kvíz: stejně pojmenovaná pohoří (${JSON.stringify(stejna)})`);
     // Světový kvíz: nejvýš dvě otázky ze stejného světadílu za sebou.
     const svetadily = await page.evaluate(() => {
       const k = window.globus.kviz;

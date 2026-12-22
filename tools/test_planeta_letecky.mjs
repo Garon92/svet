@@ -490,6 +490,16 @@ test('Při výpadku hra uvádí jen službu, ze které snímek opravdu je', () =
   z.krok(ULURU);
   assert.deepEqual([z.s.vidim('druzice'), z.s.vidim('leto'), z.s.vidim('ortofoto')], [false, true, false]);
   z.s.zrus();
+  // Díry ve velehorách doplnila druhá mozaika. Uvedou se obě, i v zimě.
+  const h = zkouska({ zima: () => true });
+  h.s.pristan(QUEENSTOWN);
+  h.s.svet(QUEENSTOWN);
+  const dotazy = h.zaznam.druzice.splice(0);
+  assert.deepEqual(dotazy.map(d => [d.leto, d.zima]), [[false, true], [false, true]]);
+  dotazy.forEach(d => h.dorucDruzici(d, { leto: undefined, diry: .2 }));
+  h.krok(QUEENSTOWN);
+  assert.deepEqual([h.s.vidim('druzice'), h.s.vidim('leto')], [true, true]);
+  h.s.zrus();
 });
 
 test('Ukončení hry uvolní mozaiky, družici i vlákno', () => {

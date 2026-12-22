@@ -1,7 +1,7 @@
 // Valená klenba nad skutečným průchodem. k měříme napříč, s ve směru
 // průchodu. Seřazené průsečíky jednoho řezu párujeme i u konkávních zdí.
 // Směr s je opačný než směr trasy. Dvory mají samostatné prstence.
-import { zed } from './ucel.js?v=7eec9d6c';
+import { zed } from './ucel.js?v=fadfaa62';
 
 const eps=1e-7;
 

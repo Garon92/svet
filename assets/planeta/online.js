@@ -1,22 +1,23 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=7eec9d6c';
+import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=fadfaa62';
 
-import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=7eec9d6c';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=fadfaa62';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=7eec9d6c';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=7eec9d6c';
-import { typZony } from './provoz.js?v=7eec9d6c';
-import { uvnitr } from './prostor.js?v=7eec9d6c';
-import { zaznamenejBreh } from './brehy.js?v=7eec9d6c';
-import { rozlisHladiny } from './vodni-plochy.js?v=7eec9d6c';
-import { vyuziti } from './puda.js?v=7eec9d6c';
-import { cestaZMapy } from './ulice.js?v=7eec9d6c';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=fadfaa62';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=fadfaa62';
+import { typZony } from './provoz.js?v=fadfaa62';
+import { uvnitr } from './prostor.js?v=fadfaa62';
+import { zaznamenejBreh } from './brehy.js?v=fadfaa62';
+import { rozlisHladiny } from './vodni-plochy.js?v=fadfaa62';
+import { vyuziti } from './puda.js?v=fadfaa62';
+import { cestaZMapy } from './ulice.js?v=fadfaa62';
 
-import { zDlazdice } from './arealy-data.js?v=7eec9d6c';
-import { vedeni } from './vedeni.js?v=7eec9d6c';
-import { lhuta, prislo } from './sit.js?v=7eec9d6c';
-import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=7eec9d6c';
+import { zDlazdice } from './arealy-data.js?v=fadfaa62';
+import { vedeni } from './vedeni.js?v=fadfaa62';
+import { lhuta, prislo } from './sit.js?v=fadfaa62';
+import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=fadfaa62';
+import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=fadfaa62';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const R = 1280, STEP = 8, N = 2 * R / STEP + 1;
@@ -96,10 +97,10 @@ function prenos(limit, ms) {
   };
 }
 
-export function mrizka([lon, lat], teren, dosah = R) {
+export function mrizka([lon, lat], teren, dosah = R, nejmensi = 1350) {
   const obvod = 360 * 111320 * Math.cos(lat * rad);
   // Ve vysokých šířkách zůstaneme nejvýše na 2×2 PNG a 3×3 vektorových dlaždicích.
-  const sirka = teren ? Math.max(2700, dosah * (Math.abs(lat) > 80 ? 2.24 : 2.10)) : 1350;
+  const sirka = teren ? Math.max(2700, dosah * (Math.abs(lat) > 80 ? 2.24 : 2.10)) : nejmensi;
   const zoom = Math.min(teren ? 13 : 14, Math.floor(Math.log2(obvod / sirka)));
   const n = 2 ** zoom, delka = obvod / n, cx = n * (lon + 180) / 360;
   const X = (x) => cx + x / delka;
@@ -244,11 +245,27 @@ async function vodaOkoli(m, n, krok, sit) {
   return pole;
 }
 
+// Ostré vrcholy do deseti kilometrů. V kopcích bez strmých svahů žádný nechybí.
+async function vrcholyOkoli(origin, { pole, n, krok }, sit) {
+  let strme = 0;
+  for (let k = n; k < pole.length; k++) if (Math.max(Math.abs(pole[k] - pole[k - 1]), Math.abs(pole[k] - pole[k - n])) > .7 * krok) strme++;
+  if (strme < 40) return;
+  const m = mrizka(origin, false, 10000, 10000), tiles = m.tiles.filter(t => t.j >= 0 && t.j < 2 ** m.zoom).slice(0, 9);
+  const url = adresaDlazdic(await sit.nacti(PLANET, 96000)).replace('{z}', m.zoom), cil = [];
+  await Promise.all(tiles.map(async ({ i, j, x }) => {
+    const dil = await sit.nacti(url.replace('{x}', x).replace('{y}', j), 600000).catch(() => {});
+    if (!dil) return;
+    const { mountain_peak } = new VectorTile(new PbfReader(dil)).layers;
+    ctiVrcholy(mountain_peak, (p, dilku) => [(i + p.x / dilku - m.cx) * m.delka, m.Z(j + p.y / dilku)], cil);
+  }));
+  return cil;
+}
+
 // Přehledy mají vlastní čas i limit. Při výpadku jednoho přiblížení
 // zůstane druhé a především místní podrobný výškopis s mapou.
 export async function dohled(data) {
   if (globalThis.navigator?.connection?.saveData) return;
-  const mapa = prenos(1500000, 2350);
+  const mapa = prenos(2600000, 2350);
   async function pas(n, krok) {
     const m = mrizka(data.origin, true, (n - 1) * krok / 2);
     if (m.tiles.length > 4 || m.tiles.some(t => t.j < 0 || t.j >= 2 ** m.zoom)) return;
@@ -257,13 +274,16 @@ export async function dohled(data) {
     const voda = pole.some(v => v < 70) && await vodaOkoli(m, n, krok, mapa).catch(() => {});
     return { n, krok, pole, ...voda && { voda } };
   }
+  const predhuri = pas(193, 64);
+  const hory = predhuri.then(p => p && vrcholyOkoli(data.origin, p, mapa)).catch(() => {});
   try {
-    const [dal, bliz] = await Promise.allSettled([pas(257, 320), pas(193, 64)]);
+    const [dal, bliz] = await Promise.allSettled([pas(257, 320), predhuri]);
     if (dal.value) {
       data.pohori = dal.value;
       if(data.meta) data.meta.dohled = 40960;
     }
     if (bliz.value) data.predhuri = bliz.value;
+    data.stity = vrcholyObzoru(data, await hory || [], await vrcholyAtlasu(data.origin).catch(() => []));
   } finally { mapa.konec(); }
   if(data.meta) {
     data.meta.bytes += mapa.bajty;
@@ -415,6 +435,7 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
     }
   }
   const prevedBod = (p, n) => [(i + p.x / n - m.cx) * m.delka, m.Z(j + p.y / n)];
+  ctiVrcholy(layers.mountain_peak,prevedBod,data.vrcholy);
   bodyStaveb(layers.poi,prevedBod,box,cile,data.provozovny);
   const vybaveni = vybaveniUlic(layers.poi, prevedBod, box);
   if (box[0] < 600 && box[2] > -600 && box[1] < 600 && box[3] > -600) {
@@ -454,7 +475,7 @@ async function vektory(data, m, sit) {
     if (!odpovedi[i]) continue;
     // Chybná dlaždice nesmí nechat napůl vykreslené objekty ani zničit platné sousedy.
     const { buildings, roads, areas } = data;
-    const delky = [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.provozovny.length,data.obrysyMostu.length,data.tunely.length];
+    const delky = [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.provozovny.length,data.obrysyMostu.length,data.tunely.length,data.vrcholy.length];
     const druhBrehu=data.druhBrehu?.slice(),porostMapy=data.porostMapy?.slice(),zony=data.zony?.slice();
     const kod = data.cover.slice(), dlazba = data.dlazba?.slice(), uziti = data.uziti?.slice(), breh = data.breh?.slice();
     try {
@@ -462,7 +483,7 @@ async function vektory(data, m, sit) {
       m.tiles[i].hotovo = true;
       data.meta.vectorLoaded++;
     } catch {
-      [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.provozovny.length,data.obrysyMostu.length,data.tunely.length] = delky;
+      [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.provozovny.length,data.obrysyMostu.length,data.tunely.length,data.vrcholy.length] = delky;
       data.cover = kod;
       data.druhBrehu=druhBrehu;
       data.porostMapy=porostMapy;
@@ -538,9 +559,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=7eec9d6c';
-import { usadMore } from './geoid.js?v=7eec9d6c';
-import { srovnejMore } from './okolni-more.js?v=7eec9d6c';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=fadfaa62';
+import { usadMore } from './geoid.js?v=fadfaa62';
+import { srovnejMore } from './okolni-more.js?v=fadfaa62';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {
@@ -549,7 +570,7 @@ export async function online(origin, internet = true) {
     throw new Error('Neplatné souřadnice přistání.');
   }
   if (Math.abs(lon) > 180) origin = [((lon % 360 + 540) % 360) - 180, lat];
-  const prazdna = () => ({ origin, step: STEP, size: N, obrysyMostu: [], tunely: [], pozemky: [], vedeni: [], provozovny: [], buildings: [], roads: [], areas: [], vybaveni: [],
+  const prazdna = () => ({ origin, step: STEP, size: N, obrysyMostu: [], tunely: [], vrcholy: [], pozemky: [], vedeni: [], provozovny: [], buildings: [], roads: [], areas: [], vybaveni: [],
     cover: new Uint8Array(N * N), spawn: [0, 0], waterLevel: 0, meta: { terrainZoom: null, vectorZoom: null, vectorTiles: 0,
       vectorLoaded: 0, version: null, bytes: 0, cacheHits: 0, limited: false, zaloha: false } });
   const data = prazdna(), meta = data.meta;

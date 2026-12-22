@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons, vlna } from './dom.js?v=7eec9d6c';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=7eec9d6c';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=7eec9d6c';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=7eec9d6c';
-import { souradniceText } from './styl.js?v=7eec9d6c';
-import { oslava, zvuk } from './efekty.js?v=7eec9d6c';
-import { SVATKY, datumSvatku } from './kultura.js?v=7eec9d6c';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=7eec9d6c';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=7eec9d6c';
+import { h, ostrejsiNahled, popisekFotky, souborCommons, vlna } from './dom.js?v=fadfaa62';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=fadfaa62';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=fadfaa62';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=fadfaa62';
+import { souradniceText } from './styl.js?v=fadfaa62';
+import { oslava, zvuk } from './efekty.js?v=fadfaa62';
+import { SVATKY, datumSvatku } from './kultura.js?v=fadfaa62';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=fadfaa62';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=fadfaa62';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -732,11 +732,17 @@ export class Kviz {
       }));
     } else if (tema === 'pohori') {
       const d = await this.api.data('pohori.json');
-      const videne = new Set();
-      out = d.features.filter((f) => f.properties.name && f.properties.sr <= 4 && !videne.has(f.properties.name) && videne.add(f.properties.name)).map((f) => {
-        const bbox = bboxGeometrie(f.geometry);
-        return { id: f.properties.pid, klic: f.properties.name, name: f.properties.name, bbox, bod: [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2], atlas: f.properties.atlas, wiki: f.properties.wiki };
-      });
+      // Stejně se jmenuje i víc pohoří (Sierra Nevada je v USA i ve Španělsku, Kordillery v Peru i v Kolumbii).
+      // Otázka je na jméno jedna, správně je kterékoli z nich a po odpovědi svítí všechna.
+      const podleJmena = new Map();
+      for (const { properties: p, geometry } of d.features.filter((f) => f.properties.name && f.properties.sr <= 4).sort((x, y) => x.properties.sr - y.properties.sr)) {
+        const bbox = bboxGeometrie(geometry);
+        const misto = { id: p.pid, bbox, bod: [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2], atlas: p.atlas || [], wiki: p.wiki };
+        podleJmena.set(p.name, [...(podleJmena.get(p.name) || []), misto]);
+      }
+      out = [...podleJmena].map(([name, mista]) => ({
+        ...mista[0], klic: name, name, mista, ids: mista.map((m) => m.id), taky: mista.map((m) => m.id), atlas: [...new Set(mista.flatMap((m) => m.atlas))],
+      }));
     } else if (tema === 'more') {
       const d = await this.api.data('priroda_popisky.json');
       const videne = new Set();
@@ -822,7 +828,7 @@ export class Kviz {
       const d = await this.api.data('cesko_mesta.json');
       out = d.features.filter((f) => f.properties.wiki).map((f) => ({ id: `cmf${f.properties.cid}`, klic: `cmf:${f.properties.name}`, name: f.properties.name, wiki: f.properties.wiki, bod: f.geometry.coordinates }));
     } else if (tema === 'stavbyFoto') {
-      const { SADY2 } = await import('./sady2.js?v=7eec9d6c');
+      const { SADY2 } = await import('./sady2.js?v=fadfaa62');
       out = (SADY2.slavneStavby?.body || []).filter((b) => b[4]).map((b, i) => ({ id: `sf${i}`, klic: `sf:${b[0]}`, name: b[0], wiki: b[4], bod: b[1], kde: b[5] }));
     } else if (tema === 'mestaFoto') {
       out = stat.filter(([, s]) => (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && s.mesta[0] !== s.name).map(([id, s]) => ({ id, klic: `mf:${id}`, name: s.mesta[0], stat: s.name, iso2: s.iso2 }));
@@ -929,7 +935,8 @@ export class Kviz {
     }
     if (TEMATA[tema].skupina === 'svet' && !TEMATA[tema].bezOblasti && oblast !== '07_Cely_svet') vse = vse.filter((p) => p.atlas?.includes(oblast));
     if (TEMATA[tema].urovne && uroven === 'lehci') vse = vse.filter((p) => (p.rozloha ?? Infinity) >= MALY_STAT);
-    return vse;
+    // Ze stejnojmenných pohoří ukázat to, které leží ve zvolené oblasti.
+    return vse.map((p) => (p.mista?.length > 1 ? { ...p, ...p.mista.find((m) => m.atlas.includes(oblast)) } : p));
   }
 
   klicRekordu(nekonecny = this.nekonecny()) {

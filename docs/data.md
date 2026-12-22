@@ -20,6 +20,12 @@ python3 tools/build_kraje_obsah.py                                       # co v 
   spočítá sousedy a časová pásma, zjednoduší geometrii a zapíše `data/*.json` včetně památek UNESCO a zvířat.
 - Ruční opravy jsou v `tools/nazvy_opravy.json` (názvy, např. Böhmerwald → Šumava, údaje v kartě státu a české názvy
   památek UNESCO). Zvířata se upravují v `tools/zvirata.json`, rekordy Země a Česka v `tools/rekordy.json`.
+- Popisky přírody z Natural Earth mají vlastní opravy v `tools/priroda_opravy.json`. Natural Earth kreslí mapu světa,
+  ne vrcholy: z 369 hor jich přes 300 leželo víc než 100 metrů vedle, některé i kilometry, a pár celků vedlo na
+  stejnojmenné místo jinde (Olymp na horu v USA, Flores na Azorách na ostrov v Indonésii). Opravy jsou ověřené proti
+  OpenStreetMap, Wikidatům a výškopisu. Přidávají i nejvyšší hory států, které na mapě chyběly, a výšky na kartách
+  států. `build_data.py` je použije sám, do hotových dat je promítne `python3 tools/priroda_opravy.py`. Test
+  `tools/test_planeta_vrcholy.mjs` hlídá, aby karta státu a mapa měly u stejné hory stejnou výšku.
 - České názvy památek UNESCO se berou ze seznamů na české Wikipedii (uložené v `tools/unesco_cs_wiki.json`).
 - Přírodní krajiny vznikají z Ecoregions 2017 (`Ecoregions2017.zip` rozbalený do `tools/zdroje/biomy/`), sloučené
   do 15 školních krajin a zjednodušené, aby se glóbus i na tabletu vykreslil rychle.

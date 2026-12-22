@@ -1,8 +1,9 @@
-import { omez } from './prostor.js?v=7eec9d6c';
+import { omez } from './prostor.js?v=fadfaa62';
 
 // Druhý zdroj družicových snímků. Mozaika EOxCloudless z roku 2016 je měkčí,
-// zato letní a bez děr. Zastoupí hlavní snímek při výpadku jeho služby a mimo
-// zimu doplní místa, na kterých zachytil sníh. © EOX, CC BY 4.0.
+// zato letní a bez děr. Zastoupí hlavní snímek při výpadku jeho služby, mimo
+// zimu doplní místa, na kterých zachytil sníh, a celý rok prázdná místa ve
+// velehorách. © EOX, CC BY 4.0.
 const EOX = 'https://tiles.maps.eox.at/map?service=WMS&request=GetMap&version=1.3.0&styles=&format=image/jpeg';
 export const MERCATOR = EOX+'&layers=s2cloudless_3857&crs=EPSG:3857';
 export const STUPNE = EOX+'&layers=s2cloudless&crs=EPSG:4326';
@@ -145,4 +146,39 @@ export function doplnLeto(rgba,leto,strana) {
   prolni(cely,rgba,mraky.map((m,k)=>m && !daleko[k]),strana);
   rgba.set(cely);
   return 1;
+}
+
+// Hlavní mozaika měla nejjasnější sníh za mraky a vynechala ho. Na Everestu tak
+// chybí přes polovinu snímku, na Mont Blancu pětina. Políčka bez snímku, ve
+// kterých mapa pokryvu uvádí souš, mají jedničku, sníh, led a holá zem dvojku.
+// Moře bez snímku k nim nepatří.
+function diryNaSousi(rgba,strana,{body,n}) {
+  const a = zmensi(rgba,strana), w = strana/4, k = n/w, diry = new Uint8Array(w*w);
+  for(let i=0;i<diry.length;i++) if(a[4*i+3]<.5) {
+    const m = 4*(Math.floor((Math.floor(i/w)+.5)*k)*n+Math.floor((i%w+.5)*k)), [r,g,b] = body.subarray(m,m+3);
+    const more = r<13 && Math.abs(g-100)<13 && Math.abs(b-200)<13;
+    if(!more && body[m+3]>127 && r+g+b>60) diry[i] = r>165 && Math.abs(r-g)<13 && Math.abs(r-b)<13 ? 2 : 1;
+  }
+  return {a,diry};
+}
+export function podilDer(rgba,strana,mapa) {
+  return diryNaSousi(rgba,strana,mapa).diry.reduce((s,d)=>s+(d>0),0)/(strana*strana/16);
+}
+// Prázdná místa vyplní druhým snímkem. V zimě jen ledem a holou skálou, letní
+// louka by na zasněžené hoře svítila zeleně. Bílá nad lesem nebo loukou je
+// zbytek mraku. Vrací, jakou část snímku doplnil.
+export function doplnDiry(rgba,leto,strana,mapa,zima) {
+  if(zima) for(let i=0;i<leto.length;i+=4) if(leto[i+1]>leto[i]*1.02 && leto[i+1]>leto[i+2]*1.12) leto[i+3] = 0;
+  const {a,diry} = diryNaSousi(rgba,strana,mapa), l = zmensi(leto,strana);
+  const plocha = new Float32Array(diry.length), mimo = new Float32Array(diry.length);
+  let pocet = 0;
+  for(let k=0;k<diry.length;k++) {
+    mimo[k] = +(a[4*k+3]<1 || snih(a[4*k],a[4*k+1],a[4*k+2]));
+    if(diry[k] && l[4*k+3]>=.5 && (diry[k]>1 || Math.min(l[4*k],l[4*k+1],l[4*k+2])<170)) pocet += plocha[k] = 1;
+  }
+  if(!pocet) return 0;
+  const okoli = podleOkoli(a,l,mimo);
+  if(okoli) slad(leto,okoli);
+  prolni(rgba,leto,plocha,strana);
+  return pocet/diry.length;
 }

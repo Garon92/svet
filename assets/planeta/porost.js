@@ -1,8 +1,8 @@
-import { vyrezSouboru } from './vyrezy.js?v=7eec9d6c';
+import { vyrezSouboru } from './vyrezy.js?v=fadfaa62';
 // Viz docs/planeta-porost.md. Obě vrstvy jsou volitelné a selhávají samostatně.
-import { ramec, nacti, rastr } from './snimky.js?v=7eec9d6c';
-import { glad } from './glad.js?v=7eec9d6c';
-import { lhuta } from './sit.js?v=7eec9d6c';
+import { ramec, nacti, rastr } from './snimky.js?v=fadfaa62';
+import { glad } from './glad.js?v=fadfaa62';
+import { lhuta } from './sit.js?v=fadfaa62';
 
 const tridy = new Map([
   [0x006400,10], [0xffbb22,20], [0xffff4c,30], [0xf096ff,40], [0xfa0000,50],

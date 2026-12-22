@@ -122,6 +122,13 @@ přibližně 6 a 41 km od středu výřezu v každém světovém směru. Hornat�
 se při letu pohybuje podle skutečné vzdálenosti. Zohledňujeme přibližné zakřivení
 Země, sklon, výšku, roční období a počasí. Vnější pás přechází do oparu.
 
+Známé štíty mají na obzoru skutečnou výšku. Jména, polohy a výšky vrcholů bereme do vzdálenosti asi
+10 km z dlaždic OpenStreetMap a dál z [popisků atlasu](../data/priroda_popisky.json). Podrobnější dlaždice se
+stahují jen v horách, kde jsou ve vnějším přehledu prudké svahy, a dohromady s přehledy výšek mají strop
+2,6 MB. Výběr „Poznat“ pak řekne jméno, výšku a vzdálenost hory, na kterou se díváš. Funguje i pro štít
+vzdálený desítky kilometrů, pokud ho nezakrývá bližší hřeben. Postup popisuje
+[skutečný tvar terénu](planeta-vyskopis.md#vrcholy-hor).
+
 Měřením je podložený reliéf. Míru zasněžení, zbarvení skal a průzračnost vzduchu
 odhaduje hra. Moře pokračuje až k obzoru, jeho dno za koncem vodní plochy
 splyne s oparem. Daleké budovy a stromy za okrajem podrobné mapy chybějí. Lokální

@@ -82,7 +82,7 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
 | Letecký snímek, detail | tamtéž, mimo většinu USA | 0,4 m, úroveň 18 | 6 × 6 dlaždic, 98 až 490 m |
 | Sentinel-2, vnitřní snímek | celý svět | 12 m | 12,3 km |
 | Sentinel-2, vnější snímek | celý svět | 80 m | 82 km, až k obzoru |
-| Letní mozaika EOxCloudless | hory a sever mimo zimu, jinde při výpadku | stejné rozlišení, měkčí kresba | stejné čtverce |
+| Letní mozaika EOxCloudless | velehory, hory a sever mimo zimu, jinde při výpadku | stejné rozlišení, měkčí kresba | stejné čtverce |
 
 - **Poloha.** [Převod souřadnic](../assets/planeta/letecky-mapa.js) klade každý bod
   snímku na stejné místo jako půdorysy z mapy. Naměřený posun v šesti českých
@@ -114,6 +114,9 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
   Měření 24 pohoří ukázalo, že u moře leží sníh na snímku až od 67. stupně a v Alpách
   zhruba od 1 600 metrů. Hra ho proto hledá jen od výšky, která se zeměpisnou šířkou
   klesá a leží s rezervou níž. Solná pláň Uyuni, ledové kry a Antarktida zůstanou bílé.
+- **Skála ve velehorách.** Obě mozaiky jsou na sněhu přesvícené a bílá je v nich i skála na slunci. Nad čarou
+  trvalého sněhu proto hra na svahu prudším než asi 50 stupňů ukáže mezi zasněženými lavicemi kámen v odstínu okolí,
+  zblízka i na obzoru. Které lavice jsou bílé, je odhad. Čela ledovců u moře a jezer zůstanou bílá.
 - **Expozice.** Tmavé místo hra zesvětlí nejvýš o 40 %, jako by ho fotil někdo přímo tam.
 - **Stín na svahu.** Severní svah je na snímku ve stínu a hra by mu dala stín podruhé, stěna Eigeru tak
   bývala skoro černá. [Hra](../assets/planeta/letecky-kresba.js) proto podle sklonu a obvyklé polohy slunce
@@ -131,7 +134,7 @@ Snímky pro celý svět dodává jediná služba a 22. 12. 2026 dopoledne dvakr�
 přestala odpovídat. Krajina za výřezem by při takovém výpadku přišla o skutečné barvy. Druhým zdrojem je proto
 [EOxCloudless](https://cloudless.eox.at), mozaika snímků stejné družice z let 2016 a 2017.
 Její kresba je asi třikrát měkčí a tmavá místa mají modrý závoj, zato je letní
-a bez děr. Hra ji používá [ve dvou případech](../assets/planeta/letni-mozaika.js):
+a bez děr. Hra ji používá [ve třech případech](../assets/planeta/letni-mozaika.js):
 
 - **Hlavní služba neodpovídá.** Po chybě se hra zeptá hned, při tichu po pěti vteřinách.
   Ostřejší snímek má přednost do deváté vteřiny, potom se ukáže záložní. Barvy střech
@@ -144,13 +147,18 @@ a bez děr. Hra ji používá [ve dvou případech](../assets/planeta/letni-moza
   leží ledovec nebo solná pláň a barva se nemění. Bílé střechy a skleníky se od sněhu
   poznají tak, že i na letním snímku zůstanou světlé. Přepneš-li ve hře roční období na zimu,
   vrátí se do hor původní snímek se sněhem.
+- **Ve snímku velehor jsou díry.** Hlavní mozaika měla nejjasnější sníh za mraky a vynechala ho.
+  Ve čtverci 12 km kolem vrcholu tak chybí na Everestu 59 % plochy, na K2 47 %, na Huascaránu 32 %,
+  na Mont Blancu 21 % a na Cotopaxi celá bílá čepice. Dřív je hra vyplnila průměrnou barvou okolí a hrany
+  děr byly na svazích vidět. Teď je v každém ročním období doplní druhá mozaika. Díru od moře
+  bez snímku rozliší mapa pokryvu. V zimě se nepřevezmou zelená místa, na zasněžené hoře by svítila.
 
 Barvy obou zdrojů srovnává jeden násobek a posun pro každou složku. Vyšly z 36 míst
 po celém světě a rozdíl zmenšily z ΔE 8 na 6. Zbytek jsou hlavně roční období a rok pořízení.
 Jednotlivé skvrny se navíc doladí podle okolní souše, kterou mají oba snímky bez sněhu,
 takže z krajiny nevystupují. Celý letní snímek se takto ladí, jen když je jeho zem
 výrazně modřejší než tatáž zem na hlavním snímku. To se stává na dalekém severu.
-Kde na snímku sníh není a služba funguje, na záložní se hra neptá. Provozovatel ji nabízí
+Kde na snímku nechybí souš, není na něm sníh a služba funguje, na záložní se hra neptá. Provozovatel ji nabízí
 zdarma bez záruky a prosí o šetrné využití.
 
 ### Vzduch a světlo

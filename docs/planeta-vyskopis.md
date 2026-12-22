@@ -53,9 +53,47 @@ data. Sklon, který překročí jen dvacetina bodů na ulicích, klesl před dal
 - **Díry v GEM-15.** Model nemá údaje pod sněhem, ve stínu skal a pod vysokými domy. Dřív se tam terén na 64 m
   vrátil k základním výškám, které bývaly o desítky metrů jinde. Teď díru vyplní základní výšky posunuté
   o rozdíl obou modelů na jejím okraji, takže na hranici nevznikne schod.
+- **GEM-15 ve velehorách.** Kolem Everestu v něm chybí 82 % bodů, kolem K2 70 %. Zbylé body u okrajů děr mají
+  chybu až sto metrů a na hřebenech z nich trčely trny. Když je ve výřezu převýšení přes 700 metrů a chybí víc než
+  polovina bodů, hra proto model nepoužije. Jinde vynechá body, které mají kolem sebe víc děr než platných sousedů,
+  a osamělý trn u díry srazí k okolnímu terénu.
 - **Města.** Laserový terén je bez domů a stromů, hra ho proto v ulicích dál nevyhlazuje. Totéž platí pro DMR 5G.
 - **Moře.** V Mapterhornu má moře nulu. Oprava hladiny podle geoidu zůstala jen pro zálohu, viz
   [moře ve výškopisu](planeta-online.md#moře-ve-výškopisu).
+
+## Vrcholy hor
+
+Výšková mapa je průměr plochy, a tak ostrý štít sníží. V družicovém modelu chybí Fitz Royi přes 800 metrů
+a pahorek Sigiriya v něm skoro není. OpenStreetMap ale zná polohu i výšku vrcholu, a terén k ní proto
+[dotáhneme](../assets/planeta/vrcholy.js).
+
+| Vrchol | Výškopis | Ve hře | Skutečnost podle mapy |
+| --- | ---: | ---: | ---: |
+| Fitz Roy | 2524 m | 3405 m | 3405 m |
+| Cerro Torre | 2489 m | 3128 m | 3128 m |
+| Alpamayo | 5709 m | 5947 m | 5947 m |
+| Ama Dablam | 6658 m | 6813 m | 6814 m |
+| Huayna Picchu | 2482 m | 2693 m | 2693 m |
+| Sigiriya | 290 m | 355 m | 363 m |
+| Lion's Head v Kapském Městě | 625 m | 662 m | 669 m |
+| Cukrová homole v online krajině | 363 m | 392 m | 392 m |
+| Matterhorn, laserové měření | 4473 m | 4475 m | 4478 m |
+
+Změřeno 22. 12. 2026 přímo ve hře, Cukrová homole na uloženém výřezu. Kde hráč přistane rovnou na vrcholu,
+srovná se pod ním plošinka a špička je o pár metrů nižší.
+
+- **Tvar.** Vrchol dostane výšku z mapy a okolí se k němu zvedne do vzdálenosti 100 až 450 metrů. Čím víc
+  chybí, tím širší úpatí. Přesný tvar štítu je odhad hry, měření o něm nic neříká.
+- **Kdy mapě nevěříme.** Když do výšky z mapy chybí víc než 1,8násobek toho, co hora měří nad okolím, nebo
+  je naopak terén výrazně vyšší. Mapa občas uvádí stopy nebo výšku jiného kopce. Fitz Royi, který model srazil nejvíc,
+  chybí 1,5násobek, výšce ve stopách vždy aspoň 2,28. Takovou výšku hra ani neřekne.
+- **Krátery.** Značka sopky bývá uprostřed kráteru. Když je kolem ní vyšší okraj, nic se nezvedá.
+- **Laser.** V zemích s národním měřením doplní nanejvýš posledních 45 metrů. Větší rozdíl znamená jinou skálu.
+- **Voda** pod štítem zůstane vodorovná a srovnání terénu pod domy zvednutou skálu neubere.
+- **Obzor.** Vzdálená krajina má body po stovkách metrů a špičky mezi ně propadnou. Nejbližší bod proto dostane
+  výšku vrcholu, viz [dohled na hory](planeta-online.md#dohled-na-hory).
+
+Pravidla hlídají [testy](../tools/test_planeta_vrcholy.mjs).
 
 ## Kresba skalních stěn
 
@@ -78,6 +116,8 @@ přednost, jakmile z ní něco přijde. Dřív stačila jediná neúspěšná dl
 ## Meze
 
 - GLO-30 je model povrchu, zahrnuje i střechy a stromy. Kde chybí GEM-15, vyhlazují se ulice jen odhadem.
-- Úzké skalní věže mimo země s národním měřením zůstávají o něco nižší a oblejší než ve skutečnosti.
+- Úzké skalní věže, které mapa nezná nebo u nich chybí výška, zůstávají mimo země s národním měřením nižší a oblejší.
+- Zvednutý štít je špičatý, i když má hora ve skutečnosti plochý vrchol, třeba Sigiriya. Chybná výška v mapě se
+  pozná jen tehdy, když neodpovídá okolí. Cerro Standhardt tak má ve hře 3050 metrů, o něco víc než ve skutečnosti.
 - Převisy výšková mapa nezachytí. Ve svislé stěně má jeden bod jen jednu výšku.
 - Měření se liší stářím i přesností, podrobnosti uvádí [seznam zdrojů](https://mapterhorn.com/attribution).

@@ -1,5 +1,5 @@
-import { omez, uvnitr } from './prostor.js?v=7eec9d6c';
-import { plocha } from './zastavba.js?v=7eec9d6c';
+import { omez, uvnitr } from './prostor.js?v=fadfaa62';
+import { plocha } from './zastavba.js?v=fadfaa62';
 
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 const vzd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);

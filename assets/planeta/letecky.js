@@ -5,9 +5,9 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=7eec9d6c';
-import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=7eec9d6c';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=7eec9d6c';
+import { doMapy } from './prostor.js?v=fadfaa62';
+import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=fadfaa62';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=fadfaa62';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -73,7 +73,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
   const svety = new Set(), prijato = [];
   let vyrez, okoli, detail, prace, aktivni, sila = 0, jas = 1, ladeni = [1,1,1], srovnano, grafika, prvni = true;
   const mozaiky = () => [vyrez,okoli,detail].filter(Boolean);
-  // Jeden snímek celého okolí: {ctverec, textura, sila, leto, obdobi}. Leto je
+  // Jeden snímek celého okolí: {ctverec, textura, sila, leto, diry, obdobi}. Leto je
   // podíl letní mozaiky, prázdné znamená, že na snímku zůstal zimní sníh.
   const obrazy = { vnitrni:null, vnejsi:null }, cekaObraz = { vnitrni:null, vnejsi:null };
   const vzdal = ({stred},[lon,lat]) => Math.hypot((lon-stred[0])*Math.cos(lat*Math.PI/180),lat-stred[1])*111320;
@@ -93,7 +93,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       const klic = ctverec.box+' '+ted;
       cekaObraz[k] = {ctverec,klic,obdobi:ted};
       stav.druzice++;
-      seznam.push({uroven:k,klic,box:ctverec.box,leto:ted==='leto',bodu:uspora ? 512 : 1024});
+      seznam.push({uroven:k,klic,box:ctverec.box,leto:ted==='leto',zima:ted==='zima',bodu:uspora ? 512 : 1024});
     }
     if(seznam.length) prace.postMessage({druzice:seznam});
   }
@@ -108,7 +108,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     textura.needsUpdate = true;
     return textura;
   }
-  function hotovyObraz({uroven,klic,obraz,stred,sito,leto,bajty,chyba,znovu}) {
+  function hotovyObraz({uroven,klic,obraz,stred,sito,leto,diry,bajty,chyba,znovu}) {
     const c = znovu ? obrazy[uroven] : cekaObraz[uroven];
     stav.bajtuDruzice += bajty;
     if(c?.klic!==klic || znovu && !c.textura) { obraz?.close(); return; }
@@ -131,8 +131,9 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       return;
     }
     const textura = druzicova(obraz), stary = obrazy[uroven];
-    obrazy[uroven] = {klic,ctverec:c.ctverec,textura,stred,sito,leto,obdobi:c.obdobi,sila:stary?.textura ? stary.sila : 0};
+    obrazy[uroven] = {klic,ctverec:c.ctverec,textura,stred,sito,leto,diry,obdobi:c.obdobi,sila:stary?.textura ? stary.sila : 0};
     stav.leto = [obrazy.vnitrni,obrazy.vnejsi].map(o=>o?.leto ?? null);
+    stav.diry = [obrazy.vnitrni,obrazy.vnejsi].map(o=>+(o?.diry||0).toFixed(3));
     for(const s of svety) spoj(s);
     stary?.textura?.dispose();
   }
@@ -329,7 +330,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     // Nové přistání. Dotazy začnou hned, spolu s ostatními podklady.
     pristan(origin,bod=[0,0]) {
       zastav();
-      Object.assign(stav,{stav:'vypnuto',dlazdic:0,bajtu:0,chyb:0,ceka:0,mimo:0,druzice:0,bajtuDruzice:0,chybDruzice:0,leto:[]});
+      Object.assign(stav,{stav:'vypnuto',dlazdic:0,bajtu:0,chyb:0,ceka:0,mimo:0,druzice:0,bajtuDruzice:0,chybDruzice:0,leto:[],diry:[]});
       prvni = true;
       if(!online()) return;
       try { prace = vlakno(); } catch { return; }
@@ -372,7 +373,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     },
     // Co je v krajině právě vidět, podle toho hra uvádí zdroje.
     vidim:co => co==='ortofoto' ? !!vyrez && sila>0 && vyrez.pole.some((d,i) => vyrez.sila[i*2]) :
-      Object.values(obrazy).some(o => o?.textura && (co==='leto' ? o.leto>0 : o.leto!==1)),
+      Object.values(obrazy).some(o => o?.textura && (co==='leto' ? o.leto>0 || o.diry>0 : o.leto!==1)),
     // Úřady, jejichž snímky jsou právě v mozaikách.
     ortofota:() => [...new Set(mozaiky().flatMap(m => m.pole.flatMap((d,i) => m.sila[i*2] && d?.zdroje || [])))].map(id => ORTOFOTA[id]),
     // Barva okolní souše pro vzdušný opar, dokud snímek nedorazí, nic.

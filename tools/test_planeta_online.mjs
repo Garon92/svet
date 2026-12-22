@@ -78,7 +78,8 @@ test('Úplná online mapa si přehled ETOPO nevyžádá ani pod hladinou moře',
 test('Stahování mapy počká, dokud přitékají data', async t => {
   const timeout=globalThis.setTimeout, nacti=globalThis.fetch, ted=performance.now.bind(performance);
   let lhuta, dalsi, signal, proud, posun=0;
-  t.mock.method(performance,'now',()=>ted()+posun);
+  // Vytížený počítač by mezi kroky testu stihl skutečnou lhůtu, hodiny proto jdou padesátkrát pomaleji.
+  t.mock.method(performance,'now',()=>ted()/50+posun);
   t.mock.method(globalThis,'setTimeout',(fn,ms,...a)=>{
     if(ms===2800 && !lhuta){lhuta=fn;return 0;}
     if(fn===lhuta){dalsi=ms;return 0;}

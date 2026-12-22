@@ -1,8 +1,8 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=7eec9d6c';
-import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=7eec9d6c';
-import { lhuta, prislo } from './sit.js?v=7eec9d6c';
+import { metry, omez, vBudove } from './prostor.js?v=fadfaa62';
+import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=fadfaa62';
+import { lhuta, prislo } from './sit.js?v=fadfaa62';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.

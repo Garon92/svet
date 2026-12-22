@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=7eec9d6c';
-import { ROZHLEDNY } from './rozhledny-data.js?v=7eec9d6c';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=fadfaa62';
+import { ROZHLEDNY } from './rozhledny-data.js?v=fadfaa62';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -24,7 +24,7 @@ export const SADY2 = {
       ['Erta Ale', [40.67, 13.6], '🔥', 'Sopka v poušti Danakil s lávovým jezerem, které bublá nepřetržitě přes sto let.', 'Erta Ale', '613 m · Etiopie', 'soptí často'],
       ['Ojos del Salado', [-68.54, -27.11], '🏔️', 'Nejvyšší sopka světa v Andách – na svazích je nejvýše položené jezero na Zemi.', 'Ojos del Salado', '6 893 m · Chile a Argentina', 'naposledy asi před 1 300 lety'],
       ['Cotopaxi', [-78.44, -0.68], '❄️', 'Krásný zasněžený kužel skoro přesně na rovníku.', 'Cotopaxi', '5 897 m · Ekvádor', 'v letech 2022 a 2023'],
-      ['Klučevská sopka', [160.64, 56.06], '🌋', 'Nejvyšší činná sopka Asie – na Kamčatce je přes 300 sopek.', 'Ključevskaja', '4 754 m · Rusko', 'soptí často'],
+      ['Klučevská sopka', [160.64, 56.06], '🌋', 'Nejvyšší činná sopka Asie – na Kamčatce je přes 300 sopek.', 'Ključevskaja', '4 835 m · Rusko', 'soptí často'],
       ['Erebus', [167.17, -77.53], '🐧', 'Nejjižnější činná sopka světa v Antarktidě – oheň uprostřed ledu.', 'Erebus', '3 794 m · Antarktida', 'soptí pořád – v kráteru má lávové jezero'],
       ['Teide', [-16.64, 28.27], '🌋', 'Nejvyšší hora Španělska na ostrově Tenerife – sopka, která naposledy vybuchla v roce 1909.', 'Teide', '3 715 m · Španělsko', 'naposledy v roce 1909'],
       ['Yellowstone', [-110.5, 44.6], '♨️', 'Pod parkem dřímá supervulkán. Jeho teplo pohání gejzíry jako Old Faithful.', 'Yellowstonská kaldera', 'USA', 'obří výbuch asi před 630 000 lety, láva naposledy asi před 70 000 lety'],

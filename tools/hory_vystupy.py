@@ -1,7 +1,7 @@
 """První výstupy na slavné hory (G031) – údaj „🧗 První výstup“ v kartě hory.
 
 Ruční seznam podle české a anglické Wikipedie (rok a kdo první stál na vrcholu). Klíč je české jméno vrcholu
-z data/priroda_popisky.json; když se jméno opakuje (Mount Olympus), rozliší ho výška: „jméno|výška“.
+z data/priroda_popisky.json; kdyby se jméno opakovalo, rozliší ho výška: „jméno|výška“.
 Používá ho build_data.py (vlastnost „pv“ u vrcholu).
 """
 
@@ -28,7 +28,7 @@ PRVNI_VYSTUP = {
     'Mount Logan': '1925 – kanadsko-americká výprava',
     'Ojos del Salado': '1937 – Jan Alfred Szczepański a Justyn Wojsznis',
     'Triglav': '1778 – čtyři muži z Bohinje',
-    'Mount Olympus|2917': '1913 – Christos Kakkalos, Frédéric Boissonnas a Daniel Baud-Bovy',
+    'Olymp': '1913 – Christos Kakkalos, Frédéric Boissonnas a Daniel Baud-Bovy',
     'Zugspitze': '1820 – zeměměřič Josef Naus',
     'Monte Rosa': '1855 – anglicko-švýcarská výprava',
     'Kailás': 'nikdo – hora je posvátná a lézt na ni se nesmí',
