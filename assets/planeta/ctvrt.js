@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=b526d5a5';
-import { zed, trida } from './ucel.js?v=b526d5a5';
+import { omez } from './prostor.js?v=816e3846';
+import { zed, trida } from './ucel.js?v=816e3846';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -92,7 +92,13 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
     if (!sluzba && (v<5.4 && m2>52 || rodinny && v<7.7 || m2<65 && v<7.4)) return typ.bungalov;
     return typ.veranda;
   }
-  if (r==='vychod') return v>11 && !rodinny ? typ.bytovy : typ.posuvne;
+  if (r==='vychod') return v>11 && !rodinny ? typ.bytovy : stat==='CHN' ? typ.dvorec : typ.posuvne;
+  // Latinská Amerika: omítka, dvůr s pavlačí, v centru zdobené průčelí.
+  if (r==='kolonie') {
+    if (v>18) return typ.bytovy;
+    if (v>6 && b.diry?.length && m2>420) return typ.pavlac;
+    return c?.stred && v>8 ? typ.mestsky : typ.omitka;
+  }
   if (r==='stredomori') return v>15 && !c?.stred ? typ.letovisko : typ.okenice;
   if (r==='sever' && v<=13 && !rodinny && !sluzba && !obytne.has(druh) && m2>660 && b.p.length>=8)
     return typ.ustav;
@@ -116,13 +122,14 @@ export function sklonStrechy(arch, lokalni, profil, v) {
   let s=profil.region==='stred' && v<22 ? .92 : profil.valba;
   if (arch===typ.statek) return .96;
   if (arch===typ.palac) return .87;
-  if (arch===typ.bungalov) return .8;
+  if (arch===typ.bungalov) return profil.valba<.2 ? .15 : .8;
   if (arch===typ.zdeny) return .83;
   if (arch===typ.sklo || arch===typ.hala) return 0;
   if (arch===typ.dvorec) return .85;
   if (arch===typ.kancelare || arch===typ.skola || arch===typ.pavlac) s*=.31;
   if (arch===typ.bytovy || arch===typ.letovisko || arch===typ.obchod) s*=.18;
-  if (arch===typ.radovy || arch===typ.mestsky || arch===typ.drevo) s=Math.max(.82,s);
+  if (arch===typ.vila) s=Math.max(.86,s);
+  if (arch===typ.radovy || arch===typ.mestsky && profil.region!=='kolonie' || arch===typ.drevo) s=Math.max(.82,s);
   if (arch===typ.posuvne && v>8) s*=.51;
   if (lokalni?.sklon!=null) s=.47*s+.53*lokalni.sklon;
   return s;

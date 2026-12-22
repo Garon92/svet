@@ -1,6 +1,6 @@
-import { teplotaOkoli } from './zivot-teplota.js?v=b526d5a5';
-import { generator, omez } from './prostor.js?v=b526d5a5';
-import { sezona, smerSlunce } from './obdobi.js?v=b526d5a5';
+import { teplotaOkoli } from './zivot-teplota.js?v=816e3846';
+import { generator, omez } from './prostor.js?v=816e3846';
+import { sezona, smerSlunce } from './obdobi.js?v=816e3846';
 export const podoby = { auto: 'Proměnlivo', jasno: 'Slunce', oblacno: 'Oblačno', dest: 'Déšť', snih: 'Sníh', mlha: 'Mlha' };
 export const casNaHodinach = (hodina) => [Math.floor(hodina), Math.floor(hodina * 60) % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const hladce = (a, b, x) => {
@@ -31,7 +31,7 @@ export function ovzdusi() {
     if (etapa !== obdobi || zmena && obdobi>0) {
       etapa = obdobi;
       const sance = generator([data.origin, etapa])();
-      const sucho = data.oblast?.region === 'suche';
+      const sucho = data.oblast?.region === 'suche' || data.oblast?.pas === 'sucho';
       aktualni = etapa % 2 ? 'oblacno' : sance < (sucho ? .07 : .53) ? 'dest' : !sucho && sance < .66 ? 'mlha' : 'jasno';
     }
     // Rozhoduje teplota u země. Výlet jetpackem nad mraky ji nezmění.

@@ -1,7 +1,8 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=b526d5a5';
-import { lhuta } from './sit.js?v=b526d5a5';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=816e3846';
+import { lhuta } from './sit.js?v=816e3846';
+import { staveni, barvaMesta, dreviny, podilBaobabu } from './kraje.js?v=816e3846';
 
 let cteni;
 export function atlas() {
@@ -51,21 +52,9 @@ const palety = {
   sever: [.83, [0x973b2d, 0x8eacae, 0xeec675, 0xdbc0a5, 0xe0e4dd], [0x4f5356, 0x8e4a36, 0x657277]],
   stred: [.63, [0xf6e0b0, 0xf1dad1, 0xe0c1a8, 0xc7d7d0, 0xf7eed6], [0xb84830, 0xd47648, 0x635e65, 0x8e4d3e]],
   zapad: [.41, [0xb17057, 0xe5d6b7, 0xf3e6d5, 0xb5c4c9, 0xcaa789], [0x635c60, 0xa06754, 0x787172]],
+  kolonie: [.6, [0xf7f0df, 0xf0dcb4, 0xe3b57e, 0xf3e6cc, 0xd9957a, 0xc8d6cf], [0xb5573a, 0xc4683f, 0xa4503a]],
   tropy: [.56, [0xffd581, 0xeaac87, 0xf5dec2, 0xa4ceaf, 0xeedcd3], [0xba5039, 0xb78d64, 0x94a2a3]],
 };
-
-function region(stat, pas, [lon, lat]) {
-  if (['JPN', 'KOR', 'TWN'].includes(stat)) return 'vychod';
-  if (['KEN', 'UGA', 'TZA', 'RWA', 'ETH'].includes(stat) && pas !== 'sucho') return 'vysocina';
-  if (pas === 'sucho' || (stat === 'EGY' && lat < 31.5)) return 'suche';
-  if (['IND', 'LKA', 'BGD', 'IDN', 'MYS', 'THA', 'VNM', 'PHL'].includes(stat) && lat < 25) return 'monzun';
-  if (stat === 'BRA' && lat < -16 && lon > -52) return 'atlantik';
-  if (pas === 'tropy' || pas === 'savana') return 'tropy';
-  if (pas === 'sever' || pas === 'tundra' || ['ISL', 'DNK', 'NOR', 'SWE', 'FIN'].includes(stat)) return 'sever';
-  if (pas === 'more' || ['ITA', 'ESP', 'PRT', 'GRC', 'HRV'].includes(stat)) return 'stredomori';
-  if (['CZE', 'SVK', 'POL', 'AUT', 'DEU', 'CHE', 'HUN', 'SVN', 'ROU'].includes(stat)) return 'stred';
-  return 'zapad';
-}
 
 // Dvě sady instancí na dlaždici. První typ převládá, druhý zohledňuje výšku i vlhkost.
 const krajiny = {
@@ -239,12 +228,13 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
     nazev = biom === 15 ? 'Led a skály' : 'Horské louky a pastviny';
   }
   const pas = pasy[biom || blizkaKrajina(vrstvy.biomy, bod)] || (pasmo > 70 ? 'tundra' : pasmo > 57 ? 'sever' : pasmo < 24 ? 'tropy' : 'mirne');
-  const styl = region(stat, pas, [lon, lat]);
-  const [valba, fasady, strechy] = palety[styl];
-  const [stromy, louka, les, skala, hlina] = krajiny[pas];
-  const druhy = styl === 'vychod' && pas === 'mirne' ? ['listnac', 'borovice'] : stromy;
-  return { stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && nadMorem < 2700, region: styl, valba, fasady, strechy, vyskovyPas: !!vyskovyPas,
-    stromy: druhy, louka, les, skala, hlina, hranice, snih };
+  const [styl, ...mistni] = staveni(stat || odhadJizdy, pas, bod, nadMorem);
+  const [podil, omitky] = barvaMesta(bod) || [];
+  const [valba, fasady, strechy] = palety[styl].map((v, i) => [podil, omitky][i] ?? mistni[i] ?? v);
+  const [zaklad, louka, les, skala, hlina] = krajiny[pas];
+  const [prvni, druhy, podilDruhe] = dreviny(zaklad, pas, Number(biom), styl, bod, nadMorem);
+  return { stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && prvni === 'prales', region: styl, valba, fasady, strechy, vyskovyPas: !!vyskovyPas,
+    stromy: [prvni, druhy], podilDruhe, baobaby: podilBaobabu(pas, bod, nadMorem), louka, les, skala, hlina, hranice, snih };
 }
 
 // Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo severu Norska.

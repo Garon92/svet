@@ -1,7 +1,7 @@
-import { omez } from './prostor.js?v=b526d5a5';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=b526d5a5';
-import { sOparem } from './opar.js?v=b526d5a5';
-import { zvysObzor } from './vrcholy.js?v=b526d5a5';
+import { omez } from './prostor.js?v=816e3846';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=816e3846';
+import { sOparem } from './opar.js?v=816e3846';
+import { zvysObzor } from './vrcholy.js?v=816e3846';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -102,7 +102,7 @@ export function obzor(T, data, teren, uspora, osvetleni, snimek, vzduch) {
     return s/(4*n);
   });
   const sul = Math.min(...okraj)>.5 && data.oblast?.pas!=='led';
-  const barva = sul ? okraj : data.oblast?.region==='suche' ? [.56,.34,.18] :
+  const barva = sul ? okraj : data.oblast?.region==='suche' || data.oblast?.pas==='sucho' ? [.56,.34,.18] :
     { led:[.76,.83,.9], tundra:[.17,.15,.115] }[data.oblast?.pas] || [.065,.155,.095];
   let poradi = 0;
   for(let i=0; i<delka; i++) {

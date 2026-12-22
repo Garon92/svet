@@ -124,6 +124,91 @@ U [samostatného kostela s jedním půdorysem](../assets/planeta/zvonice.js) se 
 
 Při rozdělení zůstane součet půdorysů i průchozí prostor kolem stavby stejný. Obě části mají vlastní střechu a výškový profil pro přistání. V kontrolním výřezu kostela Nanebevzetí Panny Marie v Čelákovicích vyšel z DMP hřeben kolem 14 m a západní věž téměř 21 m nad terénem. Hodnoty ovlivňuje rozlišení výškopisu a poloha vzorků. Odhad nemusí zachytit například nejvyšší hrot nebo kříž.
 
+### Kupole a špice
+
+Mapa popisuje slavné kupole jako válce postavené na sebe. Uvádí spodní a horní
+výšku každého dílu, o tvaru střechy ale nic neříká. Florentský dóm proto končil
+stometrovým šedým hranolem a chrám svatého Pavla v Londýně schodištěm z válců.
+[Hra dnes hledá](../assets/planeta/vrsky.js) kruhové a mnohoúhelníkové díly,
+které vystupují nad chrám, a dokreslí jim vršek:
+
+- **Kupole** dostane nejvyšší široký díl, který přečnívá nad střechu pod sebou.
+  Díly pod ním tvoří tambur s okny. Stojí-li na kupoli ještě úzký válec,
+  zůstane jako lucerna.
+- **Špice** dostane štíhlý díl na věži, například v Kolíně nad Rýnem a v Záhřebu.
+- **Kněžiště** přiléhající ke stejně vysoké lodi zůstane beze změny a nízká kaple
+  u závěru katedrály dostane jehlan.
+- **Pozlacený vršek** je báň i u věže, u které mapa účel neuvádí. Zlatou zvonici
+  tak dostala svatá Sofie v Kyjevě.
+- **Lucerna přesně nad středem lodi** znamená kupoli, i když ji mapa neuvádí.
+  Vídeňský Karlskirche je v ní jediný členitý díl. Kupole se dokreslí jako elipsa
+  uvnitř půdorysu.
+- **Štíhlá kulatá věž** bez účelu se nekreslí jako dům s okny. Ve střední Evropě
+  dostane kužel, třeba v Českém Krumlově.
+
+Jinde než na chrámech se kupole kreslí u úředních budov a u staveb nejméně se
+dvěma zužujícími se kruhy nad sebou, třeba na washingtonském Kapitolu. Křídla
+takové budovy dostanou stejný kámen. Vodojemy, sila, plynojemy a kruhové paneláky
+zůstávají válci.
+
+Které díly patří k jedné stavbě, mapa většinou neříká. Hra to pozná z polohy:
+samostatné domy přes sebe nestojí, takže co se v půdorysu překrývá, je jedna
+stavba. Připojí i díl, který se jí dotýká ve vzduchu, a skupinu se stejnými údaji,
+když se jí dotýkají všechny její díly. Chrám svatého Izáka tak získal čtyři nárožní
+věže a portály, které se dřív kreslily jako paneláky.
+
+Výšky a půdorysy jsou z mapy. Tvar oblouku, žebra a barva jsou odhad podle země
+a víry: nízké olověné báně v Turecku, cibulové v Rusku a na Ukrajině, kuželové
+v Gruzii a Arménii, tašky v jižní Evropě, bílé báně mešit u Perského zálivu.
+Uvádí-li mapa barvu, má přednost. U kupolí širších než 18 metrů má přednost i barva
+z ostrého leteckého snímku. Družicový bod měří deset metrů a kupoli míchá s okolím,
+proto se u ní nepoužije.
+
+Čtyři chyby v mapě hra přitom obchází:
+
+- **Obrys přes celý chrám.** Katedrála v Mexiku má obrys vysoký 67 metrů a zvlášť
+  loď a věže. Obrys by je schoval do jediného kvádru. Je-li vyšší než všechny
+  vlastní díly a ty zakrývají aspoň 30 % jeho plochy, sníží se pod střechu lodi.
+- **Vršek bez dříku.** Z Giottovy zvonice ve Florencii jsou v mapě jen metry
+  80 až 85. Hra ji doplní až k zemi. Lávky, převisy a střechy na sloupech pozná
+  podle sousedů a nechá je být.
+- **Báň dvakrát.** Drážďanská Frauenkirche má v mapě dva stejně široké válce
+  do 59 a 62 metrů. Nižší by kupoli schoval, proto se spustí k její patě.
+- **Katedrála bez účelu.** Obrys v Burgosu ani v Remeši neříká, že jde o kostel,
+  a věže se kreslily jako paneláky. Hra ho spojí s bodem katedrály na mapě: podle
+  čísla prvku, nebo podle polohy a jména. Kaple uvnitř paláce celý palác na kostel
+  nezmění, rozhodují slova jako katedrála, dóm nebo bazilika.
+
+Počet upravených vršků je v `meta.vrsky`.
+
+### Střechy vysokých lodí
+
+Odhad střechy se u domů zastaví pod 27 metry, protože výš stojí hlavně věžáky
+s plochou střechou. Lodě katedrál jsou ale stejně vysoké a končily rovně jako
+krabice. [Hra jim střechu dokreslí](../assets/planeta/lode.js) uvnitř výšky, kterou
+uvádí mapa. Hřeben tedy zůstane tam, kde má být, a níž se posune jen okap.
+
+Sklon je odhad podle kraje: strmý ve střední, severní a západní Evropě, mírný
+u Středomoří a v Latinské Americe. Kostel s kupolí má i na severu sklon mírnější.
+Díl posazený na nižší zeď, který je na šířku větší než na výšku, je střecha celý.
+Mimo tyto kraje se nic nemění.
+
+Rovný vršek zůstane věžím, dílům pod vyšší lodí, stavbám s plochou střechou
+naměřenou z výšek a jižním katedrálám zakresleným do posledního dílu. Po střeše
+katedrály v Seville se opravdu dá chodit. Věž s fiálami na rozích, například
+v Yorku, jehlan také nedostane, fiály by nad ním visely.
+
+Počet je v `meta.strechyLodi`.
+
+### Domy na hraně dlaždice
+
+Mapa přichází po čtvercích a každý uřízne domy přesně na své hraně. Obě poloviny
+pak dostaly vlastní odhad výšky, barvy i střechy a uprostřed domu vznikl schod.
+[Hra je znovu spojí](../assets/planeta/svy-dlazdic.js), mají-li stejné údaje
+a sedí-li na sebe konce stěn do 1,3 metru. V Praze se to týká 176 domů, ve Florencii
+229, v Rize 126 a ve Stockholmu 145. Kus bez protějšku zůstane, jak je.
+Počet najdeš v `meta.svy`.
+
 ## Souvislé bytové domy
 
 Mapa někdy dělí dům po vchodech. [Rozpoznání řad](../assets/planeta/rady-domu.js) hledá opakující se vyšší bytové sekce podobné velikosti na opačných stranách společné stěny. Navazující příčné stěny musejí mít přibližně stejný směr. U dvojice požadujeme bytové využití obou domů a alespoň šest podlaží. Samostatnou mezeru mezi budovami, podchod ani odlišný typ stavby pravidlo nepřeklene. Při nepřesné návaznosti hran proto může zůstat skutečná řada rozdělená.

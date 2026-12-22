@@ -1,8 +1,8 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=b526d5a5';
-import { provozBodu } from './provoz.js?v=b526d5a5';
-import { plocha } from './zastavba.js?v=b526d5a5';
+import { meze, vBudove } from './prostor.js?v=816e3846';
+import { provozBodu } from './provoz.js?v=816e3846';
+import { plocha } from './zastavba.js?v=816e3846';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -19,6 +19,9 @@ export function vyznam(t) {
   if(tridy.has(t.class)) return t.class;
 }
 
+// Jméno, které patří celé stavbě, ne kapli uvnitř paláce nebo nemocnice.
+const katedrala=/[ck]at+h?[eé]dr|\b(duomo|dom|domkirche|minster|münster|basili[ck]a|basilique|abbey|abbaye|abtei)\b|dómkirkj|domkyrk|domkirk|tuomiokirk|bazilik|собор|καθεδρικ/i;
+
 export function bodyStaveb(vrstva,bod,box,cile,provozovny) {
   if(!vrstva || vrstva.length>52000) return;
   for(let i=0;i<vrstva.length && (cile.length<4200 || provozovny?.length<6400);i++) {
@@ -32,7 +35,8 @@ export function bodyStaveb(vrstva,bod,box,cile,provozovny) {
     if(x<box[0] || z<box[1] || x>=box[2] || z>=box[3]) continue;
     if(provoz && provozovny.length<6400) provozovny.push({x,z,id:f.id,typ:provoz});
     if(!typ || cile.length>=4200) continue;
-    cile.push({x,z,id:f.id,typ,kostel:t.class==='place_of_worship'||t.subclass==='place_of_worship'});
+    const chram=t.class==='place_of_worship' || t.subclass==='place_of_worship';
+    cile.push({x,z,id:f.id,typ,kostel:chram,...(chram && katedrala.test(t.name || '') ? {hlavni:true} : {})});
   }
 }
 
@@ -65,7 +69,7 @@ function rodina(k,casti,typ) {
 
 // Zvonice se zastřešuje až v nejvyšším článku. Překrývající se nižší
 // kvádr dostane samotný dřík, vrchní mezikruží už není dalším patrem.
-function kostel(k,casti,typ) {
+export function kostel(k,casti,typ) {
   rodina(k,casti,typ);
   const veze=casti.filter(d=>d.b.h>=17 && d.m2<230 && d.b.h>1.82*Math.sqrt(d.m2));
   for (const d of casti) {
@@ -76,10 +80,14 @@ function kostel(k,casti,typ) {
     } else if (veze.includes(d) && (!b.spodek || h>=11 && b.p.length>=6)) {
       let nahore=false, spodek=0;
       let mezikruzi=false;
+      // Fiály na rozích znamenají rovný vršek. Nad šikmou střechou by visely (York).
+      if(casti.filter(q=>q.m2<12 && q.b.spodek>=.75*b.h && q.b.spodek<=b.h+1 &&
+        q.x>d.x0-1 && q.x<d.x1+1 && q.z>d.z0-1 && q.z<d.z1+1).length>1) continue;
       for(const q of veze) {
         if(d===q || q.m2<6 || !obsahuje(q,d.x,d.z)) continue;
         if(q.b.h>b.h+1) nahore=true;
-        else if(q.b.h<b.h-.7) {
+        // Táž věž bývá v mapě i dvakrát, s metrem rozdílu (Plzeň). To není podnož.
+        else if(q.b.h<b.h-Math.max(.7,.05*b.h)) {
           spodek=Math.max(spodek,q.b.h);
           if(q.b.spodek && q.b.h-q.b.spodek<5 && q.m2>m2 && q.b.p.length>=6) mezikruzi=true;
         }
@@ -91,6 +99,8 @@ function kostel(k,casti,typ) {
       } else if(!nahore && h>24 && (b.p.length>=6 || h>3.1*Math.sqrt(m2))) {
         b.tvar='pyramidal';
         b.vyskaStrechy=spodek ? Math.min(h-spodek,.49*h) : .307*h;
+        // Kulatý díl mešity je častěji báň než věž. Rozhodne až výška nad střechou.
+        if(typ==='mosque' && b.p.length>=6) b.odhadTvaru=true;
         if(mezikruzi && m2>32 && b.p.length>=6 && b.vyskaStrechy>12) b.ban=true;
       }
     } else if (m2>125 && h>12 && m2<5700 && b.p.length<=64 && !b.spodek) {
@@ -155,7 +165,10 @@ function podlozVrsky(domy,obrysy,bunky,uvnitr) {
     if((!podnoz || k.m2<=475) && zeme.some(d=>d.b.h>=h-1.5 && obsahuje(k,d.x,d.z))) continue;
     const stihly=k.m2<=475 && h>=Math.sqrt(k.m2)*1.74;
     const drik={...k.b,h,tvar:'flat',drik:true};
-    if(!drik.typ && stihly) drik.typ='tower';
+    if(!drik.typ && stihly) {
+      drik.typ='tower';
+      for(const d of visi) if(!d.b.typ && !d.b.rodicTyp) d.b.rodicTyp='tower';
+    }
     domy.push(drik);
     const cast={...k,b:drik};
     uvnitr(cast,i=>{ if(!bunky.has(i)) bunky.set(i,[]); bunky.get(i).push(cast); });
@@ -197,9 +210,10 @@ export function doplnUcel(domy,body,obrysy) {
   };
   // U staveb s dílčími objemy bývá identifikátor bodu shodný s vnějším
   // obrysem hide_3d. Samotný bod často leží jen v jedné z několika lodí.
-  const obalky=new Map();
+  // Poslední číslice říká druh prvku a budova z relace ji má jinou než bod.
+  const obalky=new Map(), koren=id=>String(id).split('/')[0].slice(0,-1);
   for (const b of obrysy) {
-    const id=String(b.id).split('/')[0];
+    const id=koren(b.id);
     if(!obalky.has(id)) obalky.set(id,[]);
     obalky.get(id).push(b);
   }
@@ -208,8 +222,20 @@ export function doplnUcel(domy,body,obrysy) {
   for(const p of body) {
     if(dotazy<=0) break;
     if(p.kostel && p.id!=null) {
-      const obalka=obalky.get(String(p.id))?.find(b=>vBudove(b,p.x,p.z));
+      const obalka=obalky.get(koren(p.id))?.find(b=>vBudove(b,p.x,p.z));
       if(obalka && pouzite.has(obalka)) continue;
+      // Spojený obrys nese číslo jiné budovy. U katedrály stačí, že její bod
+      // leží uvnitř. Vlastní díly s výškami už tvar mají, doplníme jen účel.
+      const podlePolohy=!obalka && p.hlavni && obrysy.filter(b=>!b.typ && !pouzite.has(b) && vBudove(b,p.x,p.z))
+        .map(prvek).filter(k=>k.m2>=500 && k.m2<22000).sort((a,b)=>b.m2-a.m2)[0];
+      if(podlePolohy) {
+        const casti=prunik(podlePolohy).filter(d=>!d.b.rodic && (!d.b.typ || d.b.typ===p.typ));
+        if(casti.length>=2) {
+          pouzite.add(podlePolohy.b);
+          rodina(podlePolohy,casti,p.typ);
+          continue;
+        }
+      }
       if(obalka && plocha(obalka.p)<22000) {
         const k=prvek(obalka), casti=prunik(k);
         if(casti.length) {

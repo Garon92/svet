@@ -1,9 +1,9 @@
 // Po sloučení fotografií ještě může přibýt nábřeží, upravený terén
 // nebo vybavení ulice. Teprve tady se potvrdí místo pro každý kmen.
-import { omez, uvnitr } from './prostor.js?v=b526d5a5';
-import { souhrnPorostu } from './fotovegetace.js?v=b526d5a5';
-import { podilPalem } from './skladba.js?v=b526d5a5';
-import { HRISTE, SAD, LES } from './puda.js?v=b526d5a5';
+import { omez, uvnitr } from './prostor.js?v=816e3846';
+import { souhrnPorostu } from './fotovegetace.js?v=816e3846';
+import { podilPalem } from './skladba.js?v=816e3846';
+import { HRISTE, SAD, LES } from './puda.js?v=816e3846';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const podily=[.16,.33,.49,.63];

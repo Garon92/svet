@@ -1,4 +1,4 @@
-import { omez, vBudove } from './prostor.js?v=b526d5a5';
+import { omez, vBudove } from './prostor.js?v=816e3846';
 
 // Pokrytí dat není měření přesnosti. Ani všechny načtené dlaždice nezaručí,
 // že mapa obsahuje každou cestu nebo že je na ní správná výška domu.
@@ -25,7 +25,7 @@ export function puvodVysky(d) {
 
 export function popisDomu(d) {
   const tvar = d.odvozenyTvar ? 'Podle obrysu v mapě hra odhadla, kde končí hlavní část kostela a začíná věž. ' :
-    'Půdorys vychází z mapy. ';
+    d.vrsek ? 'Kulatý půdorys vychází z mapy, tvar ' + (d.vrsek==='spice' ? 'špice' : 'kupole') + ' hra odhadla. ' : 'Půdorys vychází z mapy. ';
   return tvar + (puvodVysky(d) === 'zapis' ? 'V mapě je zapsaná výška ' + d.vyskaOSM + ' m.' :
     d.zdroj === 'dmp' ? 'Výšku odhadujeme z rozdílu povrchu a terénu v datech ČÚZK.' :
     d.zdroj === 'openBuildings' ? 'Výška je odhad z modelu Open Buildings Temporal pro rok 2023.' :

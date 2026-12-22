@@ -1,9 +1,9 @@
 // Jediný upravený terén je společný budovám, vozovce, chůzi i kolejím.
 // Příčný sklon korigujeme vůči kolmému průmětu na osu konkrétní trasy.
 // Podélně tlumíme změny sklonu. I strmá přímá rampa má nulovou křivost.
-import { najezdy } from './najezdy.js?v=b526d5a5';
-import { pricneRezy } from './pricny-rez.js?v=b526d5a5';
-import { omez, povrch } from './prostor.js?v=b526d5a5';
+import { najezdy } from './najezdy.js?v=816e3846';
+import { pricneRezy } from './pricny-rez.js?v=816e3846';
+import { omez, povrch } from './prostor.js?v=816e3846';
 
 function vzorky(p,krok,h,voda) {
   const x=[],z=[],y=[],d=[],rohy=[0];

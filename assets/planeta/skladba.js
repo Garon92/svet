@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=b526d5a5';
-import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=b526d5a5';
+import { omez } from './prostor.js?v=816e3846';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=816e3846';
 
 // Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
 // od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy
@@ -7,6 +7,7 @@ import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=b
 export function doplnDruhy(data,profil,kod) {
   const druhy=profil.dalsiStromy={};
   if(profil.pas==='led') return;
+  if(profil.baobaby) druhy[19]='baobab';
   const sirka=Math.abs(data.origin[1]), teple=profil.pas==='more'||profil.region==='stredomori';
   const mez=teple?46:39;
   const more=!!data.pasBrehu && sirka<mez && !['tundra','sever','hory'].includes(profil.pas);

@@ -1,17 +1,17 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=b526d5a5';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=b526d5a5';
-import { prizemi, prvkySteny } from './parter.js?v=b526d5a5';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=b526d5a5';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=b526d5a5';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=816e3846';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=816e3846';
+import { prizemi, prvkySteny } from './parter.js?v=816e3846';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=816e3846';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=816e3846';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=b526d5a5';
-import { zed } from './ucel.js?v=b526d5a5';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=b526d5a5';
-import { stavPodloubi } from './podloubi.js?v=b526d5a5';
-import { vykresliNastavby } from './vybaveni-strech.js?v=b526d5a5';
-import { klenba, rezyZdi } from './klenba.js?v=b526d5a5';
-import { stenaProdejny } from './obchodni-dum.js?v=b526d5a5';
+import { bodySedla, svahySedla } from './prostor.js?v=816e3846';
+import { zed } from './ucel.js?v=816e3846';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=816e3846';
+import { stavPodloubi } from './podloubi.js?v=816e3846';
+import { vykresliNastavby } from './vybaveni-strech.js?v=816e3846';
+import { klenba, rezyZdi } from './klenba.js?v=816e3846';
+import { stenaProdejny } from './obchodni-dum.js?v=816e3846';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -73,7 +73,9 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
   }
   const pisek = barva(0xffefd7),bila=barva(0xf0f0e9);
   const omitkyBloku=[0xe7e6df,0xe2e1db,0xd4d8d6,0xe8e5da,0xe2d6c1,0xddd9cb,0xe0e3de,0xe4e2db];
-  const plotyCihel=[0x8f4f3a,0xac6749,0x884530,0xb98562,0x9f4b39,0xbc7056];
+  // Od Persie po Střední Asii se staví z béžové pálené cihly, ne z červené.
+  const plotyCihel=profil.region==='suche' ? [0xcfae80,0xc29f70,0xd9bc90,0xbd9565,0xe0c69c,0xc9a677] :
+    [0x8f4f3a,0xac6749,0x884530,0xb98562,0x9f4b39,0xbc7056];
   const cesta=domy.length ? ulice(cesty) : null;
   const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880,krovy:118};
   let zbyva=domy.length;
@@ -102,14 +104,14 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const barvaZdi=d.omitka ?? omitka;
     const c=barva(d.kamen ? zaklad : d.zed===zed.pavilon ? barvaZdi : stavebniBarva(barvaZdi));
     const povrch=druhStrechy(d,profil);
-    const odstin=vezicka ? 0x44404a : d.modelStrechy==='jehlan' ? 0x46474c :
+    const odstin=d.barvaBane ?? (vezicka ? 0x44404a : d.modelStrechy==='jehlan' ? 0x46474c :
       d.modelStrechy==='pagoda' ? 0x304d72 : d.zed===zed.sport ? 0x889da7 :
       d.arch===typ.dvorec ? (styl<.51 ? 0x505054 : 0x696b6d) :
       d.zed===zed.pavilon ? 0x4c5c6e :
       d.modelStrechy==='dome' || d.modelStrechy==='onion' ? 0x608777 : povrch!==izolace ?
       profil.strechy[Math.floor((styl * 13 % 1) * profil.strechy.length)] :
-      profil.region === 'suche' ? 0xdac6a9 : styl < .67 ? 0x94948c : 0xbeb9ae;
-    const barvaKrytiny=d.barvaStrechy ?? d.rada?.krytina ?? (vezicka ? odstin : d.krytina) ?? odstin;
+      profil.region === 'suche' ? 0xdac6a9 : styl < .67 ? 0x94948c : 0xbeb9ae);
+    const barvaKrytiny=d.barvaStrechy ?? d.rada?.krytina ?? (vezicka || d.barvaBane!=null && !d.letecky ? odstin : d.krytina) ?? odstin;
     const krytina=d.kamen || d.schody || (d.clanek && !d.stit && d.barvaStrechy==null) ? c :
       barva(d.sklenik ? 0xdddfe2 : d.glazura ? barvaKrytiny : stavebniBarva(barvaKrytiny));
     const cx = (d.x0 + d.x1) / 2, cz = (d.z0 + d.z1) / 2;
@@ -259,7 +261,10 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       }
     }
     if (d.modelStrechy) {
-      const vez=d.modelStrechy==='onion' || d.modelStrechy==='dome' || d.modelStrechy==='jehlan';
+      const obla=d.modelStrechy==='onion' || d.modelStrechy==='dome', vez=obla || d.modelStrechy==='jehlan';
+      // Švy plechu na báni vedou od paty k vrcholu, ne rovnoběžně přes ni.
+      const zeber=obla && p.length>=8 ? Math.max(14,Math.min(44,Math.round((d.x1-d.x0)*1.65)))/10.93 : 0;
+      if(obla && p.length>=10) okoli?.hladce?.(true);
       const pagoda=d.modelStrechy==='pagoda';
       for (const t of sitStrechy(d)) for (const [x,z,h,l,r] of t) {
         const u=(x-cx)*sx+(z-cz)*sz, v=(z-cz)*sx-(x-cx)*sz;
@@ -269,13 +274,15 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         else if (t.material===2) bod(x,y+h,z,rimsa,vikyr+l,r,.92);
         else if (t.material===1) bod(x,y+h,z,c,-1,0,.72);
         else if (d.schody) bod(x,y+h,z,c,-49,h,.92);
-        else if (pagoda) {
-          const a=Math.atan2(t[0][1]-cz,t[0][0]-cx), b=Math.atan2(z-cz,x-cx);
+        else if (pagoda || zeber) {
+          const a=Math.atan2(t[0][1]-cz,t[0][0]-cx), b=Math.hypot(x-cx,z-cz)<.001 ? a : Math.atan2(z-cz,x-cx);
           const theta=b-a>Math.PI ? b-2*Math.PI : a-b>Math.PI ? b+2*Math.PI : b;
-          bod(x,y+h,z,krytina,povrch+theta*38/Math.PI,h,.93-.11*h/hreben);
+          if(pagoda) bod(x,y+h,z,krytina,povrch+theta*38/Math.PI,h,.93-.11*h/hreben);
+          else bod(x,y+h,z,krytina,povrch+theta*zeber,h,.85+.23*h/hreben);
         }
         else bod(x,y+h,z,krytina,povrch+u,vez ? h : v,.85+.23*h/hreben);
       }
+      if(obla && p.length>=10) okoli?.hladce?.(false);
       if (d.modelStrechy==='pult') {
         const q=rohy(d);
         for (const [i,h] of [[1,0],[2,1],[2,0],[2,0],[2,1],[3,1],[2,0],[3,1],[3,0],[3,0],[3,1],[0,0]]) {

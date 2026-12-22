@@ -90,6 +90,12 @@ const tvary = {
   onion: [[.98,.22],[.88,.42],[.61,.56],[.28,.67],[.13,.77],[.065,.91]],
   // Vysoká měděná báň s lucernou. Pásy 4 jsou pozlacené, 5 jsou
   // obloukové otvory mezi sloupky. Profil vychází z výšky horního dílu.
+  // Hladká báň velkého chrámu, táž s kamennou lucernou a baculatá cibule.
+  // Lucerna zabírá horní třetinu celé výšky. Cibule přesahuje svůj krček.
+  kupole: [[.985,.174],[.94,.342],[.866,.5],[.766,.643],[.643,.766],[.5,.866],[.342,.94],[.174,.985]],
+  kupoleLucerna: [[.99,.09],[.955,.205],[.885,.32],[.78,.425],[.64,.515],[.47,.588],[.3,.635],[.208,.654],
+    [.172,.662],[.16,.835,5],[.206,.842],[.198,.856],[.13,.905],[.055,.945],[.045,.965,4],[.02,.975,4]],
+  cibule: [[.93,.02],[1.06,.13],[1.12,.26],[1.08,.4],[.93,.54],[.68,.66],[.4,.765],[.19,.85],[.075,.92],[.035,.945,4]],
   lucerna: [[.984,.019,4],[.88,.114],[.71,.168],[.486,.213],
     [.467,.227,4],[.455,.384,5],[.50,.393,4],[.61,.438],
     [.65,.486],[.61,.525],[.44,.55],[.29,.587],[.24,.607,4],
@@ -310,7 +316,7 @@ export function sitStrechy(d) {
       troj.push(t);
     }
   }
-  const profil = d.lucerna ? tvary.lucerna : tvary[d.modelStrechy];
+  const profil = d.lucerna ? tvary.lucerna : tvary[d.bane || d.modelStrechy];
   if (d.svah) sikmeSvahy(d,vloz);
   else if (d.modelStrechy==='vikyre') podkrovi(d,vloz);
   else if (d.osa!=null) valba(d,vloz);
@@ -348,7 +354,7 @@ export function sitStrechy(d) {
       rada=vyssi;
     }
     const spicka=[x,z,d.hreben];
-    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka,d.modelStrechy==='pagoda' || d.lucerna ? 4 : 0);
+    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka,d.modelStrechy==='pagoda' || d.lucerna || d.bane==='cibule' ? 4 : 0);
   } else hrebety(d,vloz);
   ulozene.set(d,troj);
   return troj;
@@ -357,7 +363,7 @@ export function sitStrechy(d) {
 export function vyskaStrechy(d,x,z) {
   const v=[x,z];
   // U převisů leží první průsečík shora na nejvyšším prstenci.
-  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda' || d.lucerna;
+  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda' || d.lucerna || d.bane==='cibule';
   for (let i=0;i<sit.length;i++) {
     const [a,b,c]=sit[shora ? sit.length-1-i : i];
     const s=kriz(a,b,c), u=kriz(v,b,c)/s, t=kriz(a,v,c)/s;

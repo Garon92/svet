@@ -40,9 +40,9 @@ test('Ostrovy a přístavy mimo hrubou mapu krajin mají správný porost i domy
   for (const [nazev, bod, pas, region] of [
     ['Capri', [14.24, 40.55], 'more', 'stredomori'], ['Santorini', [25.3753, 36.4618], 'more', 'stredomori'],
     ['Mallorca', [2.65, 39.57], 'more', 'stredomori'], ['Tenerife', [-16.25, 28.46], 'more', 'stredomori'],
-    ['San Francisco', [-122.45, 37.8], 'more', 'stredomori'], ['Alexandrie', [29.92, 31.2], 'sucho', 'suche'],
+    ['San Francisco', [-122.45, 37.8], 'more', 'zapad'], ['Alexandrie', [29.92, 31.2], 'sucho', 'suche'],
     ['Ilulissat', [-51.1, 69.22], 'tundra', 'sever'], ['Tromsø', [18.95, 69.65], 'tundra', 'sever'],
-    ['Bergen', [5.32, 60.39], 'sever', 'sever'], ['Istanbul', [28.98, 41.01], 'mirne', 'zapad'],
+    ['Bergen', [5.32, 60.39], 'sever', 'sever'], ['Istanbul', [28.98, 41.01], 'mirne', 'stredomori'],
     ['Kodaň', [12.59, 55.68], 'mirne', 'zapad'], ['Bora Bora', [-151.745, -16.505], 'tropy', 'tropy'],
     ['Fidži u datové hranice', [179.99, -16.7], 'tropy', 'tropy'],
     ['Ketchikan', [-131.65, 55.34], 'sever', 'sever'], ['Haida Gwaii', [-132.07, 53.25], 'sever', 'sever'],
@@ -95,6 +95,74 @@ test('Věčný sníh leží jen tam, kde opravdu je, a horská města mají stro
     assert.ok(zde.hranice > 0 && zde.snih - zde.hranice > 250, `${lon} ${s}° ${JSON.stringify(zde)}`);
     for (const k of ['hranice', 'snih']) assert.ok(Math.abs(zde[k] - vedle[k]) < 250, `${k} ${lon} ${s}° ${zde[k]} ${vedle[k]}`);
   }
+});
+
+test('Domy odpovídají kraji, nejen podnebí', () => {
+  // Podnebí samo stavělo v Marrákeši domy s okenicemi a taškou, v Utahu hliněné a v Cuscu cihlové.
+  for (const [nazev, lon, lat, vyska, region, sikme] of [
+    ['Fes', -4.978, 34.064, 326, 'suche', 0], ['Tunis', 10.171, 36.798, 25, 'suche', 0], ['Timbuktu', -3.003, 16.767, 260, 'suche', 0],
+    ['Isfahán', 51.678, 32.658, 1580, 'suche', 0], ['Samarkand', 66.975, 39.655, 713, 'suche', 0], ['Vádí Músá', 35.479, 30.322, 1050, 'suche', 0],
+    ['Lhasa', 91.132, 29.653, 3650, 'suche', 0], ['Leh', 77.585, 34.165, 3500, 'suche', 0], ['Kano', 8.52, 12, 480, 'suche', 0],
+    ['Santa Fe', -105.938, 35.687, 2190, 'suche', 0], ['Phoenix', -112.07, 33.45, 331, 'suche', 0],
+    ['Moab', -109.55, 38.573, 1230, 'zapad', 1], ['Alice Springs', 133.88, -23.698, 545, 'zapad', 1], ['Windhoek', 17.083, -22.57, 1650, 'zapad', 1],
+    ['Cusco', -71.979, -13.517, 3400, 'kolonie', 1], ['Quito', -78.512, -.22, 2820, 'kolonie', 1], ['Mexiko', -99.133, 19.433, 2230, 'kolonie', 0],
+    ['Lima', -77.03, -12.05, 150, 'kolonie', 0], ['Manaus', -60.02, -3.12, 50, 'tropy', 1], ['Punta Arenas', -70.91, -53.16, 20, 'sever', 1],
+    ['Namche Bazar', 86.714, 27.805, 3440, 'vysocina', 1], ['Dillí', 77.21, 28.61, 215, 'monzun', 0], ['Kóčin', 76.27, 9.98, 5, 'monzun', 1],
+    ['Peking', 116.39, 39.92, 45, 'vychod', 1], ['Kyjev', 30.52, 50.45, 170, 'stred', 1], ['Ankara', 32.86, 39.93, 890, 'stredomori', 1],
+  ]) {
+    const o = oblast([lon, lat], 'online', mapy, vyska);
+    assert.equal(o.region, region, nazev);
+    assert.equal(Number(o.valba > .25), sikme, nazev + ': podíl šikmých střech ' + o.valba);
+    assert.ok(o.fasady.length >= 3 && o.strechy.length >= 3, nazev);
+  }
+  // Připravené výpravy se nemění.
+  for (const [nazev, bod, valba, prvni] of [['rio', [-43.16425, -22.955], .24, 0xffe6bc], ['kochi', [76.242, 9.9655], .75, 0xfff6d8], ['naivasha', [36.4185, -.772], .45, 0xe3b78f]]) {
+    const o = oblast(bod, nazev, mapy, nazev === 'naivasha' ? 1885 : 5);
+    assert.deepEqual([o.valba, o.fasady[0]], [valba, prvni], nazev);
+  }
+});
+
+test('Města slavná barvou mají svou barvu, okolí už ne', () => {
+  const rgb = c => [c >> 16, c >> 8 & 255, c & 255];
+  const modre = oblast([73.0225, 26.2985], 'online', mapy, 230), vedle = oblast([73.0225, 26.35], 'online', mapy, 230);
+  assert.ok(modre.fasady.every(c => rgb(c)[2] > rgb(c)[0]), 'Džódhpur je modrý');
+  assert.ok(vedle.fasady.every(c => rgb(c)[2] < rgb(c)[0]), 'šest kilometrů vedle už ne');
+  assert.ok(oblast([75.825, 26.923], 'online', mapy, 430).fasady.every(c => rgb(c)[0] > rgb(c)[2] + 50), 'Džajpur je růžový');
+  for (const bod of [[25.3753, 36.4618], [25.3287, 37.4467]]) {
+    const o = oblast(bod, 'online', mapy, 60);
+    assert.ok(o.region === 'stredomori' && o.valba < .1 && o.fasady.every(c => Math.min(...rgb(c)) > 220), 'Kyklady jsou bílé a ploché');
+  }
+});
+
+test('Palma, smrk ani akácie nerostou tam, kam nepatří', () => {
+  const stromy = (lon, lat, vyska) => oblast([lon, lat], 'online', mapy, vyska).stromy;
+  for (const [nazev, ...kde] of [
+    ['Bryce Canyon', -112.166, 37.625, 2430], ['Grand Canyon', -112.112, 36.058, 2150], ['Salt Lake City', -111.89, 40.77, 1300], ['Mexiko', -99.133, 19.433, 2230],
+    ['Uluru', 131.036, -25.345, 520], ['Windhoek', 17.083, -22.57, 1650], ['Kábul', 69.178, 34.517, 1790], ['Kašgar', 75.988, 39.47, 1290],
+    ['Gobi', 103.5, 43.5, 1500], ['Saná', 44.215, 15.355, 2250], ['Arequipa', -71.537, -16.399, 2335],
+  ]) assert.ok(!stromy(...kde).includes('palma'), nazev + ' nemá palmy');
+  for (const [nazev, ...kde] of [
+    ['Phoenix', -112.07, 33.45, 331], ['Síwa', 25.52, 29.2, -15], ['Rijád', 46.72, 24.69, 610], ['Luxor', 32.64, 25.7, 80], ['Marrákeš', -7.989, 31.626, 460],
+  ]) assert.equal(stromy(...kde)[1], 'palma', nazev + ' má datlovníky');
+  for (const [nazev, ...kde] of [
+    ['Cusco', -71.979, -13.517, 3400], ['La Paz', -68.134, -16.496, 3640], ['Addis Abeba', 38.764, 9.03, 2355], ['Lhasa', 91.132, 29.653, 3650],
+    ['San Pedro de Atacama', -68.2, -22.91, 2400], ['Queenstown', 168.66, -45.03, 330], ['Isfahán', 51.678, 32.658, 1580], ['Káthmándú', 85.307, 27.705, 1300],
+  ]) assert.ok(!stromy(...kde).includes('smrk'), nazev + ' nemá smrky');
+  assert.equal(stromy(86.714, 27.805, 3440)[0], 'smrk', 'pod Everestem jehličnany jsou');
+  assert.equal(stromy(36.4185, -.772, 1885)[0], 'akacie', 'východoafrická savana má akácie');
+  for (const [nazev, ...kde] of [['Brasília', -47.88, -15.79, 1100], ['Dillí', 77.21, 28.61, 215], ['Darwin', 130.84, -12.46, 20]])
+    assert.equal(stromy(...kde)[0], 'listnac', nazev + ' nemá africké akácie');
+  // V Dillí není deštný prales s liánami, v Amazonii ano.
+  assert.equal(oblast([77.21, 28.61], 'online', mapy, 215).prales, false);
+  assert.equal(oblast([-60, -3], 'online', mapy, 50).prales, true);
+});
+
+test('Baobaby stojí na Madagaskaru, v africké savaně a na severozápadě Austrálie', () => {
+  const podil = (lon, lat, vyska) => oblast([lon, lat], 'online', mapy, vyska).baobaby;
+  assert.ok(podil(44.4187, -20.2509, 40) > .5, 'Alej baobabů');
+  assert.ok(podil(31, -23, 350) > 0 && podil(31, -23, 350) < .2, 'Krugerův park');
+  for (const [nazev, ...kde] of [['Praha', 14.42, 50.09, 200], ['Naivasha', 36.4185, -.772, 1885], ['Antananarivo', 47.52, -18.91, 1300], ['Brasília', -47.88, -15.79, 1100]])
+    assert.equal(podil(...kde), 0, nazev);
 });
 
 test('Zalesněné pobřeží v tundře má stromy severu, holá tundra zůstane', () => {

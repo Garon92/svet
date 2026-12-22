@@ -1,6 +1,6 @@
 // Posun osy U vybere materiál. Druhá složka zůstává v metrech.
 // Na proskleném čele vikýře jsou místo metrů podíly šířky a výšky.
-import { typ } from './ctvrt.js?v=b526d5a5';
+import { typ } from './ctvrt.js?v=816e3846';
 
 export const tasky=-3000, izolace=-8000, plech=-13000, bridlice=-18000, vikyr=-23000;
 export const glazura=-28000;
@@ -20,6 +20,9 @@ export function druhStrechy(d,profil) {
   if (!d.stit) return izolace;
   if (d.modelStrechy==='jehlan') return bridlice;
   if ((d.arch===typ.veranda || d.arch===typ.bungalov) && profil.region!=='stredomori' && d.styl>.23) return plech;
+  // Vlnitý plech na jižní polokouli, asfaltový šindel v Severní Americe.
+  if (profil.region==='zapad' && ['AUS','NZL','ZAF','NAM','BWA'].includes(profil.stat) && d.styl>.4) return plech;
+  if (profil.region==='zapad' && ['USA','CAN'].includes(profil.stat)) return bridlice;
   if (profil.region==='vysocina' || (profil.region==='sever' && d.styl>.43)) return plech;
   if (d.arch===typ.radovy || profil.region==='vychod' || profil.region==='sever') return bridlice;
   return tasky;

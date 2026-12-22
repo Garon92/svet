@@ -44,6 +44,36 @@ blízkost silnic a vyhrazený prostor památek omezují výsadbu.
   čáry, střechy, omítky, okenice a prosklení. V noci část oken září podle
   společného parametru osvětlení. Hra nesleduje lidi v budovách.
 
+### Domy a stromy podle krajů
+
+Hrubá mapa krajin řekne, že je někde poušť nebo tropický les. Neřekne, jak se
+tam staví. Marrákeš, Moab v Utahu i Alice Springs leží v suchém pásmu a dřív
+měly všechny tři stejné hliněné domy s oblouky. V Cuscu a Quitu zase rostly
+smrky a u Grand Canyonu palmy. [Tabulka krajů](../assets/planeta/kraje.js)
+proto vybírá styl domů, podíl šikmých střech, omítky a krytiny podle státu,
+polohy a výšky, teprve potom podle podnebí.
+
+- **Ploché střechy:** severní Afrika, Blízký východ, Střední Asie, Sahel, Tibet
+  a Ladak. V Marrákeši jsou domy načervenalé, v Mali a Nigeru hliněné, u Perského
+  zálivu bílé. Volné zdivo má v suchých krajích béžovou cihlu místo červené.
+- **Latinská Amerika** má vlastní styl s omítkou, dvorem a pálenou taškou.
+  V Mexiku a na Kubě jsou omítky pestřejší, v Andách světlé. V Amazonii
+  zůstává dřevo a plech.
+- **Severní Amerika, Austrálie a jih Afriky** mají obyčejné rodinné domy i v suchu.
+  Adobe zůstalo Novému Mexiku a nízko položeným pouštím.
+- **Města známá svou barvou** mají vlastní omítky: Džódhpur, Džajpur, Šafšáwan,
+  Marrákeš, Burano, Valparaíso, Willemstad, Izamal a Kyklady.
+
+Stejný soubor vybírá dvojici převládajících dřevin. Datlovníky rostou jen tam,
+kde přežijí zimu, smrky nejsou v Andách a deštníkové akácie zůstaly hlavně
+v Africe. Na západě Madagaskaru jsou z větší části baobaby s lahvovitým kmenem,
+jednotlivě se objeví v africké savaně a na severozápadě Austrálie.
+
+Styl, barva, krytina i druh stromu jsou odhad pro celý kraj, ne údaj o konkrétním
+domě nebo stromu. Přednost má barva a materiál z mapy a barva střechy ze snímku.
+Hranice mezi styly jsou zjednodušené: jih a sever země mohou vypadat jinak,
+než jak je hra kreslí.
+
 ### Sady a oáza Síwa
 
 Vektorové dlaždice [OpenFreeMap](https://openfreemap.org/) využívají údaje

@@ -1,7 +1,7 @@
 // Den dětí ve světě: jak vypadá obyčejný den dítěte ve třiceti zemích – škola, jídlo, hry. Krátké povídání,
 // „Ukaž na glóbu“ a výběr světadílu (F061). Jde o typický den, ne o každé dítě v té zemi.
-import { h } from './dom.js?v=b526d5a5';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=b526d5a5';
+import { h } from './dom.js?v=816e3846';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=816e3846';
 
 export const DETI = [
   ['JPN', '🇯🇵', 'Haruto z Japonska', 'Do školy chodí pěšky sám, s velkou koženou aktovkou randoseru. Po obědě s ostatními uklízí třídu – uklízečky ve škole nemají. Doma jí rýži hůlkami a o víkendu hraje baseball.'],

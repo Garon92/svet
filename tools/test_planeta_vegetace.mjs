@@ -23,7 +23,7 @@ function over(geo) {
 }
 
 test('Koruny i palmové listy sdílejí atlas a mají levnější vzdálenou variantu', () => {
-  for (const druh of ['prales', 'ovocny', 'listnac', 'briza', 'akacie', 'oliva', 'ker', 'borovice', 'smrk', 'cypris', 'palma']) {
+  for (const druh of ['prales', 'ovocny', 'listnac', 'briza', 'akacie', 'oliva', 'ker', 'borovice', 'smrk', 'cypris', 'palma', 'baobab']) {
     const oblast = { stromy: [druh] };
     const blizko = strom(0, true, oblast);
     const daleko = strom(0, false, oblast);

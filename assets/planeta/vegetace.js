@@ -1,9 +1,9 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { druhStromu } from './skladba.js?v=b526d5a5';
-import { mlhaStinu, silaVMlze } from './opar.js?v=b526d5a5';
-import { generator, povrch } from './prostor.js?v=b526d5a5';
+import { druhStromu } from './skladba.js?v=816e3846';
+import { mlhaStinu, silaVMlze } from './opar.js?v=816e3846';
+import { generator, povrch } from './prostor.js?v=816e3846';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -18,6 +18,7 @@ const druhy = {
   smrk:     [6.5, 3, 5.9,   [0x214f43, 0x37734e, 0x558455]],
   cypris:   [5.2, 1.3, 4.6, [0x2d5239, 0x476d41, 0x54844a]],
   palma:    [9.4, 4, 1.4,   [0x518237, 0x78a930, 0xa9cb4d]],
+  baobab:   [9.2, 3.6, 1.2, [0x4c7434, 0x6b8f3f, 0x8aa84f]],
 };
 
 function nakresliListi() {
@@ -245,7 +246,7 @@ export function strom(druhyTyp, detail, oblast) {
   const nahoda = generator(['porost', druh]);
   const palma = druh === 'palma', datle = palma && oblast.pas === 'sucho';
   const jehlici = druh === 'smrk' || druh === 'cypris';
-  const kura = new T.Color(druh === 'prales' ? 0x655440 : druh === 'briza' ? 0xdfddce : palma ? 0x957457 : druh === 'akacie' ? 0x695343 : 0x735640);
+  const kura = new T.Color(druh === 'prales' ? 0x655440 : druh === 'briza' ? 0xdfddce : palma ? 0x957457 : druh === 'akacie' ? 0x695343 : druh === 'baobab' ? 0xa58d7c : 0x735640);
   const sirka = sad ? .174 : druh === 'ker' ? .062 : druh === 'prales' ? .382 : palma && !datle ? .23 : .315;
   const barva = barvy.map(b => new T.Color(b));
   function bod(x, y, z, nx, ny, nz, c, jas, u, v) {
@@ -307,7 +308,13 @@ export function strom(druhyTyp, detail, oblast) {
 
   const x = palma ? datle ? .13 : druhyTyp===15?.51:1.15 : .04*v;
   const vrchol = jehlici ? v+h*.68 : v;
-  if (detail && !krovi) {
+  if (druh === 'baobab') {
+    // Lahvovitý kmen drží tloušťku skoro až pod korunu.
+    if (detail) {
+      vetev(0,-.24,0,0,4.6,0,1.5,1.42,9);
+      vetev(0,4.6,0,0,v-.5,0,1.42,.86,9);
+    } else vetev(0,-.24,0,0,v-.5,0,1.52,.9,5);
+  } else if (detail && !krovi) {
     vetev(0,-.24,0,x*.62,vrchol*.46,0,sirka*1.12,sirka*.74,7);
     vetev(x*.62,vrchol*.46,0,x,vrchol,0,sirka*.74,sirka*(palma ? .61 : .32),6);
   } else if(!krovi) vetev(0,-.24,0,x,vrchol,0,sirka,.5*sirka,3);
@@ -337,6 +344,15 @@ export function strom(druhyTyp, detail, oblast) {
       const a=i*2.39,t=nahoda(),k=.33+t*.35;
       trs(k*Math.sin(a),.78+.42*t,k*Math.cos(a),r*(.38+.55*t),
         .49+.41*nahoda(),a,.29,barva[i%3],.65+.23*t,i%2);
+    }
+  } else if (druh === 'baobab') {
+    // Krátké silné větve a řídké ploché trsy, mezi nimi je vidět obloha.
+    for (let i = 0; i < (detail ? 7 : 4); i++) {
+      const a = i*2.4, d = r*(.55+.4*nahoda()), dx = Math.cos(a)*d, dz = Math.sin(a)*d;
+      const y = v+h*(.3+.75*nahoda()), w = r*(detail ? .4 : .6);
+      if (detail || i<2) vetev(dx*.15,v-.9,dz*.15,dx*.86,y-.12,dz*.86,.38,.09,detail ? 4 : 3);
+      trs(dx,y,dz,w,h*.42,a+1.57,w*.74,barva[i%3],.92,i%2);
+      if (detail) trs(dx*.95,y+.24,dz*.95,w*.86,h*.33,a+.5,-w*.66,barva[(i+1)%3],1.04,(i+1)%2);
     }
   } else if (palma) {
     const foto=druhyTyp===15;
@@ -489,7 +505,7 @@ export function strom(druhyTyp, detail, oblast) {
       }
     }
   }
-  if (detail && !sLianami && !krovi && !sad && !palma && druh!=='akacie' && druh!=='borovice') {
+  if (detail && !sLianami && !krovi && !sad && !palma && !['akacie','borovice','baobab'].includes(druh)) {
     // Kořenové náběhy a drobné rozvětvení. Limit 190 trojúhelníků na instanci.
     for(let i=0;i<(jehlici?5:3);i++){
       const a=i*2.39,dx=Math.cos(a),dz=Math.sin(a);

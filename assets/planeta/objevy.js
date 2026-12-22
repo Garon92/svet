@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=b526d5a5';
+import { popisDomu } from './podklady.js?v=816e3846';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=b526d5a5';
+import { vBudove, zMapy } from './prostor.js?v=816e3846';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -223,7 +223,7 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
           (stena.jistota<.54?' Shoda mezi snímky je slabší.':'');
       }
     }
-    if (dum) return { id: 'dum', nazev: dum.sportovniHala ? 'Sportovní hala' : dum.obchody?.length ? 'Dům s obchodem nebo službou' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
+    if (dum) return { id: 'dum', nazev: dum.sportovniHala ? 'Sportovní hala' : dum.obchody?.length ? 'Dům s obchodem nebo službou' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.vrsek ? (dum.vrsek==='spice' ? 'Špička věže' : 'Kupole') : dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
       puvod: popisDomu(dum) + (dum.vchody?.some(q=>q.typ!=='cesta') ? ' V mapě je označený vchod.' :
         dum.vchody?.length ? ' Polohu dveří naznačuje pěšina.' : '') +
         (dum.obchody?.length ? ' Provozovnu ukazuje bod v mapě. Umístění výlohy odhadujeme.' : '') +

@@ -1,10 +1,10 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=b526d5a5';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=816e3846';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=b526d5a5';
-import { lzeZastresit } from './domy.js?v=b526d5a5';
-import { zed, rozlis, odhadPrvku } from './ucel.js?v=b526d5a5';
-import { sikmyPrurez } from './strechy.js?v=b526d5a5';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=b526d5a5';
+import { meze, omez, generator } from './prostor.js?v=816e3846';
+import { lzeZastresit } from './domy.js?v=816e3846';
+import { zed, rozlis, odhadPrvku } from './ucel.js?v=816e3846';
+import { sikmyPrurez } from './strechy.js?v=816e3846';
+import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=816e3846';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -320,7 +320,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   // Na samostatném půdorysu velké chrámové lodi bez výšky může být
   // totéž výchozí číslo jako na zahradním domku. Odhad z krátkého
   // rozměru a plochy ponechá stranou věže i zvlášť zakreslené části.
-  if(zdroj==='model' && v===5 && !b.modelVysky && !celek && !podlaha && !b.levels && !b.diry?.length &&
+  if(zdroj==='model' && v===5 && !b.modelVysky && (!celek || b.rodic==='omt/'+b.id) && !podlaha && !b.levels && !b.diry?.length &&
       ['church','cathedral','basilica','mosque','synagogue','temple'].includes(b.typ) && m2>170 && m2<13500){
     const hala=Math.min(Math.sqrt(m2),1.54*Math.min(box.x1-box.x0,box.z1-box.z0));
     const rastr=data.vyskyDomu?.(x,z);
@@ -450,7 +450,10 @@ export function modelDomu(b, data, profil, teren, okoli) {
       d.modelStrechy='onion';
       if(b.ban && hreben>18 && b.p.length>=6 && b.p.length<=16) d.lucerna=true;
     }
-    else if (b.tvar==='dome' || b.tvar==='round') d.modelStrechy='dome';
+    else if (b.tvar==='dome' || b.tvar==='round') {
+      d.modelStrechy='dome';
+      if(b.vrsek) d.bane=b.vrsek==='lucerna' ? 'kupoleLucerna' : b.vrsek;
+    }
     else if (mansarda) d.modelStrechy='mansarda';
     else if (v>=28 && hreben>7 && rozpeti<19 && (b.tvar==='pyramidal' || b.tvar==='hipped')) d.modelStrechy='jehlan';
     else if (b.p.length>4 && b.tvar!=='pyramidal') d.modelStrechy='sit';
@@ -492,6 +495,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
     const svah=klenuti || sikmyPrurez(b,celek,m2);
     if(svah){ d.svah=svah; d.modelStrechy='valena'; }
   }
+  if (b.vrsek && stit) d.vrsek=b.vrsek;
+  if (Number.isInteger(b.barvaBane)) d.barvaBane=b.barvaBane;
   if (typeof b.materialStrechy==='string') d.materialStrechy=b.materialStrechy;
   if (Number.isInteger(b.omitka ?? b.barva)) d.omitka = b.omitka ?? b.barva;
   if (Number.isInteger(b.barvaStrechy ?? b.krytina)) d.barvaStrechy = b.barvaStrechy ?? b.krytina;
