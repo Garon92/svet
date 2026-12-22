@@ -1,20 +1,20 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=921a6654';
+import { doplnRelief, doplnVodu } from './relief.js?v=ea4e5840';
 
-import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=921a6654';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=ea4e5840';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=921a6654';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=921a6654';
-import { typZony } from './provoz.js?v=921a6654';
-import { uvnitr } from './prostor.js?v=921a6654';
-import { zaznamenejBreh } from './brehy.js?v=921a6654';
-import { rozlisHladiny } from './vodni-plochy.js?v=921a6654';
-import { vyuziti } from './puda.js?v=921a6654';
-import { cestaZMapy } from './ulice.js?v=921a6654';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=ea4e5840';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=ea4e5840';
+import { typZony } from './provoz.js?v=ea4e5840';
+import { uvnitr } from './prostor.js?v=ea4e5840';
+import { zaznamenejBreh } from './brehy.js?v=ea4e5840';
+import { rozlisHladiny } from './vodni-plochy.js?v=ea4e5840';
+import { vyuziti } from './puda.js?v=ea4e5840';
+import { cestaZMapy } from './ulice.js?v=ea4e5840';
 
-import { zDlazdice } from './arealy-data.js?v=921a6654';
-import { vedeni } from './vedeni.js?v=921a6654';
+import { zDlazdice } from './arealy-data.js?v=ea4e5840';
+import { vedeni } from './vedeni.js?v=ea4e5840';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -541,9 +541,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=921a6654';
-import { usadMore } from './geoid.js?v=921a6654';
-import { srovnejMore } from './okolni-more.js?v=921a6654';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=ea4e5840';
+import { usadMore } from './geoid.js?v=ea4e5840';
+import { srovnejMore } from './okolni-more.js?v=ea4e5840';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {

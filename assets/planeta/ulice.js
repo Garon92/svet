@@ -28,7 +28,8 @@ export function jmenaStaveb(poi, bod) {
     const nazev = trida && jmenoMista(t);
     if (!nazev) continue;
     const [x, z] = bod(f.loadGeometry()[0][0], poi.extent);
-    if (Math.hypot(x, z) < 260) jmena.push({ nazev, x, z, vaha: trida + (cesky ? 2 : 0) });
+    // Hrad řekne víc než socha na jeho nádvoří.
+    if (Math.hypot(x, z) < 260) jmena.push({ nazev, x, z, vaha: trida + (cesky ? t.class === 'castle' ? 3 : 2 : 0) });
   }
   return jmena;
 }
@@ -42,9 +43,36 @@ export function jmenoStavby(jmena, uvnitr) {
   return nej;
 }
 
+// Leží přistání v ploše? Díry a ostrůvky rozliší sudý a lichý průsečík.
+function vPlose(f, bod, n) {
+  let uvnitr = false;
+  for (const r of f.loadGeometry()) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [ax, az] = bod(r[i], n), [bx, bz] = bod(r[j], n);
+    if (az > 0 !== bz > 0 && ax - az * (bx - ax) / (bz - az) > 0) uvnitr = !uvnitr;
+  }
+  return uvnitr;
+}
+
+// Plocha parku má v mapě jen místní jméno, běžné tvary ale umíme přeložit.
+// Cizí rezervace dítěti nic neřekne, tam radši poslouží název státu.
+const PARK = 'National ?park|Nationaal Park|Nasjonalpark|Parque Nacional|Parc National|Parco Nazionale';
+const parkPred = new RegExp(`^(?:The )?(?:${PARK}) (?:de l[ao]s |de la |de l['’]|del |dell[aeo] |dell['’]|dei |degli |des |de |du |d[ao]s |d[aoi] |d['’])?(.+)$`, 'i');
+const parkPo = new RegExp(`^(?:The )?(.+?)[ -](?:${PARK})$`, 'i');
+export function jmenoParku(t) {
+  const nazev = jmenoMista(t);
+  if (!nazev || t['name:cs']) return nazev;
+  if (t.class !== 'national_park') return /rezervace|národní|chráněn|CHKO|přírodní/i.test(nazev) ? nazev : undefined;
+  if (/[\d/]/.test(nazev)) return;
+  const holy = (nazev.match(parkPred) || nazev.match(parkPo))?.[1];
+  return holy ? 'Národní park ' + holy : nazev;
+}
+
+const obce = { city: 'města', town: 'města', village: 'obce', hamlet: 'osady' };
+
 // Jméno místa, kde hráč stojí. Památka nebo vrchol vyhrají jen zblízka, pak
-// přijde ulice a nakonec čtvrť nebo obec. Tunely, podchody a chodby uvnitř
-// budov přeskočíme, na povrchu nic neznamenají.
+// přijde ulice, voda pod nohama a nakonec čtvrť nebo obec. V divočině pomůže
+// národní park nebo vzdálenější obec. Tunely, podchody a chodby uvnitř budov
+// přeskočíme, na povrchu nic neznamenají.
 export function nejblizsiPopis(vrstvy, bod) {
   let nej;
   const zkus = (nazev, d, cena) => {
@@ -77,9 +105,24 @@ export function nejblizsiPopis(vrstvy, bod) {
         else if (typ === 'aerodrome_label') { if (d < 900) zkus(nazev, d, 200 + d * .3); }
         else if (d < 600) zkus(nazev, d, 300 + d + (t['name:cs'] ? 0 : 100) +
           (['quarter', 'neighbourhood', 'isolated_dwelling'].includes(t.class) ? 120 : t.class === 'suburb' || t.class === 'hamlet' ? 30 : 0));
+        else if (t.class === 'island') { if (d < 1200) zkus(nazev, d, 1200 + d * .05); }
+        else if (obce[t.class] && d < 2500) zkus(`Okolí ${obce[t.class]} ${nazev}`, d, 1300 + d * .04);
       }
     }
   }
+  const plochy = v => Array.from({ length: v?.length || 0 }, (_, k) => v.feature(k)).filter(f => f.type === 3 && vPlose(f, bod, v.extent));
+  const [voda] = plochy(vrstvy.water);
+  if (voda) {
+    const more = voda.properties.class === 'ocean';
+    if (more) zkus('Moře', 0, 1250);
+    for (const typ of ['water_name', 'waterway']) for (let k = 0; k < (vrstvy[typ]?.length || 0); k++) {
+      const f = vrstvy[typ].feature(k), t = f.properties, nazev = jmenoMista(t);
+      if (!nazev || t.brunnel === 'tunnel' || f.type === 3) continue;
+      const d = Math.min(...f.loadGeometry().flat().map(p => Math.hypot(...bod(p, vrstvy[typ].extent))));
+      if (d < (typ === 'waterway' ? 700 : 4000)) zkus(nazev, d, 240 + d * .01);
+    }
+  }
+  for (const f of plochy(vrstvy.park)) zkus(jmenoParku(f.properties), 0, f.properties.class === 'national_park' ? 1150 : 1290);
   return nej;
 }
 

@@ -20,6 +20,44 @@ V modelu jsou vyhlídkové terasy ve výškách 57, 115 a 276 m. [Oblouky a př�
 
 Egyptské ministerstvo cestovního ruchu a památek uvádí u [Chufuovy pyramidy](https://egymonuments.gov.eg/monuments/the-great-pyramid/) původní výšku 146,5 m. U [Rachefovy pyramidy](https://egymonuments.gov.eg/en/monuments/pyramid-complex-of-khafre-khefren) se zachovala část vápencového obkladu nahoře. Na spodní části [Menkaureovy pyramidy](https://egymonuments.gov.eg/en/monuments/pyramid-complex-of-menkaure) byla použita žula z Asuánu. Modely tyto rozdíly zvýrazňují barvou, stupni a hladkým vrškem. Počet řad, šířka plošiny na vrcholu a spáry mezi kameny jsou výtvarný odhad. Každá pyramida tvoří jeden objekt. Výška pro přistání sleduje jednotlivé stupně i sklon obkladu.
 
+## Slavné stavby světa
+
+Deset dalších staveb skládá [stavebnice](../assets/planeta/stavebnice.js) z jednoduchých dílů: kvádrů, stěn s oblouky, rotačních těles a hladkých ploch. Jejich popis je v souboru [pamatky-modely.js](../assets/planeta/pamatky-modely.js). Model vzniká až v zařízení, stránka tedy nestahuje žádné soubory s modely ani textury. Nejsložitější model má asi 50 tisíc trojúhelníků a vznikne za setiny sekundy.
+
+Průčelí míří podle buzoly na daný azimut, 0° je sever a 90° východ. Rozměry označené ≈ jsou odhad.
+
+| Stavba | Východní délka | Severní šířka | Azimut | Rozměry v modelu | Zdroj |
+| --- | ---: | ---: | ---: | --- | --- |
+| Koloseum | 12,492319° | 41,890206° | osa 110° | 188 × 156 m, výška 48,5 m, 80 oblouků v patře, z vnější zdi zbylo 33 | [Platner a Ashby](https://the-colosseum.net/docs/Colosseo(Platner%20&%20Ashby,%201929).pdf), [Parco del Colosseo](https://colosseo.it/en/opere/life-in-the-colosseum-in-the-middle-ages-1-domus-and-cryptae/) |
+| Tádž Mahal | 78,042088° | 27,175023° | 180° | podnož 95,5 m, výška asi 73 m, minarety 43 m | [Wikipedie](https://en.wikipedia.org/wiki/Origins_and_architecture_of_the_Taj_Mahal) |
+| Socha Svobody | −74,044532° | 40,689253° | 147° | socha 46 m, celkem 93 m | [National Park Service](https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm) |
+| Opera v Sydney | 151,215123° | −33,857113° | 193,3° | podnož 183 × 120 m, skořepiny z koule o poloměru 75,2 m | [geometrie skořepin](https://flatcad.com/sydney-opera-house-shells-from-one-sphere) |
+| Kristus Spasitel | −43,210463° | −22,951917° | 81° | socha 30 m, podstavec 8 m, rozpětí 28 m, vrchol hory 704 m | [Wikipedie](https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)) |
+| Stonehenge | −1,826205° | 51,178861° | osa 49,95° | poloměr kruhu 15,5 m, překlady 4,9 m, triliton ≈ 6,6 m | [Stones of Stonehenge](https://www.stonesofstonehenge.org.uk) |
+| Kukulkánova pyramida | −88,568641° | 20,682989° | 21,7° | základna 55,3 m, devět teras, výška 24 + 6 m, 91 schodů na každé straně | [Wikipedie](https://en.wikipedia.org/wiki/El_Castillo,_Chichen_Itza) |
+| Ahu Tongariki | −109,276965° | −27,125788° | 301° | 15 soch vysokých 5,6–8,7 m, jediná má kamenný klobouk | [Imagina](https://imaginaisladepascua.com/en/easter-island-sightseeing/easter-island-archaeology/ahu-tongariki/) |
+| Velká čínská zeď | 116,565769° | 40,430185° | – | ochoz 4,6 m široký a ≈ 6 m nad zemí, 25 věží | [Wikipedie](https://en.wikipedia.org/wiki/Mutianyu) |
+| Pokladnice v Petře | 35,451555° | 30,322085° | 69° | průčelí 25,3 × 39,1 m | [Wikipedie](https://en.wikipedia.org/wiki/Al-Khazneh) |
+
+Osy a obrysy Kolosea, pevnosti pod Sochou Svobody, opery, Stonehenge a [hradby u Mu-tchien-jü](../assets/planeta/velka-zed.js) vycházejí z [OpenStreetMap](https://www.openstreetmap.org/copyright) (© přispěvatelé OpenStreetMap, ODbL), ověřeno 22. 12. 2026.
+
+Co je zjednodušené: hlediště Kolosea a skála kolem Pokladnice mají jen přibližný tvar. Aréna Kolosea leží v modelu nad úrovní okolní země, protože herní terén nejde vyhloubit. Vstupní chodba k ní proto mírně stoupá.
+
+### Pohyb po stavbách
+
+[Srážky](../assets/planeta/pamatky-srazky.js) počítá svislice v místě hráče. Protne trojúhelníky modelu a z jejich horních a spodních stran vznikne podlaha a strop. Dá se tak vyjít na pyramidu, projít věžemi Čínské zdi, vejít branami do arény Kolosea nebo si stoupnout mezi kameny Stonehenge. Každý díl nad průchodem proto musí mít i spodní stěnu, jinak by zastavil hráče na zemi.
+
+### Co se změní v okolí
+
+- Podstava se srovná podle terénu za rohy. Na hoře Corcovado známe výšku vrcholu předem, výšková mapa ostrý štít shladí. Pokladnice stojí na dně soutěsky.
+- Kolem Tádž Mahalu, Sochy Svobody, Stonehenge, Kukulkánovy pyramidy a soch moai je nízký trávník místo vysoké louky.
+- Zmizí ploty a zídky z mapy, které by zakryly podnož nebo zablokovaly schody. Podél Čínské zdi zmizí i její úseky zakreslené jako budovy.
+- V soutěsce před Pokladnicí hra odstraní falešné domy z odhadů a na vrcholu Corcovada sníží jejich výšku na nejvýš 4,5 m.
+
+### Kde se přistane
+
+Kdo z glóbu trefí stavbu nebo místo do 45 m od ní, začne před ní na zemi. [Pravidlo](../assets/planeta/vychoziste.js) dá přednost straně, ze které je stavba nejhezčí. U Čínské zdi začne přímo na ochozu a dívá se tam, kde se hradba vine nejdál.
+
 ## Jak stavby zapadají do mapy
 
 Výšková mapa může zahrnout i památku samotnou. Hra proto odhadne okolní terén ze čtyř bodů za rohy, vezme průměr dvou prostředních výšek a srovná podstavu. V okolí naváže na původní terén pozvolna. Ze stejné plochy vynechá stromy a překrývající se půdorysy budov. Souřadnice z různých zdrojů se mohou o několik až desítky metrů rozcházet.
@@ -32,6 +70,8 @@ V [OpenStreetMap](https://www.openstreetmap.org/copyright) jsme 20. 12. 2026 př
 
 [Test bez prohlížeče](../tools/test_planeta_pamatky.mjs) kontroluje průchod pod věží, zakrytí půdorysů, výšku modelů, vyloučení stromů a odlišení okolního města od ruin. U každé pyramidy ověřuje výšky pro přistání proti průsečíkům paprsku se skutečnými trojúhelníky. V Chromiu jsme ověřili také rozpoznání Rachefovy pyramidy a splnění fotovýpravy.
 
+U slavných staveb test projde po cestě do arény, na pyramidu, na podnož Tádž Mahalu, do kruhu kamenů i skrz všechny věže Čínské zdi. Hlídá výšku schodů, volné místo nad hlavou a také to, že stěny nepustí.
+
 ```sh
-node --test tools/test_planeta_pamatky.mjs tools/test_planeta_online.mjs
+node --test tools/test_planeta_pamatky.mjs tools/test_planeta_vychoziste.mjs tools/test_planeta_online.mjs
 ```

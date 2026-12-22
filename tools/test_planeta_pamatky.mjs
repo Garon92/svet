@@ -3,7 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { upravPodklad, postavPamatky, kolizePamatek } from '../assets/planeta/pamatky.js';
-import { uvnitr, zMapy } from '../assets/planeta/prostor.js';
+import { uvnitr, zMapy, povrch } from '../assets/planeta/prostor.js';
+import { postavModel } from '../assets/planeta/pamatky-modely.js';
+import { startNaZdi } from '../assets/planeta/velka-zed.js';
+import { rozmisteniPlotu } from '../assets/planeta/oploceni.js';
+import { PARK } from '../assets/planeta/puda.js';
 
 function oblast(origin) {
   const size = 321, step = 8;
@@ -91,4 +95,116 @@ test('Půdorysy ruin dostanou kamenné zdi, okraj města si ponechá běžné do
   assert.equal(data.buildings.length, 4);
   for (const b of data.buildings.slice(0,3)) assert.ok(b.kamen && b.h < 4);
   assert.deepEqual(data.buildings[3], budova(3, zMapy(data.origin, body[3])));
+});
+
+// --- Modely slavných staveb světa ---
+// Přistání přesně na stavbě: poloha, výška a počet trojúhelníků, který ještě neubere snímky.
+const SLAVNE = {
+  koloseum: [12.492319, 41.890206, 48.5], tadzMahal: [78.042088, 27.175023, 73], svoboda: [-74.044532, 40.689253, 93],
+  opera: [151.215123, -33.857113, 64], kristus: [-43.210463, -22.951917, 38], stonehenge: [-1.826205, 51.178861, 6.6],
+  kukulkan: [-88.568641, 20.682989, 30], moai: [-109.276965, -27.125788, 10.5], pokladnice: [35.451555, 30.322085, 59],
+};
+function slavna(id, uprav) {
+  const data = oblast(SLAVNE[id].slice(0, 2));
+  Object.assign(data, { roads: [], waterLevel: 0 });
+  uprav?.(data);
+  upravPodklad(data);
+  const scena = new T.Scene();
+  postavPamatky(T, scena, data.pamatky, postavModel);
+  scena.updateMatrixWorld(true);
+  const m = data.pamatky.find(p => p.id === id), mesh = scena.children[data.pamatky.indexOf(m)], zem = kolizePamatek(data.pamatky);
+  const svet = (u, v) => [m.x + u * m.c - v * m.s, m.z + u * m.s + v * m.c];
+  return { data, m, mesh, svet, strop: zem.strop, zem: (x, z, y) => Math.max(m.y, zem(x, z, y)) };
+}
+// Jde po bodech v osách stavby jako hráč: schod do 24 cm, nad hlavou volno. Vrátí výšku nad patou.
+function projdi({ m, svet, zem, strop }, body) {
+  let y = m.y;
+  for (let i = 1; i < body.length; i++) {
+    const [a, b] = [body[i - 1], body[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .05);
+    for (let k = 0; k <= n; k++) {
+      const u = a[0] + (b[0] - a[0]) * k / n, v = a[1] + (b[1] - a[1]) * k / n, h = zem(...svet(u, v), y);
+      assert.ok(h <= y + .24, `${m.id}: schod ${(h - y).toFixed(2)} m v bodě ${u.toFixed(1)}, ${v.toFixed(1)}`);
+      assert.ok(strop(...svet(u, v), h) - h >= 1.81, `${m.id}: nízký strop v bodě ${u.toFixed(1)}, ${v.toFixed(1)}`);
+      y = h;
+    }
+  }
+  return y - m.y;
+}
+
+test('Každá slavná stavba stojí na svém místě, má správnou výšku a popis', () => {
+  for (const [id, [,, vyska]] of Object.entries(SLAVNE)) {
+    const { m, mesh } = slavna(id);
+    assert.ok(Math.hypot(m.x, m.z) < 1, id + ' neleží v místě přistání');
+    const { nazev, popis } = mesh.userData.objev;
+    assert.ok(nazev && popis.length > 60 && popis.length < 190, id + ': popis ' + popis.length);
+    for (const b of Object.values(mesh.geometry.attributes)) assert.ok(b.array.every(Number.isFinite), id);
+    const box = new T.Box3().setFromObject(mesh);
+    assert.ok(Math.abs(box.max.y - m.y - vyska) < 1.6, `${id}: výška ${(box.max.y - m.y).toFixed(1)}`);
+    assert.ok(mesh.geometry.attributes.position.count / 3 < 60000, id + ': příliš trojúhelníků');
+  }
+});
+
+test('Do Kolosea, na pyramidu, k hrobce i do kruhu kamenů se dá dojít pěšky', () => {
+  const koloseum = slavna('koloseum'), kukulkan = slavna('kukulkan'), tadz = slavna('tadzMahal');
+  blizko(projdi(koloseum, [[100, 2.83], [78, 2.83], [25, 2.83]]), 4.35);
+  assert.ok(projdi(koloseum, [[-100, 2.83], [-43, 2.83], [-41, 1.65], [18, 1.65]]) < 1);
+  for (const [u, v] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) assert.ok(Math.abs(projdi(kukulkan, [[50 * u, 50 * v], [9 * u, 9 * v]]) - 24) < .1);
+  assert.ok(Math.abs(projdi(tadz, [[0, 60], [0, 49.8], [13, 49.8], [13, 40]]) - 6.7) < .1);
+  assert.ok(projdi(slavna('opera'), [[0, 112], [0, 72]]) > 9);
+  assert.ok(projdi(slavna('stonehenge'), [[-12.7, -20.4], [0, 0]]) < 1);
+});
+
+test('Stěny slavných staveb nepustí a na střechu pyramidy se nedá přejít z boku', () => {
+  assert.throws(() => projdi(slavna('koloseum'), [[0, 90], [0, 0]]), /schod/);
+  assert.throws(() => projdi(slavna('kukulkan'), [[20, 50], [20, 0]]), /schod/);
+  assert.throws(() => projdi(slavna('tadzMahal'), [[30, 60], [30, 20]]), /schod/);
+  assert.throws(() => projdi(slavna('pokladnice'), [[30, 30], [30, -20]]), /schod/);
+  assert.throws(() => projdi(slavna('svoboda'), [[0, 70], [0, 0]]), /schod/);
+});
+
+test('Kolem památky zmizí zákryty z mapy, tráva je posečená a vrchol hory má svou výšku', () => {
+  const dum = (id, x, z, h = 25) => ({ ...budova(id, [x, z]), h });
+  const petra = slavna('pokladnice', d => d.buildings.push(dum(1, 60, 60), dum(2, 170, 90)));
+  assert.deepEqual(petra.data.buildings.map(b => b.id), [2]);
+  const rio = slavna('kristus', d => { d.heights.fill(560); d.buildings.push(dum(1, 60, 60), dum(2, 170, 90)); });
+  assert.deepEqual(rio.data.buildings.map(b => b.h), [4.5, 25]);
+  assert.equal(rio.m.y, 704);
+  assert.ok(rio.data.heights[160 * 321 + 160 + 8] < 704 && rio.data.heights[160 * 321 + 160 + 8] > 560);
+  assert.equal(rio.data.heights[160 * 321 + 160 + 50], 560);
+  const tadz = slavna('tadzMahal', d => d.cover.fill(30));
+  assert.equal(tadz.data.uziti[(160 + 20) * 321 + 160], PARK);
+  assert.equal(tadz.data.uziti[(160 + 60) * 321 + 160], 0);
+  // Zídka těsně u podnože zmizí, vzdálená zůstane.
+  const plot = z => ({ p: [[-60, z], [60, z]], druh: 'wall' });
+  const useky = [];
+  rozmisteniPlotu({ ...tadz.data, ploty: [plot(60), plot(140)], hriste: [], hranicePozemku: [], meta: {} }, [],
+    { teren: () => 20, uCesty: () => false, strecha: () => -Infinity, typ: () => 30 }, (x, z, q) => useky.push(q));
+  assert.ok(useky.length && useky.every(q => q.a[1] === 140 && q.b[1] === 140));
+});
+
+test('Velká čínská zeď vede po hřebeni, věžemi se dá projít a začíná se na ochozu', () => {
+  const data = oblast([116.565769, 40.430185]);
+  for (let j = 0; j < 321; j++) for (let i = 0; i < 321; i++) data.heights[i + 321 * j] = 400 + 60 * Math.sin(i * .05) + 45 * Math.sin(j * .043 + 1);
+  data.roads = [{ p: [[-300, 0], [0, 0], [300, 0]] }];
+  data.buildings = [budova(1, [3, 3]), budova(2, [600, 600])];
+  upravPodklad(data);
+  const zed = data.pamatky.find(m => m.id === 'velkaZed');
+  assert.deepEqual(data.buildings.map(b => b.id), [2]);
+  assert.ok(zed.useky.length >= 2 && zed.veze.length > 15);
+  for (const u of zed.useky) for (let i = 1; i < u.length; i++) {
+    assert.ok(u[i][1] - Math.max(u[i][3], u[i][4]) > 2.5, 'ochoz nízko nad zemí');
+    assert.ok(Math.abs(u[i][1] - u[i - 1][1]) < 8, 'zlom ochozu');
+  }
+  const start = startNaZdi(zed, [0, 0], povrch(data));
+  assert.ok(Math.hypot(start.x, start.z) < 90 && zed.veze.every(v => Math.hypot(v[0] - start.x, v[2] - start.z) >= 13));
+  assert.ok(zed.useky.flat().some(b => Math.hypot(b[0] - start.x, b[2] - start.z) < .01 && Math.abs(b[1] - start.y) < .01));
+  assert.equal(startNaZdi(zed, [900, 900], povrch(data)), undefined);
+  const scena = new T.Scene();
+  postavPamatky(T, scena, data.pamatky, postavModel);
+  const zem = kolizePamatek(data.pamatky);
+  for (const [x, y, z, uhel] of zed.veze) for (let t = -4.9; t <= 4.9; t += .1) {
+    const u = x + Math.sin(uhel) * t, v = z + Math.cos(uhel) * t, h = zem(u, v, y + .1);
+    assert.ok(Math.abs(h - y) < .1, `průchod věží: podlaha ${(h - y).toFixed(2)}`);
+    assert.ok(zem.strop(u, v, h) - h > 2.5, 'průchod věží: strop');
+  }
 });

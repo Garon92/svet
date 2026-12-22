@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=921a6654';
-import { ROZHLEDNY } from './rozhledny-data.js?v=921a6654';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=ea4e5840';
+import { ROZHLEDNY } from './rozhledny-data.js?v=ea4e5840';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -390,19 +390,19 @@ export const SADY2 = {
       ['Pražský hrad', [14.4009, 50.0911], '🏰', 'Podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě. Sídlí tu prezident.', 'Pražský hrad', '9. stol. · Česko'],
       ['Karlštejn', [14.1882, 49.9394], '👑', 'Hrad, který dal postavit Karel IV. Schovávaly se tu korunovační klenoty a svaté ostatky.', 'Karlštejn', '1348 · Česko'],
       ['Tančící dům', [14.4142, 50.0754], '💃', 'Budova v Praze, které se říká Ginger a Fred – vypadá jako tančící pár.', 'Tančící dům', '1996 · Česko'],
-      ['Akropolis', [23.7257, 37.9715], '🏛️', 'Skála nad Athénami s chrámem Parthenón, který je starý přes 2 400 let.', 'Akropolis', '5. stol. př. n. l. · Řecko'],
+      ['Akropolis', [23.7267, 37.9715], '🏛️', 'Skála nad Athénami s chrámem Parthenón, který je starý přes 2 400 let.', 'Akropolis', '5. stol. př. n. l. · Řecko'],
       ['Hagia Sofia', [28.98, 41.0086], '🕌', 'Obrovská stavba v Istanbulu s kupolí, která stojí už skoro 1 500 let.', 'Hagia Sofia', '537 · Turecko'],
       ['Moskevský Kreml', [37.6175, 55.752], '🏰', 'Pevnost v Moskvě s rudými hradbami a kostely s cibulovitými věžemi.', 'Moskevský Kreml', '15. stol. · Rusko'],
       ['Pyramidy v Gíze', [31.1342, 29.9792], '🔺', 'Velká pyramida byla skoro 4 000 let nejvyšší stavbou na Zemi. Hlídá ji Sfinga.', 'Gízská nekropole', 'asi 2560 př. n. l. · Egypt'],
-      ['Petra', [35.4444, 30.3285], '🏜️', 'Město vytesané do růžových skal v poušti v Jordánsku.', 'Petra (město)', 'asi 300 př. n. l. · Jordánsko'],
+      ['Petra', [35.4516, 30.3221], '🏜️', 'Město vytesané do růžových skal v poušti v Jordánsku.', 'Petra (město)', 'asi 300 př. n. l. · Jordánsko'],
       ['Tádž Mahal', [78.0421, 27.1751], '🤍', 'Bílá mramorová hrobka v Indii, kterou dal postavit císař pro svou zesnulou manželku.', 'Tádž Mahal', '1653 · Indie'],
-      ['Velká čínská zeď', [116.5704, 40.4319], '🧱', 'Nejdelší stavba světa – i se všemi odbočkami měří přes 20 000 km.', 'Velká čínská zeď', 'Čína'],
-      ['Zakázané město', [116.3972, 39.9163], '🏯', 'Palác čínských císařů v Pekingu se skoro tisícem budov. Obyčejní lidé sem dřív nesměli.', 'Zakázané město', '1420 · Čína'],
+      ['Velká čínská zeď', [116.5658, 40.4302], '🧱', 'Nejdelší stavba světa – i se všemi odbočkami měří přes 20 000 km.', 'Velká čínská zeď', 'Čína'],
+      ['Zakázané město', [116.3908, 39.9159], '🏯', 'Palác čínských císařů v Pekingu se skoro tisícem budov. Obyčejní lidé sem dřív nesměli.', 'Zakázané město', '1420 · Čína'],
       ['Angkor Vat', [103.867, 13.4125], '🛕', 'Největší chrámová stavba na světě v džungli v Kambodži – je i na státní vlajce.', 'Angkor Vat', '12. stol. · Kambodža'],
-      ['Opera v Sydney', [151.2153, -33.8568], '🎭', 'Budova se střechami jako napnuté plachty lodí v přístavu v Sydney.', 'Opera v Sydney', '1973 · Austrálie'],
-      ['Moai', [-109.3497, -27.1127], '🗿', 'Na Velikonočním ostrově stojí skoro 900 obřích kamenných soch s velkými hlavami.', 'Moai', 'Velikonoční ostrov · Chile'],
+      ['Opera v Sydney', [151.2151, -33.8571], '🎭', 'Budova se střechami jako napnuté plachty lodí v přístavu v Sydney.', 'Opera v Sydney', '1973 · Austrálie'],
+      ['Moai', [-109.277, -27.1258], '🗿', 'Na Velikonočním ostrově stojí skoro 900 obřích kamenných soch s velkými hlavami.', 'Moai', 'Velikonoční ostrov · Chile'],
       ['Socha Svobody', [-74.0445, 40.6892], '🗽', 'Dar z Francie Americe. Do koruny sochy se dá vystoupat po schodech.', 'Socha Svobody', '1886 · USA'],
-      ['Chichén Itzá', [-88.5678, 20.6843], '🐍', 'Mayská pyramida, na které o rovnodennosti stín vytvoří hada, který jako by lezl po schodech.', 'Chichén Itzá', 'asi 1000 · Mexiko'],
+      ['Chichén Itzá', [-88.5686, 20.683], '🐍', 'Mayská pyramida, na které o rovnodennosti stín vytvoří hada, který jako by lezl po schodech.', 'Chichén Itzá', 'asi 1000 · Mexiko'],
       ['Kristus Spasitel', [-43.2105, -22.9519], '🙌', 'Obří socha s rozpaženýma rukama na hoře nad Rio de Janeirem – i s podstavcem měří 38 m.', 'Socha Krista Spasitele (Rio de Janeiro)', '1931 · Brazílie'],
     ],
   },
@@ -940,7 +940,7 @@ export const SADY2 = {
       ['Mezopotámie – Babylon', [44.4209, 32.5364], '🏺', 'Mezi řekami Eufrat a Tigris vznikla jedna z prvních civilizací světa. Lidé tu vymysleli klínové písmo a nejspíš i kolo. Babylon byl kdysi největším městem světa.', 'Mezopotámie', 'Irák · Mezopotámie'],
       ['Údolí Indu – Mohendžodáro', [68.1386, 27.3242], '🧱', 'U řeky Indus stálo před 4 500 lety město Mohendžodáro s rovnými ulicemi, kanalizací a velkými lázněmi. Jeho písmo dodnes nikdo neumí přečíst.', 'Harappská kultura', 'Pákistán · Indus'],
       ['Stará Čína – Anjang', [114.3, 36.1], '🐉', 'V Anjangu bylo před 3 300 lety hlavní město dynastie Šang. Na želví krunýře a zvířecí kosti tu psali nejstarší čínské znaky.', 'Šang', 'Čína · stará Čína'],
-      ['Staří Řekové – Akropolis', [23.7257, 37.9715], '🏛️', 'Řekové postavili na athénské Akropoli chrám Parthenón. Vymysleli divadlo, olympijské hry a demokracii – vládu, ve které rozhodují občané.', 'Starověké Řecko', 'Řecko · Řekové'],
+      ['Staří Řekové – Akropolis', [23.7267, 37.9715], '🏛️', 'Řekové postavili na athénské Akropoli chrám Parthenón. Vymysleli divadlo, olympijské hry a demokracii – vládu, ve které rozhodují občané.', 'Starověké Řecko', 'Řecko · Řekové'],
       ['Minojci – Knóssos', [25.1631, 35.298], '🐂', 'Na ostrově Kréta stál palác Knóssos s mnoha chodbami a sály. Podle řecké báje žil v jeho bludišti Mínotauros – napůl člověk, napůl býk.', 'Mínojská civilizace', 'Řecko · Minojci'],
       ['Staří Římané – Koloseum', [12.4922, 41.8902], '🏟️', 'Římané ovládli celé Středomoří. Stavěli silnice, mosty, akvadukty a Koloseum, kde zápasili gladiátoři. Jejich latinka je písmo, kterým píšeme i my.', 'Starověký Řím', 'Itálie · Římané'],
       ['Peršané – Persepolis', [52.8916, 29.9352], '🦁', 'Perská říše byla ve své době největší říší světa. V Persepoli měli perští králové nádherný palác se schodišti plnými kamenných reliéfů.', 'Persepolis', 'Írán · Peršané'],

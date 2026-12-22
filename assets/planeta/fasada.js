@@ -1,7 +1,7 @@
-import { povrchStrechy } from './krytina.js?v=921a6654';
-import { okno } from './okna.js?v=921a6654';
-import { rozmery } from './ctvrt.js?v=921a6654';
-import { zdivo } from './ornament.js?v=921a6654';
+import { povrchStrechy } from './krytina.js?v=ea4e5840';
+import { okno } from './okna.js?v=ea4e5840';
+import { rozmery } from './ctvrt.js?v=ea4e5840';
+import { zdivo } from './ornament.js?v=ea4e5840';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.

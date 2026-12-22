@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, vlna, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=921a6654';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=921a6654';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=921a6654';
+import { h, vlna, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=ea4e5840';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=ea4e5840';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=ea4e5840';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -444,7 +444,7 @@ export const VYPRAVY = [
     kroky: [
       { nadpis: 'Pyramidy – čestný div', bod: [31.1333, 29.9792], zoom: 12, wiki: 'Gízská nekropole', text: 'Ze sedmi divů starověku se dodnes zachovaly jen pyramidy v Gíze. V roce 2007 lidé z celého světa hlasovali o sedmi nových divech. Pojďme je navštívit!' },
       { nadpis: 'Velká čínská zeď', bod: [116.0164, 40.354], zoom: 12, wiki: 'Velká čínská zeď', text: 'Velká čínská zeď měla chránit Čínu před nájezdníky ze severu. Stavěla se mnoho staletí a pracovaly na ní statisíce lidí.' },
-      { nadpis: 'Petra', bod: [35.4444, 30.3285], zoom: 13, wiki: 'Petra (město)', text: 'Petra v Jordánsku je skalní město. Jeho chrámy a hrobky vytesali Nabatejci přímo do růžového pískovce před více než dvěma tisíci lety.' },
+      { nadpis: 'Petra', bod: [35.4516, 30.3221], zoom: 13, wiki: 'Petra (město)', text: 'Petra v Jordánsku je skalní město. Jeho chrámy a hrobky vytesali Nabatejci přímo do růžového pískovce před více než dvěma tisíci lety.' },
       { nadpis: 'Koloseum', bod: [12.4922, 41.8903], zoom: 13, wiki: 'Koloseum', text: 'Koloseum v Římě je největší amfiteátr, jaký Římané postavili. Dovnitř vedlo osmdesát vchodů, aby diváci rychle přišli i odešli.' },
       { nadpis: 'Chichén Itzá', bod: [-88.5686, 20.6831], zoom: 13, wiki: 'Chichén Itzá', text: 'Chichén Itzá v Mexiku postavili Mayové. Pyramida El Castillo má 365 schodů – tolik, kolik má rok dní.' },
       { nadpis: 'Machu Picchu', bod: [-72.5456, -13.1633], zoom: 12.5, wiki: 'Machu Picchu', text: 'Machu Picchu leží na hřebeni hor v Peru, víc než dva tisíce metrů nad mořem. Inkové ho postavili bez malty – kameny do sebe přesně zapadají.' },
@@ -754,7 +754,7 @@ export const VYPRAVY = [
     popis: 'Pyramidy, Babylon, Akropolis, Koloseum, Mayové i Inkové – kde žily dávné civilizace.',
     kroky: [
       { nadpis: 'Staří Římané – Koloseum', bod: [12.4922, 41.8902], zoom: 12, wiki: 'Starověký Řím', text: 'Římané ovládli celé Středomoří. Stavěli silnice, mosty, akvadukty a Koloseum, kde zápasili gladiátoři. Jejich latinka je písmo, kterým píšeme i my.' },
-      { nadpis: 'Staří Řekové – Akropolis', bod: [23.7257, 37.9715], zoom: 12, wiki: 'Starověké Řecko', text: 'Řekové postavili na athénské Akropoli chrám Parthenón. Vymysleli divadlo, olympijské hry a demokracii – vládu, ve které rozhodují občané.' },
+      { nadpis: 'Staří Řekové – Akropolis', bod: [23.7267, 37.9715], zoom: 12, wiki: 'Starověké Řecko', text: 'Řekové postavili na athénské Akropoli chrám Parthenón. Vymysleli divadlo, olympijské hry a demokracii – vládu, ve které rozhodují občané.' },
       { nadpis: 'Staří Egypťané – pyramidy v Gíze', bod: [31.1342, 29.9792], zoom: 12, wiki: 'Starověký Egypt', text: 'Egypťané žili u řeky Nil a před víc než 4 500 lety postavili pyramidy pro své krále – faraony. Psali obrázkovým písmem, hieroglyfy.' },
       { nadpis: 'Mezopotámie – Babylon', bod: [44.4209, 32.5364], zoom: 12, wiki: 'Mezopotámie', text: 'Mezi řekami Eufrat a Tigris vznikla jedna z prvních civilizací světa. Lidé tu vymysleli klínové písmo a nejspíš i kolo. Babylon byl kdysi největším městem světa.' },
       { nadpis: 'Údolí Indu – Mohendžodáro', bod: [68.1386, 27.3242], zoom: 12, wiki: 'Harappská kultura', text: 'U řeky Indus stálo před 4 500 lety město Mohendžodáro s rovnými ulicemi, kanalizací a velkými lázněmi. Jeho písmo dodnes nikdo neumí přečíst.' },
@@ -1388,8 +1388,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=921a6654'), import('./denik.js?v=921a6654').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=921a6654').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=ea4e5840'), import('./denik.js?v=ea4e5840').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=ea4e5840').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));

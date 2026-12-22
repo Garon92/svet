@@ -1,7 +1,7 @@
 // Kdo z glóbu trefí střechu, stál by na ní a stavbu by neviděl. Postavíme ho na
 // volnou zem opodál, čelem k ní a tak daleko, aby se mu vešla do obrazu. Místo
 // hledá worker ještě před výsadbou a parkováním, které ho pak nechají volné.
-import { meze, uvnitr, omez } from './prostor.js?v=921a6654';
+import { meze, uvnitr, omez } from './prostor.js?v=ea4e5840';
 
 const OCI = 1.6, KROK = 3, DOSAH = 420, SMERU = 48, NEJVETSI = 60000;
 const stupne = u => u * 180 / Math.PI;
@@ -28,10 +28,10 @@ export function obrysStavby(domy, celky, [x, z]) {
 // Vrací místo, směr pohledu a sklon. Bez směru je před stavbou jen úzká
 // ulička a hráč se podívá tam, kde má nejvíc místa.
 export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, sirka = 0 },
-  { teren, strecha, typ, trasa, plno, koruna }) {
+  { teren, strecha, typ, trasa, plno, koruna, plot = () => false }) {
   const [px, pz] = dopad, zeme = teren(px, pz);
   if (!(zeme > 0)) return;
-  const pamatka = pamatky.find(m => uvnitr(m.obrys, px, pz));
+  const pamatka = pamatky.find(m => uvnitr(m.dosah || m.obrys, px, pz));
   const naStrese = strecha(px, pz, zeme) > zeme + .8;
   if (!pamatka && !naStrese && !celky.some(p => uvnitr(p, px, pz))) return;
   const obrys = pamatka?.obrys || obrysStavby(domy, celky, dopad);
@@ -48,10 +48,12 @@ export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, si
     casti.some(d => x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1 && uvnitr(d.p, x, z));
   // U rozlehlé haly míříme jen kousek od dopadu, ne až do jejího středu.
   const sx = (b.x0 + b.x1) / 2 - px, sz = (b.z0 + b.z1) / 2 - pz;
-  const k = Math.min(1, 45 / Math.max(1, Math.hypot(sx, sz)));
+  const k = pamatka ? 1 : Math.min(1, 45 / Math.max(1, Math.hypot(sx, sz)));
   const cx = px + sx * k, cz = pz + sz * k;
   // Slunce je na severu za zády při pohledu k severu, na jihu naopak.
   const slunce = sirka < 0 ? Math.PI : 0, osvit = .07 * Math.min(1, Math.abs(sirka) / 25);
+  // Socha i průčelí mají líc, na památku se proto díváme z té správné strany.
+  const celem = pamatka?.odkud == null ? 0 : .45, lic = ((pamatka?.odkud || 0) + 180) * Math.PI / 180;
 
   const mista = [];
   for (let i = 0; i < SMERU; i++) {
@@ -81,7 +83,7 @@ export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, si
         const cesta = trasa(x, z);
         if (!cesta?.most && videt > .12) mista.push({ x, z, u, r, od, bok, nahore, skore:
           plynule(3, 13, celek * videt) * (1 - .7 * plynule(38, 66, celek)) * (1 - .55 * plynule(62, 118, zabira)) *
-          (.25 + .75 * videt) * (.6 + .4 * plynule(4, 11, od)) * (1 - .5 * plynule(30, DOSAH, od)) + .05 * Math.cos(u - smer) + osvit * Math.cos(u - slunce) -
+          (.25 + .75 * videt) * (.6 + .4 * plynule(4, 11, od)) * (1 - .5 * plynule(30, DOSAH, od)) + .05 * Math.cos(u - smer) + osvit * Math.cos(u - slunce) + celem * Math.cos(u - lic) -
           (les || strom > 3 ? .25 : 0) - .35 * vLese * KROK / od -
           (cesta?.koleje ? .3 : cesta && cesta.w >= 9 ? .15 : cesta && cesta.w >= 4.5 ? .05 : 0) });
       }
@@ -122,14 +124,22 @@ export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, si
       const a = x + r * Math.cos(i * Math.PI / 4), c = z + r * Math.sin(i * Math.PI / 4), v = teren(a, c);
       if (!(v > 0) || Math.abs(v - h) > .55 * r || strecha(a, c) > v) return false;
     }
-    return !plno?.(x, z);
+    return !plno?.(x, z) && !plot(x, z, 1.2);
   };
   const zady = m => [2, 3.5, 5].every(d => [-1.3, 0, 1.3].every(b => {
     const x = m.x - Math.sin(m.u) * d + Math.cos(m.u) * b, z = m.z + Math.cos(m.u) * d + Math.sin(m.u) * b;
-    return strecha(x, z) <= teren(x, z);
+    return strecha(x, z) <= teren(x, z) && !(b === 0 && plot(x, z, .9));
   }));
-  const m = dost.find(q => volno(q.x, q.z, 1.5) && zady(q)) || dost.find(q => volno(q.x, q.z, 1));
+  // Plot těsně před hráčem by zakryl výhled, za zády by k němu přitiskl kameru.
+  const vpredu = m => [2, 3.5, 5, 7].every(d => [-.3 * d, 0, .3 * d].every(b =>
+    !plot(m.x + Math.sin(m.u) * d + Math.cos(m.u) * b, m.z - Math.cos(m.u) * d + Math.sin(m.u) * b, 1)));
+  let m = dost.find(q => volno(q.x, q.z, 1.5) && zady(q) && vpredu(q)) || dost.find(q => volno(q.x, q.z, 1.5) && zady(q)) || dost.find(q => volno(q.x, q.z, 1));
+  // V soutěsce je dost místa jen přímo před průčelím.
+  if (pamatka?.misto) {
+    const [x, z] = pamatka.misto, r = Math.hypot(x - tx, z - tz);
+    m = { x, z, u: Math.atan2(Math.sin(lic), Math.cos(lic)), od: r, nahore: Math.atan((vrch - teren(x, z) - OCI) / r) };
+  }
   if (!m) return;
-  return { x: m.x, z: m.z, obrys, vzdalenost: m.od, vyska: vrch - zeme,
-    ...(m.od >= 7 ? { smer: m.u, sklon: omez(m.nahore - .44, -.075, .24) } : {}) };
+  return { x: m.x, z: m.z, obrys, nazev: pamatka?.nazev, vzdalenost: m.od, vyska: vrch - zeme,
+    ...(m.od >= 7 ? { smer: m.u, sklon: omez(m.nahore - .44, -.075, pamatka ? .34 : .24) } : {}) };
 }

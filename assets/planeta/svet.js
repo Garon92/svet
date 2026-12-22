@@ -1,71 +1,72 @@
 // Modulový worker. Základ se přenese jednou, podrobnosti až na vyžádání, po dlaždicích.
-import { tunely } from './tunely.js?v=921a6654';
-import { proraz } from './prurez-tunelu.js?v=921a6654';
-import { portal } from './portal.js?v=921a6654';
+import { tunely } from './tunely.js?v=ea4e5840';
+import { proraz } from './prurez-tunelu.js?v=ea4e5840';
+import { portal } from './portal.js?v=ea4e5840';
 import { Color, BufferGeometry, BufferAttribute } from '../vendor/three-187/three.core.js';
-import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=921a6654';
-import { pripravStrechy } from './vybaveni-strech.js?v=921a6654';
-import { atlas, oblast, lesVTundre, upravEverest } from './oblasti.js?v=921a6654';
-import { upravPodklad, obrysPamatky } from './pamatky.js?v=921a6654';
-import { vychoziste } from './vychoziste.js?v=921a6654';
-import { jmenoStavby } from './ulice.js?v=921a6654';
-import { modelDomu, okoliDomu } from './zastavba.js?v=921a6654';
-import { oddelZvonice } from './zvonice.js?v=921a6654';
-import { sjednotRady } from './rady-domu.js?v=921a6654';
-import { hloubkaProVlny } from './barva-more.js?v=921a6654';
-import { tramMosty, doprava } from './vedeni.js?v=921a6654';
-import { lucerny, natocLampu, stozar } from './osvetleni.js?v=921a6654';
-import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=921a6654';
-import { mobiliar, smerMobiliaru } from './mobiliar.js?v=921a6654';
+import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=ea4e5840';
+import { pripravStrechy } from './vybaveni-strech.js?v=ea4e5840';
+import { atlas, oblast, lesVTundre, upravEverest } from './oblasti.js?v=ea4e5840';
+import { upravPodklad, obrysPamatky, mistoPred } from './pamatky.js?v=ea4e5840';
+import { startNaZdi } from './velka-zed.js?v=ea4e5840';
+import { vychoziste } from './vychoziste.js?v=ea4e5840';
+import { jmenoStavby } from './ulice.js?v=ea4e5840';
+import { modelDomu, okoliDomu } from './zastavba.js?v=ea4e5840';
+import { oddelZvonice } from './zvonice.js?v=ea4e5840';
+import { sjednotRady } from './rady-domu.js?v=ea4e5840';
+import { hloubkaProVlny } from './barva-more.js?v=ea4e5840';
+import { tramMosty, doprava } from './vedeni.js?v=ea4e5840';
+import { lucerny, natocLampu, stozar } from './osvetleni.js?v=ea4e5840';
+import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=ea4e5840';
+import { mobiliar, smerMobiliaru } from './mobiliar.js?v=ea4e5840';
 
-import { prechod, obruba } from './krizovatka.js?v=921a6654';
-import { zahon } from './osev.js?v=921a6654';
-import { obrysOkoli } from './horizont.js?v=921a6654';
-import { okoliTerenu } from './podlozi.js?v=921a6654';
+import { prechod, obruba } from './krizovatka.js?v=ea4e5840';
+import { zahon } from './osev.js?v=ea4e5840';
+import { obrysOkoli } from './horizont.js?v=ea4e5840';
+import { okoliTerenu } from './podlozi.js?v=ea4e5840';
 
-import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=921a6654';
-import { nactiDlazdici, pripojDlazdici } from './fotodlazdice.js?v=921a6654';
-import { obnovSteny } from './ctvrt.js?v=921a6654';
-import { souhrnDomu } from './fotodomy.js?v=921a6654';
-import { souhrnPorostu } from './fotovegetace.js?v=921a6654';
-import { zakladMereni, uklidMereni, pouzijZaznam, pudorys, lepsiSteny } from './foto-vyrez.js?v=921a6654';
-import { pruzkum, pouzijFotky } from './fotopruskum.js?v=921a6654';
-import { ramec, druzice, barvaPole, bilaZeme, dolniSnih, strechaZeSnimku } from './snimky.js?v=921a6654';
-import { podrobneDomy, spojDomy } from './overture.js?v=921a6654';
-import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=921a6654';
-import { pripravPobrezi, upravPlaze } from './prirodni-breh.js?v=921a6654';
-import { upravBreh, zdiNabrezi, orezNabrezi } from './brehy.js?v=921a6654';
-import { pristavniRampy } from './nalodeni.js?v=921a6654';
-import { terenMesta } from './podklad-mesta.js?v=921a6654';
-import { priradProvoz } from './provoz.js?v=921a6654';
-import { najdiPodloubi } from './podloubi.js?v=921a6654';
-import { pruchody } from './pruchody.js?v=921a6654';
-import { mostniPole, urciPrechody } from './mostni-pole.js?v=921a6654';
-import { pripravSpad, hloubkaVody } from './spad.js?v=921a6654';
-import { predmosti } from './predmosti.js?v=921a6654';
-import { profily } from './profily.js?v=921a6654';
-import { kolejiste } from './koleje.js?v=921a6654';
-import { pripravMosty, konstrukce, stupne } from './mosty.js?v=921a6654';
-import { zarustani } from './nalety.js?v=921a6654';
-import { stromoradi } from './aleje.js?v=921a6654';
-import { rozmisteniZFotky, vlozZFotky, vynechZFotky } from './foto-porost.js?v=921a6654';
-import { cetnost, druhKoruny, rozestupy, vyberKmen } from './koruny.js?v=921a6654';
-import { doplnDruhy, podilPalem, korunaNaPlazi, typLouky, sousedniZastavba, shluky } from './skladba.js?v=921a6654';
-import { nakloneneStrechy } from './naklon-strech.js?v=921a6654';
-import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=921a6654';
-import { odstinVyrezu, sladOdstin } from './letecky-mapa.js?v=921a6654';
-import { porost } from './porost.js?v=921a6654';
+import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=ea4e5840';
+import { nactiDlazdici, pripojDlazdici } from './fotodlazdice.js?v=ea4e5840';
+import { obnovSteny } from './ctvrt.js?v=ea4e5840';
+import { souhrnDomu } from './fotodomy.js?v=ea4e5840';
+import { souhrnPorostu } from './fotovegetace.js?v=ea4e5840';
+import { zakladMereni, uklidMereni, pouzijZaznam, pudorys, lepsiSteny } from './foto-vyrez.js?v=ea4e5840';
+import { pruzkum, pouzijFotky } from './fotopruskum.js?v=ea4e5840';
+import { ramec, druzice, barvaPole, bilaZeme, dolniSnih, strechaZeSnimku } from './snimky.js?v=ea4e5840';
+import { podrobneDomy, spojDomy } from './overture.js?v=ea4e5840';
+import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=ea4e5840';
+import { pripravPobrezi, upravPlaze } from './prirodni-breh.js?v=ea4e5840';
+import { upravBreh, zdiNabrezi, orezNabrezi } from './brehy.js?v=ea4e5840';
+import { pristavniRampy } from './nalodeni.js?v=ea4e5840';
+import { terenMesta } from './podklad-mesta.js?v=ea4e5840';
+import { priradProvoz } from './provoz.js?v=ea4e5840';
+import { najdiPodloubi } from './podloubi.js?v=ea4e5840';
+import { pruchody } from './pruchody.js?v=ea4e5840';
+import { mostniPole, urciPrechody } from './mostni-pole.js?v=ea4e5840';
+import { pripravSpad, hloubkaVody } from './spad.js?v=ea4e5840';
+import { predmosti } from './predmosti.js?v=ea4e5840';
+import { profily } from './profily.js?v=ea4e5840';
+import { kolejiste } from './koleje.js?v=ea4e5840';
+import { pripravMosty, konstrukce, stupne } from './mosty.js?v=ea4e5840';
+import { zarustani } from './nalety.js?v=ea4e5840';
+import { stromoradi } from './aleje.js?v=ea4e5840';
+import { rozmisteniZFotky, vlozZFotky, vynechZFotky } from './foto-porost.js?v=ea4e5840';
+import { cetnost, druhKoruny, rozestupy, vyberKmen } from './koruny.js?v=ea4e5840';
+import { doplnDruhy, podilPalem, korunaNaPlazi, typLouky, sousedniZastavba, shluky } from './skladba.js?v=ea4e5840';
+import { nakloneneStrechy } from './naklon-strech.js?v=ea4e5840';
+import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=ea4e5840';
+import { odstinVyrezu, sladOdstin } from './letecky-mapa.js?v=ea4e5840';
+import { porost } from './porost.js?v=ea4e5840';
 
-import { podrobneArealy, pripojArealy } from './arealy-data.js?v=921a6654';
-import { navrhStani } from './zivot-stani.js?v=921a6654';
+import { podrobneArealy, pripojArealy } from './arealy-data.js?v=ea4e5840';
+import { navrhStani } from './zivot-stani.js?v=ea4e5840';
 
-import { pripravSport, srovnejHriste } from './sport.js?v=921a6654';
-import { rozlisVrstvy } from './vrstvy-zeme.js?v=921a6654';
-import { rozmisteni, vykresliArealy } from './arealy.js?v=921a6654';
+import { pripravSport, srovnejHriste } from './sport.js?v=ea4e5840';
+import { rozlisVrstvy } from './vrstvy-zeme.js?v=ea4e5840';
+import { rozmisteni, vykresliArealy } from './arealy.js?v=ea4e5840';
 
-import { rozlisChodniky } from './chodniky.js?v=921a6654';
-import { paletaZeme, barvaPobliz } from './foto-povrch.js?v=921a6654';
-import { barvaUlice } from './ulice-data.js?v=921a6654';
+import { rozlisChodniky } from './chodniky.js?v=ea4e5840';
+import { paletaZeme, barvaPobliz } from './foto-povrch.js?v=ea4e5840';
+import { barvaUlice } from './ulice-data.js?v=ea4e5840';
 let obsazeno, paleta;
 let data, teren, strecha, typ, lokalita, profil, mrizka, puvod;
 const ctverce = new Map();
@@ -160,17 +161,34 @@ function pripravUlice(){
 // Při dopadu na střechu přesuneme start před stavbu, viz vychoziste.js.
 function postavPredStavbu(domy) {
   const {smer}=data.dopad;
+  const zed=data.pamatky?.find(m=>m.useky), naZdi=startNaZdi(zed,data.spawn,teren);
+  if(naZdi){
+    data.spawn=[naZdi.x,naZdi.z];
+    data.start=naZdi;
+    data.meta.okoli={nazev:zed.nazev,vzdalenost:0,cena:-1e6};
+    return;
+  }
   const trasa=(x,z)=>useky.get(klic(Math.floor(x/16),Math.floor(z/16)))?.find(r=>{
     const f=omez(((x-r.x)*r.dx+(z-r.z)*r.dz)/r.len**2,0,1);
     return Math.hypot(x-r.x-r.dx*f,z-r.z-r.dz*f)<r.w/2+.4;
   });
-  const start=vychoziste({domy,celky:data.celky,pamatky:data.pamatky?.map(m=>({y:m.y,h:m.h,obrys:obrysPamatky(m)})),
+  const ploty=(data.ploty||[]).filter(b=>b.druh!=='quay').flatMap(b=>b.p.slice(1).map((q,i)=>[...b.p[i],...q]))
+    .filter(([a,b,c,d])=>Math.max(Math.abs(a),Math.abs(b),Math.abs(c),Math.abs(d))<700 && !data.bezPlotu?.some(p=>uvnitr(p,(a+c)/2,(b+d)/2)));
+  const plot=(x,z,r)=>ploty.some(([a,b,c,d])=>{
+    const u=c-a,v=d-b,t=omez(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
+    return Math.hypot(x-a-u*t,z-b-v*t)<r;
+  });
+  const start=vychoziste({domy,celky:data.celky,pamatky:data.pamatky?.filter(m=>!m.useky).map(m=>({nazev:m.nazev,odkud:m.odkud ?? m.celo,y:m.y,h:m.h,obrys:obrysPamatky(m),dosah:m.model && obrysPamatky(m,45),misto:mistoPred(m)})),
     dopad:data.spawn,smer:smer*Math.PI/180,sirka:data.origin[1]},
-    {teren,strecha,typ,trasa,koruna:data.koruna,plno:(x,z)=>data.vybaveni?.some(p=>Math.hypot(p.x-x,p.z-z)<1.6)});
+    {teren,strecha,typ,trasa,plot,koruna:data.koruna,plno:(x,z)=>data.vybaveni?.some(p=>Math.hypot(p.x-x,p.z-z)<1.6)});
   if(!start)return;
   data.spawn=[start.x,start.z];
   data.start=start;
-  const stavba=jmenoStavby(data.jmena,(x,z)=>uvnitr(start.obrys,x,z));
+  // Průčelí obrácené k východu má slunce jen dopoledne.
+  const m=start.nazev && data.pamatky.find(m=>m.nazev===start.nazev), odkud=m && (m.odkud ?? m.celo);
+  if(odkud>45 && odkud<160)start.hodina=9.7;
+  const stavba=start.nazev ? {nazev:start.nazev,vzdalenost:Math.round(start.vzdalenost),cena:-1e6} :
+    jmenoStavby(data.jmena,(x,z)=>uvnitr(start.obrys,x,z));
   if(stavba)data.meta.okoli=stavba;
 }
 
@@ -938,7 +956,7 @@ self.onmessage = async ({ data: zprava }) => {
     const onlineRezim = lokalita === 'online';
     let zaklad;
     if (onlineRezim) {
-      const { online } = await import('./online.js?v=921a6654');
+      const { online } = await import('./online.js?v=ea4e5840');
       vrstvy = atlas();
       zaklad = online(zprava.bod, zprava.internet);
     } else {
@@ -966,7 +984,7 @@ self.onmessage = async ({ data: zprava }) => {
     const zastavba = pripojeno && !pomalu ? vyskyDomu(bod) : null;
     const jemne = pripojeno && !onlineRezim ? podrobnosti(bod,false,true) : null;
     const hory = pripojeno && !onlineRezim && !pomalu ?
-      import('./online.js?v=921a6654').then(async m=>{await m.dohled(data); m.srovnejMore(data);}).catch(()=>{}) : null;
+      import('./online.js?v=ea4e5840').then(async m=>{await m.dohled(data); m.srovnejMore(data);}).catch(()=>{}) : null;
     const obyvatele = pripojeno && !pomalu ? obyvatelstvo(bod) : null;
     if (onlineRezim) {
       data = await zaklad;
@@ -1036,6 +1054,7 @@ self.onmessage = async ({ data: zprava }) => {
     pripravPobrezi(data,profil);
     terenMesta(data);
     upravPodklad(data);
+    if(data.barvySkal)[profil.skala,profil.hlina]=data.barvySkal;
     const modely=priprav();
     if(podklady)setTimeout(()=>vypocetNaPozadi(podklady,modely),2700);
   } catch (e) {

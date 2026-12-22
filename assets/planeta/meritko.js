@@ -1,8 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=921a6654';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=ea4e5840';
 
-import { stupne, nastup } from './mosty.js?v=921a6654';
-import { vyskaLoze } from './koleje.js?v=921a6654';
-import { obruba } from './krizovatka.js?v=921a6654';
+import { stupne, nastup } from './mosty.js?v=ea4e5840';
+import { vyskaLoze } from './koleje.js?v=ea4e5840';
+import { obruba } from './krizovatka.js?v=ea4e5840';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -241,7 +241,9 @@ export function vyhled(p,zem) {
   function dohled(smer) {
     const dx=Math.sin(smer), dz=-Math.cos(smer);
     for(let d=.4; d<18; d+=.4) {
-      if(zem(p.x+dx*d,p.z+dz*d,p.y+OCI,.12)>p.y+OCI-.1) return d;
+      const x=p.x+dx*d, z=p.z+dz*d;
+      // Hradby a vysoké ploty stojí v mapě zvlášť, nejsou součástí domů.
+      if(zem(x,z,p.y+OCI,.12)>p.y+OCI-.1 || zem.naraz?.(x,z,p.y+OCI,.15)) return d;
     }
     return 18;
   }
@@ -252,7 +254,8 @@ export function vyhled(p,zem) {
     // Tenká mezera mezi stěnami nestačí. Vyhodnotíme i prostor
     // po obou stranách očí a velmi úzké průhledy ohodnotíme níž.
     const volno=dohled(s)*.42+.18*(dohled(s-.17)+dohled(s+.17))+.11*(dohled(s-.47)+dohled(s+.47));
-    const skore=volno+Math.cos(s-p.smer)*2.5;
+    // Kamera stojí za zády, bez místa by se přepnula do očí hráče.
+    const skore=volno+Math.cos(s-p.smer)*2.5+.5*Math.min(4,dohled(s+Math.PI));
     if(skore>nej) { nej=skore; uhel=s; }
   }
   return uhel;

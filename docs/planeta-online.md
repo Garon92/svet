@@ -134,9 +134,15 @@ Název v záhlaví bere v tomto pořadí:
 1. **Stavba pod místem dopadu.** Známý bod vrstvy `poi` uvnitř jejího obrysu, třeba Koloseum.
 2. **Památka nebo vrchol v okolí.** S českým názvem do 45 metrů, bez něj do 18 metrů, vrchol do 160 metrů.
 3. **Ulice** z vrstvy `transportation_name` do 45 metrů. Tunely a chodby uvnitř budov se nepočítají.
-4. **Letiště nebo sídlo** z vrstvy `place` do 600 metrů.
+4. **Jezero, řeka nebo záliv**, když hráč přistane na vodě.
+5. **Letiště nebo sídlo** z vrstvy `place` do 600 metrů.
+6. **Národní park**, ve kterém místo leží. Tvary jako „Serengeti National Park“ nebo „Parque Nacional de los Picos de Europa“ hra přeloží.
+7. **Ostrov** do 1,2 kilometru, moře nebo česky pojmenovaná rezervace.
+8. **Okolí obce** vzdálené do 2,5 kilometru.
+9. **Stát** z atlasu, když mapa žádné jméno nemá, třeba uprostřed Sahary.
 
 Přednost má český název. Kde chybí, použije se místní psaný latinkou, potom anglický.
+Hrad má na svém nádvoří přednost před sochou nebo jinou menší památkou.
 Přesnou polohu hráče zobrazí **Data**. Vzdálenost názvu se vztahuje ke středu výřezu.
 Při letu se mění s výřezem.
 
@@ -150,7 +156,9 @@ kam dítě ukázalo.
 - Výhled nesmí zakrývat jiný dům ani svah. Stromy se počítají zčásti, korunami je stavba vidět aspoň trochu.
 - Přednost má delší strana stavby, slunce v zádech a směr, kterým byla natočená mapa.
 - Hráč nestojí v lese, na kolejích ani na široké silnici a kamera má místo i za jeho zády.
-- Když je před stavbou jen úzká ulička, hra hráče otočí tam, kde má nejvíc místa.
+- Místo není u plotu a žádný plot nestojí v cestě výhledu.
+- Když je před stavbou jen úzká ulička, hra hráče otočí tam, kde má nejvíc místa. Počítá i s hradbami a s místem pro kameru za zády.
+- U [slavných staveb](planeta-pamatky.md#kde-se-přistane) stačí dopadnout do 45 metrů od nich. Hra je ukáže z nejhezčí strany a na Čínské zdi postaví hráče rovnou na ochoz.
 
 Výběr běží ve vlákně, které připravuje krajinu, ještě před výsadbou stromů a parkováním. Ty pak místo
 nechají volné. Kolem startu ve smrčině proto vznikne malá mýtina, jinak by kamera skončila ve větvích.

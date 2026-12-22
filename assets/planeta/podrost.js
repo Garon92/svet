@@ -1,6 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=921a6654';
-import { generator } from './prostor.js?v=921a6654';
+import { tropickeRostliny } from './dzungle.js?v=ea4e5840';
+import { generator } from './prostor.js?v=ea4e5840';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -190,6 +190,8 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       // Zvětšuje se pouze průhlednost sítě. Listy, kořeny i plodiny
       // zachovávají vůči zemi stejnou výšku za chůze i při příletu.
       viditelnost=blizko;
+      // Stéblo těsně u objektivu by přeťalo celý obraz.
+      viditelnost*=smoothstep(.65,1.65,distance(cameraPosition,(modelMatrix*instanceMatrix*vec4(position,1.)).xyz));
       if(rust>.0){
         // Trs před nohama se ohne od postavy. V pohledu přes rameno
         // přikrčíme také vysoké stonky mezi postavou a objektivem.

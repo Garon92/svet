@@ -169,6 +169,12 @@ test('Přistání před zdí zachová bod a otočí pohled do volného prostoru'
   const s=vyhled(p,(_x,z)=>z< -2 ? 10 : 0);
   assert(Math.cos(s)<.14);
   assert.deepEqual(p,{x:0,y:0,z:0,smer:0});
+  // Hradby nejsou v domech, hlídají je překážky.
+  const zem=()=>0; zem.naraz=(_x,z)=>z< -4 && z> -5;
+  assert(Math.cos(vyhled(p,zem))<.5);
+  // V úzké uličce zůstane místo pro kameru za zády.
+  const ulicka=(x,z)=>Math.abs(x)>1.5 || z>2 && z<30 ? 10 : 0, u=vyhled({...p,smer:1.2},ulicka);
+  assert(Math.cos(u)>.9,`směr ${u}`);
 });
 
 test('Náhled přes API musí patřit konkrétnímu snímku a ověřené službě',()=>{

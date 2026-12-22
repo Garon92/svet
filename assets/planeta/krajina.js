@@ -1,22 +1,23 @@
-import { prekazky } from './prekazky.js?v=921a6654';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=921a6654';
-import { detaily } from './podrost.js?v=921a6654';
-import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=921a6654';
-import { obzor } from './obzor.js?v=921a6654';
-import { zivot } from './zivot.js?v=921a6654';
-import { pobrezi } from './pobrezi.js?v=921a6654';
-import { zareLamp } from './osvetleni.js?v=921a6654';
-import { atrakce } from './atrakce.js?v=921a6654';
-import { tramvaje } from './tramvaj.js?v=921a6654';
-import { lanovka } from './lanovka.js?v=921a6654';
+import { prekazky } from './prekazky.js?v=ea4e5840';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=ea4e5840';
+import { detaily } from './podrost.js?v=ea4e5840';
+import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=ea4e5840';
+import { obzor } from './obzor.js?v=ea4e5840';
+import { zivot } from './zivot.js?v=ea4e5840';
+import { pobrezi } from './pobrezi.js?v=ea4e5840';
+import { zareLamp } from './osvetleni.js?v=ea4e5840';
+import { atrakce } from './atrakce.js?v=ea4e5840';
+import { tramvaje } from './tramvaj.js?v=ea4e5840';
+import { lanovka } from './lanovka.js?v=ea4e5840';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=921a6654';
-import { sOparem } from './opar.js?v=921a6654';
-import { snimekKoruny } from './letecky-kresba.js?v=921a6654';
-import { postavPamatky } from './pamatky.js?v=921a6654';
-import { DIL, klic } from './prostor.js?v=921a6654';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=ea4e5840';
+import { sOparem } from './opar.js?v=ea4e5840';
+import { snimekKoruny } from './letecky-kresba.js?v=ea4e5840';
+import { postavPamatky } from './pamatky.js?v=ea4e5840';
+import { postavModel } from './pamatky-modely.js?v=ea4e5840';
+import { DIL, klic } from './prostor.js?v=ea4e5840';
 
-import { ovzdusi } from './ovzdusi.js?v=921a6654';
+import { ovzdusi } from './ovzdusi.js?v=ea4e5840';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon }, material) {
   const geo = new T.BufferGeometry();
@@ -53,7 +54,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
   scena.add(relief, obzor(T, zaklad.data, zaklad.teren, uspora, osvetleni.uniformy, snimek.uniformy, vzduch.uniformy));
-  postavPamatky(T, scena, zaklad.data.pamatky);
+  postavPamatky(T, scena, zaklad.data.pamatky, postavModel);
   const druhy = [false, true].flatMap((detail) => [false, true].map((p) => strom(p, detail, zaklad.data.oblast)));
   druhy.push(trava(zaklad.data.oblast));
   const sad=zaklad.data.oblast.sady && zaklad.data.oblast.pas==='mirne';

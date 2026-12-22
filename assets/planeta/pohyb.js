@@ -1,10 +1,10 @@
-import { uvnitrTunelu } from './tunely.js?v=921a6654';
-import { hloubkaVody } from './spad.js?v=921a6654';
-import { povrchArealu } from './chodniky.js?v=921a6654';
-import { prekazky } from './prekazky.js?v=921a6654';
-import { kolizePamatek } from './pamatky.js?v=921a6654';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=921a6654';
-import { POSTAVA, povrchCesty } from './meritko.js?v=921a6654';
+import { uvnitrTunelu } from './tunely.js?v=ea4e5840';
+import { hloubkaVody } from './spad.js?v=ea4e5840';
+import { povrchArealu } from './chodniky.js?v=ea4e5840';
+import { prekazky } from './prekazky.js?v=ea4e5840';
+import { kolizePamatek } from './pamatky.js?v=ea4e5840';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=ea4e5840';
+import { POSTAVA, povrchCesty } from './meritko.js?v=ea4e5840';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
@@ -23,14 +23,14 @@ export function pohyb(data, start, smer, zprava) {
   const nadHlavou=(x,z,y)=>{
     const t=tunel?.(x,z,y);
     if(t && y<t.strop && t.bok<0)return t.strop;
-    return Math.min(budova.strop(x,z,y),cesta.most(x,z,y,1.81,true));
+    return Math.min(budova.strop(x,z,y),cesta.most(x,z,y,1.81,true),stavby.strop(x,z,y));
   };
   const zem = (x, z, y = Infinity, vyska = 1.8) => {
     const h = teren(x,z);
     const t=tunel?.(x,z,y);
     if(t && y<t.strop && t.bok<0)return t.h;
     const d = hloubka?.(x,z);
-    return Math.max(t?.vrch??-Infinity,d>0 ? h+d : h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z),areal(x,z));
+    return Math.max(t?.vrch??-Infinity,d>0 ? h+d : h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z,y,vyska),areal(x,z));
   };
   zem.nadVodou=nadVodou;
   zem.zabradli=cesta.zabradli;
@@ -41,7 +41,8 @@ export function pohyb(data, start, smer, zprava) {
     return prekazka(x,z,y,r,odX,odZ);
   }:prekazka;
   zem.strop=nadHlavou;
-  const vyskaStartu=Math.max(teren(...start),cesta.most(...start));
+  // Na hradbách se začíná nahoře na ochozu, ne pod nimi.
+  const vyskaStartu=Math.max(teren(...start),cesta.most(...start),data.start?.y ?? -Infinity);
   const p = { x: start[0], z: start[1], y: zem(...start, vyskaStartu), vy: 0, rychlost: 0,
     smer: smer * Math.PI / 180, sklon: -.075, leti: false, stoji: true, pristava: false, vyska: 0 };
   let vzlet = 0, predHranou = false;
@@ -81,6 +82,8 @@ export function pohyb(data, start, smer, zprava) {
         const u=osa==='x'?Math.sign(d):0, v=osa==='z'?Math.sign(d):0;
         const pred = Math.max(budova(x+u*.28,z+v*.28,p.y),
           budova(x+u*.18-v*.18,z+v*.18+u*.18,p.y),budova(x+u*.18+v*.18,z+v*.18-u*.18,p.y));
+        // Ke stěně památky blíž než na délku chodidla nejde, schody nevadí.
+        if (stavby(x+u*.28,z+v*.28,p.y) > p.y + .9) continue;
         if ((pred > p.y + .16 && !(tunel?.(x,z,p.y)?.strop>p.y)) || h > p.y + (p.leti ? 1 : .24)) continue;
         if (Math.max(h,p.y) + 1.81 > nadHlavou(x,z,p.y)+1e-6) continue;
         if (!p.leti && nadVodou(x,z,h)) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }

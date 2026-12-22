@@ -1,6 +1,8 @@
 // Jednotky jsou metry. Zeměpisné body, rozměry a zdroje viz docs/planeta-pamatky.md.
 // Worker připraví pouze polohu a podklad. Trojrozměrný model vznikne jednou pro celý výřez.
-import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=921a6654';
+import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=ea4e5840';
+import { pripravZed } from './velka-zed.js?v=ea4e5840';
+import { PARK } from './puda.js?v=ea4e5840';
 
 const stavby = [
   { id: 'eiffel', nazev: 'Eiffelova věž', bod: [2.294479, 48.858296], a: 62.5, b: 62.5, h: 330, uhel: .716,
@@ -11,17 +13,40 @@ const stavby = [
     popis: 'Stojí na vyšším místě než Chufuova pyramida. Vyletíš až k jejímu vrcholu? Ještě tam zbyl kus hladkého vápencového obložení.' },
   { id: 'pyramida', nazev: 'Menkaureova pyramida', bod: [31.128333, 29.9725], a: 52.3, b: 51.1, h: 61, rady: 86, zula: true,
     popis: 'Nejmenší ze tří velkých pyramid má dole žulové kameny. Dělníci je přivezli z Asuánu vzdáleného přes 800 kilometrů.' },
+  // Další stavby kreslí pamatky-modely.js. Průčelí míří podle buzoly na `celo`.
+  // Půdorys, který není kolem středu, a srovnanou plochu udává [zleva, doprava, dozadu, dopředu].
+  { id: 'koloseum', model: 'koloseum', nazev: 'Koloseum', bod: [12.492319, 41.890206], a: 94, b: 78, h: 48.5, celo: 200, odkud: 350, pokryv: 102,
+    popis: 'V aréně zápasili gladiátoři asi před 50 tisíci diváky. Vysoká vnější zeď zbyla jen na severu. Do arény vejdeš branami na obou koncích delší osy.' },
+  { id: 'tadzMahal', model: 'tadzMahal', nazev: 'Tádž Mahal', bod: [78.042088, 27.175023], a: 49.3, b: 49.3, h: 73, celo: 180, pokryv: 102, park: 330,
+    popis: 'Hrobku z bílého mramoru dal postavit císař Šáhdžahán pro svou zesnulou manželku. Všechny čtyři strany vypadají stejně. Na podnož vedou schody uprostřed průčelí.' },
+  { id: 'svoboda', model: 'svoboda', nazev: 'Socha Svobody', bod: [-74.044532, 40.689253], a: 50, b: 50, h: 93, celo: 147, pokryv: 102, park: 130,
+    popis: 'Socha má kabát z měděných plechů. Měď časem zezelenala. I s podstavcem měří 93 metrů, zapálená pochodeň je pozlacená.' },
+  { id: 'opera', model: 'opera', nazev: 'Opera v Sydney', bod: [151.215123, -33.857113], a: 58, b: 104, h: 64, celo: 193.3, okraj: 10, pokryv: 102,
+    popis: 'Střechy vypadají jako plachty lodí. Všechny bílé skořepiny jsou kousky jedné velké koule o poloměru 75 metrů.' },
+  { id: 'kristus', model: 'kristus', nazev: 'Kristus Spasitel', bod: [-43.210463, -22.951917], a: 8, b: 7, h: 38, celo: 81,
+    rovina: [-14, 14, -10, 40], okraj: 3, prechod: 18, vrchol: 704, nizkeDomy: 160, pokryv: 102,
+    popis: 'Socha na hoře Corcovado měří 30 metrů a stojí na osmimetrovém podstavci. Její rozpažené ruce jsou od sebe 28 metrů.' },
+  { id: 'stonehenge', model: 'stonehenge', nazev: 'Stonehenge', bod: [-1.826205, 51.178861], a: 16, b: 16, h: 6.6, celo: 180, pokryv: 30, park: 190,
+    popis: 'Obří kameny tu lidé postavili asi před 4 500 lety. O letním slunovratu vychází slunce v ose kruhu.' },
+  { id: 'kukulkan', model: 'kukulkan', nazev: 'Kukulkánova pyramida', bod: [-88.568641, 20.682989], a: 34, b: 36, h: 30, celo: 201.7, odkud: 21.7, pokryv: 30, park: 170,
+    popis: 'Na každé straně vede nahoru 91 schodů. S posledním stupněm u chrámu jich je 365 jako dní v roce.' },
+  { id: 'moai', model: 'moai', nazev: 'Ahu Tongariki', bod: [-109.276965, -27.125788], a: 55.5, b: 10, h: 10.5, celo: 301, pokryv: 30, park: 120,
+    vysky: [6.5, 7.3, 8, 7.1, 7, 6.8, 6.6, 6.9, 6.6, 6, 8.7, 5.8, 6.4, 6.4, 6.1], pukao: [13],
+    popis: 'Patnáct soch moai stojí zády k moři. V roce 1960 je odnesla vlna tsunami, v devadesátých letech je lidé znovu postavili.' },
+  { id: 'pokladnice', model: 'pokladnice', nazev: 'Pokladnice v Petře', bod: [35.451555, 30.322085], a: 46, b: 36, h: 40, celo: 69,
+    pudorys: [-46, 46, -61, 10], rovina: [-34, 34, -4, 40], okraj: 3, prechod: 12, dno: true, bezDomu: 150, pokryv: 60, stani: 37, pusto: 420, skaly: [0xa9735c, 0xc49a7e],
+    popis: 'Průčelí vytesali Nabatejci do pískovcové skály asi před 2 000 lety. Do skalního města Petra se k němu chodí úzkou soutěskou.' },
 ];
+const RAD = Math.PI / 180;
 
-function kolem(stavba, okraj) {
-  const { x, z, c, s, a, b } = stavba;
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
-    const u = i * (a + okraj), v = j * (b + okraj);
-    return [x + c * u - s * v, z + s * u + c * v];
-  });
+function kolem({ x, z, c, s, a, b, pudorys: [u0, u1, v0, v1] = [-a, a, -b, b] }, okraj) {
+  return [[u0 - okraj, v0 - okraj], [u1 + okraj, v0 - okraj], [u1 + okraj, v1 + okraj], [u0 - okraj, v1 + okraj]]
+    .map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]);
 }
 
-export const obrysPamatky = m => kolem(m, 0);
+export const obrysPamatky = (m, okraj = 0) => kolem(m, okraj);
+// Místo `stani` metrů před průčelím, kde má hráč začít.
+export const mistoPred = ({ x, z, c, s, stani }) => stani && [x - s * stani, z + c * stani];
 
 function mistni({ x, z, c, s }, px, pz) {
   return [(px - x) * c + (pz - z) * s, (pz - z) * c - (px - x) * s];
@@ -60,55 +85,87 @@ export function upravPodklad(data) {
   for (const popis of stavby) {
     if (Math.abs(origin[1] - popis.bod[1]) > .025) continue;
     const [x, z] = zMapy(origin, popis.bod);
-    const { a, b, uhel = 0 } = popis;
-    const r = Math.hypot(a, b) + 60;
+    const { a, b, uhel = popis.celo == null ? 0 : (popis.celo - 180) * RAD, okraj = 12, prechod = 36,
+      pudorys = [-a, a, -b, b], rovina = pudorys, pokryv = popis.id === 'eiffel' ? 50 : 60 } = popis;
+    const r = Math.max(popis.vrchol ? 460 : 0, popis.park || popis.pusto || 0, Math.max(...[...pudorys, ...rovina].map(Math.abs)) * 1.42 + 60);
     if (Math.abs(x) > mez + r || Math.abs(z) > mez + r) continue;
-    const m = { ...popis, x, z, c: Math.cos(uhel), s: Math.sin(uhel) };
+    const m = { ...popis, uhel, x, z, c: Math.cos(uhel), s: Math.sin(uhel) };
     const teren = povrch(data);
     const rohy = kolem(m, 10).map(([u, v]) => teren(u, v)).sort((a, b) => a - b);
-    m.y = Math.max(.5, (rohy[1] + rohy[2]) / 2);
+    // Ostrý skalní štít výšková mapa shladí, nadmořskou výšku vrcholu proto známe
+    // předem. Průčelí v soutěsce stojí naopak na jejím dně.
+    m.y = popis.vrchol ? popis.vrchol - (data.waterLevel || 0) : Math.max(.5, popis.dno ? rohy[0] : (rohy[1] + rohy[2]) / 2);
     (data.pamatky ||= []).push(m);
+    if (popis.skaly) data.barvySkal = popis.skaly;
+    // Drobné stavby u vyhlídky mají v odhadech výšku paneláku.
+    if (popis.nizkeDomy) for (const d of data.buildings) if (d.p.some(([px, pz]) => Math.hypot(px - x, pz - z) < popis.nizkeDomy)) d.h = Math.min(d.h, 4.5);
     (data.bezStromu ||= []).push(kolem(m, 6));
+    if (popis.rovina) data.bezStromu.push(kolem({ ...m, pudorys: rovina }, 2));
+    // Zábrany by zakryly podnož i výhled od místa přistání a hráč by k modelu nedošel.
+    if (popis.model) (data.bezPlotu ||= []).push(kolem(m, 45), kolem({ ...m, pudorys: rovina }, 4));
     // Odebrat i úlomky půdorysů rozdělených na hranici mapových dlaždic.
     data.buildings = data.buildings.filter(({ p }) => {
+      if (popis.bezDomu && p.some(([px, pz]) => Math.hypot(px - x, pz - z) < popis.bezDomu)) return false;
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (const [px, pz] of p) {
         const [u, v] = mistni(m, px, pz);
         x0 = Math.min(x0, u); x1 = Math.max(x1, u);
         z0 = Math.min(z0, v); z1 = Math.max(z1, v);
       }
-      return x0 > a + 1 || x1 < -a - 1 || z0 > b + 1 || z1 < -b - 1;
+      return x0 > pudorys[1] + 1 || x1 < pudorys[0] - 1 || z0 > pudorys[3] + 1 || z1 < pudorys[2] - 1;
     });
     for (let j = Math.max(0, Math.ceil((z - r) / step) + stred); j < size && (j - stred) * step <= z + r; j++) {
       for (let i = Math.max(0, Math.ceil((x - r) / step) + stred); i < size && (i - stred) * step <= x + r; i++) {
         const [u, v] = mistni(m, (i - stred) * step, (j - stred) * step);
-        const d = Math.max(Math.abs(u) - a, Math.abs(v) - b), k = i + size * j;
-        if (d > 48 || (d > 12 && heights[k] <= 0)) continue;
-        const t = omez((d - 12) / 36, 0, 1);
+        const bok = Math.max(rovina[0] - u, u - rovina[1]), delka = Math.max(rovina[2] - v, v - rovina[3]);
+        const d = Math.max(bok, delka), k = i + size * j;
+        if (popis.vrchol) {
+          // Dopředu spadá stěna strmě, dozadu pokračuje hřeben.
+          const q = Math.max(0, Math.hypot(Math.max(0, bok), Math.max(0, delka)) - okraj), kam = v / Math.max(1, Math.hypot(u, v));
+          const svah = 1.35 + (kam > 0 ? .35 : -.9) * kam * kam + .12 * Math.sin(u * .021 + 1) * Math.sin(v * .017);
+          heights[k] = Math.max(heights[k], m.y - svah * q);
+        }
+        if (popis.pusto && data.cover && d < popis.pusto && [20, 30, 40].includes(data.cover[k])) data.cover[k] = 60;
+        if (popis.park && data.cover && d < popis.park && [20, 30, 40, 90].includes(data.cover[k])) {
+          data.cover[k] = 30;
+          (data.uziti ||= new Uint8Array(size * size))[k] = PARK;
+        }
+        if (d > okraj + prechod || (d > okraj && heights[k] <= 0)) continue;
+        const t = omez((d - okraj) / prechod, 0, 1);
         heights[k] = m.y + (heights[k] - m.y) * t * t * (3 - 2 * t);
-        if (data.cover && d < 5) data.cover[k] = m.id === 'eiffel' ? 50 : 60;
+        if (data.cover && (d < 5 || d <= okraj && data.cover[k] === 80)) data.cover[k] = pokryv;
       }
     }
   }
   if (data.pamatky?.some(m => m.id === 'pyramida')) kamenneStavby(data);
+  const zed = pripravZed(data);
+  if (zed) (data.pamatky ||= []).push(zed);
 }
 
 const vrch = .038; // dnešní neúplné vrcholky
 export function kolizePamatek(pamatky) {
-  if (!pamatky?.length) return () => 0;
-  return (x, z) => {
-    for (const m of pamatky) {
+  // Modely počítají podlahu ze svých trojúhelníků, proto záleží i na výšce postavy.
+  const zem = (x, z, y = Infinity, vyska = 1.8) => {
+    let nejvys = 0;
+    for (const m of pamatky || []) {
       const [u, v] = mistni(m, x, z);
-      if (m.id === 'eiffel') {
+      if (m.srazky) nejvys = Math.max(nejvys, m.y + m.srazky.podlaha(u, v, y - m.y, vyska));
+      else if (m.id === 'eiffel') {
         // Pod oblouky lze procházet, na kamenné patky se dá přistát.
         if (Math.max(Math.abs(Math.abs(u) - 50), Math.abs(Math.abs(v) - 50)) <= 12.5) return m.y + 6;
-      } else {
+      } else if (!m.model) {
         const t = Math.min(1, (1 - Math.max(Math.abs(u) / m.a, Math.abs(v) / m.b)) / (1 - vrch));
         if (t > 0) return m.y + m.h * (m.obklad && t > Math.ceil(.8 * m.rady) / m.rady ? t : Math.ceil(t * m.rady) / m.rady);
       }
     }
-    return 0;
+    return nejvys;
   };
+  zem.strop = (x, z, y) => {
+    let nejniz = Infinity;
+    for (const m of pamatky || []) if (m.srazky) nejniz = Math.min(nejniz, m.y + m.srazky.strop(...mistni(m, x, z), y - m.y));
+    return nejniz;
+  };
+  return zem;
 }
 
 function vez(T) {
@@ -277,9 +334,10 @@ function pyramida(T, m) {
   return new T.Mesh(g, material);
 }
 
-export function postavPamatky(T, scena, pamatky) {
+export function postavPamatky(T, scena, pamatky, postavModel) {
   for (const m of pamatky || []) {
-    const mesh = m.id === 'eiffel' ? vez(T) : pyramida(T, m);
+    const mesh = m.model ? postavModel(T, m) : m.id === 'eiffel' ? vez(T) : pyramida(T, m);
+    if (m.model) m.srazky = mesh.userData.srazky;
     mesh.position.set(m.x, m.y, m.z);
     mesh.rotation.y = -(m.uhel || 0);
     mesh.castShadow = mesh.receiveShadow = true;

@@ -52,7 +52,7 @@ export const SATELIT_MISTA = [
   { stat: 'DEU', nazev: 'Zámek Neuschwanstein', bod: [10.7494, 47.5575], zoom: 15.5 },
   { stat: 'ESP', nazev: 'Čtvrť Eixample v Barceloně (bloky domů jako šachovnice)', bod: [2.1632, 41.3925], zoom: 14.5 },
   { stat: 'IDN', nazev: 'Chrám Borobudur', bod: [110.2038, -7.6079], zoom: 16 },
-  { stat: 'MEX', nazev: 'Pyramida v Chichén Itzá', bod: [-88.5678, 20.6843], zoom: 16 },
+  { stat: 'MEX', nazev: 'Pyramida v Chichén Itzá', bod: [-88.5686, 20.683], zoom: 16 },
   { stat: 'ARG', nazev: 'Ledovec Perito Moreno', bod: [-73.1, -50.49], zoom: 11 },
   { stat: 'PAN', nazev: 'Panamský průplav', bod: [-79.7, 9.1], zoom: 10 },
 ];

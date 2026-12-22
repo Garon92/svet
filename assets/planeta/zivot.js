@@ -1,26 +1,26 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch } from './prostor.js?v=921a6654';
-import { namesti, ruch } from './zivot-okoli.js?v=921a6654';
-import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=921a6654';
-import { riditelnaAuta } from './zivot-ridic.js?v=921a6654';
-import { lode } from './zivot-lode.js?v=921a6654';
-import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=921a6654';
-import { povrchArealu } from './chodniky.js?v=921a6654';
-import { hloubkaVody } from './spad.js?v=921a6654';
-import { parkovani, naParkovisti } from './zivot-parkovani.js?v=921a6654';
-import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=921a6654';
-import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=921a6654';
-import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=921a6654';
-import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=921a6654';
-import { pohybUlice } from './zivot-chodci.js?v=921a6654';
-import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=921a6654';
-import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=921a6654';
-import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=921a6654';
-import { kontaktniStiny } from './zivot-stiny.js?v=921a6654';
-import { modelZivota } from './zivot-modely.js?v=921a6654';
-import { vetve } from './zivot-vetve.js?v=921a6654';
-import { venci, prochazka } from './zivot-pes.js?v=921a6654';
+import { generator, indexBudov, omez, povrch } from './prostor.js?v=ea4e5840';
+import { namesti, ruch } from './zivot-okoli.js?v=ea4e5840';
+import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=ea4e5840';
+import { riditelnaAuta } from './zivot-ridic.js?v=ea4e5840';
+import { lode } from './zivot-lode.js?v=ea4e5840';
+import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=ea4e5840';
+import { povrchArealu } from './chodniky.js?v=ea4e5840';
+import { hloubkaVody } from './spad.js?v=ea4e5840';
+import { parkovani, naParkovisti } from './zivot-parkovani.js?v=ea4e5840';
+import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=ea4e5840';
+import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=ea4e5840';
+import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=ea4e5840';
+import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=ea4e5840';
+import { pohybUlice } from './zivot-chodci.js?v=ea4e5840';
+import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=ea4e5840';
+import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=ea4e5840';
+import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=ea4e5840';
+import { kontaktniStiny } from './zivot-stiny.js?v=ea4e5840';
+import { modelZivota } from './zivot-modely.js?v=ea4e5840';
+import { vetve } from './zivot-vetve.js?v=ea4e5840';
+import { venci, prochazka } from './zivot-pes.js?v=ea4e5840';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],

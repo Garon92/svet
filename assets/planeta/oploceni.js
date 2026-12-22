@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=921a6654';
-import { plocha } from './zastavba.js?v=921a6654';
+import { omez, uvnitr } from './prostor.js?v=ea4e5840';
+import { plocha } from './zastavba.js?v=ea4e5840';
 
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 const vzd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -141,7 +141,7 @@ export function rozmisteniPlotu(data,domy,{teren,voda,uCesty,strecha,okoli,typ},
         const u=x(j+.5),v=z(j+.5),y=teren(u,v);
         const branka=!!vstup(u,v);
         const vynechat=j===n || Math.max(Math.abs(u),Math.abs(v))>1130 || (otevrit && Math.abs(j+.5-n/2)*l/n<1.55)
-          || y<=.06 || voda?.(u,v)>0 || (odhad && (obsazeno(u,v)||mapovane.has(klic(u,v))))
+          || y<=.06 || voda?.(u,v)>0 || data.bezPlotu?.some(p=>uvnitr(p,u,v)) || (odhad && (obsazeno(u,v)||mapovane.has(klic(u,v))))
           || (zavrit && primyPlot?.has(klic(u,v))) || soubezne(u,v)
           || strecha(u,v,y,.4)>y+.14 || branka;
         if(!vynechat && od<0)zacatekBrany=bylaBrana;

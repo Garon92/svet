@@ -66,6 +66,30 @@ test('Aréna patří ke stavbě a skrytý obrys platí i mezi jejími díly', ()
   assert.ok(!uvnitr(celek,v.x,v.z) && odchylka(v)<.3);
 });
 
+test('Nestojí u plotu ani tak, že by mu plot vadil za zády', () => {
+  const domy=[dum(-6,-5,6,5,7)], bez=najdi(domy);
+  // Plot vede podél místa, které by jinak vybral, metr za zády.
+  const plot=(x,z,r)=>Math.abs(z-bez.z-1)<r;
+  const s=vychoziste({domy,dopad:[0,0],sirka:50},{...svet(domy),plot});
+  assert.ok(!plot(s.x,s.z,1.2),`stojí u plotu ${s.z} a ${bez.z}`);
+  for(const d of [2,3.5,5])assert.ok(!plot(s.x-Math.sin(s.smer)*d,s.z+Math.cos(s.smer)*d,.9),'plot za zády');
+});
+
+test('Slavnou stavbu ukáže od průčelí a pod jejím jménem, i když dopad mine zdi', () => {
+  const obrys=obdelnik(-20,-20,20,20), pamatka={nazev:'Socha',odkud:90,y:5,h:60,obrys,dosah:obdelnik(-65,-65,65,65)};
+  const zblizka=vychoziste({domy:[],dopad:[40,40],sirka:50,pamatky:[pamatka]},svet([]));
+  assert.equal(zblizka.nazev,'Socha');
+  assert.ok(zblizka.x>25 && Math.abs(zblizka.z)<zblizka.x,JSON.stringify(zblizka));
+  assert.ok(odchylka(zblizka)<.05);
+  assert.ok(zblizka.sklon<=.34);
+  assert.equal(vychoziste({domy:[],dopad:[90,40],sirka:50,pamatky:[pamatka]},svet([])),undefined);
+  assert.equal(vychoziste({domy:[],dopad:[40,40],sirka:50,pamatky:[{...pamatka,dosah:undefined}]},svet([])),undefined);
+  // V soutěsce je dané přesné místo před průčelím.
+  const {x,z,smer}=vychoziste({domy:[],dopad:[0,0],sirka:30,pamatky:[{...pamatka,misto:[37,0]}]},svet([]));
+  assert.deepEqual([x,z],[37,0]);
+  assert.ok(Math.abs(Math.atan2(Math.sin(smer+Math.PI/2),Math.cos(smer+Math.PI/2)))<.01,`směr ${smer}`);
+});
+
 const vrstva=prvky=>({length:prvky.length,extent:4096,feature:k=>({type:prvky[k].type||1,properties:prvky[k].t,loadGeometry:()=>[prvky[k].p.map(([x,y])=>({x,y}))]})});
 const bod=p=>[p.x,p.y];
 
@@ -83,6 +107,8 @@ test('Tunel ani chodba nedají místu jméno, památka a vrchol ano', () => {
   assert.equal(nejblizsiPopis({transportation_name:silnice},bod).nazev,'Hlavní');
   const poi=vrstva([{t:{name:'Colosseo','name:cs':'Koloseum',class:'attraction'},p:[[16,0]]},{t:{name:'Obchod',class:'shop'},p:[[1,0]]}]);
   assert.equal(nejblizsiPopis({transportation_name:silnice,poi},bod).nazev,'Koloseum');
+  const hrad=vrstva([{t:{'name:cs':'svatý Jiří',class:'attraction'},p:[[21,0]]},{t:{'name:cs':'Pražský hrad',class:'castle'},p:[[38,0]]}]);
+  assert.equal(nejblizsiPopis({poi:hrad},bod).nazev,'Pražský hrad');
   const peak=vrstva([{t:{name:'Sněžka',class:'peak'},p:[[60,60]]}]);
   assert.equal(nejblizsiPopis({transportation_name:silnice,mountain_peak:peak},bod).nazev,'Sněžka');
   assert.equal(nejblizsiPopis({mountain_peak:vrstva([{t:{name:'Daleko'},p:[[300,0]]}])},bod),undefined);
