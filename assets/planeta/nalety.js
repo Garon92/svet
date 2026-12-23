@@ -1,5 +1,5 @@
-import { HRISTE, AREAL, ZAHRADA, PARK, LOUKA, LES, zelen } from './puda.js?v=9bdad19e';
-import { omez } from './prostor.js?v=9bdad19e';
+import { HRISTE, AREAL, ZAHRADA, PARK, LOUKA, LES, zelen } from './puda.js?v=20d2c876';
+import { omez } from './prostor.js?v=20d2c876';
 
 // Buňka popisuje hustotu nízkého patra, nikoliv další druh povrchu.
 // Vysoký strom, mlází a tráva v něm mohou růst současně.

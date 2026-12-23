@@ -1,21 +1,21 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=9bdad19e';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=9bdad19e';
-import { prizemi, prvkySteny } from './parter.js?v=9bdad19e';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=9bdad19e';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=9bdad19e';
-import { cihlyKraje } from './kraje.js?v=9bdad19e';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=20d2c876';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=20d2c876';
+import { prizemi, prvkySteny } from './parter.js?v=20d2c876';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=20d2c876';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=20d2c876';
+import { cihlyKraje } from './kraje.js?v=20d2c876';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=9bdad19e';
-import { zed, jeSin } from './ucel.js?v=9bdad19e';
-import { rozvrzeniSteny, celaStena, jeClenity } from './zdivo.js?v=9bdad19e';
-import { stavPodloubi } from './podloubi.js?v=9bdad19e';
-import { vykresliSloupky } from './pristresky.js?v=9bdad19e';
-import { vykresliNastavby } from './vybaveni-strech.js?v=9bdad19e';
-import { klenba, rezyZdi } from './klenba.js?v=9bdad19e';
-import { stenaProdejny } from './obchodni-dum.js?v=9bdad19e';
-import { cimburi } from './cimburi.js?v=9bdad19e';
-import { dilVzoru } from './vasil.js?v=9bdad19e';
+import { bodySedla, svahySedla } from './prostor.js?v=20d2c876';
+import { zed, jeSin } from './ucel.js?v=20d2c876';
+import { rozvrzeniSteny, celaStena, jeClenity } from './zdivo.js?v=20d2c876';
+import { stavPodloubi } from './podloubi.js?v=20d2c876';
+import { vykresliSloupky } from './pristresky.js?v=20d2c876';
+import { vykresliNastavby } from './vybaveni-strech.js?v=20d2c876';
+import { klenba, rezyZdi } from './klenba.js?v=20d2c876';
+import { stenaProdejny } from './obchodni-dum.js?v=20d2c876';
+import { cimburi } from './cimburi.js?v=20d2c876';
+import { dilVzoru } from './vasil.js?v=20d2c876';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
