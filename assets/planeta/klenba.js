@@ -200,7 +200,9 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
         lem(q*r,q*(r+.18),pata,vrch,ven,.87);
         lem(q*r,q*(r+.18),Math.max(pata,vrch-.21),vrch,ven*1.31,1.03);
       }
-      if(d.y>vrch+.24)lem(-r-.18,r+.18,vrch,vrch+.196,ven*1.51,.94);
+      // Překlad stojí před zdí. Čtyři centimetry pod stropem zakryjí škvíru, kterou by zdola
+      // bylo vidět okno vyššího patra.
+      if(d.y>vrch+.24)lem(-r-.18,r+.18,vrch-.045-snizeni,vrch+.196,ven*1.51,.94);
     }
   }
   for(const k of [-r,r]) {
