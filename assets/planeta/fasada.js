@@ -1,8 +1,9 @@
-import { povrchStrechy } from './krytina.js?v=4abd8395';
-import { okno } from './okna.js?v=4abd8395';
-import { rozmery } from './ctvrt.js?v=4abd8395';
-import { zdivo } from './ornament.js?v=4abd8395';
-import { kresbaChodniku } from './dlazba.js?v=4abd8395';
+import { povrchStrechy } from './krytina.js?v=e3bd05bd';
+import { okno } from './okna.js?v=e3bd05bd';
+import { rozmery } from './ctvrt.js?v=e3bd05bd';
+import { zdivo } from './ornament.js?v=e3bd05bd';
+import { kresbaChodniku } from './dlazba.js?v=e3bd05bd';
+import { razZdi, doplnkyZdi } from './mistni-raz.js?v=e3bd05bd';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -19,7 +20,8 @@ if (patro.x>=0. && dal<1640.) {
   // Příznaky slohu z modelu domu (sloh.js) a náhodné číslo společné celému domu.
   float znaky=floor(posunFoto.x*100.+.5), losDomu=clamp(posunFoto.y*.1,0.,.999);
   bool zabradliOken=mod(znaky,2.)>.5, okeniceDomu=mod(floor(znaky*.5),2.)>.5, oblouky=mod(floor(znaky*.25),2.)>.5;
-  bool hladky=mod(floor(znaky*.125),2.)>.5, pruhy=mod(floor(znaky*.0625),2.)>.5, hrazdeni=znaky>31.5;
+  bool hladky=mod(floor(znaky*.125),2.)>.5, pruhy=mod(floor(znaky*.0625),2.)>.5;
+  bool hrazdeni=mod(floor(znaky*.03125),2.)>.5, kostra=znaky>63.5;
   float losOken=fract(losDomu*7.3), losBarev=fract(losDomu*23.7);
   float cisloPatra=naStene.y;
   float indexSkla=0.;
@@ -264,7 +266,8 @@ if (patro.x>=0. && dal<1640.) {
     zed=mix(zed,vec3(.31,.244,.191),cisloPatra<0. ? .62 : .28);
     zed*=.83+.24*hash2(floor(radky))-.34*malta*blizko+barvaKamene;
   }
-  if (sOknem) {
+  ${razZdi}
+  if (sOknem && !roleta) {
     bool bezLemu=druh==1. || druh==7. || druh==25. || druh==26. || druh==27.;
     float lem=zdobena ? .046 : bezLemu ? .019 : .033;
     if (dx<pul+lem+.023 && y<spodek && y>spodek-.067) zed*=y<spodek-.044 ? .51 : 1.21;
@@ -288,6 +291,7 @@ if (patro.x>=0. && dal<1640.) {
       if (dx<pul+.049 || dx>pul+.18 || y<spodek+.023 || y>vrsek-.023) zed*=mix(.62,.88,smoothstep(.012,.04,max(velikostPixelu.x,velikostPixelu.y)));
     }
   }
+  ${doplnkyZdi}
   diffuseColor.rgb=mix(zed,diffuseColor.rgb,smoothstep(360.,630.,dal));
   }
 } else if (patro.x < -100.) {

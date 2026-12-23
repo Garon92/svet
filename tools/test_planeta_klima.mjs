@@ -75,7 +75,7 @@ test('Teplota bez předpovědi vychází z podnebí místa',()=>{
   assert.ok(v('sydney','leto',14)>v('sydney','zima',14)+6);
 });
 
-test('Povrch dvorů odpovídá kraji a každý pozemek má jeden druh',()=>{
+test('Povrch dvorů odpovídá kraji, blok má společnou dlažbu a samostatný dům vlastní vjezd',()=>{
   for(const [stat,styl] of [['CZE','stred'],['USA','zapad'],['JPN','vychod'],['MLI','suche'],['ARE','suche'],['IND','monzun'],['BOL','kolonie'],['XXX','neznamy']]){
     const z=zpevneni(stat,styl);
     assert.equal(z.dvory.length,8);
@@ -97,13 +97,18 @@ test('Povrch dvorů odpovídá kraji a každý pozemek má jeden druh',()=>{
   const druhy=mapaDlazby(domy,z,(x,z)=>Math.hypot(x+200,z+200)<20),kde=(x,z)=>druhy[Math.round((x+511)/2)+512*Math.round((z+511)/2)];
   assert.equal(kde(0,9),druhDvora(domy[0],z));
   assert.equal(kde(60,9),druhDvora(domy[1],z));
-  assert.notEqual(kde(0,9),kde(60,9));
+  // Sousedé v souvislé zástavbě se o dlažbu dělí, jinde ve městě bývá jiná.
+  const radek=(arch,krok)=>Array.from({length:60},(_,i)=>druhDvora(dum(10+krok*i,10,(i*.618)%1,arch),z));
+  assert.equal(new Set(radek(typ.omitka,0)).size,1);
+  assert.equal(new Set([6,18,30,42,54,66,78].map(x=>druhDvora(dum(x,6,x/80),z))).size,1);
+  assert.ok(new Set(radek(typ.omitka,90)).size>=3);
+  assert.ok(new Set(radek(typ.vila,0)).size>=3);
   assert.equal(kde(-200,-200),z.namesti);
   assert.equal(kde(-400,300),z.volno);
   // Chodník v Los Angeles je z betonových desek, v Praze z dlažby, v Moskvě z asfaltu.
   assert.deepEqual([['USA','zapad'],['CZE','stred'],['RUS','sever'],['PRT','stredomori']].map(a=>zpevneni(...a).chodnik),[1,0,2,0]);
   // Haly stojí častěji na asfaltu a betonu než obytné domy.
-  const pocet=arch=>Array.from({length:400},(_,i)=>druhDvora({styl:i/400,arch},zpevneni('CZE','stred'))).filter(v=>v===ASFALT).length;
+  const pocet=arch=>Array.from({length:400},(_,i)=>druhDvora(dum(i%20*90,Math.floor(i/20)*90,i/400,arch),zpevneni('CZE','stred'))).filter(v=>v===ASFALT).length;
   assert.ok(pocet(typ.hala)>pocet(typ.omitka)*1.5);
   // Maska zahrad a druhy leží v jedné textuře, každá ve svém kanálu.
   const spolu=spojMapy(new Uint8Array(512*512).fill(77),druhy);

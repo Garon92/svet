@@ -110,6 +110,28 @@ a zámkovou dlažbu.
 
 Všechny podíly jsou odhad, ne měření.
 
+### Místní ráz ulic
+
+Mapa neví, jestli mají domy mříže na oknech, klimatizaci nebo nádrž na střeše. Hra to
+doplňuje podle země. Všechny hodnoty v `assets/planeta/mistni-raz.js` jsou odhad pro
+celou zemi, ne údaj o konkrétním domě.
+
+- **Zdi:** část domů v Egyptě, Peru, Bolívii nebo Bangladéši zůstává neomítnutá, z cihel
+  nebo tvárnic mezi betonovými sloupky. V historickém středu je jich asi pětkrát míň než
+  ve zbytku města. Ve vlhku přibývají tmavé stékance, v suchu prach.
+- **Okna:** mříže a venkovní jednotky klimatizace. Kde v nejteplejším měsíci nebývá
+  horko, klimatizace chybí.
+- **Střechy:** nádrže na vodu, satelitní talíře, zděné výlezy a sloupky s výztuží pro
+  další patro. Rozpočet dostanou nejdřív domy nejblíž místu přistání.
+- **Obchody:** v jižní a jihovýchodní Asii, v Africe nebo na Blízkém východě má přízemí
+  obchod častěji než v Evropě. Část z nich je otevřená do ulice nebo má staženou roletu.
+- **Nápisy** (`assets/planeta/napisy.js`): jen obecná slova jako Pekárna, Lékárna nebo
+  Knihy v jazyce země. V Indii, Švýcarsku, Belgii, Kanadě a Itálii rozhoduje i kraj,
+  hranice jazyků jsou přibližné. Skutečná jména obchodů na cedulích nejsou.
+- **Sloupy a dráty** (`assets/planeta/dratovi.js`): podíl ulic se sloupy podle země,
+  třeba v Japonsku skoro všechny vedlejší ulice. V Evropě jen tam, kde jsou domy
+  průměrně do 8,5 metru. Drát nevede skrz dům, sloup nestojí ve vozovce.
+
 ### Sady a oáza Síwa
 
 Vektorové dlaždice [OpenFreeMap](https://openfreemap.org/) využívají údaje

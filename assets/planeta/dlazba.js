@@ -1,7 +1,7 @@
 // Povrch zpevněné země mezi domy. Každý pozemek má jeden druh podle nejbližšího
 // domu, hranice tak vedou středem mezi sousedy. Poměr druhů určuje kraj světa.
-import { omez } from './prostor.js?v=4abd8395';
-import { typ } from './ctvrt.js?v=4abd8395';
+import { omez, generator } from './prostor.js?v=e3bd05bd';
+import { typ } from './ctvrt.js?v=e3bd05bd';
 
 export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7;
 const N = 512, DOSAH = 9;
@@ -10,7 +10,10 @@ export function druhDvora(d, { dvory }) {
   // Haly a obchodní domy obklopuje asfalt nebo beton, k chatám vede štěrk a hlína.
   const provoz = [typ.hala, typ.obchod, typ.tovarna, typ.kancelare].includes(d.arch);
   const vahy = provoz ? dvory.map((v, i) => i === ASFALT || i === DESKY ? 2.4 * v : i === STERK || i === CIHLY ? .5 * v : .7 * v) : dvory;
-  let zbyva = (d.styl * 977.13 % 1) * vahy.reduce((a, b) => a + b, 0);
+  // Vjezd k samostatnému domu má každý jiný. V souvislé zástavbě je dlažba společná pro celý blok.
+  const sam = [typ.statek, typ.vila, typ.bungalov, typ.veranda, typ.drevo].includes(d.arch);
+  const los = sam ? d.styl * 977.13 % 1 : generator(['dvur', Math.floor((d.x0 + d.x1) / 168), Math.floor((d.z0 + d.z1) / 168)])();
+  let zbyva = los * vahy.reduce((a, b) => a + b, 0);
   return Math.max(0, vahy.findIndex(v => (zbyva -= v) < 0));
 }
 

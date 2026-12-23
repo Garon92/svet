@@ -34,6 +34,12 @@ export function mezOdhadu(b,plocha,patro) {
   return Math.min(24,Math.max(1,Math.round((sirka-3)*2.65/patro)));
 }
 
+// Rastr GHSL udává průměr celé stometrové buňky. Malý dům mezi velkými z něj vychází
+// asi dvakrát vyšší, než je. Poměr k ploše půdorysu a odchylky zemí jsou nastavené podle
+// 48 měst, kde OpenStreetMap u domů uvádí patra nebo výšku (docs/planeta-zdroje.md).
+const krajRastru={AUS:.7,BGR:1.3,CAN:.9,CHN:.65,ITA:1.2,NPL:1.9,NZL:.8,RUS:.7,TUR:1.35,TWN:1.15};
+export const pomerRastru=(m2,stat)=>Math.max(.3,Math.min(1.15,.62*(Math.max(m2,1)/150)**.24))*(krajRastru[stat] || 1);
+
 const bunka=100;
 const index=(x,z,k)=>(x*128+z)*64+k;
 const clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
@@ -125,7 +131,7 @@ export function porovnani() {
   const hlavicka=(typ,log,h)=>typ*1024+Math.floor(log)*32+Math.floor(1.5*Math.log2(h));
   const pomery=new Map();
   let vrstva;
-  function opravRastr(b,m2,h,rastr) {
+  function opravRastr(b,m2,h,rastr,pomer=()=>1) {
     if(pocet<24 || !rastr || !(h>=3)) return h;
     const typ=skupina(b);
     if(typ<0) return h;
@@ -135,7 +141,7 @@ export function porovnani() {
       const soubory=new Map();
       for(const seznam of sit.values()) for(const d of seznam) {
         if(!d.h) continue;
-        const z=rastr(d.x,d.z);
+        const z=rastr(d.x,d.z)*pomer(2**d.log);
         if(!(z>=3)) continue;
         const k=hlavicka(d.typ,d.log,z);
         if(!soubory.has(k)) soubory.set(k,{hodnoty:[],bloky:new Set()});

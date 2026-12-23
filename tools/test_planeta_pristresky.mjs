@@ -48,6 +48,12 @@ test('Výška přístřešku odpovídá velikosti, změřená zůstane',()=>{
   assert.equal(vyskaPristresku(5000,60),15);
   const znama=model({typ:'roof',p:obrys(0,0,24,12),h:7.4,tvar:'flat'});
   assert(Math.abs(znama.y-5-7.4)<.6);
+  // Hrubý družicový rastr dá stříšce výšku sousední věže, tu nepřevezme (La Paz).
+  const strisky=[27.4,9.9,4].map(h=>model({typ:'roof',p:obrys(0,0,20,12),h,openBuildings:true}).vyska);
+  assert(strisky[0]<5 && strisky[1]<5,strisky.join());
+  assert.equal(strisky[2],4);
+  assert(model({typ:'roof',p:obrys(0,0,80,50),h:12,openBuildings:true}).vyska>11,'velká hala si výšku nechá');
+  assert.equal(model({typ:'house',p:obrys(0,0,20,12),h:27.4,openBuildings:true}).vyska,27.4);
 });
 
 test('Nástupiště má řadu sloupů uprostřed, velká hala i uvnitř, stříška do L u rohů',()=>{

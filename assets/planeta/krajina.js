@@ -1,24 +1,25 @@
-import { prekazky } from './prekazky.js?v=4abd8395';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=4abd8395';
-import { detaily } from './podrost.js?v=4abd8395';
-import { opadKoruny, atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=4abd8395';
-import { obzor } from './obzor.js?v=4abd8395';
-import { zivot } from './zivot.js?v=4abd8395';
-import { pobrezi } from './pobrezi.js?v=4abd8395';
-import { zareLamp } from './osvetleni.js?v=4abd8395';
-import { atrakce } from './atrakce.js?v=4abd8395';
-import { tramvaje } from './tramvaj.js?v=4abd8395';
-import { lanovka } from './lanovka.js?v=4abd8395';
+import { prekazky } from './prekazky.js?v=e3bd05bd';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=e3bd05bd';
+import { detaily } from './podrost.js?v=e3bd05bd';
+import { opadKoruny, atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=e3bd05bd';
+import { obzor } from './obzor.js?v=e3bd05bd';
+import { zivot } from './zivot.js?v=e3bd05bd';
+import { pobrezi } from './pobrezi.js?v=e3bd05bd';
+import { zareLamp } from './osvetleni.js?v=e3bd05bd';
+import { dratyNadUlici } from './dratovi.js?v=e3bd05bd';
+import { atrakce } from './atrakce.js?v=e3bd05bd';
+import { tramvaje } from './tramvaj.js?v=e3bd05bd';
+import { lanovka } from './lanovka.js?v=e3bd05bd';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=4abd8395';
-import { sOparem } from './opar.js?v=4abd8395';
-import { snimekKoruny } from './letecky-kresba.js?v=4abd8395';
-import { postavPamatky } from './pamatky.js?v=4abd8395';
-import { postavModel } from './pamatky-modely.js?v=4abd8395';
-import { DIL, klic } from './prostor.js?v=4abd8395';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=e3bd05bd';
+import { sOparem } from './opar.js?v=e3bd05bd';
+import { snimekKoruny } from './letecky-kresba.js?v=e3bd05bd';
+import { postavPamatky } from './pamatky.js?v=e3bd05bd';
+import { postavModel } from './pamatky-modely.js?v=e3bd05bd';
+import { DIL, klic } from './prostor.js?v=e3bd05bd';
 
-import { ovzdusi } from './ovzdusi.js?v=4abd8395';
-import { vodopady } from './vodopady-kresba.js?v=4abd8395';
+import { ovzdusi } from './ovzdusi.js?v=e3bd05bd';
+import { vodopady } from './vodopady-kresba.js?v=e3bd05bd';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -52,6 +53,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const jizda = lanovka(T, scena, zaklad.data);
   const noc = { value: 0 };
   const svetla=zareLamp(T,scena,zaklad.data.lampy,noc);
+  const draty=dratyNadUlici(T,scena,zaklad.data.draty,sOparem,vzduch.uniformy);
   const osvetleni=osvit(zaklad.horizont,vzduch,cas,uspora,zaklad.zahrady,snimek.uniformy);
   Object.assign(vzduch.uniformy.siluety,osvetleni.uniformy.siluety);
   Object.assign(vzduch.uniformy.datumVysky,osvetleni.uniformy.datumVysky);
@@ -85,7 +87,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const okoliBot=detaily(scena, zaklad.data.oblast, cas, sezona, vitr, snih, smerVetru);
   let uroven=uspora ? 1 : 2;
   const kmeny=prekazky(zaklad.data);
-  const podrost = podStromy(zaklad.data,noc);
+  const podrost = podStromy(zaklad.data,noc,dosah,sezona);
   const listi = new T.MeshLambertMaterial({ map: atlasListi(), alphaTest: .31, vertexColors: true, side: T.DoubleSide });
   // Běžné stromy a tráva nepotřebují další atribut pro každý vrchol.
   listi.defaultAttributeValues={obal:[0,0,0,0]};
@@ -359,6 +361,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     obyvatele.krok(cas.value, hrac, stav.hodina, stav, oblast.size>0 && kresli.size===oblast.size, zaber);
     jizda(cas.value,p);
     kolej(cas.value,p,noc.value);
+    draty?.krok(p);
     pristav(cas.value);
     vzduch.krajina(letecky.krajina());
     vzduch.krok(p, kamera, pocatek, stav, vyska, dt);

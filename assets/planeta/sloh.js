@@ -1,10 +1,10 @@
 // Sloh domu. Rok stavby z úřední evidence, stavivo, účel a místní zvyk vyberou
 // průčelí. Bez roku rozhodne tvar zástavby a družicový záznam, odkdy tu město
 // stojí. Je to odhad podoby, mapa u většiny domů o oknech nic neříká.
-import { generator } from './prostor.js?v=4abd8395';
+import { generator } from './prostor.js?v=e3bd05bd';
 
 // Příznaky putují s každým vrcholem stěny do materiálu.
-export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16,hrazdeni:32});
+export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16,hrazdeni:32,kostra:64});
 
 // Památkově chráněný dům bez roku a slohu je skoro vždy z doby před první světovou válkou.
 export const doba=b=>b.rok || (b.pamatka ? b.sloh==='moderni' ? 1965 : 1900 : b.zastavenoOd>=1988 ? b.zastavenoOd : 0);
@@ -150,6 +150,7 @@ export function znakyPruceli(typ,d,b,profil) {
   const a=d.arch, stat=profil.stat, los=generator(['znaky',b.id]);
   const [p,q,r,s]=[los(),los(),los(),los()];
   if(d.hrazdeni) return znak.hrazdeni+(q<.14 ? znak.okenice : 0);
+  if(d.kostra) return znak.kostra;
   let z=0;
   if ([typ.mestsky,typ.palac,typ.okenice].includes(a) && p<(zabradli[stat] || 0)) z|=znak.zabradli;
   const domek=[typ.statek,typ.vila,typ.omitka,typ.veranda,typ.bungalov].includes(a);

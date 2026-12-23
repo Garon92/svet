@@ -1,33 +1,33 @@
-import { napoveda } from './ovladani.js?v=4abd8395';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=4abd8395';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=4abd8395';
+import { napoveda } from './ovladani.js?v=e3bd05bd';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=e3bd05bd';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=e3bd05bd';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=4abd8395';
-import { nastup, pobliz } from './rizeni.js?v=4abd8395';
-import { interier } from './kabina.js?v=4abd8395';
-import { modelRidice } from './zivot-ridic.js?v=4abd8395';
-import { zaZady } from './zivot-modely.js?v=4abd8395';
-import { zdrojeModelu } from './zivot-nahrada.js?v=4abd8395';
-import { panel } from './panel.js?v=4abd8395';
-import { mapaPuvodu } from './puvod.js?v=4abd8395';
-import { srazky } from './srazky.js?v=4abd8395';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=4abd8395';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=4abd8395';
-import { ozvuceni } from './zvuky.js?v=4abd8395';
-import { zacatek } from './cesta.js?v=4abd8395';
-import { proud } from './proud.js?v=4abd8395';
-import { letecky } from './letecky.js?v=4abd8395';
-import { ORTOFOTA } from './ortofota.js?v=4abd8395';
-import { mekkaSvetla, okrajStinu } from './opar.js?v=4abd8395';
-import { sestup, DOBA } from './sestup.js?v=4abd8395';
-import { presnaHloubka } from './presna-hloubka.js?v=4abd8395';
-import { rozliseni, JEMNE } from './rozliseni.js?v=4abd8395';
-import { vytvorCestovatele } from './cestovatel.js?v=4abd8395';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=4abd8395';
-import { polarniNazev } from './ulice.js?v=4abd8395';
-import { evidence } from './evidence.js?v=4abd8395';
+import { tipNaZvire } from './zivot.js?v=e3bd05bd';
+import { nastup, pobliz } from './rizeni.js?v=e3bd05bd';
+import { interier } from './kabina.js?v=e3bd05bd';
+import { modelRidice } from './zivot-ridic.js?v=e3bd05bd';
+import { zaZady } from './zivot-modely.js?v=e3bd05bd';
+import { zdrojeModelu } from './zivot-nahrada.js?v=e3bd05bd';
+import { panel } from './panel.js?v=e3bd05bd';
+import { mapaPuvodu } from './puvod.js?v=e3bd05bd';
+import { srazky } from './srazky.js?v=e3bd05bd';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=e3bd05bd';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=e3bd05bd';
+import { ozvuceni } from './zvuky.js?v=e3bd05bd';
+import { zacatek } from './cesta.js?v=e3bd05bd';
+import { proud } from './proud.js?v=e3bd05bd';
+import { letecky } from './letecky.js?v=e3bd05bd';
+import { ORTOFOTA } from './ortofota.js?v=e3bd05bd';
+import { mekkaSvetla, okrajStinu } from './opar.js?v=e3bd05bd';
+import { sestup, DOBA } from './sestup.js?v=e3bd05bd';
+import { presnaHloubka } from './presna-hloubka.js?v=e3bd05bd';
+import { rozliseni, JEMNE } from './rozliseni.js?v=e3bd05bd';
+import { vytvorCestovatele } from './cestovatel.js?v=e3bd05bd';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=e3bd05bd';
+import { polarniNazev } from './ulice.js?v=e3bd05bd';
+import { evidence } from './evidence.js?v=e3bd05bd';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=4abd8395';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=e3bd05bd';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -256,7 +256,7 @@ export function otevri(api) {
       fotostromy:snimky.fotovegetace?.stromy||0, fotokere:snimky.fotovegetace?.kere||0,
       fotoploty:snimky.fotovegetace?.ploty||0, fotomerene:snimky.fotovegetace?.merene||0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
-      ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
+      ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','sloupyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
         'mistaMapa','mistaOdhad','povrchyCest','sirkyCest','parkovaniUlice','obchodniDomy','odhadZony'].map(k=>[k,data.meta?.[k]||0])),
       mista:data.meta?.mista||{},
       zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
@@ -503,6 +503,7 @@ export function otevri(api) {
         (v.sirkyCest ? 'Šířku jsme zpřesnili u ' + v.sirkyCest + ' cest. ' : '') +
         'Barvy a kresbu povrchů odhaduje hra.');
       if(v.lampyMapa || v.lampyOdhad) radek('Pouliční světla', 'Z mapy máme '+v.lampyMapa+' lamp. V zastavěných ulicích hra odhadla dalších '+v.lampyOdhad+'. Dosvit a vzhled jsou herní.');
+      if(v.sloupyOdhad) radek('Sloupy a dráty', 'V této zemi často vede proud nad ulicí. Mapa sloupy u ulic nezná, hra jich '+v.sloupyOdhad+' rozmístila odhadem.');
       if(v.tunely) radek('Horské tunely','Počet průjezdů podle mapy je '+v.tunely+'. Výšku, tvar portálů a světla odhaduje hra. Krátké mezery ve skále může spojit do jediného tunelu.');
       if(v.tramMetry) radek('Tramvaje', 'V okolí je zakresleno '+(v.tramMetry/1000).toLocaleString('cs',{maximumFractionDigits:1})+' km kolejí. Počet rozpoznaných zastávek je '+v.tramZastavky+'. Pohyb vozů, troleje a barvy doplňuje hra bez jízdních řádů.');
       if(v.lanovky) radek('Lanovky','Trasy najdeme na mapě, podobu kabin, výšku lan i rozestupy sloupů odhadujeme.');

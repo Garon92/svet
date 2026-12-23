@@ -1,12 +1,14 @@
-import { N, prameny, osvetli } from './horizont.js?v=4abd8395';
-import { povetrnost, jemnyRelief } from './materialy.js?v=4abd8395';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=4abd8395';
-import { texturaTerenu } from './podlozi.js?v=4abd8395';
-import { fasada } from './fasada.js?v=4abd8395';
-import { sOparem } from './opar.js?v=4abd8395';
-import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=4abd8395';
-import { prazdneSnimky } from './letecky.js?v=4abd8395';
-import { kresbaDlazby } from './dlazba.js?v=4abd8395';
+import { N, prameny, osvetli } from './horizont.js?v=e3bd05bd';
+import { povetrnost, jemnyRelief } from './materialy.js?v=e3bd05bd';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=e3bd05bd';
+import { texturaTerenu } from './podlozi.js?v=e3bd05bd';
+import { fasada } from './fasada.js?v=e3bd05bd';
+import { sOparem } from './opar.js?v=e3bd05bd';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=e3bd05bd';
+import { prazdneSnimky } from './letecky.js?v=e3bd05bd';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=e3bd05bd';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=e3bd05bd';
+import { kresbaDlazby } from './dlazba.js?v=e3bd05bd';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -199,6 +201,8 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   }
   mat.customProgramCacheKey = () => domy ? 'fasada' : 'zem';
   if(domy) mat.defines={...mat.defines,STAVBY:1};
+  const napisy=domy ? texturaNapisu(oblast?.stat || oblast?.odhadJizdy,oblast?.bod) : null;
+  if(napisy) mat.addEventListener('dispose',()=>napisy.textura.dispose());
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms,osvetleni.uniformy);
     shader.uniforms.sucho = { value: oblast.pas === 'sucho' ? 1 : 0 };
@@ -208,6 +212,10 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     shader.uniforms.noc = noc;
     shader.uniforms.tonUlice = { value:new T.Vector4(...(oblast.snimky?.barevnost || [0,0,0,0])) };
     shader.uniforms.krida = { value: oblast?.krida ? 1 : 0 };
+    const raz=uniformyRazu(oblast?.raz);
+    shader.uniforms.razOken = { value:new T.Vector4(...raz.okna) };
+    shader.uniforms.razObchodu = { value:new T.Vector4(...raz.obchody) };
+    if(napisy) { shader.uniforms.napisy={value:napisy.textura}; shader.uniforms.delkyNapisu={value:napisy.delky}; }
     shader.uniforms.vzorChodniku = { value: oblast?.zpevneni?.chodnik ?? 0 };
     shader.uniforms.snih = { value: oblast?.snihNadHladinou ?? 4800 };
     shader.uniforms.evropa = { value: ['stred','sever'].includes(oblast?.region) };
@@ -243,7 +251,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       uniform float krida, vzorChodniku;
       ${sum}
       ${prameny}
-      ${domy ? snimky : cteniZeme+kresbaSkal}
+      ${domy ? snimky+kresbaNapisu+krabice : cteniZeme+kresbaSkal}
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       float dal=length(vViewPosition);
@@ -275,4 +283,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=4abd8395';
+export { strom } from './vegetace.js?v=e3bd05bd';

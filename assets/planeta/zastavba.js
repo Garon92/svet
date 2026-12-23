@@ -1,13 +1,14 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=4abd8395';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=e3bd05bd';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=4abd8395';
-import { lzeZastresit } from './domy.js?v=4abd8395';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=4abd8395';
-import { sikmyPrurez } from './strechy.js?v=4abd8395';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=4abd8395';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=4abd8395';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=4abd8395';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=4abd8395';
+import { meze, omez, generator, vBudove } from './prostor.js?v=e3bd05bd';
+import { bezOmitky } from './mistni-raz.js?v=e3bd05bd';
+import { lzeZastresit } from './domy.js?v=e3bd05bd';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=e3bd05bd';
+import { sikmyPrurez } from './strechy.js?v=e3bd05bd';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=e3bd05bd';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=e3bd05bd';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=e3bd05bd';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=e3bd05bd';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -330,7 +331,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
       // Jednotlivou výšku 5 m bez přesvědčivého srovnání ponecháme.
       zdroj='model';
     } else if (okoliGHSL>0 && zastaveno>38) {
-      const rastr=okoli?.podobne?.opravRastr(b,zastaveno,okoliGHSL,data.vyskyDomu) ?? okoliGHSL;
+      const pomer=m=>pomerRastru(m,profil.stat || profil.odhadJizdy), podlePlochy=okoliGHSL*pomer(zastaveno);
+      const rastr=okoli?.podobne?.opravRastr(b,zastaveno,podlePlochy,data.vyskyDomu,pomer) ?? podlePlochy;
       const mistniVyska = mistni?.vyska ? .28*mistni.vyska + .72*rastr : rastr;
       v=vyskaPatra*omez(Math.round(mistniVyska*(.87+.28*nahoda())/vyskaPatra),1,strop);
       zdroj='ghsl';
@@ -372,7 +374,9 @@ export function modelDomu(b, data, profil, teren, okoli) {
     }
   }
   const pristresek=jePristresek(b);
-  if(pristresek && (v===5 || !(v>0)) && !primo && zdroj!=='snimky' && zdroj!=='registr') {
+  // Družicová výška malé stříšky patří věži za ní (La Paz: tržnice na 28metrových nohách).
+  const cizi=zdroj==='openBuildings' && lod<2400 && v>1.6*vyskaPristresku(lod);
+  if(pristresek && (v===5 || !(v>0) || cizi) && !primo && zdroj!=='snimky' && zdroj!=='registr') {
     v=vyskaPristresku(lod,lod>2400 ? vyskaVelke(b,box,data.vyskyDomu) : 0);
     zdroj='odhad';
   }
@@ -420,14 +424,16 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const sikma = ['gabled','hipped','pyramidal','half-hipped','half_hipped','mansard','gambrel',
     'onion','dome','round','skillion','saltbox'].includes(b.tvar);
   const stred = profil.region==='stred';
-  const arch=sport ? typ.hala : b.kridlo ? typ.skola : nakupy && !spodek && (v<=10 || b.obchodniDum) ? typ.obchod :
+  let arch=sport ? typ.hala : b.kridlo ? typ.skola : nakupy && !spodek && (v<=10 || b.obchodniDum) ? typ.obchod :
     architektura(vzor.b,profil,vzor.c,vzor.m2,vzor.v,vzor.rozpeti,povrch);
+  const kostra=povrch==null && !clanek ? bezOmitky(typ,profil.raz,vzor.b,arch,vzor.c,vzor.v,generator(['kostra',vzor.b.id])()) : undefined;
+  if(kostra) arch=typ.prosty;
   const sklon=b.dmp && Number.isFinite(b.sklonDmp) && b.sklonDmp>=0 ? b.sklonDmp : null;
   const lzeOdhadnout=povrch==null || povrch===zed.lod || povrch===zed.pavilon || povrch===zed.oblouk;
   const mestsky=arch===typ.palac || arch===typ.mestsky;
   const odhadSklonu = !panel && !skolniKridlo && lzeOdhadnout && !b.obchodniDum && (!nakupy || sklon>=1.65) && !clanek && !b.tvar && !spodek && !celek?.pavilon &&
     v<(mestsky ? sklon>=1.65 ? 62 : 36 : 27) && rozpeti<96 && m2<(mestsky && b.diry ? 6500 : 4700) &&
-    (sklon==null || sklon>=.7 && sklon<1.65 ? nahoda()<sklonStrechy(arch,mistni,profil,v) : sklon>=1.65);
+    (sklon==null || sklon>=.7 && sklon<1.65 ? nahoda()<sklonStrechy(arch,mistni,profil,v,kostra) : sklon>=1.65);
   const stit = !b.kamen && !b.greenhouse && v>=2.6 && rozpeti>=(sikma && b.vyskaStrechy>0 ? .23 : 1.8) &&
     pocetVrcholu(b)<=(b.hrad ? 200 : 144) && (sikma || odhadSklonu);
   let hreben=0;
@@ -473,6 +479,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
     if(shoda.zeZdi) d.podlePodlazi=true;
   }
   if (clanek) d.clanek=true;
+  if (kostra) d.kostra=kostra;
   if (b.komin)d.komin=b.komin;
   if (b.sloh)d.sloh=b.sloh;
   if (arch===typ.ustav && (prostyUstav(b,profil,vzor.c) || !b.sloh && m2>660 && v<13 && profil.region==='sever'))d.moderni=true;
@@ -512,7 +519,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   // Reprezentační sály jsou vyšší než byty.
   if (!d.patra && arch===typ.palac && !spodek && jeReprezentacni(vzor.b.verejna || trida(vzor.b)))
     d.patra=Math.max(2,Math.round(d.vyska/(d.vyska>13 ? 5.5 : 4.5)));
-  vlastnostiPruceli(d,b,arch,mistni);
+  vlastnostiPruceli(d,b,arch,mistni,profil.raz);
   // Hrázdění má husté řady menších oken a nízká patra.
   if(!d.zed && arch===typ.omitka && jeHrazdeny(vzor.b,profil,vzor.c,vzor.m2,vzor.v)) {
     d.hrazdeni=true;
@@ -531,9 +538,10 @@ export function modelDomu(b, data, profil, teren, okoli) {
     if(b.obchody?.length && ![typ.chram,typ.skola,typ.ustav].includes(arch)){
       d.obchody=b.obchody;
       d.prodejna=true;
-    } else if(data.provozovny && !nakupy && !['restaurant','cafe','marketplace','kiosk'].includes(b.typ)) {
+    } else if(data.provozovny && !nakupy && !((profil.raz?.obchod ?? 1)>=1.4) && !['restaurant','cafe','marketplace','kiosk'].includes(b.typ)) {
       // Při dostupné mapě nehádejme náhodnou výlohu u každého dalšího
       // domu. Ani v hustém centru nelze tímto způsobem určit provozovnu.
+      // Kde má krámek skoro každý dům v ulici, zná mapa jen zlomek, odhad zůstane.
       delete d.prodejna;
     }
   }

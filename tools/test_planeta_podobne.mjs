@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { modelDomu, okoliDomu, atributyBudovy } from '../assets/planeta/zastavba.js';
+import { pomerRastru } from '../assets/planeta/podobne-domy.js';
 import { oblast } from '../assets/planeta/oblasti.js';
 
 const profil={...oblast([0,0],'online'),region:'zapad'};
@@ -101,6 +102,9 @@ test('Oprava hrubého rastru vyžaduje více oddělených bloků a odpovídajíc
   const jiny=dum(0,0,0,29);
   blizko(model(jiny,s,ghsl).vyska,model(jiny,[],ghsl).vyska);
   blizko(model(b,s.map((_,i)=>fix(350+4*i,0,10,18)),ghsl).vyska,model(b,[],ghsl).vyska);
+  // Domy, které výšce rozdělené podle plochy přesně odpovídají, odhad nemění.
+  const presne=24*pomerRastru(18*18,profil.stat || profil.odhadJizdy);
+  blizko(model(b,s.map(d=>({...d,h:presne})),ghsl).vyska,model(b,[],ghsl).vyska);
 });
 
 test('Stopy a palce, metrické jednotky a nejednoznačné hodnoty mají odlišné zacházení',()=>{
@@ -115,4 +119,19 @@ test('Stopy a palce, metrické jednotky a nejednoznačné hodnoty mají odlišn�
     assert.equal(atributyBudovy({height:h,render_height:9}).h,9);
   }
   assert.equal(atributyBudovy({levels:'8 ft'}).levels,undefined);
+});
+
+test('Rastr výšek se rozdělí podle plochy: malé domy jsou nižší, velké kolem průměru buňky',()=>{
+  // Naměřeno na 48 městech: dům do 120 m² má asi polovinu výšky buňky, velký nad 600 m² skoro celou.
+  assert.ok(pomerRastru(60,'JPN')>.42 && pomerRastru(60,'JPN')<.55);
+  assert.ok(pomerRastru(100,'JPN')>.5 && pomerRastru(100,'JPN')<.62);
+  assert.ok(pomerRastru(700,'JPN')>.82 && pomerRastru(5000,'JPN')<=1.15);
+  for(const stat of ['JPN','TUR','AUS',undefined]) for(let m=20;m<4000;m*=1.5) assert.ok(pomerRastru(m*1.5,stat)>=pomerRastru(m,stat));
+  assert.ok(pomerRastru(100,'TUR')>1.25*pomerRastru(100,'JPN') && pomerRastru(100,'AUS')<.8*pomerRastru(100,'JPN'));
+
+  const japonsko={...oblast([139.65,35.65],'online'),stat:'JPN'};
+  const prumer=(vel,p=japonsko)=>{ let s=0; for(let i=0;i<60;i++) s+=modelDomu(dum(i*40,0,0,vel),{origin:[0,0],meta:{},vyskyDomu:()=>16},p,()=>0,okoliDomu([])).vyska; return s/60; };
+  assert.ok(prumer(10)>6.5 && prumer(10)<11,'malý dům '+prumer(10));
+  assert.ok(prumer(30)>13 && prumer(30)<18,'velký dům '+prumer(30));
+  assert.ok(prumer(12,{...japonsko,stat:null,odhadJizdy:'TUR'})>prumer(12)*1.2);
 });

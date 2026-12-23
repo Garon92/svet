@@ -1,8 +1,9 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=4abd8395';
-import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=4abd8395';
-import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=4abd8395';
+import { omez, generator } from './prostor.js?v=e3bd05bd';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=e3bd05bd';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=e3bd05bd';
+import { podilObchodu, druhDomu } from './mistni-raz.js?v=e3bd05bd';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -134,27 +135,27 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (v>30 || (b.typ==='apartments' && (v>=19 || b.tvar==='flat' && r!=='stred'))) {
     return r==='atlantik' || r==='monzun' || r==='stredomori' ? typ.letovisko : typ.bytovy;
   }
+  const smes=()=>druhDomu(typ,profil,c,m2,v,generator(['kraj',b.id])());
   if (stat==='CHN' && r!=='suche' && v<=9 && m2<590 && !sluzba) return typ.dvorec;
   if (stat==='CHN' && v>9 && !rodinny) return typ.bytovy;
   if (v>8 && b.diry?.length && m2>480 && (r==='stredomori' || r==='monzun' || r==='atlantik')) return typ.pavlac;
-  if (r==='suche') return v>18 ? typ.bytovy : typ.hlineny;
+  if (r==='suche') return smes();
   if (r==='monzun' || r==='tropy' || r==='atlantik') {
-    if (v>11) return typ.letovisko;
+    if (v>11) return smes();
     if (!sluzba && (v<5.4 && m2>52 || rodinny && v<7.7 || m2<65 && v<7.4)) return typ.bungalov;
     return typ.veranda;
   }
-  if (r==='vychod') return v>11 && !rodinny ? typ.bytovy : stat==='CHN' ? typ.dvorec : typ.posuvne;
+  if (r==='vychod') return v>11 && !rodinny || stat==='KOR' && v>7 && m2>90 ? smes() : stat==='CHN' ? typ.dvorec : typ.posuvne;
   // Latinská Amerika: omítka, dvůr s pavlačí, v centru zdobené průčelí.
   if (r==='kolonie') {
-    if (v>18) return typ.bytovy;
-    if (v>6 && b.diry?.length && m2>420) return typ.pavlac;
-    return c?.stred && v>8 ? typ.mestsky : typ.omitka;
+    if (v>6 && v<=18 && b.diry?.length && m2>420) return typ.pavlac;
+    return smes();
   }
   if (r==='stredomori') return v>15 && !c?.stred ? typ.letovisko : typ.okenice;
   if (r==='sever' && v<=13 && !rodinny && !sluzba && !obytne.has(druh) && m2>660 && b.p.length>=8)
     return typ.ustav;
   if (r==='sever' && v<=10 && !c?.stred && (m2<480 || rodinny) && !b.material) return typ.drevo;
-  if (r==='vysocina') return v>11 ? typ.bytovy : m2>270 && c?.stred ? typ.veranda : typ.zdeny;
+  if (r==='vysocina') return smes();
   if (b.typ==='terrace' || (['GBR','IRL','NLD','BEL'].includes(stat) && v<=13 && (c?.husta || c?.male))) return b.material ? typ.vila : typ.radovy;
   if (r==='stred' && !c?.husta && v<10 && !sluzba && !obytne.has(b.typ) &&
       (b.typ==='farm' || m2>75 && (c?.pokryti || 0)<.24)) return typ.statek;
@@ -168,7 +169,9 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   return typ.omitka;
 }
 
-export function sklonStrechy(arch, lokalni, profil, v) {
+// Kde mají vyšší domy obyčejně plochou střechu, i když se nízké kryjí taškou.
+const plocheKraje=new Set(['monzun','tropy','atlantik','vychod','kolonie','vysocina','suche']);
+export function sklonStrechy(arch, lokalni, profil, v, kostra) {
   if(arch===typ.ustav && profil.region==='sever' && v<13)return .08;
   let s=profil.region==='stred' && v<22 ? .92 : profil.valba;
   if (arch===typ.statek) return .96;
@@ -180,6 +183,7 @@ export function sklonStrechy(arch, lokalni, profil, v) {
   if (arch===typ.kancelare || arch===typ.skola || arch===typ.pavlac) s*=.31;
   if (arch===typ.bytovy || arch===typ.letovisko || arch===typ.obchod) s*=.18;
   if (arch===typ.novy) s*=.12;
+  if (kostra || arch===typ.prosty && v>8 && plocheKraje.has(profil.region)) s*=.28;
   if (arch===typ.tovarna) s*=.45;
   if (arch===typ.vila) s=Math.max(.86,s);
   if (arch===typ.radovy || arch===typ.mestsky && profil.region!=='kolonie' || arch===typ.drevo) s=Math.max(.82,s);
@@ -240,7 +244,7 @@ export function obnovSteny(d,b) {
   }
 }
 
-export function vlastnostiPruceli(d,b,arch,c) {
+export function vlastnostiPruceli(d,b,arch,c,raz) {
   d.arch=arch;
   if (arch>0 && arch<=5) d.povrch=arch;
   // Rytmus na sousedním průčelí není důvodem pro okna v nosném pilíři.
@@ -253,7 +257,13 @@ export function vlastnostiPruceli(d,b,arch,c) {
   const sluzba=sluzby.has(druh) || arch===typ.obchod;
   const klid=rodinne.has(druh) || arch===typ.hala || arch===typ.chram || arch===typ.drevo ||
     arch===typ.vila || arch===typ.statek || arch>=typ.skola || vyuka.has(druh) || verejne.has(druh);
-  if (sluzba || (!klid && d.styl < (c?.obchodni ? .8 : c?.stred ? .55 : c?.husta ? .22 : .055))) d.prodejna=true;
+  // V Asii, Africe a Latinské Americe bývá krámek i v obyčejném obytném domě u ulice.
+  const kramky=(raz?.obchod ?? 1)>=1.4 && (c?.obchodni || c?.stred || c?.husta) && !vyuka.has(druh) && !verejne.has(druh) &&
+    ([typ.dvorec,typ.pavlac,typ.bungalov,typ.novy,typ.prosty,typ.vila].includes(arch) || rodinne.has(druh) && arch<typ.skola);
+  const podil=podilObchodu(c?.obchodni ? .8 : c?.stred ? .55 : c?.husta ? .22 : .055,raz);
+  if (sluzba || (!klid || kramky) && d.styl < podil) d.prodejna=true;
+  // Krámky zabírají všechny stěny do ulice, ne jen tu s hlavními dveřmi.
+  if (d.prodejna && kramky || sluzba && (raz?.obchod ?? 1)>=1.4) d.ulicniObchody=true;
 }
 
 // Střed rozteče, typická šířka a výška otvoru vyjádřená v násobku modulu,

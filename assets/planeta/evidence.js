@@ -1,10 +1,10 @@
 // Úřední evidence budov: rok dokončení, účel, stavivo, počet podlaží a bytů.
 // Podle nich dům dostane průčelí své doby. Bez evidence rozhoduje mapa a okolí.
 // Posílá se jen zaokrouhlený výřez, adresy ani čísla budov hra nežádá.
-import { nacti } from './snimky.js?v=4abd8395';
-import { metry, zMapy, uvnitr } from './prostor.js?v=4abd8395';
-import { tridaRSO, bodyDomu, shoda, pouzijRSO } from './rso.js?v=4abd8395';
-import { plocha } from './zastavba.js?v=4abd8395';
+import { nacti } from './snimky.js?v=e3bd05bd';
+import { metry, zMapy, uvnitr } from './prostor.js?v=e3bd05bd';
+import { tridaRSO, bodyDomu, shoda, pouzijRSO } from './rso.js?v=e3bd05bd';
+import { plocha } from './zastavba.js?v=e3bd05bd';
 
 const ctverec=([lon,lat],r)=>{
   const x=Math.round(lon*250)/250, y=Math.round(lat*250)/250, a=r/metry(lat), b=r/111320;

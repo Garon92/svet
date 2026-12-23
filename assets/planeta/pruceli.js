@@ -1,9 +1,9 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=4abd8395';
-import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=4abd8395';
-import { zed } from './ucel.js?v=4abd8395';
+import { omez } from './prostor.js?v=e3bd05bd';
+import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=e3bd05bd';
+import { zed } from './ucel.js?v=e3bd05bd';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -165,7 +165,7 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     const priorita=vybrane ? vybrane.typ==='main' ? 27000 : vybrane.typ==='cesta' ? 7200 : 17000 : 0;
     const blizkost=druh ? Math.min(1400,cena*cena*2) : 0;
     const vaha=nej+blizkost-Math.min(delka,24)*1.8-(foto ? 3600 : 0)+(odvraceny ? 1680 : 0)-priorita;
-    if(vaha>=minimum && !vybrane && !d.obchody && ![typ.bytovy,typ.letovisko,typ.novy,typ.prosty].includes(d.arch)) continue;
+    if(vaha>=minimum && !vybrane && !d.obchody && !d.ulicniObchody && ![typ.bytovy,typ.letovisko,typ.novy,typ.prosty].includes(d.arch)) continue;
     if (okoli?.strecha?.(x0+nx*.65,z0+nz*.65)>zem+.41) continue;
     if (Math.abs(teren(x0+ux,z0+uz)-teren(x0-ux,z0-uz))>.51) continue;
     const q={i,x,z,nx,nz,ux,uz,x0,z0,zem,s,sloupec,osy,odstup,delka,osazeni,dalsi,
@@ -178,6 +178,7 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     const vyloha=moznosti.reduce((a,b)=>a.cena<b.cena ? a : b);
     vyloha.prodej=true;
   } else celo.prodej=d.prodejna;
+  if(d.ulicniObchody) for(const q of moznosti) if(q.odstup<7 && q.delka>3.3) q.prodej=true;
   celo.vedlejsi=moznosti.filter(q=>q!==celo && (q.vstup || q.prodej)).slice(0,4);
   if(([typ.bytovy,typ.letovisko,typ.novy].includes(d.arch) || d.arch===typ.prosty && d.styl<.38) && !d.sportovniHala){
     // U bytových bloků hledejme otevřenou dlouhou stěnu. Přednost má

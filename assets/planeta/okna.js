@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=4abd8395';
+import { skla } from './ctvrt.js?v=e3bd05bd';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{
@@ -50,10 +50,9 @@ if (delkaPaprsku<1.) {
 }
 if (dal<93.) {
   if (vyloha) {
-    // Směr a poloha celé stěny vyberou provozovnu. Obsah výkladů
+    // Provozovna patří krámku (mistni-raz.js). Obsah výkladů
     // se mění po polích, ale svítidla a příčky patří k sobě.
-    float provoz=provozovna==25. ? .15 : provozovna==26. ? .56 : provozovna==27. ? .88 :
-      hash2(vec2(floor(dot(misto.xz,normalZdi.xz)*.43+.5),druh));
+    float provoz=provozKramku;
     vec2 pult=pozice+smer*.236;
     if(provoz<.37) {
       // Stoly a židle, teplá závěsná svítidla a opěradlo lavice.
@@ -166,6 +165,8 @@ if (indexSkla>0.) {
 float fresnel=pow(1.-min(cosinus,1.),3.);
 float podil=(druh==1. ? .69 : vyloha ? .12 : pracovna ? .48 : .28);
 podil+=.44*fresnel+.13*sloupec;
+// Krámek otevřený do ulice nemá sklo ani rám.
+if(otevreno) podil=0.;
 vec3 sklo=mix(uvnitr,odlesk,podil);
 // Výlohy zůstávají osvětlené i ve stínu protějších domů.
 if(vyloha) totalEmissiveRadiance+=uvnitr*(1.-podil)*.26;
@@ -195,7 +196,7 @@ if(druh==25.) pric=losDomu<.5 ? dx : abs((uvOkna.x-.5)-pul*.24);
 // Trojdílné okno s větracím křídlem, u menších domů dvoudílné.
 if(druh==26.) pric=losDomu<.62 ? min(abs(dx-pul*.36),max(abs(h-.7)*.5,(dx-pul*.36)*4.)) : min(dx,abs(h-.72)*.6);
 if(druh==27.) pric=min(abs(fract(.5+sx*3.)-.5)*.115,abs(fract(h*5.)-.5)*.115);
-if(vyloha) pric=min(abs(dx-.157),abs(h-.805)*.66);
+if(vyloha) pric=otevreno ? 1. : min(abs(dx-.157),abs(h-.805)*.66);
 // Dřevěný sloupek s oběma křídly měří asi deset centimetrů.
 float tloustka=druh==1. || druh==4. || druh==19. || druh==21. || vyloha ? .01 : druh==27. ? .009 : .016;
 float deleni=(1.-smoothstep(tloustka-.004,tloustka+.004,pric))*(1.-smoothstep(90.,210.,dal));

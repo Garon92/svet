@@ -1,9 +1,9 @@
 // V panelových domech může mít každý vchod vlastní půdorys. Neslučujeme
 // je, protože mohou mít různá podlaží, průchody i kolize. Rozpoznáváme
 // opakované sekce se společnou stěnou, nikoli libovolné blízké domy.
-import { typ } from './ctvrt.js?v=4abd8395';
-import { plocha } from './zastavba.js?v=4abd8395';
-import { znakyPanelu } from './sloh.js?v=4abd8395';
+import { typ } from './ctvrt.js?v=e3bd05bd';
+import { plocha } from './zastavba.js?v=e3bd05bd';
+import { znakyPanelu } from './sloh.js?v=e3bd05bd';
 
 const stred=a=>a.sort((x,y)=>x-y)[a.length>>1];
 const soucasne=new Set(['apartments','residential','dormitory']);

@@ -28,6 +28,20 @@ UDel_AirT_Precip data provided by the NOAA PSL, Boulder, Colorado, USA, from the
 website at https://psl.noaa.gov. Přepočet na hladinu moře používá výšky z Terrain Tiles.
 Celý postup je v [generátoru](../tools/build_klima.py), staženo 23. 12. 2026.
 
+### Výšky domů bez údaje
+
+Rastr GHSL udává průměrnou výšku zástavby ve stometrové buňce. V prosinci 2026 jsme ho
+porovnali s patry a výškami z OpenStreetMap ve 48 městech. Domy do 120 m² měly
+většinou jen třetinu až polovinu výšky buňky, domy nad 600 m² skoro celou. Hra proto
+násobí výšku buňky činitelem 0,62 × (plocha / 150 m²)^0,24, nejméně 0,3 a nejvýš 1,15.
+
+- **Přesnost:** střední odchylka klesla z 1,8násobku na 1,6násobek, v Tokiu z 2,1 na
+  1,2. Města, která nastavení ovlivnila, jsme při zkoušce vždy vynechali.
+- **Opravy zemí:** Turecko, Bulharsko, Itálie a Tchaj-wan mají malé domy vyšší, Austrálie,
+  Čína, Rusko, Kanada a Nový Zéland nižší. Vycházejí z jednoho až tří měst.
+- **Meze:** v mapě mívají patra spíš vyšší a novější domy. Skutečné poměry se proto
+  mohou lišit a výška jednotlivého domu zůstává odhadem.
+
 ### Snímky zobrazené přímo v krajině
 
 Hra ukazuje [skutečné snímky na povrchu země](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny).

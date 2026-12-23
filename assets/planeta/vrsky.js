@@ -2,9 +2,9 @@
 // rovně jako hrnec. Kulatý díl nahoře na chrámu ale jinou podobu skoro nemívá,
 // takže ji doplníme z půdorysu, výšky a zvyklostí země. Obrys a celková výška
 // zůstávají z mapy. Tvar a barva jsou odhad a hra je tak i popisuje.
-import { meze, vBudove } from './prostor.js?v=4abd8395';
-import { plocha } from './zastavba.js?v=4abd8395';
-import { kostel, mrakodrap } from './ucel-map.js?v=4abd8395';
+import { meze, vBudove } from './prostor.js?v=e3bd05bd';
+import { plocha } from './zastavba.js?v=e3bd05bd';
+import { kostel, mrakodrap } from './ucel-map.js?v=e3bd05bd';
 
 const svatyne=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue','religious',
   'shrine','monastery','mausoleum','tomb','place_of_worship','baptistery']);
