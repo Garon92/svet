@@ -8,6 +8,7 @@ import { pohledyDomu, promitni, jas } from '../assets/planeta/foto-rovina.js';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { modelDomu } from '../assets/planeta/zastavba.js';
 import { osazeni, osazeniSteny } from '../assets/planeta/ctvrt.js';
+import { zed } from '../assets/planeta/ucel.js';
 import { postavDomy, stavebniBarva } from '../assets/planeta/domy.js';
 import { mezeRad } from '../assets/planeta/pruceli.js';
 import { overRozvrh } from '../assets/planeta/foto-shoda.js';
@@ -161,10 +162,10 @@ test('Rozvrh a barva jsou ve vrcholech blízké i vzdálené sítě na správné
 });
 
 test('Sál používá jen potvrzené otvory bez dalších obytných řad',()=>{
-  const b=budova({typ:'museum'});
+  const b=budova({typ:'museum',p:[[0,0],[18,0],[18,-70],[0,-70]]});
   fotodomy(data(b),kamery,{});
   const d=model(b);
-  assert.ok(d.zed);
+  assert.equal(d.zed,zed.sal);
   const v=d.fotosteny[0],okna=vytvor(d,false).filter(q=>q.u%512>=468.5);
   assert.equal(okna.length,6*v.rady.reduce((n,r)=>n+r.pocet,0));
   const blizke=vytvor(d,true);

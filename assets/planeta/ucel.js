@@ -1,11 +1,11 @@
-import { staraTovarna } from './sloh.js?v=9bdad19e';
+import { staraTovarna, stara, nova } from './sloh.js?v=9bdad19e';
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
 // Stěna se volí nejprve pro celou stavbu, pak případně pro jednotlivé boky.
 export const zed=Object.freeze({
   omitka:29, kamen:30, beton:31, cihla:32, drevo:33, plech:34, zvonice:35,
   lod:36, vez:37, pavilon:38, podstavec:39, sloup:40, svetlik:41,
-  vetrani:42, parkovani:43, sal:44, oblouk:45, silo:46, hradba:47, sport:50,
+  vetrani:42, parkovani:43, sal:44, oblouk:45, silo:46, hradba:47, galerie:49, sport:50,
 });
 
 const chramy=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue',
@@ -20,7 +20,10 @@ const sportovni=new Set(['sports_hall','sports_centre','fieldhouse','arena','ice
 const technicke=new Set(['tank','storage_tank','silo','digester','gasometer','cooling_tower','watertower','water_tower']);
 const hala=new Set(['warehouse','hangar','manufacture','industrial','factory','farm_auxiliary','stable','depot']);
 const kulturni=new Set(['theatre','theater','cinema','museum','exhibition_hall','auditorium','opera','concert_hall']);
+const muzea=new Set(['museum','exhibition_hall']);
 export const jeSal=b=>kulturni.has(b.typ);
+// Stěna bez řad oken: starší výstavní síň nebo novější galerie.
+export const jeSin=k=>k===zed.sal || k===zed.galerie;
 const bezna=new Set(['house','houses','apartments','residential','dormitory','detached','commercial','office','hotel',
   'retail','school','hospital','university','terrace','mixed_use','bungalow','semidetached_house']);
 const asie=new Set(['CHN','TWN','KOR','PRK','JPN','VNM','MNG']);
@@ -38,8 +41,8 @@ const staryKamen=new Set(['stone','sandstone','limestone','marble']);
 export function honosna(b,profil,m2,v,c) {
   const t=b.verejna || trida(b);
   return reprezentacni.has(t) && (palace.has(profil.stat) || profil.stat==='USA' && t!=='museum' && t!=='theatre') &&
-    m2>=(kulturni.has(t) ? 600 : 1400) && v>=(b.palac ? 7 : 9.5) && v<=58 && b.sloh!=='moderni' && !b.novostavba &&
-    (c?.stred || b.palac || b.sloh==='palac' || b.sloh==='klasicismus' || staryKamen.has(b.material)) && !['glass','metal','steel','concrete'].includes(b.material) &&
+    m2>=(kulturni.has(t) ? 600 : 1400) && v>=(b.palac ? 7 : 9.5) && v<=58 && b.sloh!=='moderni' && !b.novostavba && !(b.rok>=1946) &&
+    (c?.stred || b.palac || stara(b) || staryKamen.has(b.material)) && !['glass','metal','steel','concrete'].includes(b.material) &&
     zdena(b.omitka ?? b.barva)!==false;
 }
 
@@ -179,6 +182,12 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   else if (hala.has(typ) && !patra && !staraTovarna(b,m2,v)) povrch=zed.svetlik;
   // Muzeum v hradu má hradní okna, ne slepou stěnu výstavního sálu.
   else if (honosna(vzor.b,profil,vzor.m2,vzor.v,vzor.c)) povrch=undefined;
+  // Staré divadlo nebo malé muzeum v běžném domě má okna jako domy kolem. Holé stěny
+  // a prosklené přízemí mají až stavby z druhé poloviny 20. století.
+  else if (!b.hrad && kulturni.has(typ) && !spodek && (stara(vzor.b) || !nova(vzor.b) && !b.rodic && vzor.m2<(muzea.has(typ) ? 1200 : 420))) povrch=undefined;
+  // Centre Pompidou má v mapě sklo. Dostane prosklenou stěnu jako jiná skleněná budova.
+  else if (!b.hrad && kulturni.has(typ) && b.material==='glass' && nova(vzor.b)) povrch=undefined;
+  else if (!b.hrad && kulturni.has(typ) && nova(vzor.b) && m2>=125 && !(spodek && hv<5)) povrch=zed.galerie;
   else if (!b.hrad && kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {
     povrch=m2<125 || spodek && hv<5 ? zed.kamen : zed.sal;
   }

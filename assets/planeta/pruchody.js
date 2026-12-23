@@ -134,7 +134,7 @@ export function pruchody(domy,trasy,tunely,teren){
     // se dvorem, které by nekonečný řez rozpůlil přes několik křídel.
     if(!cesta.prurez && !most)for(const d of domy){
       if(Math.min(x,u)>d.x1+.3 || Math.max(x,u)<d.x0-.3 || Math.min(z,v)>d.z1+.3 || Math.max(z,v)<d.z0-.3 ||
-         d.podchod && !d.pruchod || d.zidka || d.y-max<3.19 || d.zed && !(cesta.primo && [zed.svetlik,zed.parkovani,zed.sal].includes(d.zed)) || d.stadion || d.sklenik || d.clanek ||
+         d.podchod && !d.pruchod || d.zidka || d.y-max<3.19 || d.zed && !(cesta.primo && [zed.svetlik,zed.parkovani,zed.sal,zed.galerie].includes(d.zed)) || d.stadion || d.sklenik || d.clanek ||
          !cesta.primo && !d.diry?.length && !vodorovny(d))continue;
       const patro=d.vyska/(d.patra || Math.max(1,Math.round(d.vyska/3.1)));
       const vrchol=Math.min(d.y-.55,max+omez(patro,cesta.trida==='service'?3.16:2.71,3.8));

@@ -1,8 +1,8 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
 import { omez, generator } from './prostor.js?v=9bdad19e';
-import { zed, trida, zdena, honosna } from './ucel.js?v=9bdad19e';
-import { bytovyDum, verejnyDum, doba, znak } from './sloh.js?v=9bdad19e';
+import { zed, trida, zdena, honosna, jeSin } from './ucel.js?v=9bdad19e';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=9bdad19e';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -83,11 +83,14 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (ucel!=null) return typ.omitka;
   if (b.hrad) return b.hrad!=='hrad' ? v>=7 && m2>110 ? typ.palac : typ.mestsky :
     b.material==='brick' ? typ.cihla : b.material==='stone' ? typ.zdeny : typ.omitka;
+  if (jeHrazdeny(b,profil,c,m2,v)) return typ.omitka;
   if (prumysl.has(b.typ) || b.material==='metal' || b.loft)
     return !holy.has(b.typ) && b.material!=='metal' && verejnyDum(typ,b,'vyroba',m2,v) || typ.hala;
   if ((b.sloh==='klasicismus' || b.sloh==='palac') && v>=7 && m2>110)return typ.palac;
   if (honosna(b,profil,m2,v,c)) return typ.palac;
-  if (b.sloh==='moderni' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
+  const znama=znamaStavba(typ,b,profil,druh,m2,v);
+  if (znama!=null) return znama;
+  if (b.sloh==='moderni' && b.material!=='glass' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
   if (b.material==='wood' || b.material==='timber' || b.zdivo==='drevo' && v<11) return typ.drevo;
   if (b.material==='brick' || b.material==='bricks') return typ.cihla;
   if (b.material==='glass') return typ.sklo;
@@ -203,7 +206,7 @@ export function upravPruceli(p,obrys) {
 export function obnovSteny(d,b) {
   // Sál nemá bytové moduly. Lze na něm samostatně vykreslit jen
   // skutečně pozorované řady bez domýšlení dalších pater.
-  if(d.zed===zed.sal && !d.podchod && !d.clanek && b.fotosteny?.length)d.fotosteny=b.fotosteny;
+  if(jeSin(d.zed) && !d.podchod && !d.clanek && b.fotosteny?.length)d.fotosteny=b.fotosteny;
   if (d.zed || d.podchod || d.kamen || d.sklenik || d.hospodarska || d.vyska<2.8) return;
   if(b.fotosteny?.length && !b.zvoniceLod && !b.zvoniceVez){
     d.fotosteny=b.fotosteny.map(v=>v.plna && b.vchody?.some(q=>q.i===v.hrana)?

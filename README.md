@@ -45,6 +45,8 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
   [přehled a licence](docs/planeta-pruceli.md).
 - Průchody domy a městské hradby v Živé planetě: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) –
   `data/planeta/zdi/` z `tools/build_planeta_zdi.py`, [postup](docs/planeta-zdi.md).
+- Známé stavby světa pro Živou planetu (rok, sloh, účel): © přispěvatelé OpenStreetMap (ODbL 1.0) a Wikidata (CC0), složka
+  `data/planeta/stavby/` z `tools/build_planeta_stavby.py`, [postup](docs/planeta-stavby.md).
 - Okresy Česka: RÚIAN © [ČÚZK](https://cuzk.gov.cz/) (CC BY 4.0) – `data/cesko_okresy.json` z `tools/build_okresy.py`;
   kódy starých SPZ z Wikidat (CC0).
 - Čechy, Morava a Slezsko: hranice obcí z RÚIAN © ČÚZK (CC BY 4.0) a jejich historická země z Wikidat (CC0) –

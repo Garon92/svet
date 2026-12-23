@@ -32,7 +32,7 @@ export const zdivo=`
       if(fract(m.y*.64)<.053) stiny*=.7;
       mapaLesku=.2;
     } else stiny+=.32*jemne*(noise2(m*vec2(51.,2.))-.5);
-  } else if(kod!=${zed.pavilon}. && kod!=${zed.svetlik}. && kod!=${zed.parkovani}.) {
+  } else if(kod!=${zed.pavilon}. && kod!=${zed.svetlik}. && kod!=${zed.parkovani}. && kod!=${zed.galerie}.) {
     bool cihla=kod==${zed.cihla}. || (zdi.r>zdi.g*2.7 && zdi.r>zdi.b*3.1);
     vec2 meritko=cihla ? vec2(3.91,12.1) :
       kod==${zed.podstavec}. || kod==${zed.hradba}. ? vec2(.91,2.1) : vec2(1.58,3.55);
@@ -128,6 +128,21 @@ export const zdivo=`
     if(kod==${zed.sloup}. && y>.09 && y<.929) zdi*=.84+.19*sin(u*3.1416)+.084*cos(u*18.85)*blizko;
     if(abs(y-.11)<.019 || abs(y-.915)<.022) zdi*=1.26;
     if(abs(y-.141)<.013 || abs(y-.874)<.017) zdi*=.64;
+  } else if(kod==${zed.galerie}.) {
+    // Velké desky obkladu, prosklené vstupní podlaží a místy úzké svislé okno.
+    vec2 deska=vec2(m.x*.36+.5*mod(floor(m.y*.61),2.),m.y*.61), okraj=abs(fract(deska)-.5);
+    zdi*=.95+.1*hash2(floor(deska));
+    zdi*=1.-.42*blizko*smoothstep(.478,.494,max(okraj.x,okraj.y*.98));
+    float pole=floor(u*poli), los=hash2(vec2(pole,floor(poli)+3.)), pric=fract(u*poli*4.);
+    bool foyer=y>.018 && y<.262 && (los<.68 || poli<2.5), okno=!foyer && y>.36 && y<.82 && los>.79 && dx<.17;
+    if(foyer || okno) {
+      float sloupek=okno ? step(.13,dx) : step(.462,abs(pric-.5));
+      float pas=okno ? step(.47,abs(fract(y*9.)-.5)) : step(.246,y)+step(y,.03);
+      vec3 sklo=mix(vec3(.052,.071,.083),vec3(.205,.262,.297),smoothstep(.02,.27,y));
+      zdi=mix(sklo,vec3(.115,.121,.127),clamp(sloupek+pas,0.,1.)*max(.35,blizko));
+      if(sloupek+pas<.5) { mapaLesku=.17; totalEmissiveRadiance+=vec3(.92,.74,.48)*noc*.24*(.6+.4*los); }
+    }
+    if(y>.962) zdi*=.72;
   } else if(kod==${zed.svetlik}. || kod==${zed.vetrani}. || kod==${zed.parkovani}.) {
     bool garaz=kod==${zed.parkovani}.;
     float v=garaz ? fract(m.y*.336) : y;

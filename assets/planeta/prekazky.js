@@ -45,6 +45,13 @@ export function prekazky(data){
     }
   }
 
+  // Sloupky přístřešků se s dílky nemění.
+  for(const d of data.domy || []) for(const q of d.sloupky || []) {
+    const p={x:q.x,z:q.z,r:q.r,y:q.y,h:d.min-q.y}, k=bunka(q.x,q.z);
+    if(!okoli.has(k)) okoli.set(k,new Set());
+    okoli.get(k).add(p);
+  }
+
   function naraz(x,z,y,r=.265,odX,odZ){
     if(oploceni?.(x,z,y,r,odX,odZ)) return true;
     const body=okoli.get(bunka(x,z));

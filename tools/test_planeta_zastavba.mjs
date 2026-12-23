@@ -43,7 +43,9 @@ test('Odvození výšky z okolí ponechá přímou značku, malou stavbu i samos
   const odhad=b=>model({h:5,...b},()=>2,okoli);
   assert.equal(odhad({}).zdroj,'okoli');
   assert.equal(odhad({mereni:true}).vyskaOSM,5);
-  assert.equal(odhad({p:obrys(0,0,2)}).zdroj,'model');
+  // Kůlna nebo stánek není vysoký jako dům, sousedé o něm nic neřeknou.
+  const kulna=odhad({p:obrys(0,0,2)});
+  assert.deepEqual([kulna.zdroj,kulna.vyska>2.4 && kulna.vyska<3.4],['odhad',true]);
   assert.equal(odhad({p:obrys(600)}).zdroj,'model');
   assert.ok(model({h:15,tvar:'flat'},(x,z)=>x>0&&z>0?16:10).y===25);
 });

@@ -190,8 +190,8 @@ stavby stojí většinou mimo ni, třeba opery v Oslu a Kodani nebo Guggenheimov
 v Bilbau. V centru prozradí novostavbu jméno (Pompidou, BMW, justiční čtvrť), sloh,
 materiál nebo barva. Palác v parku nebo na velkém náměstí se pozná podle jména (Petit
 Palais, Palacio de Bellas Artes). Kongresový, sportovní ani kulturní palác se nepočítá.
-Teatro Colón v Buenos Aires a Altes Museum v Berlíně takové jméno nemají, takže jim
-zůstaly stěny výstavní síně.
+Stavby bez takového jména (Teatro Colón v Buenos Aires, Altes Museum v Berlíně) pozná
+[soubor známých staveb](planeta-stavby.md) podle roku, slohu nebo památkové ochrany.
 
 Když mapa nezná výšku, dlaždice uvádí pět metrů, u jedné části Britského muzea dokonce
 dva. Velká veřejná budova by tak byla nižší než domy v ulici. Dostane proto běžnou výšku

@@ -507,6 +507,7 @@ async function vektory(data, m, sit) {
   doplnUcel(data.buildings,cile,obrysy);
   data.hrady=cile.filter(c=>c.hrad);
   // Obrys celé stavby pod bodem dopadu, její díly můžou mít mezi sebou volno.
+  data.obrysyStaveb=obrysy;
   data.celky=obrysy.filter(b=>uvnitr(b.p,0,0)).map(b=>b.p);
 }
 

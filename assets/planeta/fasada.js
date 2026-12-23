@@ -17,7 +17,7 @@ if (patro.x>=0. && dal<1640.) {
   // Příznaky slohu z modelu domu (sloh.js) a náhodné číslo společné celému domu.
   float znaky=floor(posunFoto.x*100.+.5), losDomu=clamp(posunFoto.y*.1,0.,.999);
   bool zabradliOken=mod(znaky,2.)>.5, okeniceDomu=mod(floor(znaky*.5),2.)>.5, oblouky=mod(floor(znaky*.25),2.)>.5;
-  bool hladky=mod(floor(znaky*.125),2.)>.5, pruhy=mod(floor(znaky*.0625),2.)>.5;
+  bool hladky=mod(floor(znaky*.125),2.)>.5, pruhy=mod(floor(znaky*.0625),2.)>.5, hrazdeni=znaky>31.5;
   float losOken=fract(losDomu*7.3), losBarev=fract(losDomu*23.7);
   float cisloPatra=naStene.y;
   float indexSkla=0.;
@@ -228,6 +228,27 @@ if (patro.x>=0. && dal<1640.) {
     if (druh==6. && !parter && dx<pul+.096 && y>vrsek+.042 && y<vrsek+.116-dx*.155) {
       zed=mix(zed,vec3(.85,.765,.626),.57)*(1.08-.41*step(.06,y-vrsek));
     }
+  }
+  if (hrazdeni && !zaber && cisloPatra>0. && !(parter && losDomu<.58)) {
+    // Sloupky u oken a mezi poli, práh, paždíky a vzpěry. Rozměry v podílech pole a patra.
+    float kresba=hash2(vec2(klic.x+3.,klic.y*5.+floor(losDomu*97.)));
+    float u=uvOkna.x-.5, uOkna=pul+.052, w=.031;
+    float tram=min(.5-dx-w*.8,abs(dx-uOkna)-w*.8);
+    tram=min(tram,min(y-.052,.957-y));
+    if(dx<uOkna+w) tram=min(tram,min(abs(y-spodek+.052),abs(y-vrsek-.05))-w*.72);
+    float dole=clamp((y-.052)/max(.05,spodek-.104),0.,1.);
+    if(dx<uOkna && y<spodek-.052 && kresba<.62) {
+      // Ondřejský kříž, nebo šikmá vzpěra pod parapetem.
+      float sikma=kresba<.36 ? abs(dx/uOkna-abs(2.*dole-1.)) : abs(.5+.5*u/uOkna-dole);
+      tram=min(tram,(sikma-.13)*uOkna*.8);
+    } else if(dx>uOkna) {
+      float t=(dx-uOkna)/max(.05,.5-uOkna), v=(y-.052)/.905;
+      if(kresba>.3) tram=min(tram,(abs(t-(kresba>.65 ? v*1.7 : (1.-v)*1.7))-.2)*.13);
+    }
+    float hrana=max(velikostPixelu.x,velikostPixelu.y)*.75+.003;
+    vec3 drevo=losBarev<.52 ? vec3(.052,.032,.022) : losBarev<.8 ? vec3(.17,.05,.026) : vec3(.12,.083,.055);
+    drevo*=.78+.5*noise2(vec2(misto.y*9.+u*31.,dx*57.));
+    zed=mix(zed,drevo,1.-smoothstep(-hrana,hrana,tram));
   }
   if (druh==17. || cisloPatra<-.048) {
     // Místní lomový kámen na fasádě, případně kamenná podezdívka ve svahu.

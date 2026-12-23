@@ -21,6 +21,7 @@ import { doplnVrsky, uhladOblouky } from './vrsky.js?v=9bdad19e';
 import { strechyLodi } from './lode.js?v=9bdad19e';
 import { vymalujVasila } from './vasil.js?v=9bdad19e';
 import { ucelDilu, sladTela } from './tela.js?v=9bdad19e';
+import { srovnejPrekryvy } from './prekryvy.js?v=9bdad19e';
 import { upravHrady } from './hrady.js?v=9bdad19e';
 import { sjednotRady } from './rady-domu.js?v=9bdad19e';
 import { hloubkaProVlny } from './barva-more.js?v=9bdad19e';
@@ -69,6 +70,7 @@ import { porost, predemPokryv } from './porost.js?v=9bdad19e';
 
 import { podrobneArealy, pripojArealy } from './arealy-data.js?v=9bdad19e';
 import { zdiMapy, pripojZdi } from './zdi-mapa.js?v=9bdad19e';
+import { stavbyMapy, pripojStavby, sdilejStavbu } from './stavby-mapa.js?v=9bdad19e';
 import { navrhStani } from './zivot-stani.js?v=9bdad19e';
 
 import { pripravSport, srovnejHriste } from './sport.js?v=9bdad19e';
@@ -267,6 +269,7 @@ function priprav() {
   }
   if(data.meta) priradProvoz(data);
   ucelDilu(buildings);
+  sdilejStavbu(buildings);
   upravHrady(buildings,profil,data.hrady,data.meta,teren);
   oddelZvonice(buildings,profil,data.meta);
   doplnVrsky(buildings,profil,data.meta);
@@ -274,7 +277,8 @@ function priprav() {
   vymalujVasila(buildings,data.origin);
   buildings=postavHradby(buildings,data,profil,teren);
   oznacBloky(buildings);
-  const domy = [], okoli = okoliDomu(buildings);
+  let domy = [];
+  const okoli = okoliDomu(buildings);
   for (const b of buildings) {
     if (b.p.length < 3) continue;
     const d = modelDomu(b, data, profil, teren, okoli);
@@ -285,7 +289,6 @@ function priprav() {
       for(const t of data.tribuny) if(t.obvod===b.p)t.strecha=d.min;
     }
     if (b.zvoniceLod || b.zvoniceVez) d.odvozenyTvar = true;
-    const x = (d.x0+d.x1)/2, z = (d.z0+d.z1)/2;
     if (d.zdroj==='ghsl') profil.snimky.odhady++;
     if (b.dmp) d.zdroj = 'dmp';
     if (b.openBuildings) d.zdroj = 'openBuildings';
@@ -297,8 +300,9 @@ function priprav() {
     const odstin = zeVzduchu ?? strechaZeSnimku(data.rgb, d);
     if (odstin != null) { d.krytina = odstin; profil.snimky.strechy++; }
     domy.push(d);
-    dil(x, z).domy.push(d);
   }
+  domy=srovnejPrekryvy(domy);
+  for(const d of domy) dil((d.x0+d.x1)/2,(d.z0+d.z1)/2).domy.push(d);
   sladTela(domy);
   if(data.letecky && data.orto?.obraz){
     // Se snímkem na střechách záleží i na tom, kam se na něm vyšší dům naklonil.
@@ -1044,6 +1048,7 @@ self.onmessage = async ({ data: zprava }) => {
     const pomalu = globalThis.navigator?.connection?.saveData;
     const arealy = onlineRezim && pripojeno && !pomalu ? podrobneArealy(bod,vrstvy,zprava.okraje!==false) : null;
     const zdi = onlineRezim && pripojeno ? zdiMapy(bod).catch(()=>{}) : null;
+    const stavby = onlineRezim && pripojeno ? stavbyMapy(bod).catch(()=>{}) : null;
     const letecky = pripojeno && onlineRezim && !pomalu ? ortofoto(bod) : null;
     const archivFoto = onlineRezim && pripojeno && !pomalu ? nactiDlazdici(bod) : null;
     const pamet=pripojeno && onlineRezim && !pomalu && zprava.fotoPamet;
@@ -1074,6 +1079,8 @@ self.onmessage = async ({ data: zprava }) => {
         dokonciPodrobnosti(data);
         pripojArealy(data,await arealy);
         pripojZdi(data,await zdi);
+        info.stavby = pripojStavby(data,await stavby);
+        data.obrysyStaveb = null;
       }
       else if(jemne) dokonciVypravu(data, info, await jemne);
       data.orto = await letecky;

@@ -2,7 +2,7 @@
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
 import { meze, uvnitr, omez, zMapy } from './prostor.js?v=9bdad19e';
 import { lhuta } from './sit.js?v=9bdad19e';
-import { staveni, barvaMesta, cihlyKraje, dreviny, podilBaobabu } from './kraje.js?v=9bdad19e';
+import { staveni, barvaMesta, cihlyKraje, dreviny, podilBaobabu, podilHrazdeni } from './kraje.js?v=9bdad19e';
 
 let cteni;
 export function atlas() {
@@ -233,7 +233,7 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [valba, fasady, strechy] = palety[styl].map((v, i) => [podil, omitky, krytiny][i] ?? mistni[i] ?? v);
   const [zaklad, louka, les, skala, hlina] = krajiny[pas];
   const [prvni, druhy, podilDruhe] = dreviny(zaklad, pas, Number(biom), styl, bod, nadMorem);
-  return { stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && prvni === 'prales', region: styl, valba, fasady, strechy, cihly, vyskovyPas: !!vyskovyPas,
+  return { stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && prvni === 'prales', region: styl, valba, fasady, strechy, cihly, hrazdene: podilHrazdeni(bod), vyskovyPas: !!vyskovyPas,
     stromy: [prvni, druhy], podilDruhe, baobaby: podilBaobabu(pas, bod, nadMorem), louka, les, skala, hlina, hranice, snih };
 }
 

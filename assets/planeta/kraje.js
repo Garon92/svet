@@ -75,6 +75,36 @@ const barevna = [
   [-58.39, -34.605, 9, .08, [0xe6ddc9, 0xd9ccb2, 0xf0e8d7, 0xcfc6b5, 0xd8c7a0]],           // Buenos Aires
 ];
 
+// Hrázděné domy ve starých jádrech: poloha, dosah v km a odhad podílu. Mapa jich zná
+// jen pár tisíc. První shoda platí, velká města po válečném bombardování proto stojí napřed.
+const hrazdene = [
+  [9.49, 51.31, 5, .03], [9.735, 52.37, 9, .02], [10.525, 52.265, 5, .12], [8.68, 50.11, 10, .03], [9.18, 48.775, 8, .03],
+  [9.93, 49.79, 4, .03], [9.22, 49.14, 3, .02], [8.7, 48.89, 3, .02], [11.08, 49.45, 6, .1], [8.55, 52.02, 5, .06],
+  [8.4, 49.01, 7, .02], [8.47, 49.49, 9, .02], [7.85, 47.995, 5, .04], [11.03, 50.98, 3, .3], [12.37, 51.34, 12, 0], [13.4, 52.5, 40, 0],
+  [10.3, 51.85, 95, .42],   // jižní Dolní Sasko a Harc
+  [9.7, 51, 75, .42],       // severní Hesensko a západní Durynsko
+  [8.8, 50.55, 55, .4],     // střední Hesensko
+  [9, 49.75, 45, .34],      // Mohan a Odenwald
+  [9.3, 48.75, 72, .32],    // Württembersko
+  [10.6, 49.5, 75, .2],     // Franky
+  [8.1, 48.35, 32, .24],    // Schwarzwald
+  [9.5, 47.72, 42, .17],    // Bodamské jezero a Horní Švábsko
+  [7.4, 50.2, 58, .26],     // Mosela, Porýní a Eifel
+  [6.3, 50.55, 20, .24], [8.7, 51.85, 55, .26], [7.75, 51.1, 42, .15], [10, 53.1, 52, .12],
+  [7.45, 48.25, 48, .5], [7.8, 48.8, 30, .45], // Alsasko
+  [4.075, 48.297, 3, .5],   // Troyes
+  [.6, 49.25, 58, .26],     // Normandie
+  [-1.68, 48.112, 2, .3], [-2.76, 47.657, 2, .3], [-2.046, 48.454, 2, .35], [-1.21, 48.124, 2, .35], [-4.1, 47.996, 2, .25], [-3.83, 48.577, 2, .3], // Bretaň
+  [-2.72, 52.55, 58, .11], [-1.75, 52.22, 34, .1], [.8, 52, 46, .1], [.7, 51.15, 44, .06], [-1.08, 53.96, 1.5, .1], // Anglie
+  [10.2, 55.3, 62, .1], [13.7, 55.6, 46, .1], // Fyn, Jutsko a Skåne
+  [9, 47.6, 36, .2],        // severovýchod Švýcarska
+  [12.37, 50.08, 12, .1], [14.5, 50.93, 17, .12], // Chebsko a Šluknovsko
+];
+export function podilHrazdeni([lon, lat]) {
+  const s = Math.cos(lat * Math.PI / 180) * 111.32;
+  return hrazdene.find(([x, y, r]) => Math.hypot((lon - x) * s, (lat - y) * 110.57) < r)?.[3] || 0;
+}
+
 // Styl stavění na daném místě. Bez známého státu rozhodne podnebí.
 export function staveni(stat, pas, [lon, lat], nadMorem = 0) {
   const kraj = zeme[stat], sucho = pas === 'sucho', tropy = pas === 'tropy' || pas === 'savana';

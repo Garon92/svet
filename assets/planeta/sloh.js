@@ -4,14 +4,55 @@
 import { generator } from './prostor.js?v=9bdad19e';
 
 // Příznaky putují s každým vrcholem stěny do materiálu.
-export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16});
+export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16,hrazdeni:32});
 
-export const doba=b=>b.rok || (b.zastavenoOd>=1988 ? b.zastavenoOd : 0);
+// Památkově chráněný dům bez roku a slohu je skoro vždy z doby před první světovou válkou.
+export const doba=b=>b.rok || (b.pamatka ? b.sloh==='moderni' ? 1965 : 1900 : b.zastavenoOd>=1988 ? b.zastavenoOd : 0);
+// Stavba, o které víme, že je stará: podle roku, slohu nebo památkové ochrany.
+export const stara=b=>b.rok ? b.rok<1932 && b.sloh!=='moderni' : ['palac','klasicismus','secese'].includes(b.sloh) || !!b.pamatka && b.sloh!=='moderni' && b.sloh!=='artdeco';
 
 // Podíl zděných domů z režného zdiva. Ostatní mají omítku.
 const cihelne={NLD:.86,GBR:.6,IRL:.55,BEL:.55,DNK:.62,USA:.7,CAN:.5,AUS:.5,NZL:.3,COL:.6,ZAF:.4};
 const cinzaky=new Set(['FRA','BEL','LUX','MCO']);
 const tropicke=new Set(['atlantik','monzun','tropy']);
+
+// Moderní stavba podle roku nebo slohu.
+export const nova=b=>b.sloh==='moderni' || !!b.novostavba || b.rok>=1946;
+
+// Radnice, divadla, nádraží a podobné stavby známe podle roku, slohu a ochrany (stavby-mapa.js).
+const verejnost=new Set(['museum','theatre','opera','townhall','city_hall','courthouse','government','palace','parliament',
+  'library','train_station','arts_centre','bank','cinema','concert_hall']);
+const skoly=new Set(['university','college','school','hospital']);
+const zapad=new Set(['stred','sever','stredomori','zapad','kolonie']);
+const domky=new Set(['house','detached','semidetached_house','bungalow','farm','cabin']);
+export function znamaStavba(typ,b,profil,druh,m2,v) {
+  if(!b.znama || b.material==='wood' || b.material==='timber' || domky.has(druh) || v<7 || m2<90) return;
+  const evropska=zapad.has(profil.region) || cinzaky.has(profil.stat);
+  if(stara(b)) {
+    if(b.sloh==='secese') return m2>340 && v>=18 ? typ.palac : typ.mestsky;
+    if(!evropska) return;
+    // Ve Spojených státech a Británii bývá i stará radnice z cihel.
+    if(b.material==='brick') return typ.cihla;
+    if(verejnost.has(druh)) return m2>300 ? typ.palac : typ.mestsky;
+    if(skoly.has(druh)) return typ.ustav;
+    return;
+  }
+  if(!nova(b) || b.material==='brick' || b.material==='glass') return;
+  const los=generator(['sloh',b.id])();
+  if(verejnost.has(druh) || skoly.has(druh)) return b.rok>=1990 || b.novostavba ? los<.5 ? typ.sklo : typ.kancelare : m2>220 ? typ.ustav : undefined;
+}
+
+// Hrázděný dům z mapy, jinak odhad podle kraje (kraje.js). Jen menší dům ve starém
+// jádru města nebo vesnice, u kterého nic neříká, že je mladší nebo z jiného staviva.
+const jineho=new Set(['garage','garages','shed','industrial','warehouse','factory','supermarket','office','school','hospital','train_station','greenhouse',
+  'church','chapel','cathedral','castle','tower','hangar','kindergarten','university','museum','theatre']);
+export function jeHrazdeny(b,profil,c,m2,v) {
+  if(b.hrazdeny) return v>=3.4 && v<27;
+  if(!profil.hrazdene || v<4.4 || v>16.5 || m2<42 || m2>460 || b.levels>5 || b.tvar==='flat' || b.material || b.zdivo || b.sloh || b.hrad ||
+     jineho.has(b.typ) || b.rodic || b.spodek) return false;
+  if(b.rok ? b.rok>=1880 : b.zastavenoOd>=1988 || !(c?.stred || c?.husta || c?.pokryti>.17)) return false;
+  return generator(['hrazdeni',b.id])()<profil.hrazdene;
+}
 
 // Obytný nebo neurčený dům o víc než dvou podlažích.
 export function bytovyDum(typ,b,profil,c,m2,v) {
@@ -68,6 +109,7 @@ const okeniceKraje={stredomori:.5,atlantik:.5,monzun:.35,kolonie:.3,tropy:.2};
 export function znakyPruceli(typ,d,b,profil) {
   const a=d.arch, stat=profil.stat, los=generator(['znaky',b.id]);
   const [p,q,r,s]=[los(),los(),los(),los()];
+  if(d.hrazdeni) return znak.hrazdeni+(q<.14 ? znak.okenice : 0);
   let z=0;
   if ([typ.mestsky,typ.palac,typ.okenice].includes(a) && p<(zabradli[stat] || 0)) z|=znak.zabradli;
   const domek=[typ.statek,typ.vila,typ.omitka,typ.veranda,typ.bungalov].includes(a);

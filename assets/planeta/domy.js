@@ -7,9 +7,10 @@ import { cihlyKraje } from './kraje.js?v=9bdad19e';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
 import { bodySedla, svahySedla } from './prostor.js?v=9bdad19e';
-import { zed } from './ucel.js?v=9bdad19e';
+import { zed, jeSin } from './ucel.js?v=9bdad19e';
 import { rozvrzeniSteny, celaStena, jeClenity } from './zdivo.js?v=9bdad19e';
 import { stavPodloubi } from './podloubi.js?v=9bdad19e';
+import { vykresliSloupky } from './pristresky.js?v=9bdad19e';
 import { vykresliNastavby } from './vybaveni-strech.js?v=9bdad19e';
 import { klenba, rezyZdi } from './klenba.js?v=9bdad19e';
 import { stenaProdejny } from './obchodni-dum.js?v=9bdad19e';
@@ -21,6 +22,11 @@ import { dilVzoru } from './vasil.js?v=9bdad19e';
 export function stavebniBarva(rgb) {
   const r=rgb>>16, g=rgb>>8&255, b=rgb&255;
   const min=Math.min(r,g,b), max=Math.max(r,g,b), rozdil=max-min;
+  // Tmavě zlatá v mapě bývá omšelý pískovec, na celé stěně by vypadala jako zlacení.
+  if(r===max && g>.7*r && b===min && max<225) {
+    const mez=58+Math.max(0,max-190)*1.6;
+    if(rozdil>mez) { const k=mez/rozdil; return [r,g,b].reduce((s,j)=>s*256+Math.round(max-(max-j)*k),0); }
+  }
   if(rozdil<=77 || max<112) return rgb;
   const prebytek=rozdil-77;
   const dole=min+.55*prebytek, nahore=max-.16*prebytek-.48*Math.max(0,max-215);
@@ -85,18 +91,20 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
   const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880,krovy:118};
   let zbyva=domy.length;
   const kamen = [0xc59c71, 0xd9b690, 0xd3a675, 0xe7c494];
+  const vyplne = [0xf3eee2, 0xece1c8, 0xf6f2e8, 0xe5d1a4, 0xdfbf94, 0xd6a88c, 0xeee8da, 0xe8dfcf];
+  const steny = [0xdedcd6, 0xc9c7c1, 0xe9e7e2, 0xb4b1aa, 0xcfc5b4, 0xa3a19c, 0xf0efeb, 0x9a6a50];
   for (const d of domy) {
     zbyva--;
     const { min, y, p, styl } = d;
     const panel=d.arch===typ.bytovy && (d.rada || d.bytovy || d.material==='panels') && !d.stit;
     const rimsa=panel || [typ.sklo,typ.kancelare,typ.novy].includes(d.arch) ? bila : pisek;
-    const odstiny = d.kamen ? kamen : panel ? omitkyBloku : !d.zed && slohove[d.arch] || profil.fasady;
+    const odstiny = d.kamen ? kamen : d.hrazdeni ? vyplne : panel ? omitkyBloku : !d.zed && slohove[d.arch] || profil.fasady;
     const zaklad = odstiny[Math.floor((d.odstin ?? styl) * odstiny.length)];
     const vezicka=d.clanek && d.stit && d.arch===typ.chram;
     const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 :
       d.zed===zed.pavilon ? 0x9e3024 : d.zed===zed.podstavec ? 0xbdb6a7 :
       d.zed===zed.lod || d.zed===zed.zvonice || d.zed===zed.vez ? 0xc3b395 :
-      d.zed===zed.sport ? 0xb5c4c6 : d.zed===zed.sal ? 0xdacdb9 : d.zed===zed.silo ? 0xb1b5b6 :
+      d.zed===zed.sport ? 0xb5c4c6 : d.zed===zed.sal ? 0xdacdb9 : d.zed===zed.galerie ? steny[Math.floor(styl*steny.length)] : d.zed===zed.silo ? 0xb1b5b6 :
       d.obchodniDum ? (styl<.32?0xb7b9b9:styl<.72?0x8c979b:0xc2b7a3) :
       d.arch===typ.dvorec ? (styl<.56 ? 0x9a9287 : 0xb8b8b0) :
       d.arch===typ.kancelare ? (styl<.5 ? 0x868b8f : 0xb4bbb9) :
@@ -167,8 +175,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       if(snimek?.kresba)f.kresba=snimek.kresba;
       const odstin=snimek?.omitka!=null?barva(stavebniBarva(snimek.omitka)):c;
       if(snimek?.prizemi) f.sokl=barva(stavebniBarva(snimek.prizemi.odstin));
-      if(snimek && d.zed===zed.sal && !d.podchod && vyplneSalu(d,f,snimek,bod,odstin)){
-        f.kod=zed.sal;
+      if(snimek && jeSin(d.zed) && !d.podchod && vyplneSalu(d,f,snimek,bod,odstin)){
+        f.kod=d.zed;
         if(detail)celaStena(d,f,odstin,bod,barva,rozpocet,snimek);
         return false;
       }
@@ -342,6 +350,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         if (d.podchod && !d.pruchod) for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
       }
     }
+    if(d.sloupky) vykresliSloupky(d,bod,barva);
     if(d.cimburi && !d.stit) cimburi(d,smer,bod,c,detail);
     if(d.nastavby)vykresliNastavby(d,bod,barva,detail);
     if (vchod) {

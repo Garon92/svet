@@ -58,6 +58,9 @@ Zábradlí francouzských oken, okenice a balkony se řídí zvyklostmi země. P
 a předposledním patře, barcelonský malý balkon u každého okna. Český dům okenice skoro nikdy nemá.
 [Barvy omítek](../assets/planeta/kraje.js) jsou zvlášť určené pro 24 měst. Podíly jsou naším odhadem.
 
+Muzea, divadla, radnice a další známé stavby celého světa, hrázděné domy a přístřešky popisuje
+[samostatný dokument](planeta-stavby.md).
+
 Slepé zdi zůstávají tam, kde dům sousedí s jiným. [Stěna](../assets/planeta/zdivo.js) delší než 18 metrů má okna nad
 přízemní přístavbou a delší než 28 metrů i nad vyšším sousedem. Kratší štít bývá požární zeď a má jen šedší nahození.
 

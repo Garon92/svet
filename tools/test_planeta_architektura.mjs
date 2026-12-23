@@ -77,22 +77,24 @@ test('Věžák bez barvy vyjde pokaždé stejně, v New Yorku převažuje zeď a
   assert(sklo(kanada)>sklo(nizsi)+.12,`Kanada ${sklo(kanada)}`);
 });
 
-test('Velké muzeum, divadlo a radnice jsou v Evropě palác s okny, novostavba sál',()=>{
+test('Velké muzeum, divadlo a radnice jsou v Evropě palác s okny, novostavba galerie',()=>{
   for(const t of ['museum','theatre','townhall','courthouse']) {
     const d=velke({typ:t});
     assert.deepEqual([d.arch,d.zed],[typ.palac,undefined],t);
   }
-  // Národní divadlo má 1 177 m², malé městské muzeum palác není.
+  // Národní divadlo má 1 177 m². Malé městské muzeum není palác, ale okna má jako domy kolem.
   assert.equal(velke({typ:'theatre',p:obrys(0,0,40,29),h:30}).arch,typ.palac);
-  assert.equal(velke({typ:'museum',p:obrys(0,0,25,20),h:14}).zed,zed.sal);
+  const male=velke({typ:'museum',p:obrys(0,0,25,20),h:14});
+  assert.equal(male.zed,undefined);
+  assert.notEqual(male.arch,typ.palac);
   // Maďarské národní muzeum má v mapě jen necelých dvanáct metrů.
   assert.equal(velke({typ:'museum',h:11.5}).arch,typ.palac);
   // Opera v Oslu a Guggenheim v Bilbau stojí na nábřeží mimo starou zástavbu.
   assert.equal(velke({typ:'theatre'},profil,null).zed,zed.sal);
-  assert.equal(velke({typ:'theatre',novostavba:true}).zed,zed.sal);
+  for(const b of [{novostavba:true},{rok:1974},{sloh:'moderni'}]) assert.equal(velke({typ:'theatre',...b}).zed,zed.galerie,JSON.stringify(b));
   assert.equal(velke({typ:'theatre',sloh:'palac'},profil,null).arch,typ.palac);
   assert.equal(velke({typ:'museum',material:'sandstone'},profil,null).arch,typ.palac);
-  for(const b of [{sloh:'moderni'},{material:'glass'},{material:'concrete'},{omitka:0x5a81a0},{h:9},{h:80}])
+  for(const b of [{material:'glass'},{material:'concrete'},{omitka:0x5a81a0},{h:9},{h:80}])
     assert.equal(velke({typ:'museum',...b}).zed,zed.sal,JSON.stringify(b));
   assert.equal(velke({typ:'museum'},usa).zed,zed.sal);
   assert.equal(velke({typ:'courthouse'},usa).arch,typ.palac);
@@ -105,7 +107,8 @@ test('Velké muzeum, u kterého mapa nezná výšku, není nižší než domy ko
   assert.deepEqual(muzeum(),[15,'okoli',typ.palac]);
   assert.deepEqual(muzeum({},kolem(33)),[21,'okoli',typ.palac],'mrakodrapy muzeum nezvednou');
   assert.equal(muzeum({},kolem(4))[0],5,'mezi přízemními domy zůstane nízké');
-  assert.equal(muzeum({p:obrys(0,0,22,18)})[0],5,'malé muzeum');
+  const male=model({typ:'museum',p:obrys(0,0,22,18),h:5},kolem(14));
+  assert.equal(Math.round(male.vyska+male.hreben),5,'malé muzeum');
   assert.equal(muzeum({typ:'retail'})[0],5,'obchod');
   assert.equal(muzeum({h:7})[0],7,'známá výška');
   assert.deepEqual(muzeum({h:2}),[15,'okoli',typ.palac],'Britské muzeum má v mapě dva metry');

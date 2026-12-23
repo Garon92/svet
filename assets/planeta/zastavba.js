@@ -1,12 +1,13 @@
 import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=9bdad19e';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=9bdad19e';
+import { meze, omez, generator, vBudove } from './prostor.js?v=9bdad19e';
 import { lzeZastresit } from './domy.js?v=9bdad19e';
 import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=9bdad19e';
 import { sikmyPrurez } from './strechy.js?v=9bdad19e';
 import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=9bdad19e';
 import { barvyCelku, jadraVezaku } from './odskoky.js?v=9bdad19e';
-import { znakyPruceli } from './sloh.js?v=9bdad19e';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=9bdad19e';
+import { znakyPruceli, stara, jeHrazdeny } from './sloh.js?v=9bdad19e';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -260,6 +261,20 @@ function osaStrechy(b,delka,sirka,celek,x,z) {
   return pult ? osa : osa%2;
 }
 
+// Prostřední hodnota rastru z bodů uvnitř půdorysu. Buňka má sto metrů, okraj
+// stavby už proto míchá i sousedy.
+export function vyskaVelke(b,box,rastr) {
+  if(!rastr) return 0;
+  const h=[];
+  for(let i=1;i<8;i++) for(let j=1;j<8;j++) {
+    const x=box.x0+(box.x1-box.x0)*i/8, z=box.z0+(box.z1-box.z0)*j/8;
+    if(!vBudove(b,x,z)) continue;
+    const v=rastr(x,z);
+    if(v>0) h.push(v);
+  }
+  return h.length>4 ? h.sort((a,b)=>a-b)[h.length>>1] : 0;
+}
+
 export function modelDomu(b, data, profil, teren, okoli) {
   const box = meze(b.p);
   const x = (box.x0+box.x1)/2, z = (box.z0+box.z1)/2;
@@ -342,6 +357,22 @@ export function modelDomu(b, data, profil, teren, okoli) {
       zdroj='odhad';
     }
   }
+  const pristresek=jePristresek(b);
+  if(pristresek && (v===5 || !(v>0)) && !primo && zdroj!=='snimky' && zdroj!=='registr') {
+    v=vyskaPristresku(lod,lod>2400 ? vyskaVelke(b,box,data.vyskyDomu) : 0);
+    zdroj='odhad';
+  }
+  // Stánek nebo kůlna bez výšky mají v dlaždici stejných pět metrů jako dům.
+  if(zdroj==='model' && v===5 && b.h===5 && m2<45 && !primo && !b.modelVysky && !podlaha && !b.levels && !b.rodic && !b.rodicTyp && !b.naTele && !b.kamen && !celek && !(b.dotyk>.25)) {
+    v=2.55+(m2>18 ? .45 : .1)+.35*generator(['stanek',b.id])();
+    zdroj='odhad';
+  }
+  // Stavba přes celý blok zabírá v družicovém rastru výšek vlastní buňky, takže
+  // jejich hodnota patří jí (Přírodovědné muzeum v Londýně).
+  if(zdroj==='model' && v===5 && b.h===5 && !b.modelVysky && (!celek || b.rodic==='omt/'+b.id) && !podlaha && !b.levels && lod>2400) {
+    const h=vyskaVelke(b,box,data.vyskyDomu);
+    if(h>7.4) { v=omez(h,7.4,46); zdroj='ghsl'; }
+  }
   // Velké muzeum, divadlo nebo radnice bez výšky nejsou nižší než domy kolem (Britské muzeum).
   // To má v mapě dva metry, neznámou výšku dlaždice uvádí jako pět.
   if(zdroj==='model' && v===b.h && (v===5 || v<3) && !b.modelVysky && (!celek || b.rodic==='omt/'+b.id) && !podlaha && !b.levels &&
@@ -367,6 +398,9 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const klenuti=sport && !b.tvar && m2>=300 && v>=5.6 && v<=26 && !(b.levels>2) &&
     !(b.dmp && b.sklonDmp<.86) && sikmyPrurez({...b,tvar:'round'},celek,m2);
   if(klenuti) b={...b,tvar:'round',vyskaStrechy:Math.min(v*.245,klenuti[3]*.123,6.6)};
+  // Nad hledištěm a jevištěm starého divadla bývá vysoká střecha, ne další patra oken.
+  if(!b.tvar && !spodek && !clanek && v>22 && v<60 && m2>700 && stara(b) && ['theatre','opera'].includes(trida(b)))
+    b={...b,tvar:'mansard',vyskaStrechy:.28*v};
   const sikma = ['gabled','hipped','pyramidal','half-hipped','half_hipped','mansard','gambrel',
     'onion','dome','round','skillion','saltbox'].includes(b.tvar);
   const stred = profil.region==='stred';
@@ -376,7 +410,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const lzeOdhadnout=povrch==null || povrch===zed.lod || povrch===zed.pavilon || povrch===zed.oblouk;
   const mestsky=arch===typ.palac || arch===typ.mestsky;
   const odhadSklonu = !panel && !skolniKridlo && lzeOdhadnout && !b.obchodniDum && (!nakupy || sklon>=1.65) && !clanek && !b.tvar && !spodek && !celek?.pavilon &&
-    v<(mestsky ? 36 : 27) && rozpeti<96 && m2<(mestsky && b.diry ? 6500 : 4700) &&
+    v<(mestsky ? sklon>=1.65 ? 62 : 36 : 27) && rozpeti<96 && m2<(mestsky && b.diry ? 6500 : 4700) &&
     (sklon==null || sklon>=.7 && sklon<1.65 ? nahoda()<sklonStrechy(arch,mistni,profil,v) : sklon>=1.65);
   const stit = !b.kamen && !b.greenhouse && v>=2.6 && rozpeti>=(sikma && b.vyskaStrechy>0 ? .23 : 1.8) &&
     pocetVrcholu(b)<=(b.hrad ? 200 : 144) && (sikma || odhadSklonu);
@@ -444,6 +478,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (interval) d.rozsahPater=rozsah;
   if (spodek) d.podchod = true;
   if (b.diry?.length) d.diry = b.diry;
+  if (pristresek) postavPristresek(d,lod,teren,b.material==='wood' || b.material==='timber' || lod<34 && generator(['drevo',b.id])()<.35,generator(['pristresek',b.id])());
   if (b.overture) d.overture = true;
   if (b.telo) d.telo=b.id;
   if (b.naTele) d.naTele=b.naTele;
@@ -457,7 +492,16 @@ export function modelDomu(b, data, profil, teren, okoli) {
   // U hradů bývá v mapě jediné patro. Na dvacetimetrové zdi by z něj vyšla kostelní okna.
   if (b.levels > 0 && !spodek && (b.dmp && !b.hrad || d.vyska/b.levels >= 2.2 && d.vyska/b.levels <= 5.8)) d.patra = Math.max(1,Math.round(b.levels));
   if (interval) d.patra=omez(Math.round(d.vyska/vyskaPatra),...rozsah);
+  // Reprezentační sály jsou vyšší než byty.
+  if (!d.patra && arch===typ.palac && !spodek && jeReprezentacni(vzor.b.verejna || trida(vzor.b)))
+    d.patra=Math.max(2,Math.round(d.vyska/(d.vyska>13 ? 5.5 : 4.5)));
   vlastnostiPruceli(d,b,arch,mistni);
+  // Hrázdění má husté řady menších oken a nízká patra.
+  if(!d.zed && arch===typ.omitka && jeHrazdeny(vzor.b,profil,vzor.c,vzor.m2,vzor.v)) {
+    d.hrazdeni=true;
+    d.pruceli??={roztec:2.45,sirka:.42,vyska:.48,odhad:true};
+    if(!d.patra) d.patra=Math.max(1,Math.round(d.vyska/2.75));
+  }
   d.znaky=d.zed ? 0 : znakyPruceli(typ,d,vzor.b,profil);
   if(b.vchody?.length && !spodek) d.vchody=b.vchody;
   if(!spodek && !povrch && !d.hospodarska && !d.sklenik && d.vyska>=2.6){

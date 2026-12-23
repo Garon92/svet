@@ -524,6 +524,8 @@ export function otevri(api) {
       if (v.evidence) radek('Úřední evidence budov', 'S registrem ' + zdrojEvidence.nazev + ' jsme spojili ' + v.evidence.domy + ' domů. ' + [
         v.evidence.roky && 'Rok stavby známe u ' + v.evidence.roky, v.evidence.patra && 'počet podlaží u ' + v.evidence.patra].filter(Boolean).join(', ').replace(/^p/, 'P') +
         '. Podle těchto údajů hra vybírá okna, omítku a balkony. Přesnou podobu průčelí registr neuvádí, tu hra odhaduje.');
+      if (v.stavby) radek('Známé stavby', 'U ' + v.stavby + ' staveb v okolí známe účel, rok nebo sloh z OpenStreetMap a Wikidat. Podle nich hra vybírá okna a střechu. Jak přesně vypadají, neví.');
+      if (v.hradby?.mapa) radek('Hradby', 'Trasu hradeb známe z mapy. Pokud v ní chybí výška, odhaduje ji hra. Ve svahu zeď stoupá s terénem.');
       if (v.zastaveno) radek('Stáří zástavby', 'Kde rok stavby neznáme, pomáhá družicová mapa. Ukazuje, od kterého roku mezi lety 1985 a 2015 je místo zastavěné. Novější čtvrti proto mají novější domy.');
       if (v.dmr5g || v.dmp) radek('Český výškopis', (v.dmr5g ? 'Terén v okolí vychází z DMR 5G. ' : '') +
         (v.dmp ? 'Srovnáním povrchu se zemí jsme zpřesnili odhad výšky ' + v.dmpDomy + ' staveb nebo jejich částí. Stromy mohou zakrývat střechy.' : ''));
