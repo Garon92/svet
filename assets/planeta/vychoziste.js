@@ -1,7 +1,7 @@
 // Kdo z glóbu trefí střechu, stál by na ní a stavbu by neviděl. Postavíme ho na
 // volnou zem opodál, čelem k ní a tak daleko, aby se mu vešla do obrazu. Místo
 // hledá worker ještě před výsadbou a parkováním, které ho pak nechají volné.
-import { meze, uvnitr, omez } from './prostor.js?v=a4899b47';
+import { meze, uvnitr, omez } from './prostor.js?v=71e46fcf';
 
 const OCI = 1.6, KROK = 3, DOSAH = 420, SMERU = 48, NEJVETSI = 60000;
 const stupne = u => u * 180 / Math.PI;
@@ -122,6 +122,35 @@ export function mimoKoleje([px, pz], { teren, strecha, typ, voda, trasa, plot = 
     // Mostu ani vozovce se vyhneme, dlažba a cesta mají přednost před trávou.
     if (cesta?.most) continue;
     const c = r + (cesta ? cesta.w >= 4.5 ? 14 : 0 : [50, 102].includes(typ(x, z)) ? 5 : 11);
+    if (c < cena) { cena = c; nej = { x, z }; }
+  }
+  return nej;
+}
+
+// Kdo z glóbu trefí kout u zdi, měl by ji hned za zády nebo před očima. Pár
+// kroků stranou se kamera za hráče vejde a je vidět do ulice nebo na dvůr.
+export function odZdi([px, pz], { teren, strecha, typ, voda, trasa, plot = () => false, plno }) {
+  const sucho = naSuchu({ typ, voda }), zed = (x, z) => strecha(x, z) > teren(x, z) + 1;
+  const misto = (x, z) => {
+    for (let r = .4; r < 3; r += .4) for (let i = 0; i < 16; i++) {
+      const a = x + r * Math.sin(i * Math.PI / 8), c = z - r * Math.cos(i * Math.PI / 8);
+      if (zed(a, c) || r < 1.3 && plot(a, c, .3)) return r;
+    }
+    return 3;
+  };
+  const doma = zed(px, pz) || !(teren(px, pz) > 0) ? 3 : misto(px, pz);
+  if (doma > 1.3) return;
+  let nej, cena = 7 * (3 - doma);
+  for (let r = 1; r <= 12 && r < cena; r++) for (let i = 0; i < 24; i++) {
+    const dx = Math.sin(i * Math.PI / 12), dz = -Math.cos(i * Math.PI / 12), x = px + r * dx, z = pz + r * dz, h = teren(x, z);
+    if (!(h > 0) || !sucho(x, z) || plno?.(x, z) || Math.abs(h - teren(px, pz)) > .5 * r) continue;
+    const cesta = trasa(x, z);
+    if (cesta?.most || cesta?.koleje) continue;
+    // Do vedlejšího dvora přes zeď ani plot hráče nepřesuneme.
+    let volno = true;
+    for (let q = .4; q <= r && volno; q += .4) volno = !zed(px + q * dx, pz + q * dz) && !(q > 1 && plot(px + q * dx, pz + q * dz, .3));
+    if (!volno) continue;
+    const c = r + 7 * (3 - misto(x, z)) + (cesta?.w >= 4.5 ? 2.5 : 0);
     if (c < cena) { cena = c; nej = { x, z }; }
   }
   return nej;
@@ -266,7 +295,8 @@ export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, si
   };
   const zady = m => [2, 3.5, 5].every(d => [-1.3, 0, 1.3].every(b => {
     const x = m.x - Math.sin(m.u) * d + Math.cos(m.u) * b, z = m.z + Math.cos(m.u) * d + Math.sin(m.u) * b;
-    return strecha(x, z) <= teren(x, z) && !(b === 0 && plot(x, z, .9));
+    // Mírný svah kamera přeleze, na stěnu ani sráz za zády nestačí.
+    return strecha(x, z) <= teren(x, z) && !(b === 0 && (plot(x, z, .9) || d < 4 && teren(x, z) > teren(m.x, m.z) + 1.9));
   }));
   // Plot těsně před hráčem by zakryl výhled, za zády by k němu přitiskl kameru.
   const vpredu = m => [2, 3.5, 5, 7].every(d => [-.3 * d, 0, .3 * d].every(b =>

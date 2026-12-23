@@ -320,9 +320,10 @@ přistání, návrat přes nabídku, výběr bodu na mapě a ukončení workeru.
 ### Měřítko a skutečné okolí při přistání
 
 1. Výška očí vychází z modelu cestovatele. V pohledu zezadu je při chůzi kamera
-   3,5 m za hráčem, na výšku 3,8 m. Při vzletu se plynule vzdálí. Blízko zdi může
-   sama přejít k pohledu z očí. Pokud by výchozí záběr zcela zakryla stěna, při
-   libovolném přistání se postava rozhlédne do volného směru na stejném místě.
+   3,5 m za hráčem, na výšku 3,8 m. Při vzletu se plynule vzdálí. Nad svah za zády
+   se zvedne, blízko zdi může sama přejít k pohledu z očí. Pokud by výchozí záběr
+   zakryla stěna nebo se za hráče nevešla kamera, při libovolném přistání
+   se postava rozhlédne do volného směru.
 2. Vyzkoušeli jsme vyhodnocení výšek domů, místních fasád a střech, porostu a ruchu.
    Hra zachovává funkci při výpadku jednotlivých mapových služeb. Ukázky na glóbu
    doplňuje [zkouška na vylosovaných souřadnicích](../tools/test_planeta_prurez.cjs).

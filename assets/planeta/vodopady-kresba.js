@@ -1,8 +1,8 @@
 // Kreslení vodopádů: padající voda, pěna pod ní, vodní tříšť a duha.
 // Světlo, vítr i opar sdílí s oblohou a vodou, síť připravil vodopady.js.
 import * as T from '../vendor/three-187/three.module.js';
-import { zaklad } from './obloha.js?v=a4899b47';
-import { podilKod } from './opar.js?v=a4899b47';
+import { zaklad } from './obloha.js?v=71e46fcf';
+import { podilKod } from './opar.js?v=71e46fcf';
 
 // Duha leží 42° od místa, kam padá stín pozorovatele. Uvnitř je fialová.
 const spolecne = `

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vychoziste, vychozisteSidla, obrysSidla, mimoKoleje, naHore, obrysStavby } from '../assets/planeta/vychoziste.js';
+import { vychoziste, vychozisteSidla, obrysSidla, mimoKoleje, naHore, odZdi, obrysStavby } from '../assets/planeta/vychoziste.js';
 import { jmenoMista, jmenaStaveb, jmenoStavby, nejblizsiPopis, polarniNazev } from '../assets/planeta/ulice.js';
 import { indexBudov, uvnitr } from '../assets/planeta/prostor.js';
 
@@ -154,6 +154,43 @@ test('Kousek pod vrcholem začne na něm, na úbočí ani v mírném svahu ne', 
   assert.ok(!naHore([0,0],svet([dum(20,-9,40,9,8,3000)],{teren:hora()}))?.vrchol);
   // Rovný svah bez vrcholu: 45 stupňů a nikde nic lepšího.
   assert.equal(naHore([0,0],svet([],{teren:x=>2000+x})),undefined);
+});
+
+test('Z kouta u zdi poodejde pár kroků, jinde se nehne', () => {
+  // Kout ze dvou domů, dvůr je otevřený k jihovýchodu.
+  const kout=[dum(-12,-12,-.4,12,9),dum(-12,-12,12,-.4,9)], jdi=(domy,mapa,bod=[0,0])=>odZdi(bod,{...svet(domy,mapa),...mapa});
+  const m=jdi(kout);
+  assert.ok(m && m.x>1.5 && m.z>1.5 && Math.hypot(m.x,m.z)<7,JSON.stringify(m));
+  assert.equal(jdi(kout,{},[4,4]),undefined);
+  assert.equal(jdi(kout,{},[1.8,4]),undefined,'dva metry od zdi stačí');
+  assert.equal(jdi([]),undefined);
+  assert.equal(jdi([],{teren:()=>-3}),undefined);
+  // Úzká ulička 2,4 m široká nemá kam ustoupit, hráč v ní zůstane uprostřed nebo na místě.
+  const u=jdi([dum(-12,-60,-.4,60,9),dum(2,-60,12,60,9)]);
+  assert.ok(!u || Math.abs(u.x-.8)<.6 && Math.abs(u.z)<8,JSON.stringify(u));
+  // Za zeď, plot ani na koleje ho nic nepřesune.
+  const zed=[dum(-12,-.9,12,-.4,3),dum(-12,1.6,12,9,9),dum(-12,-.9,-3,9,9),dum(3,-.9,12,9,9)];
+  const v=jdi(zed);
+  assert.ok(!v || v.z>-.4 && Math.abs(v.x)<3,JSON.stringify(v));
+  const plot=(x,z,r)=>Math.abs(z-3)<r, p=jdi(kout,{plot});
+  assert.ok(p && p.z<3,JSON.stringify(p));
+  for(const jaka of [{koleje:true},{most:true}]) {
+    const k=jdi(kout,{trasa:(x,z)=>x+z>1.6 ? jaka : undefined});
+    assert.ok(!k || k.x+k.z<=1.6,JSON.stringify(k));
+  }
+  assert.equal(jdi(kout,{typ:(x,z)=>x>.3||z>.3 ? 80 : 50}),undefined);
+});
+
+test('Skála ani sráz za zády kameru nepustí, vybere se jiné místo', () => {
+  // Jižně od domu se šest metrů za nejlepším místem zvedá svislá skála.
+  const domy=[dum(-9,-5,9,5,9)], volne=najdi(domy), hrana=volne.z+2.5;
+  const skala=(_x,z)=>z>hrana ? 5+Math.min(14,(z-hrana)*6) : 5;
+  const m=najdi(domy,{},{teren:skala});
+  assert.ok(m,'místo se najde');
+  for(const d of [2,3.5]) assert.ok(skala(0,m.z+Math.cos(m.smer)*d)<=skala(0,m.z)+1.9,JSON.stringify(m));
+  // Mírný svah nevadí, kamera se nad něj zvedne.
+  const svah=(_x,z)=>5+Math.max(0,z-volne.z+3)*.35, s=najdi(domy,{},{teren:svah});
+  assert.ok(Math.hypot(s.x-volne.x,s.z-volne.z)<4,JSON.stringify([volne,s]));
 });
 
 test('Ze skalní stěny přejde na nejbližší římsu, ne do vody ani na trať', () => {

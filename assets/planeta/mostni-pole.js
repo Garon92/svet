@@ -1,5 +1,5 @@
-import { velkaRozpeti } from './visute.js?v=a4899b47';
-import { meze, uvnitr } from './prostor.js?v=a4899b47';
+import { velkaRozpeti } from './visute.js?v=71e46fcf';
+import { meze, uvnitr } from './prostor.js?v=71e46fcf';
 
 // Dlouhá zeď plavební komory mívá jen building=yes a výšku.
 // Samotná blízkost řeky nebo typ střechy pro přeznačení domu nestačí.

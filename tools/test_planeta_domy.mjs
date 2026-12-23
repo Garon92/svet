@@ -90,6 +90,25 @@ test('Fort Kochi – asfalt na hlavní ulici vystupuje 48 mm nad terén', async 
   }
 });
 
+test('Volné přistání v koutě u zdi začne o pár kroků dál, na dvoře se nepohne', async () => {
+  const size=321, svet=async (spawn,i)=>{
+    const p=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+    const data={ origin:[14.421,50.0873], size, step:8, waterLevel:0, heights:Array(size*size).fill(2), cover:Array(size*size).fill(50),
+      spawn, dopad:{smer:0}, roads:[], areas:[], buildings:[{id:1,p:p(-14,-14,-.5,14),h:10},{id:2,p:p(-.5,-14,14,-.5),h:10}] };
+    const puvodni=globalThis.fetch; let odpoved;
+    globalThis.fetch=async()=>new Response(JSON.stringify(data)); globalThis.self={}; globalThis.postMessage=d=>{ odpoved=d; };
+    try {
+      await import(`../assets/planeta/svet.js?test-kout${i}`);
+      await self.onmessage({data:{id:'test'}});
+      assert.equal(odpoved.druh,'zaklad',odpoved.chyba);
+      return odpoved.data.spawn;
+    } finally { globalThis.fetch=puvodni; delete globalThis.self; delete globalThis.postMessage; }
+  };
+  const [x,z]=await svet([0,0],1);
+  assert.ok(x>1.2 && z>1.2 && Math.hypot(x,z)<8,`${x} ${z}`);
+  assert.deepEqual(await svet([8,8],2),[8,8]);
+});
+
 test('Mobiliář pouze zblízka, bez dvojníka přes hranici dílu, mimo vodu a dům', async () => {
   const size=321, voda=(160+10)*size+170;
   const heights=Array(size*size).fill(2);

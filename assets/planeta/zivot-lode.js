@@ -1,10 +1,10 @@
 // Poloha mola nebo kotviště pochází z mapy. Jednotlivé lodě, jejich
 // rozměry, obsazení stání i pohyb na hladině jsou odhady hry.
-import { generator, indexBudov, meze, omez, povrch, uvnitr } from './prostor.js?v=a4899b47';
-import { hloubkaVody } from './spad.js?v=a4899b47';
-import { vlnky } from './zivot-plaz.js?v=a4899b47';
-import { naTrase, vodniLinky, blizkoVody, doplnKotviste, naMori } from './zivot-plavba.js?v=a4899b47';
-import { stavebnice } from './zivot-modely.js?v=a4899b47';
+import { generator, indexBudov, meze, omez, povrch, uvnitr } from './prostor.js?v=71e46fcf';
+import { hloubkaVody } from './spad.js?v=71e46fcf';
+import { vlnky } from './zivot-plaz.js?v=71e46fcf';
+import { naTrase, vodniLinky, blizkoVody, doplnKotviste, naMori } from './zivot-plavba.js?v=71e46fcf';
+import { stavebnice } from './zivot-modely.js?v=71e46fcf';
 
 // Délka, šířka, výška boku nad hladinou a barva trupu.
 const typy={

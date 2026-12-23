@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { vytvorCestovatele } from '../assets/planeta/cestovatel.js';
 import { pohyb } from '../assets/planeta/pohyb.js';
-import { OCI, pohled } from '../assets/planeta/meritko.js';
+import { OCI, pohled, vyhled } from '../assets/planeta/meritko.js';
 import { ruch } from '../assets/planeta/zivot-okoli.js';
 import { zivot } from '../assets/planeta/zivot.js';
 
@@ -54,6 +54,69 @@ test('Chůze, běh, chodník, výskok a kamera u stěny', () => {
   blizko(kamera.position.y,p.y+OCI);
   pohled(kamera,p,zem,p.y,0,true,true);
   assert.equal(kamera.fov,16);
+});
+
+test('Nad svah za zády se kamera zvedne a postava zůstane v obraze', () => {
+  const kamera = new T.PerspectiveCamera(), p = { x:0, y:10, z:0, smer:0, sklon:-.075, vyska:0 };
+  // Úhel bodu nad osou pohledu, dolní okraj obrazu leží 31 stupňů pod ní.
+  const uhel = y => (Math.atan2(y-kamera.position.y, kamera.position.z)-p.sklon)*180/Math.PI;
+  const zaber = (zem, sklon=-.075) => { p.sklon=sklon; const videt=pohled(kamera,p,zem,p.y,0,false,false); return { videt, y:kamera.position.y-p.y, z:kamera.position.z }; };
+  const svah = s => (_x,z) => 10+Math.max(0,z)*s;
+  const rovina = zaber(svah(0)), mirny = zaber(svah(.3));
+  assert.ok(rovina.videt && mirny.videt);
+  // Dokud svah kameře nevadí, nic se nemění.
+  blizko(mirny.y,rovina.y);
+  blizko(mirny.z,rovina.z);
+  for (const s of [.5,.6,.75,.9]) {
+    const a = zaber(svah(s));
+    assert.ok(a.videt,`svah ${s}`);
+    assert.ok(a.z>2.4 && a.y>rovina.y,`svah ${s}: ${JSON.stringify(a)}`);
+    // Pod kamerou i cestou k ní zůstává mezera a hlava s rameny jsou v obraze.
+    for (let q=.3; q<=1; q+=.1) assert.ok(1.17+(a.y-1.17)*q>svah(s)(0,a.z*q)-10+.15,`svah ${s} v ${q}`);
+    assert.ok(uhel(p.y+1.7)>-20.5 && uhel(p.y+1.35)>-31,`svah ${s}: hlava ${uhel(p.y+1.7)}`);
+  }
+  // Skála ani zeď se nepřelézá, nízkou zídku kamera přehlédne.
+  assert.ok(!zaber(svah(1.6)).videt);
+  for (const vyska of [1.6,3,12]) assert.ok(!zaber((_x,z)=>z>.8 ? 10+vyska : 10).videt,`zeď ${vyska}`);
+  assert.ok(zaber((_x,z)=>z>1.4 ? 11.1 : 10).videt);
+  // Dům tři metry za zády kameru jen přitáhne, zvedat ji není proč.
+  const dvur = zaber((_x,z)=>z>2.9 ? 19 : 10);
+  assert.ok(dvur.videt && dvur.z<2.9 && dvur.y<=rovina.y && dvur.y>rovina.y-.12,JSON.stringify(dvur));
+  // Kmen ani hradba v seznamu překážek kameru nepustí.
+  const les = n => { const zem = () => 10; zem.naraz = (_x,z) => z>n && z<n+.6; return zaber(zem); };
+  assert.ok(!les(1).videt && les(2.9).videt && les(2.9).z<2.9);
+  // Při pohledu vzhůru by zvednutá kamera hráče ztratila, ve skále nesmí skončit nikdy.
+  for (const s of [.4,.6,.9,1.3]) for (const sklon of [-1.1,-.4,.1,.4]) {
+    const a = zaber(svah(s),sklon);
+    assert.ok(!a.videt || a.y>svah(s)(0,a.z)-10+.15,`svah ${s}, pohled ${sklon}`);
+  }
+  // Pod mostem ani v tunelu se kamera nesmí zvednout skrz strop.
+  const tunel = svah(.6); tunel.strop = () => 11.9;
+  const pod = zaber(tunel);
+  assert.ok(!pod.videt || pod.y<1.9);
+});
+
+test('Za letu ani na rovině se odstup kamery nemění, ať se hráč dívá kamkoli', () => {
+  const kamera = new T.PerspectiveCamera(), zem = () => 10;
+  for (const vyska of [0,30]) for (let sklon=-1.2; sklon<=1.2; sklon+=.1) {
+    const p = { x:0, y:10+vyska, z:0, smer:0, sklon, vyska, leti:vyska>0 }, videt = pohled(kamera,p,zem,p.y,0,false,false);
+    const vzlet = vyska ? 1 : 0, rameno = 3.5+2.9*vzlet, vys = OCI-.43*(1-vzlet)*Math.cos(sklon)+(.042-Math.sin(sklon))*rameno;
+    if (!vyska && vys<.19) continue;
+    assert.ok(videt,`výška ${vyska}, pohled ${sklon.toFixed(1)}`);
+    blizko(kamera.position.z,rameno*Math.cos(sklon));
+    blizko(kamera.position.y,p.y+vys);
+  }
+});
+
+test('Volné přistání se otočí tak, aby se kamera vešla za hráče', () => {
+  const p = { x:0, y:0, z:0, smer:0, sklon:-.075 };
+  // Zeď půl metru za zády, před hráčem volno a ulice podél zdi.
+  const zem = (_x,z) => z>.5 ? 8 : 0, s = vyhled(p,zem);
+  assert.ok(Math.abs(Math.sin(s))>.6,`směr ${s}`);
+  assert.ok(pohled(new T.PerspectiveCamera(),{ ...p, smer:s, vyska:0 },zem,0,0,false,false));
+  assert.equal(vyhled(p,(_x,z)=>z>6 ? 8 : 0),0);
+  // Na svahu s výhledem do údolí se směr nemění, kamera se zvedne sama.
+  assert.equal(vyhled(p,(_x,z)=>z*.6),0);
 });
 
 test('Průchozí podchod zastaví jetpack před stropem a umožní přistání', () => {

@@ -22,6 +22,11 @@ skutečně překonanou vzdáleností. Na rovině vyskočíš do výšky přibli�
 vzletu zastaví strop. Kamera za postavou se před zdí přiblíží. Když zbývá
 méně než 2,45 m místa, hra dočasně přepne do pohledu z očí.
 
+Na svahu se kamera nad zem za hráčem zvedne, dokud má postava v obraze hlavu
+a ramena. Při chůzi z kopce tak zůstane vidět i na svahu kolem čtyřiceti stupňů.
+Na sedmi skutečných hradních kopcích klesl podíl nechtěného pohledu z očí
+ze 7,9 na 1,9 % času a kamera sebou neškube víc než dřív.
+
 [Výpočet kroku](../assets/planeta/kroky.js) nejdřív určí, kde je pata a kde
 špička. Dokud je chodidlo na zemi, kotník se vůči tělu posouvá dozadu.
 Ze vzdálenosti kyčle a kotníku pak vypočítáme ohyb kolene. Při běhu se

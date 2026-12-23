@@ -1,79 +1,79 @@
 // Modulový worker. Základ se přenese jednou, podrobnosti až na vyžádání, po dlaždicích.
-import { tunely } from './tunely.js?v=a4899b47';
-import { proraz } from './prurez-tunelu.js?v=a4899b47';
-import { portal } from './portal.js?v=a4899b47';
+import { tunely } from './tunely.js?v=71e46fcf';
+import { proraz } from './prurez-tunelu.js?v=71e46fcf';
+import { portal } from './portal.js?v=71e46fcf';
 import { Color, BufferGeometry, BufferAttribute } from '../vendor/three-187/three.core.js';
-import { DIL, klic, generator, meze, uvnitr, vPlose, indexBudov, omez, povrch } from './prostor.js?v=a4899b47';
-import { pripravStrechy } from './vybaveni-strech.js?v=a4899b47';
-import { atlas, oblast, jeKrida, lesVTundre, upravEverest } from './oblasti.js?v=a4899b47';
-import { upravPodklad, obrysPamatky, mistoPred } from './pamatky.js?v=a4899b47';
-import { startNaZdi } from './velka-zed.js?v=a4899b47';
-import { pripravVodopady, postavVodopady, vyhlidkaVodopadu } from './vodopady.js?v=a4899b47';
-import { zvysVrcholy, spojVrcholy } from './vrcholy.js?v=a4899b47';
-import { vychozisteSidla, mimoKoleje, naHore } from './vychoziste.js?v=a4899b47';
-import { jmenoStavby } from './ulice.js?v=a4899b47';
-import { modelDomu, okoliDomu } from './zastavba.js?v=a4899b47';
-import { oddelZvonice } from './zvonice.js?v=a4899b47';
-import { doplnVrsky, uhladOblouky } from './vrsky.js?v=a4899b47';
-import { strechyLodi } from './lode.js?v=a4899b47';
-import { vymalujVasila } from './vasil.js?v=a4899b47';
-import { ucelDilu, sladTela } from './tela.js?v=a4899b47';
-import { upravHrady } from './hrady.js?v=a4899b47';
-import { sjednotRady } from './rady-domu.js?v=a4899b47';
-import { hloubkaProVlny } from './barva-more.js?v=a4899b47';
-import { tramMosty, doprava } from './vedeni.js?v=a4899b47';
-import { lucerny, natocLampu, stozar } from './osvetleni.js?v=a4899b47';
-import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=a4899b47';
-import { mobiliar, smerMobiliaru } from './mobiliar.js?v=a4899b47';
+import { DIL, klic, generator, meze, uvnitr, vPlose, indexBudov, omez, povrch } from './prostor.js?v=71e46fcf';
+import { pripravStrechy } from './vybaveni-strech.js?v=71e46fcf';
+import { atlas, oblast, jeKrida, lesVTundre, upravEverest } from './oblasti.js?v=71e46fcf';
+import { upravPodklad, obrysPamatky, mistoPred } from './pamatky.js?v=71e46fcf';
+import { startNaZdi } from './velka-zed.js?v=71e46fcf';
+import { pripravVodopady, postavVodopady, vyhlidkaVodopadu } from './vodopady.js?v=71e46fcf';
+import { zvysVrcholy, spojVrcholy } from './vrcholy.js?v=71e46fcf';
+import { vychozisteSidla, mimoKoleje, naHore, odZdi } from './vychoziste.js?v=71e46fcf';
+import { jmenoStavby } from './ulice.js?v=71e46fcf';
+import { modelDomu, okoliDomu } from './zastavba.js?v=71e46fcf';
+import { oddelZvonice } from './zvonice.js?v=71e46fcf';
+import { doplnVrsky, uhladOblouky } from './vrsky.js?v=71e46fcf';
+import { strechyLodi } from './lode.js?v=71e46fcf';
+import { vymalujVasila } from './vasil.js?v=71e46fcf';
+import { ucelDilu, sladTela } from './tela.js?v=71e46fcf';
+import { upravHrady } from './hrady.js?v=71e46fcf';
+import { sjednotRady } from './rady-domu.js?v=71e46fcf';
+import { hloubkaProVlny } from './barva-more.js?v=71e46fcf';
+import { tramMosty, doprava } from './vedeni.js?v=71e46fcf';
+import { lucerny, natocLampu, stozar } from './osvetleni.js?v=71e46fcf';
+import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=71e46fcf';
+import { mobiliar, smerMobiliaru } from './mobiliar.js?v=71e46fcf';
 
-import { prechod, obruba } from './krizovatka.js?v=a4899b47';
-import { zahon } from './osev.js?v=a4899b47';
-import { obrysOkoli } from './horizont.js?v=a4899b47';
-import { okoliTerenu } from './podlozi.js?v=a4899b47';
+import { prechod, obruba } from './krizovatka.js?v=71e46fcf';
+import { zahon } from './osev.js?v=71e46fcf';
+import { obrysOkoli } from './horizont.js?v=71e46fcf';
+import { okoliTerenu } from './podlozi.js?v=71e46fcf';
 
-import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=a4899b47';
-import { nactiDlazdici, pripojDlazdici } from './fotodlazdice.js?v=a4899b47';
-import { obnovSteny } from './ctvrt.js?v=a4899b47';
-import { souhrnDomu } from './fotodomy.js?v=a4899b47';
-import { souhrnPorostu } from './fotovegetace.js?v=a4899b47';
-import { zakladMereni, uklidMereni, pouzijZaznam, pudorys, lepsiSteny } from './foto-vyrez.js?v=a4899b47';
-import { pruzkum, pouzijFotky } from './fotopruskum.js?v=a4899b47';
-import { ramec, druzice, barvaPole, bilaZeme, dolniSnih, strechaZeSnimku } from './snimky.js?v=a4899b47';
-import { podrobneDomy, spojDomy } from './overture.js?v=a4899b47';
-import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=a4899b47';
-import { pripravPobrezi, upravPlaze } from './prirodni-breh.js?v=a4899b47';
-import { upravBreh, zdiNabrezi, orezNabrezi } from './brehy.js?v=a4899b47';
-import { pristavniRampy } from './nalodeni.js?v=a4899b47';
-import { terenMesta } from './podklad-mesta.js?v=a4899b47';
-import { priradProvoz } from './provoz.js?v=a4899b47';
-import { najdiPodloubi } from './podloubi.js?v=a4899b47';
-import { pruchody } from './pruchody.js?v=a4899b47';
-import { mostniPole, urciPrechody } from './mostni-pole.js?v=a4899b47';
-import { pripravSpad, hloubkaVody } from './spad.js?v=a4899b47';
-import { predmosti } from './predmosti.js?v=a4899b47';
-import { profily } from './profily.js?v=a4899b47';
-import { kolejiste } from './koleje.js?v=a4899b47';
-import { pripravMosty, konstrukce, stupne } from './mosty.js?v=a4899b47';
-import { zarustani } from './nalety.js?v=a4899b47';
-import { stromoradi } from './aleje.js?v=a4899b47';
-import { rozmisteniZFotky, vlozZFotky, vynechZFotky } from './foto-porost.js?v=a4899b47';
-import { cetnost, druhKoruny, rozestupy, vyberKmen } from './koruny.js?v=a4899b47';
-import { doplnDruhy, podilPalem, korunaNaPlazi, typLouky, sousedniZastavba, sirsiZastavba, shluky } from './skladba.js?v=a4899b47';
-import { nakloneneStrechy } from './naklon-strech.js?v=a4899b47';
-import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=a4899b47';
-import { odstinVyrezu, sladOdstin } from './letecky-mapa.js?v=a4899b47';
-import { porost, predemPokryv } from './porost.js?v=a4899b47';
+import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=71e46fcf';
+import { nactiDlazdici, pripojDlazdici } from './fotodlazdice.js?v=71e46fcf';
+import { obnovSteny } from './ctvrt.js?v=71e46fcf';
+import { souhrnDomu } from './fotodomy.js?v=71e46fcf';
+import { souhrnPorostu } from './fotovegetace.js?v=71e46fcf';
+import { zakladMereni, uklidMereni, pouzijZaznam, pudorys, lepsiSteny } from './foto-vyrez.js?v=71e46fcf';
+import { pruzkum, pouzijFotky } from './fotopruskum.js?v=71e46fcf';
+import { ramec, druzice, barvaPole, bilaZeme, dolniSnih, strechaZeSnimku } from './snimky.js?v=71e46fcf';
+import { podrobneDomy, spojDomy } from './overture.js?v=71e46fcf';
+import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=71e46fcf';
+import { pripravPobrezi, upravPlaze } from './prirodni-breh.js?v=71e46fcf';
+import { upravBreh, zdiNabrezi, orezNabrezi } from './brehy.js?v=71e46fcf';
+import { pristavniRampy } from './nalodeni.js?v=71e46fcf';
+import { terenMesta } from './podklad-mesta.js?v=71e46fcf';
+import { priradProvoz } from './provoz.js?v=71e46fcf';
+import { najdiPodloubi } from './podloubi.js?v=71e46fcf';
+import { pruchody } from './pruchody.js?v=71e46fcf';
+import { mostniPole, urciPrechody } from './mostni-pole.js?v=71e46fcf';
+import { pripravSpad, hloubkaVody } from './spad.js?v=71e46fcf';
+import { predmosti } from './predmosti.js?v=71e46fcf';
+import { profily } from './profily.js?v=71e46fcf';
+import { kolejiste } from './koleje.js?v=71e46fcf';
+import { pripravMosty, konstrukce, stupne } from './mosty.js?v=71e46fcf';
+import { zarustani } from './nalety.js?v=71e46fcf';
+import { stromoradi } from './aleje.js?v=71e46fcf';
+import { rozmisteniZFotky, vlozZFotky, vynechZFotky } from './foto-porost.js?v=71e46fcf';
+import { cetnost, druhKoruny, rozestupy, vyberKmen } from './koruny.js?v=71e46fcf';
+import { doplnDruhy, podilPalem, korunaNaPlazi, typLouky, sousedniZastavba, sirsiZastavba, shluky } from './skladba.js?v=71e46fcf';
+import { nakloneneStrechy } from './naklon-strech.js?v=71e46fcf';
+import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=71e46fcf';
+import { odstinVyrezu, sladOdstin } from './letecky-mapa.js?v=71e46fcf';
+import { porost, predemPokryv } from './porost.js?v=71e46fcf';
 
-import { podrobneArealy, pripojArealy } from './arealy-data.js?v=a4899b47';
-import { navrhStani } from './zivot-stani.js?v=a4899b47';
+import { podrobneArealy, pripojArealy } from './arealy-data.js?v=71e46fcf';
+import { navrhStani } from './zivot-stani.js?v=71e46fcf';
 
-import { pripravSport, srovnejHriste } from './sport.js?v=a4899b47';
-import { rozlisVrstvy } from './vrstvy-zeme.js?v=a4899b47';
-import { rozmisteni, vykresliArealy } from './arealy.js?v=a4899b47';
+import { pripravSport, srovnejHriste } from './sport.js?v=71e46fcf';
+import { rozlisVrstvy } from './vrstvy-zeme.js?v=71e46fcf';
+import { rozmisteni, vykresliArealy } from './arealy.js?v=71e46fcf';
 
-import { rozlisChodniky } from './chodniky.js?v=a4899b47';
-import { paletaZeme, barvaPobliz } from './foto-povrch.js?v=a4899b47';
-import { barvaUlice } from './ulice-data.js?v=a4899b47';
+import { rozlisChodniky } from './chodniky.js?v=71e46fcf';
+import { paletaZeme, barvaPobliz } from './foto-povrch.js?v=71e46fcf';
+import { barvaUlice } from './ulice-data.js?v=71e46fcf';
 let obsazeno, paleta;
 let data, teren, strecha, typ, lokalita, profil, mrizka, puvod;
 const ctverce = new Map();
@@ -200,7 +200,8 @@ function postavPredStavbu(domy,voda) {
     dopad:data.spawn,smer:smer*Math.PI/180,sirka:data.origin[1]},
     {teren,strecha,typ,voda,trasa,plot,koruna:data.koruna,plno:(x,z)=>data.vybaveni?.some(p=>Math.hypot(p.x-x,p.z-z)<1.6)});
   if(!start){
-    const okoli={teren,strecha,typ,voda,trasa,plot}, vedle=mimoKoleje(data.spawn,okoli) || naHore(data.spawn,okoli);
+    const okoli={teren,strecha,typ,voda,trasa,plot,plno:(x,z)=>data.vybaveni?.some(p=>Math.hypot(p.x-x,p.z-z)<1.6)};
+    const vedle=mimoKoleje(data.spawn,okoli) || naHore(data.spawn,okoli) || odZdi(data.spawn,okoli);
     if(vedle)data.spawn=[vedle.x,vedle.z];
     return;
   }
@@ -1006,7 +1007,7 @@ self.onmessage = async ({ data: zprava }) => {
     const onlineRezim = lokalita === 'online';
     let zaklad;
     if (onlineRezim) {
-      const { online } = await import('./online.js?v=a4899b47');
+      const { online } = await import('./online.js?v=71e46fcf');
       vrstvy = atlas();
       zaklad = online(zprava.bod, zprava.internet);
     } else {
@@ -1034,7 +1035,7 @@ self.onmessage = async ({ data: zprava }) => {
     const zastavba = pripojeno && !pomalu ? vyskyDomu(bod) : null;
     const jemne = pripojeno && !onlineRezim ? podrobnosti(bod,false,true) : null;
     const hory = pripojeno && !onlineRezim && !pomalu ?
-      import('./online.js?v=a4899b47').then(async m=>{await m.dohled(data); m.srovnejMore(data);}).catch(()=>{}) : null;
+      import('./online.js?v=71e46fcf').then(async m=>{await m.dohled(data); m.srovnejMore(data);}).catch(()=>{}) : null;
     const obyvatele = pripojeno && !pomalu ? obyvatelstvo(bod) : null;
     const pokryvZeme = pripojeno && !pomalu ? predemPokryv(bod) : null;
     if (onlineRezim) {

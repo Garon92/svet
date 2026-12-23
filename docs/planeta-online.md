@@ -163,15 +163,18 @@ Při letu se mění s výřezem.
 ## Start před stavbou
 
 Kdo na glóbu trefí střechu, stál by na ní a stavbu by neviděl. [Výběr místa](../assets/planeta/vychoziste.js)
-ho proto postaví na volnou zem opodál, čelem ke stavbě. Přistání na louce nebo v ulici zůstává přesně tam,
-kam dítě ukázalo.
+ho proto postaví na volnou zem opodál, čelem ke stavbě. Přistání na louce nebo uprostřed ulice zůstává
+přesně tam, kam dítě ukázalo.
 
 - Hledá se ve 48 směrech po třech metrech, nejdál 420 metrů. Stavba se má vejít do obrazu na výšku i na šířku.
 - Výhled nesmí zakrývat jiný dům ani svah. Stromy se počítají zčásti, korunami je stavba vidět aspoň trochu.
 - Přednost má delší strana stavby, slunce v zádech a směr, kterým byla natočená mapa.
 - Hráč nestojí v lese, ve vodě, na kolejích ani na široké silnici a kamera má místo i za jeho zády.
+  Mírný svah za zády nevadí, skála ani sráz tam být nesmí.
 - Místo není u plotu a žádný plot nestojí v cestě výhledu.
 - Když je před stavbou jen úzká ulička, hra hráče otočí tam, kde má nejvíc místa. Počítá i s hradbami a s místem pro kameru za zády.
+- Kdo trefí kout nebo místo blíž než 1,3 metru od zdi, začne o pár kroků dál, nejvýš o 12 metrů.
+  Přes zeď ani plot ho hra nepřesune.
 - Kdo trefí prudký svah těsně pod vrcholem, začne na vrcholu, pokud je do 60 metrů. Ze skalní stěny ho hra
   přesune na nejbližší římsu do 90 metrů. Když žádná není, zůstane na místě a dívá se vlastníma očima.
 - Ploty, které hra jen odhaduje, nestojí blíž než 14 metrů od startu. Ploty zakreslené v mapě zůstanou.

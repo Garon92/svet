@@ -1,11 +1,11 @@
-import { N, prameny, osvetli } from './horizont.js?v=a4899b47';
-import { povetrnost, jemnyRelief } from './materialy.js?v=a4899b47';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=a4899b47';
-import { texturaTerenu } from './podlozi.js?v=a4899b47';
-import { fasada } from './fasada.js?v=a4899b47';
-import { sOparem } from './opar.js?v=a4899b47';
-import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=a4899b47';
-import { prazdneSnimky } from './letecky.js?v=a4899b47';
+import { N, prameny, osvetli } from './horizont.js?v=71e46fcf';
+import { povetrnost, jemnyRelief } from './materialy.js?v=71e46fcf';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=71e46fcf';
+import { texturaTerenu } from './podlozi.js?v=71e46fcf';
+import { fasada } from './fasada.js?v=71e46fcf';
+import { sOparem } from './opar.js?v=71e46fcf';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=71e46fcf';
+import { prazdneSnimky } from './letecky.js?v=71e46fcf';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -262,4 +262,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=a4899b47';
+export { strom } from './vegetace.js?v=71e46fcf';

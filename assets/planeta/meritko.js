@@ -1,8 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=a4899b47';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=71e46fcf';
 
-import { stupne, nastup } from './mosty.js?v=a4899b47';
-import { vyskaLoze } from './koleje.js?v=a4899b47';
-import { obruba } from './krizovatka.js?v=a4899b47';
+import { stupne, nastup } from './mosty.js?v=71e46fcf';
+import { vyskaLoze } from './koleje.js?v=71e46fcf';
+import { obruba } from './krizovatka.js?v=71e46fcf';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -11,6 +11,34 @@ export const POSTAVA = Object.freeze({
 });
 export const KYCLE = POSTAVA.chodidlo + POSTAVA.stehno + POSTAVA.holen;
 export const OCI = KYCLE + POSTAVA.trup + POSTAVA.krk + .24 * POSTAVA.prilba;
+
+// Blíž než dva a půl metru by záda zakryla celý obraz, hra přejde do pohledu z očí.
+const NEJBLIZ = 2.45, MEZERA = .19, VRSEK = 1.7;
+
+// Jak daleko za hráče se kamera vejde. Nad svah za zády se zvedne, ale jen tak,
+// aby v obraze zůstala hlava i ramena. Zeď ani sráz přelézt nemá.
+function zaHracem(p, zem, y, cil, uhel, smer, rameno) {
+  const dx = -Math.sin(smer) * Math.cos(uhel), dz = Math.cos(smer) * Math.cos(uhel);
+  const nejvys = Math.tan(Math.min(1.35, .35 - uhel));
+  const rovne = .042 - Math.sin(uhel);
+  let dy = rovne, i = 0;
+  for (let r = 0; r < rameno;) {
+    r = Math.min(r + .17, rameno);
+    const k = (zem(p.x + dx*r, p.z + dz*r, cil + dy*r, MEZERA) + MEZERA - cil) / r;
+    if (k <= dy) continue;
+    if (cil + k*r > y + VRSEK + r*nejvys) break;
+    dy = k;
+  }
+  if (dy > rovne && dy > nejvys) rameno = Math.min(rameno, (y + VRSEK - cil) / (dy - nejvys));
+  while (i < rameno) {
+    const r = Math.min(i + .17, rameno);
+    const x = p.x + dx*r, z = p.z + dz*r, v = cil + dy*r + 1e-6;
+    if (v < zem(x, z, v, MEZERA) + MEZERA || zem.naraz?.(x,z,v,MEZERA) ||
+        v+MEZERA>zem.strop?.(x,z,v)) break;
+    i = r;
+  }
+  return { i, dx, dy, dz };
+}
 
 // Na výšku potřebuje především blízké okolí více místa po stranách.
 // Pohled z očí a dalekohled vycházejí ze stejného místa, bez kývání kamery.
@@ -34,18 +62,8 @@ export function pohled(kamera, p, zem, y, pristani, prvni, dalekohled) {
   const vzlet = p.leti ? omez(p.vyska/10,0,1) : 0;
   const rameno = p.ridi ? (naVysku?10:8) : (naVysku ? 3.8 : 3.5) + 2.9*vzlet + 32*pristani;
   const cil = p.ridi ? y+1.35 : y + OCI - .43*(1-vzlet)*Math.cos(uhel);
-  const dx = -Math.sin(smer) * Math.cos(uhel), dz = Math.cos(smer) * Math.cos(uhel);
-  const dy = .042 - Math.sin(uhel);
-  let i = 0;
-  while (i < rameno) {
-    const r = Math.min(i + .17, rameno);
-    const x = p.x + dx*r, z = p.z + dz*r, v = cil + dy*r;
-    if (v < zem(x, z, v, .19) + .19 || zem.naraz?.(x,z,v,.19) ||
-        v+.19>zem.strop?.(x,z,v)) break;
-    i = r;
-  }
-  // U zdi je čitelnější přejít do pohledu z očí než zvětšovat záda přes celý obraz.
-  if (i < (p.ridi?4.1:2.45)) return false;
+  const { i, dx, dy, dz } = zaHracem(p, zem, y, cil, uhel, smer, rameno);
+  if (i < (p.ridi ? 4.1 : NEJBLIZ)) return false;
   kamera.position.set(p.x + dx*i, cil + dy*i, p.z + dz*i);
   return true;
 }
@@ -236,7 +254,7 @@ export function nejblizsiUlice(data, {p,zem,strop}) {
 }
 
 // V úzkém dvoře nebo při přistání u zdi měníme jen směr pohledu.
-// Souřadnice i zvolený směr mapy zachováme všude, kde je před hráčem místo.
+// Souřadnice i zvolený směr mapy zachováme všude, kde je před hráčem i za ním místo.
 export function vyhled(p,zem) {
   function dohled(smer) {
     const dx=Math.sin(smer), dz=-Math.cos(smer);
@@ -247,7 +265,9 @@ export function vyhled(p,zem) {
     }
     return 18;
   }
-  if(p.leti || dohled(p.smer)>10) return p.smer;
+  const sklon=p.sklon||0, cil=p.y+OCI-.43*Math.cos(sklon);
+  const kamera=s=>zaHracem(p,zem,p.y,cil,sklon,s,3.5).i>=NEJBLIZ;
+  if(p.leti || dohled(p.smer)>10 && kamera(p.smer)) return p.smer;
   let nej=-Infinity, uhel=p.smer;
   for(let i=0;i<48;i++) {
     const s=p.smer+i*Math.PI/24;
@@ -255,7 +275,7 @@ export function vyhled(p,zem) {
     // po obou stranách očí a velmi úzké průhledy ohodnotíme níž.
     const volno=dohled(s)*.42+.18*(dohled(s-.17)+dohled(s+.17))+.11*(dohled(s-.47)+dohled(s+.47));
     // Kamera stojí za zády, bez místa by se přepnula do očí hráče.
-    const skore=volno+Math.cos(s-p.smer)*2.5+.5*Math.min(4,dohled(s+Math.PI));
+    const skore=volno+Math.cos(s-p.smer)*2.5+.5*Math.min(4,dohled(s+Math.PI))+(kamera(s)?4:0);
     if(skore>nej) { nej=skore; uhel=s; }
   }
   return uhel;

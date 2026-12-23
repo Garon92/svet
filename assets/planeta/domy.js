@@ -1,19 +1,19 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=a4899b47';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=a4899b47';
-import { prizemi, prvkySteny } from './parter.js?v=a4899b47';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=a4899b47';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=a4899b47';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=71e46fcf';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=71e46fcf';
+import { prizemi, prvkySteny } from './parter.js?v=71e46fcf';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=71e46fcf';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=71e46fcf';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=a4899b47';
-import { zed } from './ucel.js?v=a4899b47';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=a4899b47';
-import { stavPodloubi } from './podloubi.js?v=a4899b47';
-import { vykresliNastavby } from './vybaveni-strech.js?v=a4899b47';
-import { klenba, rezyZdi } from './klenba.js?v=a4899b47';
-import { stenaProdejny } from './obchodni-dum.js?v=a4899b47';
-import { cimburi } from './cimburi.js?v=a4899b47';
-import { dilVzoru } from './vasil.js?v=a4899b47';
+import { bodySedla, svahySedla } from './prostor.js?v=71e46fcf';
+import { zed } from './ucel.js?v=71e46fcf';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=71e46fcf';
+import { stavPodloubi } from './podloubi.js?v=71e46fcf';
+import { vykresliNastavby } from './vybaveni-strech.js?v=71e46fcf';
+import { klenba, rezyZdi } from './klenba.js?v=71e46fcf';
+import { stenaProdejny } from './obchodni-dum.js?v=71e46fcf';
+import { cimburi } from './cimburi.js?v=71e46fcf';
+import { dilVzoru } from './vasil.js?v=71e46fcf';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
