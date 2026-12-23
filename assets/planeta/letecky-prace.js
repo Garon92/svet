@@ -5,8 +5,8 @@
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
 import { nacti, zacelDiry } from './snimky.js?v=9bdad19e';
 import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=9bdad19e';
-import { vynechPrazdne, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=9bdad19e';
-import { ORTOFOTA, adresa, mapovy, nejvic } from './ortofota.js?v=9bdad19e';
+import { vynechPrazdne, zjemniStiny, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=9bdad19e';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic } from './ortofota.js?v=9bdad19e';
 
 const TERRASCOPE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
   '&styles=&crs=EPSG:3857&time=2021-01-01&layers=esa-worldcover-';
@@ -34,14 +34,25 @@ function dalsi() {
 // použije sousední zdroj nebo družici a na každou dlaždici nečeká devět vteřin.
 // Druhé pokusy se nepočítají, ty se u pár vadných dlaždic sejdou za sebou.
 const selhani = {}, klid = {};
-function soubor(id,url,limit,znovu) {
+// Nad otevřeným mořem nemá snímek ani celosvětový zdroj. Po osmi prázdných dlaždicích
+// výřezu za sebou se hra půl minuty neptá ani na podrobnější.
+let prazdnych = 0, more = 0;
+const bezSnimku = () => Object.assign(new Error('Místo bez snímku.'),{stav:404});
+function soubor(id,url,limit,{znovu,uroven}) {
+  const {svet} = ORTOFOTA[id];
   return new Promise((ok,ne) => {
     fronta.push(async () => {
       if(bezSite() || klid[id]>performance.now()) return ne(new Error('Bez spojení.'));
+      if(svet && more>performance.now()) return ne(bezSnimku());
       const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),9000);
       try {
         const blob = await nacti(url,konec.signal,limit,ORTOFOTA[id].typ || 'image/');
         selhani[id] = 0;
+        if(jePrazdna(id,blob)) {
+          if(uroven==='vyrez' && ++prazdnych>7) { more = performance.now()+30000; prazdnych = 0; }
+          throw bezSnimku();
+        }
+        if(svet) prazdnych = 0;
         ok({obraz:await createImageBitmap(blob),bajty:blob.size});
       } catch(e) {
         if(!chybi(e) && !znovu && (selhani[id] = (selhani[id]||0)+1)>7) { klid[id] = performance.now()+30000; selhani[id] = 0; }
@@ -56,12 +67,12 @@ function soubor(id,url,limit,znovu) {
 // jednu dlaždici, která se rozdělí na čtyři. Obrázek se drží, dokud se
 // zpracovává dávka, protože se na něj dočkají všechny čtyři.
 const bloky = new Map();
-async function kus(id,u) {
-  const zdroj = ORTOFOTA[id], server = mapovy(zdroj), hloub = server ? 0 : Math.max(0,u.z-nejvic(id));
-  if(!server && !hloub) return {...await soubor(id,adresa(zdroj,u.z,u.x,u.y),LIMIT,u.znovu),x:0,y:0,strana:256,jeden:true};
-  const [bx,by] = server ? u.blok : [u.x>>hloub,u.y>>hloub], strana = 256>>hloub, klic = [id,u.z,bx,by].join();
+async function kus(id,u,navic=0) {
+  const zdroj = ORTOFOTA[id], server = mapovy(zdroj), hloub = server ? 0 : Math.max(0,u.z-nejvic(id))+navic;
+  if(!server && !hloub) return {...await soubor(id,adresa(zdroj,u.z,u.x,u.y),LIMIT,u),x:0,y:0,strana:256,jeden:true};
+  const [bx,by] = server ? u.blok : [u.x>>hloub,u.y>>hloub], strana = 256>>hloub, klic = [id,u.z-hloub,bx,by].join();
   if(!bloky.has(klic)) {
-    const b = server ? soubor(id,adresa(zdroj,u.z,bx,by,2),LIMIT_BLOKU,u.znovu) : soubor(id,adresa(zdroj,u.z-hloub,bx,by),LIMIT,u.znovu);
+    const b = server ? soubor(id,adresa(zdroj,u.z,bx,by,2),LIMIT_BLOKU,u) : soubor(id,adresa(zdroj,u.z-hloub,bx,by),LIMIT,u);
     b.catch(()=>bloky.delete(klic));
     bloky.set(klic,b);
   }
@@ -72,10 +83,17 @@ async function kus(id,u) {
 
 async function dlazdice(u) {
   const zdroje = [];
-  let body, bajty = 0, chyba = false;
+  let body, bajty = 0, chyba = false, navic = 0;
   for(const id of u.zdroje) {
     let v;
-    try { v = await kus(id,u); } catch(e) { chyba ||= !chybi(e); continue; }
+    try {
+      v = await kus(id,u).catch(e => {
+        // Mimo města má celosvětový zdroj jen hrubší úroveň. Do okolí hráče ještě stačí.
+        if(!ORTOFOTA[id].svet || u.uroven!=='okoli' || !chybi(e)) throw e;
+        if(!body) navic = 1;
+        return kus(id,u,1);
+      });
+    } catch(e) { navic = 0; chyba ||= !chybi(e); continue; }
     bajty += v.bajty;
     platno.clearRect(0,0,256,256);
     if(v.obraz.width>=v.x+v.strana && v.obraz.height>=v.y+v.strana) platno.drawImage(v.obraz,v.x,v.y,v.strana,v.strana,0,0,256,256);
@@ -84,6 +102,7 @@ async function dlazdice(u) {
     const novy = platno.getImageData(0,0,256,256);
     let pryc = vynechPrazdne(novy.data,256,ORTOFOTA[id].bila);
     if(pryc>.995) continue;
+    if(ORTOFOTA[id].stiny) zjemniStiny(novy.data);
     // Na hranici doplní chybějící část snímku soused.
     if(body) for(let i=0;i<body.data.length;i+=4) { if(!body.data[i+3]) for(let k=0;k<4;k++) body.data[i+k] = novy.data[i+k]; }
     else body = novy;
@@ -93,7 +112,7 @@ async function dlazdice(u) {
   }
   if(!body) return {bajty,chyba,mimo:!chyba};
   const cely = u.uroven==='vyrez', jas = cely ? jasObrazu(body.data) : 0, sito = cely ? sitoDlazdice(body.data) : undefined;
-  return {sito,obraz:await createImageBitmap(body,{premultiplyAlpha:'none'}),jas,bajty,zdroje,zvetseni:2**Math.max(0,u.z-nejvic(zdroje[0]))};
+  return {sito,obraz:await createImageBitmap(body,{premultiplyAlpha:'none'}),jas,bajty,zdroje,zvetseni:2**(Math.max(0,u.z-nejvic(zdroje[0]))+navic)};
 }
 
 let rozdelano = 0;

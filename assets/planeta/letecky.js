@@ -174,7 +174,8 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     const klic = znam.map(d=>d.x+','+d.y).join()+o?.ctverec.box;
     if(srovnano?.klic!==klic || srovnano.sito!==o?.sito) {
       const v = o?.sito && znam.length>5 ? porovnej(znam,o.ctverec,o.sito) : null;
-      srovnano = {klic,sito:o?.sito,ladeni:v ? ladeniMista(v) : srovnano?.ladeni || [1,1,1]};
+      const zeSveta = znam.filter(d=>d.zdroje.some(id=>ORTOFOTA[id].svet)).length>znam.length/2;
+      srovnano = {klic,sito:o?.sito,ladeni:v ? ladeniMista(v,zeSveta ? .25 : .75) : srovnano?.ladeni || [1,1,1]};
     }
     return srovnano.ladeni;
   }
@@ -182,8 +183,9 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
   function cilovyJas() {
     const znam = vyrez ? vyrez.pole.filter(d=>d?.jas>0) : [];
     if(znam.length>5) return expozice(znam.reduce((s,d)=>s+d.jas,0)/znam.length*(.2126*ladeni[0]+.7152*ladeni[1]+.0722*ladeni[2]));
-    const b = obrazy.vnitrni?.stred;
-    return vyrez || !b ? jas : expozice(.109*b[0]+.374*b[1]+.042*b[2]);
+    // Kde celosvětový zdroj nic nemá, rozhodne družice jako na místě bez snímků.
+    const b = obrazy.vnitrni?.stred, letecke = vyrez && (stav.ceka>0 || znam.length);
+    return letecke || !b ? jas : expozice(.109*b[0]+.374*b[1]+.042*b[2]);
   }
 
   function hotovaDlazdice({uroven,x,y,obraz,jas:svetlost,sito,bajty,chyba,zdroje,zvetseni=1}) {

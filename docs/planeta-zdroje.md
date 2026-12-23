@@ -29,10 +29,10 @@ Podmínky ověřeny 21. a 22. 12. 2026.
 | --- | --- | --- |
 | [Letecké snímky 47 úřadů](planeta-ortofota.md) z Evropy, USA, Japonska, Austrálie a dalších zemí | U každého úřadu zvlášť, tabulka je na [samostatné stránce](planeta-ortofota.md). Všechny dovolují zobrazení zdarma, bez klíče a s uvedením zdroje. | Úřad na obrazovce, dokud je jeho snímek vidět. V panelu Data a na fotkách i datová sada s licencí. |
 | [Ortofoto ČR](https://geoportal.cuzk.gov.cz/Default.aspx?mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&menu=2309&side=ortofoto), dlaždice [ORTOFOTO_WM](https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer) | Popis datové sady: „Bez poplatků“, licence CC BY 4.0. Popis služby výslovně počítá s využitím „ve 3D prostředí“. | „© ČÚZK“ na obrazovce, dokud je snímek vidět. V panelu Data a na fotkách i licence. |
+| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), tytéž snímky jako na glóbu | [Podmínky Esri](https://www.esri.com/content/dam/arcgisonline/docs/tou_summary.pdf). Hra je používá jen tam, kde chybí snímek úřadu. | „© Esri, Maxar, Earthstar Geographics“ na obrazovce, dokud je snímek vidět, a v panelu Data. |
 | Roční kompozit Sentinel-2 z projektu [ESA WorldCover 2021](https://esa-worldcover.org/en/data-access) | CC BY 4.0 | „ESA“ na obrazovce, plné znění v panelu Data. |
 | Letní mozaika [EOxCloudless 2016](https://cloudless.eox.at), služba [tiles.maps.eox.at](https://tiles.maps.eox.at/) | Ročník 2016 má CC BY 4.0, novější jen pro nekomerční užití. Služba je bez záruky a omezuje počet dotazů. | „EOxCloudless“ na obrazovce, dokud je snímek vidět. V panelu Data „EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)“. |
 
-Snímky Esri (World Imagery), které zobrazuje glóbus, hra nepoužívá a nic z nich neodvozuje.
 Čtení z AWS i opakované čtení z mezipaměti jsme vyzkoušeli pro dlaždice
 `S24W045` (Rio), `N09E075` (Kóčin) a `S03E036` (Naivasha).
 
@@ -59,7 +59,7 @@ Snímky Esri (World Imagery), které zobrazuje glóbus, hra nepoužívá a nic z
 
 ## Další prověřené zdroje
 
-Aktuální využití [výškopisu ČÚZK, GEM-15, Open Buildings Temporal a CHMv2](planeta-podrobnosti.md) i omezení GlobalBuildingAtlas popisujeme samostatně. [Podklady pro konkrétní místo](planeta-snimky.md) zahrnují také otevřené fotky ulic a odhady z nich.
+Aktuální využití [výškopisu ČÚZK, GEM-15, Open Buildings Temporal a CHMv2](planeta-podrobnosti.md) i omezení GlobalBuildingAtlas popisujeme samostatně. [Podklady pro konkrétní místo](planeta-snimky.md) zahrnují také otevřené fotky ulic a odhady z nich. Rok stavby, stavivo a účel domů bere hra z [úředních evidencí budov](planeta-pruceli.md).
 
 Tabulka shrnuje možnosti rozšíření a původní zkoušky. Ověření přístupu k souborům nebo katalogu samo o sobě nepotvrzuje přesnost v konkrétní ulici.
 

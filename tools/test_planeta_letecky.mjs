@@ -263,7 +263,7 @@ function zkouska({ internet = () => true, uspora = false, zima = () => false } =
   return { s, zaznam, grafika, doruc, dorucDruzici, p, krok: (origin, dt = .016) => s.krok(grafika, origin, p, dt) };
 }
 
-test('V Česku se žádá ortofoto i družice, jinde jen družice', () => {
+test('Letecký snímek i družice se žádají po celém světě, za polárním kruhem na jihu jen družice', () => {
   const doma = zkouska();
   doma.s.pristan(TELC);
   assert.equal(doma.zaznam.dlazdice.filter(d => d.uroven === 'vyrez').length, 25);
@@ -274,14 +274,18 @@ test('V Česku se žádá ortofoto i družice, jinde jen družice', () => {
   for (const d of doma.zaznam.dlazdice.slice(0, 4)) assert.ok(Math.hypot(d.x + .5 - x, d.y + .5 - y) < 1.9);
   const venku = zkouska();
   venku.s.pristan(ULURU);
-  venku.krok(ULURU);
-  assert.equal(venku.zaznam.dlazdice.length, 0);
+  assert.equal(venku.zaznam.dlazdice.length, 61);
+  assert.deepEqual([...new Set(venku.zaznam.dlazdice.flatMap(d => d.zdroje))], ['esri']);
   assert.equal(venku.zaznam.druzice.length, 2);
+  const led = zkouska();
+  led.s.pristan([20, -75]);
+  led.krok([20, -75]);
+  assert.equal(led.zaznam.dlazdice.length, 0);
   const uspora = zkouska({ uspora: true });
   uspora.s.pristan(TELC);
   assert.deepEqual([...new Set(uspora.zaznam.dlazdice.map(d => d.uroven))], ['vyrez']);
   assert.equal(uspora.zaznam.druzice[0].bodu, 512);
-  for (const z of [doma, venku, uspora]) z.s.zrus();
+  for (const z of [doma, venku, led, uspora]) z.s.zrus();
 });
 
 test('Bez internetu, při zákazu a při úspoře dat neodejde žádný dotaz', () => {

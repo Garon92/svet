@@ -2,8 +2,8 @@
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
 import { nacti, rastr, ramec } from './snimky.js?v=9bdad19e';
 import { vBudove, omez } from './prostor.js?v=9bdad19e';
-import { ORTOFOTA, adresa, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=9bdad19e';
-import { dlazdice, okno, poradi } from './letecky-mapa.js?v=9bdad19e';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=9bdad19e';
+import { dlazdice, okno, poradi, zjemniStiny } from './letecky-mapa.js?v=9bdad19e';
 import { lhuta } from './sit.js?v=9bdad19e';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8;
@@ -28,14 +28,17 @@ export function vyuziti(vrstva,trida,druh) {
 // které si pro okolí hráče stáhne i povrch země. Všechny vzorky odebírá
 // pracovní vlákno, na konci přípravy výřezu se fotografie uvolní.
 const KROK=1.5, BODU=1024;
-async function zDlazdic(zdroj,bod,stred,z,signal) {
+async function zDlazdic(id,bod,stred,z,signal) {
+  const zdroj=ORTOFOTA[id];
   const n=z<17 ? 4 : 6, [a,b]=dlazdice(stred,z);
   const k=2*Math.PI*6378137*Math.cos(stred[1]*Math.PI/180)/2**z/KROK;
   const g=new OffscreenCanvas(BODU,BODU).getContext('2d',{willReadFrequently:true});
   let hotovo=0;
   await Promise.all(poradi(okno(dlazdice(bod,z),n,2,null),n).map(async ([x,y])=>{
     try{
-      const o=await createImageBitmap(await nacti(adresa(zdroj,z,x,y),signal,240000,zdroj.typ || 'image/'));
+      const soubor=await nacti(adresa(zdroj,z,x,y),signal,240000,zdroj.typ || 'image/');
+      if(jePrazdna(id,soubor)) return;
+      const o=await createImageBitmap(soubor);
       g.drawImage(o,BODU/2+(x-a)*k,BODU/2+(y-b)*k,k,k);
       o.close();
       hotovo++;
@@ -55,8 +58,9 @@ export async function ortofoto(bod) {
   const cas=lhuta(3100);
   try{
     const rgba=server ? await rastr(await nacti(server.replace('{box}',box).replaceAll('{bodu}',BODU),cas.signal,980000,'image/jpeg'),BODU,BODU,true) :
-      await zDlazdic(zdroj,bod,[x,y],Math.min(17,nejvic(id)),cas.signal);
+      await zDlazdic(id,bod,[x,y],Math.min(17,nejvic(id)),cas.signal);
     if(!rgba) return;
+    if(zdroj.stiny) zjemniStiny(rgba);
     const vzorek=(x,z)=>{
       const i=Math.floor(BODU/2+(x+r.dx)/KROK),j=Math.floor(BODU/2+(z+r.dz)/KROK);
       if(i<0||j<0||i>=BODU||j>=BODU) return;

@@ -1,4 +1,4 @@
-// Týdenní kontrola úřadů, od kterých si Živá planeta bere letecké snímky.
+// Týdenní kontrola služeb, od kterých si Živá planeta bere letecké snímky.
 // Od každého jednu dlaždici na zkušebním místě: přijde obrázek a smí ho
 // zobrazit cizí stránka? Hra výpadek přežije, vezme souseda nebo družici.
 // Změnu adresy nebo podmínek ale musí někdo zjistit, ostrý snímek by jinak
@@ -43,4 +43,4 @@ for (const pauza of [0, 20000, 60000]) {
 }
 for (const [id, proc] of Object.entries(chyby)) console.log(`✗ ${id} · ${ORTOFOTA[id].nazev}: ${proc} · podmínky: ${ORTOFOTA[id].odkaz}`);
 if (fronta.length) process.exitCode = 1;
-else console.log('Všechny úřady odpovídají.');
+else console.log('Všechny služby odpovídají.');

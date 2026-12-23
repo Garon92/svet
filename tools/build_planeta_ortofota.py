@@ -24,7 +24,8 @@ UA = 'AtlasSvetaGlobus/1.0 (static educational website)'
 # assets/planeta/ortofota.js. Výřez omezuje území na obdélník [západ, jih, východ,
 # sever], třeba na město. Hrubost ve stupních je u velkých zemí s členitým
 # pobřežím vyšší, aby soubor nenarostl.
-UZEMI = json.loads((ROOT / 'tools' / 'planeta-ortofota.json').read_text())
+# Celosvětový zdroj obrys nepotřebuje, v seznamu je jen kvůli týdenní kontrole.
+UZEMI = {k: u for k, u in json.loads((ROOT / 'tools' / 'planeta-ortofota.json').read_text()).items() if not u.get('svet')}
 
 
 def zdroj(name):

@@ -14,6 +14,10 @@ import { UZEMI } from './ortofota-uzemi.js?v=9bdad19e';
 //   bila      místa bez snímku jsou bílá, jinak černá nebo průhledná
 //   mimo      obdélníky [západ, jih, východ, sever], kde je snímek pod mraky
 //             nebo v cizích barvách a družice je lepší
+//   svet      kryje celou Zemi, stojí až za úřady
+//   hruby     nejvýš metrové podrobnosti, lepší je i celosvětový zdroj
+//   prazdna   velikost souboru, který služba posílá místo chybějícího snímku
+//   stiny     z družic bývají stíny černomodré, hra je zesvětlí
 const CC = 'CC BY 4.0', DL = 'dl-de/by-2-0', NULA = 'dl-de/zero-2-0';
 const wms = (sluzba,vrstva) => `${sluzba}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${vrstva}&STYLES=&CRS=EPSG:3857` +
   '&BBOX={box}&WIDTH={bodu}&HEIGHT={bodu}&FORMAT=image/jpeg&BGCOLOR=0x000000';
@@ -92,7 +96,7 @@ export const ORTOFOTA = {
     url:arcgis('https://imagery.dcgis.dc.gov/dcgis/rest/services/Ortho/Ortho_2023/ImageServer/exportImage') },
   'us-ma': { kredit:'MassGIS', nazev:'2021 Aerial Imagery', licence:'volné užití', odkaz:'https://www.mass.gov/orgs/massgis-bureau-of-geographic-information', typ:'image/jpeg',
     url:'https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2021/MapServer/tile/{z}/{y}/{x}' },
-  us: { kredit:'USGS', nazev:'The National Map, Orthoimagery', licence:'public domain', odkaz:'https://www.usgs.gov/programs/national-geospatial-program/national-map', nejvic:16, bila:true,
+  us: { kredit:'USGS', nazev:'The National Map, Orthoimagery', licence:'public domain', odkaz:'https://www.usgs.gov/programs/national-geospatial-program/national-map', nejvic:16, bila:true, hruby:true,
     mimo:[[-155.396,19.427,-155.148,20.096],[-155.98,19.01,-155.78,19.23],[-156.64,20.82,-156.52,20.98]],
     url:'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}' },
   'ca-tor': { kredit:'City of Toronto', nazev:'Orthoimagery', licence:'Open Government Licence – Toronto', odkaz:'https://open.toronto.ca/open-data-licence/',
@@ -115,11 +119,17 @@ export const ORTOFOTA = {
     url:wms('https://raster.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wms?','geoportal:ORTO_RGB_2020') },
   ar: { kredit:'© Instituto Geográfico Nacional', nazev:'Mosaicos de vuelos', licence:'Ley 27.275', odkaz:'https://www.ign.gob.ar/',
     url:wms('https://imagenes.ign.gob.ar/geoserver/ows?','mosaicos_vuelos') },
+  // Tytéž snímky, jaké ukazuje glóbus.
+  esri: { kredit:'© Esri, Maxar, Earthstar Geographics', nazev:'World Imagery', licence:'podmínky Esri', odkaz:'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9', svet:true, prazdna:2521, stiny:true,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
 };
 export const nejvic = id => ORTOFOTA[id].nejvic || 18;
+// Místo chybějící dlaždice chodí pořád stejný obrázek s nápisem.
+export const jePrazdna = (id,blob) => blob.size===ORTOFOTA[id].prazdna;
 
 const OKRAJ = 1.5;
-const obrysy = Object.keys(ORTOFOTA).map(id => ({ id, kruhy:UZEMI[id].map(body => {
+const SVET = Object.keys(ORTOFOTA).filter(id => ORTOFOTA[id].svet);
+const obrysy = Object.keys(ORTOFOTA).filter(id => UZEMI[id]).map(id => ({ id, kruhy:UZEMI[id].map(body => {
   const mez = [Infinity,Infinity,-Infinity,-Infinity];
   for(let i=0;i<body.length;i+=2) {
     mez[0] = Math.min(mez[0],body[i]); mez[1] = Math.min(mez[1],body[i+1]);
@@ -145,7 +155,8 @@ function odObrysu({body,mez},lon,lat,mezKm) {
 }
 
 // Zdroje pro jedno místo: nejdřív ty, v jejichž území leží, potom sousedé do
-// půldruhého kilometru. U kraje území může část dlaždice chybět.
+// půldruhého kilometru a nakonec celosvětový. U kraje území může část dlaždice
+// chybět. Pod šedesátou rovnoběžkou na jihu celosvětový zdroj snímky nemá.
 export function zdrojeMista([lon,lat]) {
   const uvnitr = [], vedle = [];
   let okraj = false;
@@ -156,7 +167,8 @@ export function zdrojeMista([lon,lat]) {
     if(km>-2*OKRAJ) okraj = true;
     (km<=0 ? uvnitr : vedle).push([km,id]);
   }
-  return { zdroje:[...uvnitr,...vedle.sort((a,b)=>a[0]-b[0])].map(([,id])=>id), okraj };
+  const zdroje = [...uvnitr,...vedle.sort((a,b)=>a[0]-b[0])].map(([,id])=>id), hruby = id => ORTOFOTA[id].hruby;
+  return { zdroje:[...zdroje.filter(id=>!hruby(id)),...lat>-60 && lat<84 ? SVET : [],...zdroje.filter(hruby)], okraj };
 }
 
 const RAD = Math.PI/180;

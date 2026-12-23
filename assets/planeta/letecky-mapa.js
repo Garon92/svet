@@ -132,6 +132,25 @@ export function vynechPrazdne(rgba,strana,bila) {
   return ven/cerny.length;
 }
 
+// Snímky z družic mívají černé stíny s modrým nádechem oblohy a asfalt skoro
+// černý. Tmavá místa proto zesvětlíme a zbavíme nádechu, listí svůj odstín
+// nechá, a nejsvětlejší střechy ztlumíme, aby po expozici nepřetekly.
+export function zjemniStiny(rgba) {
+  for(let i=0;i<rgba.length;i+=4) {
+    const r = rgba[i], g = rgba[i+1], b = rgba[i+2], l = .3*r+.59*g+.11*b;
+    let t = Math.max(0,Math.min(1,(125-l)/100));
+    t *= t*(3-2*t);
+    let cil = l*(1+.62*t)+9*t;
+    if(cil>196) cil = 196+(cil-196)*.62;
+    const listi = Math.max(0,Math.min(1,(Math.min(g-r,g-b)-2)/14)), k = cil/Math.max(1,l);
+    // Slabý modrozelený nádech mívá asfalt i dlažba na slunci. Bazén nebo
+    // tyrkysová střecha jsou mnohem sytější a barvu si nechají.
+    const chladny = r<=Math.min(g,b) ? Math.max(0,Math.min(1,(.42-(Math.max(g,b)-r)/Math.max(1,g,b))/.16)) : 0;
+    const sytost = (1-t*(.72-.4*listi))*(1-.7*chladny*(1-listi));
+    rgba[i] = cil+(r*k-cil)*sytost; rgba[i+1] = cil+(g*k-cil)*sytost; rgba[i+2] = cil+(b*k-cil)*sytost;
+  }
+}
+
 // Průměrný jas snímku v lineárním prostoru. Vychází z každého třináctého bodu.
 const linearni = Float32Array.from({length:256},(_,i)=>i<11 ? i/3294.6 : ((i/255+.055)/1.055)**2.4);
 export function jasObrazu(rgba) {
@@ -188,9 +207,11 @@ export function porovnej(dlazdice,{roh,sirka},sito) {
 const svetlost = ([r,g,b]) => .2126*r+.7152*g+.0722*b;
 // Odstín srovnáme skoro celý, jas z poloviny: město je na snímku ze stínu
 // domů opravdu tmavší a pole po sklizni světlejší než v ročním průměru.
-export function ladeniMista({o,s}) {
+// Celosvětový zdroj má barvy vyvážené sám. Plné srovnání by podle namodralé
+// družice obarvilo asfalt do tyrkysova, proto pro něj platí menší mocnina.
+export function ladeniMista({o,s},mira=.75) {
   const meze = (v,a,b) => Math.min(b,Math.max(a,v)), l = svetlost(s)/svetlost(o);
-  const odstin = o.map((v,c) => meze((s[c]/v/l)**.75,.7,1.4)), k = meze(l**.5,.7,1.5);
+  const odstin = o.map((v,c) => meze((s[c]/v/l)**mira,.7,1.4)), k = meze(l**.5,.7,1.5);
   const jas = svetlost(o)/svetlost(odstin.map((v,c)=>v*o[c]));
   return odstin.map(v=>v*k*jas);
 }

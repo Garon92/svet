@@ -3,19 +3,22 @@ import { readFile } from 'node:fs/promises';
 import { after, test } from 'node:test';
 import { ORTOFOTA, adresa, mapovy, nejvic, stredDlazdice, zdrojeMista } from '../assets/planeta/ortofota.js';
 import { UZEMI } from '../assets/planeta/ortofota-uzemi.js';
-import { dlazdice } from '../assets/planeta/letecky-mapa.js';
+import { dlazdice, zjemniStiny } from '../assets/planeta/letecky-mapa.js';
 
 const seznam = JSON.parse(await readFile(new URL('./planeta-ortofota.json', import.meta.url), 'utf8'));
 
 test('Každý zdroj má území, uvedení zdroje, licenci a odkaz', () => {
-  assert.deepEqual(Object.keys(ORTOFOTA), Object.keys(UZEMI));
+  // Celosvětový zdroj území nemá, platí všude a řadí se až za úřady.
+  const svet = Object.keys(ORTOFOTA).filter(id => ORTOFOTA[id].svet);
+  assert.deepEqual(svet, ['esri']);
+  assert.deepEqual(Object.keys(ORTOFOTA).filter(id => !svet.includes(id)), Object.keys(UZEMI));
   assert.deepEqual(Object.keys(ORTOFOTA), Object.keys(seznam));
   for (const [id, z] of Object.entries(ORTOFOTA)) {
     // Na zkušebním místě se úřad jednou týdně kontroluje, tools/kontrola_ortofot.mjs.
     assert.ok(zdrojeMista(seznam[id].vzorek).zdroje.includes(id), id + ': zkušební místo');
     for (const klic of ['kredit', 'nazev', 'licence', 'odkaz', 'url']) assert.ok(z[klic]?.length > 2, `${id}: ${klic}`);
     for (const u of [z.odkaz, z.url, z.vyrez].filter(Boolean)) assert.equal(new URL(u.replace(/[{}]/g, '')).protocol, 'https:', id);
-    assert.ok(UZEMI[id].every(b => b.length >= 6 && b.length % 2 === 0 && b.every(Number.isFinite)), id + ': obrys');
+    if (!z.svet) assert.ok(UZEMI[id].every(b => b.length >= 6 && b.length % 2 === 0 && b.every(Number.isFinite)), id + ': obrys');
   }
 });
 
@@ -25,30 +28,33 @@ test('Dokumentace uvádí každý zdroj s licencí', async () => {
   assert.ok(text.includes(`Obsahuje ${Object.keys(ORTOFOTA).length} služeb.`));
 });
 
-test('Místo najde svůj zdroj a mimo pokrytá území žádný', () => {
+test('Místo najde svůj úřad a mimo pokrytá území celosvětový zdroj', () => {
   const kde = {
     cz: [15.4537, 49.1841], sk: [17.1067, 48.1486], pl: [19.9373, 50.0619], at: [13.0432, 47.8007], ch: [7.7491, 46.0207],
     'de-sn': [13.7384, 51.0519], 'de-by': [10.7498, 47.5576], 'de-be': [13.3777, 52.5163], 'de-hb': [8.8072, 53.0758],
     fr: [2.2945, 48.8584], nl: [4.8922, 52.3731], 'be-vl': [3.2247, 51.2089], 'be-wa': [4.8671, 50.4611],
     es: [-3.7038, 40.4168], pt: [-9.1393, 38.7077], it22: [11.2558, 43.7731], it23: [12.4922, 41.8902], it24: [12.3388, 45.4341],
-    si: [14.0938, 46.3625], 'us-nyc': [-73.9857, 40.7484], us: [-112.1129, 36.1069], jp: [135.7681, 35.0116],
+    si: [14.0938, 46.3625], 'us-nyc': [-73.9857, 40.7484], jp: [135.7681, 35.0116],
     'au-act': [149.1245, -35.3082], 'au-nsw': [151.2153, -33.8568], 'br-rio': [-43.2104, -22.9519], ar: [-68.303, -54.8019],
   };
   for (const [id, bod] of Object.entries(kde)) assert.equal(zdrojeMista(bod).zdroje[0], id, id);
   // Ostrovy a zámoří patří ke svému státu, enklávy mají snímek země kolem.
   assert.equal(zdrojeMista([55.7089, -21.2434]).zdroje[0], 'fr', 'Réunion');
   assert.equal(zdrojeMista([-16.6424, 28.2724]).zdroje[0], 'es', 'Teide');
-  assert.equal(zdrojeMista([-155.2872, 19.4215]).zdroje[0], 'us', 'Havaj');
+  // Metrové snímky USA jsou hrubší než celosvětové, zůstávají jako záloha.
+  assert.deepEqual(zdrojeMista([-155.2872, 19.4215]).zdroje, ['esri', 'us'], 'Havaj');
+  assert.deepEqual(zdrojeMista([-112.1129, 36.1069]).zdroje, ['esri', 'us'], 'Grand Canyon');
   assert.equal(zdrojeMista([12.4534, 41.9022]).zdroje[0], 'it23', 'Vatikán');
   for (const [jmeno, bod] of Object.entries({ Londýn: [-.1246, 51.5007], Káhira: [31.1342, 29.9792], Marrákeš: [-7.989, 31.6258],
-    oceán: [-150.2, 5.1], pól: [70, 90], Antarktida: [20, -75], Aljaška: [-149.9, 61.2], Fidži: [-179.7, -17] })) {
-    assert.deepEqual(zdrojeMista(bod).zdroje, [], jmeno);
+    Aljaška: [-149.9, 61.2], Fidži: [-179.7, -17] })) {
+    assert.deepEqual(zdrojeMista(bod).zdroje, ['esri'], jmeno);
   }
+  for (const [jmeno, bod] of Object.entries({ pól: [70, 90], Antarktida: [20, -75] })) assert.deepEqual(zdrojeMista(bod).zdroje, [], jmeno);
 });
 
 test('Kus snímku pod mraky se vynechá a okolí zůstane', () => {
-  assert.deepEqual(zdrojeMista([-155.2872, 19.4215]).zdroje, ['us']);
-  assert.deepEqual(zdrojeMista([-155.2872, 19.45]).zdroje, []);
+  assert.ok(zdrojeMista([-155.2872, 19.4215]).zdroje.includes('us'));
+  assert.deepEqual(zdrojeMista([-155.2872, 19.45]).zdroje, ['esri']);
   for (const [id, { mimo = [] }] of Object.entries(ORTOFOTA)) for (const [z, j, v, s] of mimo) {
     assert.ok(z < v && j < s && v - z < 1 && s - j < 1, id + ' má vynechat jen malý kus');
     assert.ok(!zdrojeMista([(z + v) / 2, (j + s) / 2]).zdroje.includes(id), id);
@@ -60,7 +66,7 @@ test('U hranice se nabídne i soused, uprostřed země ne', () => {
   assert.ok(snezka.okraj && snezka.zdroje.includes('cz') && snezka.zdroje.includes('pl'), JSON.stringify(snezka));
   const hrensko = zdrojeMista([14.2425, 50.8739]);
   assert.ok(hrensko.okraj && hrensko.zdroje.includes('cz') && hrensko.zdroje.includes('de-sn'), JSON.stringify(hrensko));
-  assert.deepEqual(zdrojeMista([15.4537, 49.1841]), { zdroje: ['cz'], okraj: false });
+  assert.deepEqual(zdrojeMista([15.4537, 49.1841]), { zdroje: ['cz', 'esri'], okraj: false });
   // Hledání běží pro každou dlaždici, musí být hned.
   const od = performance.now();
   for (let i = 0; i < 2000; i++) zdrojeMista([-180 + i * .18, 60 - i * .06]);
@@ -176,4 +182,37 @@ test('Chybějící dlaždice není chyba a neptá se dvakrát', async () => {
     const [d] = await posli([{ uroven: 'detail', z: 18, x: 40 + kod, y: 50, zdroje: ['it22'], okraj: false, blok: [40, 50] }], () => new Response('', { status: kod }));
     assert.deepEqual([d.chyba, !!d.obraz, dotazy.length], [false, false, 1], 'HTTP ' + kod);
   }
+});
+
+test('Celosvětový zdroj pozná místo bez snímku a okolí hráče vezme z hrubší úrovně', async () => {
+  const zem = [110, 100, 80, 255], cela = () => obrazek(Object.assign([zem, zem, zem, zem], { jeden: true }));
+  const prazdna = () => new Response(new Uint8Array(ORTOFOTA.esri.prazdna), { status: 200, headers: { 'Content-Type': 'image/jpeg' } });
+  const uroven = u => +u.match(/tile\/(\d+)\//)[1];
+  // Nápis „Map data not yet available“ se do hry nedostane.
+  let [d] = await posli([{ uroven: 'detail', z: 18, x: 900, y: 901, zdroje: ['esri'], okraj: false, blok: [900, 900] }], prazdna);
+  assert.deepEqual([d.chyba, !!d.obraz, dotazy.length], [false, false, 1]);
+  // Okolí se smí jednou zvětšit, čtyři sousedé vystačí s jedním rodičem.
+  const okoli = [0, 1, 2, 3].map(i => ({ uroven: 'okoli', z: 17, x: 700 + i % 2, y: 800 + (i >> 1), zdroje: ['esri'], okraj: false, blok: [700, 800] }));
+  const ven = await posli(okoli, u => uroven(u) > 16 ? prazdna() : cela());
+  assert.deepEqual(ven.map(v => [v.chyba, !!v.obraz, v.zvetseni, v.zdroje.join()]), Array(4).fill([false, true, 2, 'esri']));
+  assert.equal(dotazy.filter(u => uroven(u) === 16).length, 1);
+  // Kde není ani ta, zůstane místo družici a nic se neopakuje.
+  [d] = await posli([{ uroven: 'okoli', z: 17, x: 710, y: 811, zdroje: ['esri'], okraj: false, blok: [710, 810] }], prazdna);
+  assert.deepEqual([d.chyba, !!d.obraz, dotazy.length], [false, false, 2]);
+});
+
+test('Stíny z družice zesvětlají bez nádechu, listí a bazén si barvu nechají', () => {
+  const bod = (...c) => { const d = Uint8ClampedArray.from([...c, 255]); zjemniStiny(d); return [...d.slice(0, 3)]; };
+  const rozpeti = c => Math.max(...c) - Math.min(...c);
+  const asfalt = bod(38, 52, 58);
+  assert.ok(asfalt[1] > 70 && asfalt[1] < 100 && rozpeti(asfalt) < 9, 'asfalt ' + asfalt);
+  const dlazba = bod(140, 158, 156);
+  assert.ok(rozpeti(dlazba) < 9 && Math.abs(dlazba[1] - 152) < 9, 'dlažba ' + dlazba);
+  const listi = bod(48, 74, 40);
+  assert.ok(listi[1] - Math.max(listi[0], listi[2]) > 18, 'listí ' + listi);
+  const bazen = bod(60, 175, 200);
+  assert.ok(bazen[2] - bazen[0] > 120, 'bazén ' + bazen);
+  const strecha = bod(178, 92, 66);
+  assert.ok(strecha[0] - strecha[2] > 90, 'taška ' + strecha);
+  assert.ok(bod(255, 255, 255)[0] < 240 && bod(0, 0, 0)[0] < 15);
 });

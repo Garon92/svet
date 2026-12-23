@@ -12,7 +12,7 @@ nebo se zákazem od rodiče žádný doplněk nevyžaduje externí přenos.
 Základem jsou [vektorové dlaždice atlasu](planeta-online.md).
 Na webu hru doplňuje vrstva OpenStreetMap Buildings od Esri, mimo Evropu podle
 dostupnosti také VIDA. V Česku se porovnávají [údaje ČSÚ a ČÚZK](planeta-podrobnosti.md).
-K odhadu zeleně a barvy střech slouží i [letecké snímky úřadů](planeta-ortofota.md).
+K odhadu zeleně a barvy střech slouží i [letecké snímky](planeta-ortofota.md).
 
 ### Volitelný místní průzkum
 
@@ -77,7 +77,7 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
 
 | Vrstva | Kde platí | Rozlišení | Dosah |
 | --- | --- | --- | --- |
-| Letecký snímek, celý výřez | Česko a [území dalších 46 úřadů](planeta-ortofota.md) | 3 m na bod, dlaždice úrovně 15 | 5 × 5 dlaždic, asi 3,9 km |
+| Letecký snímek, celý výřez | [území 47 úřadů](planeta-ortofota.md), jinde Esri | 3 m na bod, dlaždice úrovně 15 | 5 × 5 dlaždic, asi 3,9 km |
 | Letecký snímek, okolí hráče | tamtéž | 0,8 m, úroveň 17 | 6 × 6 dlaždic, nejméně 390 m všemi směry |
 | Letecký snímek, detail | tamtéž, mimo většinu USA | 0,4 m, úroveň 18 | 6 × 6 dlaždic, 98 až 490 m |
 | Sentinel-2, vnitřní snímek | celý svět | 12 m | 12,3 km |
@@ -129,9 +129,9 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
   stínu svítí obloha. Úplně černé místo dostane aspoň tmavě šedou. Stíny domů a stromů na rovině zůstanou.
 
 Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Na prudkém svahu se
-kolmý snímek natáhne. Kde [žádný úřad ostré snímky nenabízí](planeta-ortofota.md#kde-ostrý-snímek-chybí),
-je nejostřejším zdrojem Sentinel-2. Zblízka tam povrch kreslí hra sama a skutečné barvy
-jsou vidět z výšky a na obzoru.
+kolmý snímek natáhne. Kde [snímky nenabízí úřad](planeta-ortofota.md#kde-vlastní-úřad-chybí),
+použije hra tytéž jako glóbus. V Antarktidě a na místech bez obou zdrojů zbývá Sentinel-2, zblízka tam
+povrch kreslí hra sama a skutečné barvy jsou vidět z výšky a na obzoru.
 
 ### Letní mozaika a výpadek služby
 
@@ -307,7 +307,7 @@ do scény se přidají, až dorazí.
 - Úřad z čísel dlaždic pozná okolí o straně 393 m, ve kterém hráč stojí.
   Při chůzi se sada dlaždic mění jen na hraně tohoto čtverce.
   Družicová služba dostane střed zaokrouhlený na 0,004°.
-- Hra se ptá jen úřadu, na jehož území hráč stojí, u hranice i souseda. Bez internetu, při
+- Hra se ptá úřadu, na jehož území hráč stojí, u hranice i souseda, a když snímek nemají, Esri. Bez internetu, při
   zákazu od rodiče a při Save-Data nežádá žádný snímek. V úsporném režimu stahuje jen hrubou úroveň.
 - Na státní hranici posílá ČÚZK dlaždice PNG s průhledným okrajem, které jsou asi pětkrát
   větší. Hra z nich nakreslí skutečnou část a za hranicí pokračuje snímkem souseda, nebo družicovým.

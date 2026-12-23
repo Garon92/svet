@@ -328,8 +328,12 @@ test('Družicové snímky zvládnou oceán, oba póly i datovou hranici', async 
   Object.assign(globalThis, {
     self: {},
     postMessage: data => vlakno.onmessage({ data }),
-    // Nad otevřeným oceánem služba vrací malý prázdný obrázek.
-    fetch: async url => { adresy.push(new URL(url)); return new Response(new Uint8Array(900), { headers: { 'content-type': 'image/png' } }); },
+    // Nad otevřeným oceánem služby vracejí malý prázdný obrázek.
+    fetch: async url => {
+      const u = new URL(url), svet = u.hostname === 'server.arcgisonline.com';
+      adresy.push(u);
+      return new Response(new Uint8Array(svet ? 2521 : 900), { headers: { 'content-type': svet ? 'image/jpeg' : 'image/png' } });
+    },
   });
   t.after(() => { globalThis.fetch = sitTestu; delete globalThis.self; delete globalThis.postMessage; });
   const { letecky } = await import('../assets/planeta/letecky.js');
@@ -349,14 +353,18 @@ test('Družicové snímky zvládnou oceán, oba póly i datovou hranici', async 
     adresy.length = 0;
     const s = letecky({ uspora: false, internet: () => true, vlakno: () => vlakno = { postMessage: data => prijmi({ data }), terminate() {} } });
     s.pristan(misto);
-    for (let i = 0; i < 50 && s.stav.druzice > 0; i++) await new Promise(r => setTimeout(r, 4));
-    assert.equal(s.stav.druzice, 0, nazev + ': hra na snímek dál čeká');
+    for (let i = 0; i < 50 && (s.stav.druzice > 0 || s.stav.ceka > 0); i++) await new Promise(r => setTimeout(r, 4));
+    assert.deepEqual([s.stav.druzice, s.stav.ceka], [0, 0], nazev + ': hra na snímek dál čeká');
     assert.deepEqual([s.stav.chyb, s.stav.chybDruzice || 0, s.stav.dlazdic], [0, 0, 0], nazev);
-    assert.ok(adresy.every(u => u.hostname === 'titiler.terrascope.be'), nazev + ': dotaz na letecký snímek, kde žádný není');
+    // Celosvětový zdroj to nad mořem po osmi prázdných dlaždicích na půl minuty vzdá. Vlákno
+    // je v testu společné, klid z prvního místa proto platí i na dalších. K pólům nesahá vůbec.
+    const zeSveta = adresy.filter(u => u.hostname === 'server.arcgisonline.com').length;
+    assert.ok(nazev === 'oceán' ? zeSveta >= 8 && zeSveta <= 11 : !zeSveta, `${nazev}: ${zeSveta} dotazů na letecký snímek`);
+    assert.ok(adresy.every(u => ['titiler.terrascope.be', 'server.arcgisonline.com'].includes(u.hostname)), nazev + ': dotaz na úřad, který tu nic nemá');
     // Mapa pokryvu se ptá na stejné čtverce, jen kvůli vodě.
-    const box = vrstva => adresy.filter(u => u.searchParams.get('layers').includes(vrstva)).map(u => u.searchParams.get('bbox')).sort();
+    const box = vrstva => adresy.filter(u => u.searchParams.get('layers')?.includes(vrstva)).map(u => u.searchParams.get('bbox')).sort();
     assert.deepEqual(box('-map-'), box('s2rgbnir'), nazev);
-    const naZemi = adresy.filter(u => u.searchParams.get('layers').includes('s2rgbnir')).map(u => {
+    const naZemi = adresy.filter(u => u.searchParams.get('layers')?.includes('s2rgbnir')).map(u => {
       const [x0, y0, x1, y1] = u.searchParams.get('bbox').split(',').map(Number);
       assert.ok([x0, y0, x1, y1].every(v => Math.abs(v) <= 20037508.4), nazev + ': čtverec přesahuje mapu');
       assert.ok(Math.abs((x1 - x0) - (y1 - y0)) < 1, nazev + ': snímek není čtverec');

@@ -1,11 +1,12 @@
-# Letecké snímky úřadů
+# Letecké snímky
 
 Živá planeta klade na zem a na střechy [skutečné letecké snímky](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny)
-všude, kde je úřad dovoluje zobrazit na cizí stránce zdarma, bez klíče a s uvedením zdroje.
-Seznam je v [registru zdrojů](../assets/planeta/ortofota.js). Obsahuje 47 služeb.
+po celém světě kromě Antarktidy. Přednost mají snímky úřadů, které je dovolují zobrazit na cizí stránce
+zdarma, bez klíče a s uvedením zdroje. Jinde hra ukazuje [stejné snímky jako glóbus](#celosvětový-zdroj).
+Seznam je v [registru zdrojů](../assets/planeta/ortofota.js). Obsahuje 48 služeb.
 Podmínky jsme četli 22. 12. 2026.
 
-## Podle čeho vybíráme
+## Podle čeho vybíráme úřady
 
 - Podmínky užití dovolují veřejné zobrazení i úpravu barev. Hra snímek osvětlí a sladí s okolím.
 - Služba funguje bez registrace a odpoví přímo prohlížeči. Klíč ve zdrojovém kódu webu by nebyl tajný.
@@ -61,13 +62,14 @@ Podmínky jsme četli 22. 12. 2026.
 | Rio de Janeiro | [Mosaico 2024, PCRJ](https://www.data.rio/) | © Instituto Pereira Passos | CC BY 4.0 | mapový server |
 | São Paulo | [Ortofoto 2020](https://geosampa.prefeitura.sp.gov.br/) | GeoSampa – PMSP | CC BY-SA 4.0 | mapový server |
 | místa v Argentině | [Mosaicos de vuelos](https://www.ign.gob.ar/) | © Instituto Geográfico Nacional | Ley 27.275 | mapový server |
+| ostatní svět | [World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | © Esri, Maxar, Earthstar Geographics | podmínky Esri | dlaždice |
 
 Queensland dovoluje jen nekomerční užití, web je zdarma a bez reklam. Tchaj-wan povoluje
 veřejné zobrazení s uvedením zdroje, hromadné stažení ne.
 
-## Kde ostrý snímek chybí
+## Kde vlastní úřad chybí
 
-Bez použitelné služby zůstává družicový snímek Sentinel-2 a kresba hry. Důvody se liší:
+Tady hra použije celosvětový zdroj. Důvody se liší:
 
 | Důvod | Země a oblasti |
 | --- | --- |
@@ -78,9 +80,20 @@ Bez použitelné služby zůstává družicový snímek Sentinel-2 a kresba hry.
 | Dlaždice mají přes celý obraz vodoznak | Meklenbursko-Přední Pomořansko |
 | Licenci nebo fungující službu jsme nenašli | Řecko, Maďarsko, Rumunsko, Bulharsko, Lotyšsko, Malta, Jižní Afrika, Turecko, Mexiko, Peru a většina Afriky a Asie |
 
-Snímky Esri World Imagery, které zobrazuje glóbus, hra nepoužívá. Podle
-[shrnutí podmínek Esri](https://www.esri.com/content/dam/arcgisonline/docs/tou_summary.pdf)
-patří k účtu ArcGIS a úprava barev i vlastní trojrozměrné zobrazení by potřebovaly jeho klíč.
+## Celosvětový zdroj
+
+Snímky Esri World Imagery zobrazuje glóbus od začátku a autor webu je povolil i pro hru.
+[Shrnutí podmínek Esri](https://www.esri.com/content/dam/arcgisonline/docs/tou_summary.pdf)
+přitom počítá s účtem ArcGIS, který web nemá. Kdyby Esri přístup omezila, stačí zdroj vyřadit
+z registru a hra se vrátí k družici.
+
+- Stojí až za úřady, ale před metrovými snímky USA, které jsou hrubší.
+- Místo chybějící dlaždice posílá služba vždy stejný obrázek s nápisem o 2 521 bajtech. Hra ho zahodí,
+  pro okolí hráče zkusí ještě jednou hrubší úroveň a jinak nechá družici.
+- Snímky pocházejí většinou z družic. Stíny mají skoro černé a asfalt do modrozelena, proto je hra
+  zesvětlí a nádech ubere. Zeleň, tašky a bazény si barvu nechají.
+- Barvy jsou vyvážené po celém světě, k družicovému snímku se proto přizpůsobují jen málo.
+
 Evropská [mozaika s rozlišením 2 m](https://land.copernicus.eu/en/products/european-image-mosaic/very-high-resolution-image-mosaic-2021-true-colour-2m)
 má omezené užití. Sbírka [OpenAerialMap](https://openaerialmap.org/legal) pokrývá jen jednotlivá místa.
 
@@ -112,7 +125,7 @@ snímku. Stejný odstín dostanou střechy a trávníky. Bez družice zůstane s
   na hranici a výpadky.
 - [Test v prohlížeči](../tools/test_planeta_letecky.cjs) měří polohu na umělých dlaždicích.
   Kříž na zemi sedí do 0,4 m u hotových dlaždic i u mapového serveru.
-- [Týdenní kontrola](../tools/kontrola_ortofot.mjs) si od každého úřadu řekne o jednu dlaždici
+- [Týdenní kontrola](../tools/kontrola_ortofot.mjs) si od každého zdroje řekne o jednu dlaždici
   a ohlásí změnu adresy nebo zákaz zobrazení na cizí stránce.
 
 ```sh
