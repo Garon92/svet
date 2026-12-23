@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=6f74fcf0';
+import { skla } from './ctvrt.js?v=41551e6b';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{
@@ -11,7 +11,8 @@ function linearni(rgb) {
 }
 
 export const okno=`
-float h = (y-spodek)/(vrsek-spodek);
+// Výška v okně se měří k vrcholu otvoru, aby příčle klenutých oken zůstaly rovné.
+float h = (y-spodek)/(vrchol-spodek);
 float sx = (uvOkna.x-.5)/pul;
 bool pracovna=druh==1. || druh==18. || druh==19. || druh==20.;
 vec3 pohled = normalize(vViewPosition) * mat3(viewMatrix);
@@ -48,7 +49,7 @@ if (delkaPaprsku<1.) {
   uvnitr*=hloubka*strana;
   svetlo*=strana;
 }
-if (dal<93.) {
+if (dal<70.) {
   if (vyloha) {
     // Provozovna patří krámku (mistni-raz.js). Obsah výkladů
     // se mění po polích, ale svítidla a příčky patří k sobě.
@@ -125,18 +126,19 @@ if (dal<93.) {
     }
   }
 }
+float uSkla=0.;
 if (!vyloha) {
   float okrajZavesu=.56+.32*sloupec+.06*(2.*h-1.)*(2.*h-1.);
   float zav = abs(sx+.08*smer.x);
   if (druh==10. && nahoda>.42) {
     uvnitr=mix(uvnitr,vec3(.48,.431,.351),.78);
-    svetlo*=.76;
-  } else if (nahoda<.27 && h>.14+2.7*nahoda) {
+    svetlo*=.76; uSkla=1.;
+  } else if (nahoda<.27 && h>.14+2.7*nahoda && druh!=4. && druh!=5. && druh!=27.) {
     uvnitr=mix(vec3(.343,.339,.312),vec3(.465,.396,.292),sloupec)*(.83+.17*cos(h*161.)*blizko);
-    svetlo=.24;
-  } else if (nahoda>.6 && zav>okrajZavesu && !pracovna) {
+    svetlo=.24; uSkla=1.;
+  } else if (nahoda>.6 && zav>okrajZavesu && !pracovna && druh!=4. && druh!=5. && druh!=27.) {
     uvnitr=mix(vec3(.51,.43,.33),vec3(.48,.49,.43),sloupec)*(.77+.21*cos(zav*57.));
-    svetlo=.59;
+    svetlo=.59; uSkla=1.;
   }
 }
 
@@ -148,7 +150,7 @@ float strana=dot(odraz,vec3(.84,0.,.54));
 float linie=.013+.19*hash2(floor(odraz.xz*4.4+normalZdi.xz));
 float nebe=smoothstep(linie-.032,linie+.059,obzor);
 vec3 odlesk=mix(vec3(.058,.076,.085),vec3(.27,.367,.437),smoothstep(-.4,.15,obzor));
-if (dal<120.) {
+if (dal>75. && dal<120.) {
   float listi=noise2(odraz.xz*17.+obzor*8.);
   float listiB=1.-smoothstep(-.03,.095,abs(obzor-.11)-listi*.095);
   odlesk=mix(odlesk,vec3(.032,.077,.041)*(.71+listi),listiB*.81);
@@ -165,14 +167,20 @@ if (indexSkla>0.) {
 float fresnel=pow(1.-min(cosinus,1.),3.);
 float podil=(druh==1. ? .69 : vyloha ? .12 : pracovna ? .48 : .28);
 podil+=.44*fresnel+.13*sloupec;
+// Zblízka přidá odraz okolí a oblohy až osvětlení (horizont.js). Tady zůstane jen slabý
+// základ, jinak by byla okna světlejší než zeď a působila by jako natřená.
+podil=mix(podil,(druh==1. ? .42 : vyloha ? .05 : pracovna ? .2 : .1)+.2*fresnel+.05*sloupec,1.-smoothstep(75.,205.,dal));
 // Krámek otevřený do ulice nemá sklo ani rám.
 if(otevreno) podil=0.;
+// Ve dne je pokoj proti osluněné zdi tmavý, záclonu a žaluzii u skla ale denní světlo zasáhne.
+if(!vyloha) uvnitr*=mix(.42,.8,uSkla);
 vec3 sklo=mix(uvnitr,odlesk,podil);
 // Výlohy zůstávají osvětlené i ve stínu protějších domů.
-if(vyloha) totalEmissiveRadiance+=uvnitr*(1.-podil)*.26;
-float osteni=min(min(pul-dx,y-spodek),vrsek-y);
-sklo*=.51+.49*smoothstep(0.,.028,osteni);
-sklo*=.71+.29*smoothstep(0.,.065,vrsek-y);
+if(vyloha) zarOkna+=uvnitr*(1.-podil)*.26;
+// Zdálka, kde už okno není zapuštěné, naznačí jeho hloubku tmavší okraj.
+float osteni=min(min(pul-dx,y-spodek),vrsek-y), ploche=smoothstep(60.,125.,dal);
+sklo*=1.-mix(.18,.49,ploche)*(1.-smoothstep(0.,.028,osteni));
+sklo*=1.-.29*ploche*(1.-smoothstep(0.,.065,vrsek-y));
 float pric=min(dx,abs(h-.72)*.66);
 if(druh==1. || druh==4.) pric=.36;
 if(druh==18.) pric=min(abs(dx-pul*.33),abs(h-.716)*.48);
@@ -199,19 +207,12 @@ if(druh==27.) pric=min(abs(fract(.5+sx*3.)-.5)*.115,abs(fract(h*5.)-.5)*.115);
 if(vyloha) pric=otevreno ? 1. : min(abs(dx-.157),abs(h-.805)*.66);
 // Dřevěný sloupek s oběma křídly měří asi deset centimetrů.
 float tloustka=druh==1. || druh==4. || druh==19. || druh==21. || vyloha ? .01 : druh==27. ? .009 : .016;
-float deleni=(1.-smoothstep(tloustka-.004,tloustka+.004,pric))*(1.-smoothstep(90.,210.,dal));
+float mekce=max(.003,.6*sirkaPixelu);
+float deleni=(1.-smoothstep(tloustka-mekce,tloustka+mekce,pric))*min(1.,tloustka/mekce)*(1.-smoothstep(90.,210.,dal));
 zed=mix(sklo,ram,deleni);
 // Natřený rám je hladký. Slabý lesk zároveň vypne sken omítky a cihel.
 mapaLesku=mix(.84,.06,deleni);
-if(zabradliOken && !parter && h<.37){
-  // Kované zábradlí francouzského okna. Zdálka splyne do jedné plochy.
-  float tyc=uvOkna.x*26., hustota=fwidth(tyc);
-  float mriz=mix(step(.35,abs(fract(tyc)-.5)),.3,smoothstep(.25,.8,hustota));
-  if(h>.345 || h<.035 || abs(h-.29)<.008) mriz=mix(1.,.4,smoothstep(120.,260.,dal));
-  zed=mix(zed,vec3(.017,.019,.021),mriz);
-  mapaLesku*=1.-mriz;
-}
 float sviti=noc*rozsviceno*(1.-dalkove);
-totalEmissiveRadiance+=teplotaSvetla
+zarOkna+=teplotaSvetla
   *sviti*svetlo*(1.-deleni)*(.53+.33*h);
 `;

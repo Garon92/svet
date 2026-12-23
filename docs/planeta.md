@@ -226,7 +226,7 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
 | Data | Jeden lokální výřez do 1,5 MB, do 256 KiB po gzip. Online do 1,2 MB reliéfu a 12 MB vektorů po rozbalení. |
 | Geometrie | 321 × 321 bodů terénu, krok 8 m. Jeden díl měří 256 × 256 m. Nejvýše tři požadavky na díly na jeden worker. Při přeletu běží nejvýše dva workery. |
 | Detail | Tři stupně s dosahem detailu 208, 258 a 335 m od středu dílu. Okolí do 740, 920 a 1 160 m. Na hranicích zůstává detail blízko hráče. Přepočet okruhu po 64 m, snížení po třech pomalých intervalech, obnova po devíti rychlých. |
-| Grafika | Cíl 60 FPS při 1080p na M1 Pro, 30 FPS na tabletu. Přibližně 2,25 milionu pixelů, při úspoře 1,25 milionu. Pod 26 FPS se snižuje rozlišení. Stínová mapa 1 024² jen ve vyšší kvalitě. |
+| Grafika | Cíl 60 FPS při 1080p na M1 Pro, 30 FPS na tabletu. Přibližně 2,25 milionu pixelů, při úspoře 1,25 milionu. Pod 26 FPS se snižuje rozlišení. Stínová mapa 2 048² pro 64 × 64 m kolem hráče, při úspoře žádná. |
 | Sledování | V panelu Data jsou FPS, počet snímků nad 50 ms, volání rendereru a počet připravených dílů. Pro testy je na dialogu `mereni` také počet trojúhelníků, geometrií, textur a velikost JS haldy, pokud ji prohlížeč zpřístupňuje. |
 
 ## Kontrola změn

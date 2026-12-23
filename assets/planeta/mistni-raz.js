@@ -2,7 +2,7 @@
 // a mříže na oknech, cedule nad obchody, zašlá omítka, nádrže a satelity na střechách,
 // dráty nad chodníkem a kolik domů má v přízemí obchod. Mapa nic z toho nezná,
 // hodnoty podle zemí jsou odhad.
-import { omez } from './prostor.js?v=6f74fcf0';
+import { omez } from './prostor.js?v=41551e6b';
 
 // Pořadí hodnot. Podíly jsou v procentech.
 //   ac      okna s venkovní jednotkou klimatizace
@@ -271,22 +271,16 @@ export const uniformyRazu = raz => ({
   obchody: [raz?.cedule ?? .2, raz?.svisle ?? 0, raz?.prach ?? 0, omez(((raz?.obchod ?? 1) - 1) * .5, 0, 1)],
 });
 
-// Zašlost omítky, holé cihly a stažené rolety. Běží před okny, sklo zůstane čisté.
-export const razZdi = `
-  float metrPole=3.2, metrPatra=3.2;
+// Rozměry pole v metrech a krámek, kterému pole patří. Běží jako první, měří podle nich celá zeď.
+export const metryZdi = `
+  // Rozměr pole a patra v metrech nese každý trojúhelník zdi (mira-sten.js).
+  float metrPole=clamp(miraZdi.x,.9,9.), metrPatra=clamp(miraZdi.y,2.,9.);
   vec3 nZdi=normalize(vNormal)*mat3(viewMatrix), kOku=normalize(vViewPosition)*mat3(viewMatrix);
   if(dot(kOku,nZdi)<0.) nZdi=-nZdi;
   vec3 podel=vec3(-nZdi.z,0.,nZdi.x);
   // Běží pole oken při pohledu na zeď doprava, nebo doleva? Podle toho se píší nápisy.
-  float doprava=-1.;
-  {
-    // Kolik metrů měří pole okna a patro, poznáme z derivací polohy a souřadnic.
-    vec2 a=vec2(dot(podel,dxMisto),dot(podel,dyMisto)), b=vec2(dxMisto.y,dyMisto.y);
-    float naMetr=dot(a,vec2(dxU,dyU))/max(1.e-9,dot(a,a)), patraNaMetr=dot(b,vec2(dFdx(cisloPatra),dFdy(cisloPatra)))/max(1.e-9,dot(b,b));
-    if(naMetr<0.) { podel=-podel; doprava=1.; }
-    metrPole=clamp(1./max(.05,abs(naMetr)),.9,9.);
-    metrPatra=clamp(1./max(.05,abs(patraNaMetr)),2.,9.);
-  }
+  float doprava=1.;
+  if(dot(podel,dxMisto)*dxU+dot(podel,dyMisto)*dyU<0.) podel=-podel; else doprava=-1.;
   vec2 naZdi=vec2((uvOkna.x-.5)*metrPole,y*metrPatra);
   float podelZdi=dot(podel,misto), pixelY=length(vec2(dxMisto.y,dyMisto.y)), pixelX=length(vec2(dot(podel,dxMisto),dot(podel,dyMisto)));
   float pixel=max(pixelX,pixelY);
@@ -297,6 +291,10 @@ export const razZdi = `
   float provozKramku=provozovna==25. ? .15 : provozovna==26. ? .56 : provozovna==27. ? .88 : fract(losKramku*5.3);
   bool roleta=vyloha && fract(losKramku*7.7)<razObchodu.w*mix(.3,.86,noc);
   bool otevreno=vyloha && !roleta && fract(losKramku*3.1)<razObchodu.w*.9;
+`;
+
+// Zašlost omítky, holé cihly a stažené rolety. Běží před okny, sklo zůstane čisté.
+export const razZdi = `
   if(kostra){
     vec3 vypln=diffuseColor.rgb;
     bool tvarnice=vypln.r<vypln.g*1.35;
@@ -312,13 +310,13 @@ export const razZdi = `
     zed=mix(zed,vec3(.32,.31,.285)*(.82+.36*noise2(vec2(podelZdi,misto.y)*1.7)),beton);
   }
   if(razOken.w>.02 && !moderni && druh!=1.){
-    float domu=razOken.w*(.45+1.1*fract(losDomu*17.9)), x=podelZdi;
-    float stekance=smoothstep(.5,.86,noise2(vec2(x*1.9+losDomu*31.,misto.y*.13)))*(.55+.45*noise2(vec2(x*7.,misto.y*.5)));
+    float domu=razOken.w*(.45+1.1*fract(losDomu*17.9));
+    float stekance=smoothstep(.46,.78,stopy.r)*(.35+.9*stopy.g);
     // Voda stéká od obou konců parapetu.
     float konec=(abs(naZdi.x)-pul*metrPole)/.11, dole=spodek*metrPatra-naZdi.y;
-    float parapet=sOknem ? exp(-konec*konec)*step(0.,dole)*exp(-dole*1.1)*(.4+.9*noise2(vec2(x*9.,misto.y*1.3))) : 0.;
-    float pata=(1.-smoothstep(.05,.42,cisloPatra+.16*(noise2(vec2(x*1.3,3.))-.5)))*(.6+.6*noise2(vec2(x*2.7,misto.y*2.1)));
-    float skvrny=smoothstep(.35,.95,noise2(vec2(x*.21+losDomu*13.,misto.y*.17)))*(.8+.2*noise2(vec2(x*2.3,misto.y*1.7)));
+    float parapet=sOknem ? exp(-konec*konec)*step(0.,dole)*exp(-dole*1.1)*(.3+1.1*stopy.g) : 0.;
+    float pata=(1.-smoothstep(.05,.42,cisloPatra+.3*(mapy.b-.5)))*(.6+.6*mapy.r);
+    float skvrny=smoothstep(.42,.72,mapy.r)*(.8+.4*(mapy.g-.5));
     float mira=min(.82,domu*(.62*stekance+.7*parapet+.6*pata+.3*skvrny))*(1.-smoothstep(150.,420.,dal));
     vec3 nanos=mix(vec3(.115,.112,.098),vec3(.36,.27,.18),razObchodu.z);
     zed=mix(zed,min(zed,nanos+zed*.38),mira);
@@ -347,7 +345,12 @@ float krabice(vec2 p, vec2 s, vec2 stred, vec2 pul, float od, float do_){
 
 // Klimatizace, mříže a cedule nad výlohami i kolmo do ulice.
 export const doplnkyZdi = `
-  if(dal<150. && razOken.x+razOken.y+razObchodu.x>.02 && cisloPatra>0. && !zaber && struktura==0.){
+  // Věci před zdí se počítají dřív než okna, aby jejich mezivýsledky nezdržovaly výpočet skla.
+  // V rgb je jejich barva, v a zbylý podíl zdi za nimi.
+  vec4 pred=vec4(0.,0.,0.,1.);
+  float leskZaTim=1.;
+  if(dal<150. && cisloPatra>0. && !zaber && struktura==0. &&
+    (razOken.x+razOken.y+razOken.z>.02 || razObchodu.y>.02 || pasObchodu && razObchodu.x>.03)){
     float kolmo=dot(nZdi,kOku), predZdi=1.-smoothstep(95.,150.,dal);
     // Při pohledu podél zdi by se krabice protáhly přes několik polí, výklon proto omezíme.
     vec2 sklon=vec2(dot(podel,kOku),kOku.y)/max(.16,kolmo);
@@ -370,8 +373,8 @@ export const doplnkyZdi = `
         mriz=max(mriz,1.-smoothstep(w,w+pixel*.8,okraj.x-abs(d.x)));
         float t=fract(losDomu*83.);
         vec3 natah=t<.42 ? vec3(.62,.61,.58) : t<.74 ? vec3(.035,.035,.036) : t<.88 ? vec3(.17,.075,.035) : vec3(.05,.13,.11);
-        zed=mix(zed,natah,mriz*.94*(1.-smoothstep(55.,90.,dal)));
-        mapaLesku*=1.-mriz;
+        pred=mix(pred,vec4(natah,0.),mriz*.94*(1.-smoothstep(55.,90.,dal)));
+        leskZaTim*=1.-mriz;
       }
     }
     // Venkovní jednotka klimatizace pod parapetem, nebo vedle okna.
@@ -399,11 +402,11 @@ export const doplnkyZdi = `
             if(r<.04) plech=vec3(.4);
             if(abs(q.x)>pj.x-.014 || abs(q.y)>pj.y-.014) plech*=.74;
           } else plech*=abs(q.y)>pj.y-.004 ? (q.y>0. ? 1.12 : .42) : .66;
-          zed=mix(zed,plech,predZdi); mapaLesku*=1.-predZdi;
+          pred=mix(pred,vec4(plech,0.),predZdi); leskZaTim*=1.-predZdi;
           break;
-        } else if(svitiSem>.5 && krabice(naZdi,clamp(kSlunci,-3.,3.),c,pj,0.,.3)>0.) { zed*=mix(1.,.56,predZdi); mapaLesku*=.6; }
+        } else if(svitiSem>.5 && krabice(naZdi,clamp(kSlunci,-3.,3.),c,pj,0.,.3)>0.) { pred*=mix(1.,.56,predZdi); leskZaTim*=.6; }
         // Mokrá stopa pod jednotkou.
-        if(i==0 && naZdi.y<c.y-pj.y && abs(naZdi.x-c.x+.2)<.09) zed*=1.-.3*razOken.w*predZdi*noise2(vec2(naZdi.x*40.,misto.y*1.7));
+        if(i==0 && naZdi.y<c.y-pj.y && abs(naZdi.x-c.x+.2)<.09) pred*=1.-.3*razOken.w*predZdi*noise2(vec2(naZdi.x*40.,misto.y*1.7));
       }
     }
     // Cedule přes celou šířku obchodu. Obchod zabírá dvě nebo tři pole.
@@ -432,9 +435,9 @@ export const doplnkyZdi = `
             if(abs(q.y)>pj.y-.025 || abs(q.x)>pj.x-.025) deska*=.6;
             totalEmissiveRadiance+=deska*noc*step(.45,l3)*.9*predZdi;
           } else deska*=abs(q.y)>pj.y-.004 ? (q.y>0. ? 1.1 : .35) : .6;
-          zed=mix(zed,deska*(1.-.3*razOken.w*noise2(vec2(q.x*3.,misto.y*5.))),predZdi);
-          mapaLesku*=1.-predZdi;
-        } else if(svitiSem>.5 && krabice(p,clamp(kSlunci,-3.,3.),c,pj,0.,hl)>0.) zed*=mix(1.,.55,predZdi);
+          pred=mix(pred,vec4(deska*(1.-.3*razOken.w*noise2(vec2(q.x*3.,misto.y*5.))),0.),predZdi);
+          leskZaTim*=1.-predZdi;
+        } else if(svitiSem>.5 && krabice(p,clamp(kSlunci,-3.,3.),c,pj,0.,hl)>0.) pred*=mix(1.,.55,predZdi);
       }
     }
     // Svislé cedule kolmo k průčelí. Stojí na hranách polí, vidět jsou hlavně podél ulice.
@@ -457,7 +460,7 @@ export const doplnkyZdi = `
           float n=textSvisly(slovo,vec2((q.x-.5)*dl*(sm*doprava>0. ? -1. : 1.),(q.y-.5)*vys)/vz,log2(max(.7,pixelN*64./vz)));
           deska=mix(deska,pismo,n);
           if(q.x<.05 || q.x>.95 || q.y<.02 || q.y>.98) deska*=.55;
-          zed=mix(zed,deska*.92,predZdi); mapaLesku*=1.-predZdi;
+          pred=mix(pred,vec4(deska*.92,0.),predZdi); leskZaTim*=1.-predZdi;
           totalEmissiveRadiance+=deska*noc*1.1*predZdi;
           break;
         }

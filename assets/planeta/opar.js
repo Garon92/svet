@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=6f74fcf0';
+import { vzduchKod } from './obloha.js?v=41551e6b';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -65,12 +65,27 @@ export const silaVMlze = `
     gl_FragColor.a*=zeme/(zeme+1.-zeme/.45);
   #endif`;
 
+// Hladký okraj stínu z devíti vzorků, které dohromady dají stanový filtr 5 × 5 texelů. Jádro
+// bere pět vzorků natočených náhodně podle pixelu a při nízkém slunci z nich je na zdech zrní.
+export const hladkyStin = `vec2 mista = shadowCoord.xy * shadowMapSize + .5, roh = floor( mista ), s = mista - roh;
+				roh = ( roh - .5 ) * texelSize;
+				vec3 vahaX = vec3( 4. - 3. * s.x, 7., 1. + 3. * s.x ), vahaY = vec3( 4. - 3. * s.y, 7., 1. + 3. * s.y );
+				vec3 kdeX = ( vec3( 3. - 2. * s.x, 3. + s.x, s.x ) / vahaX + vec3( -2., 0., 2. ) ) * texelSize.x + roh.x;
+				vec3 kdeY = ( vec3( 3. - 2. * s.y, 3. + s.y, s.y ) / vahaY + vec3( -2., 0., 2. ) ) * texelSize.y + roh.y;
+				shadow = 0.;
+				for ( int j = 0; j < 3; j ++ ) shadow += vahaY[ j ] * (
+					vahaX.x * texture( shadowMap, vec3( kdeX.x, kdeY[ j ], shadowCoord.z ) ) +
+					vahaX.y * texture( shadowMap, vec3( kdeX.y, kdeY[ j ], shadowCoord.z ) ) +
+					vahaX.z * texture( shadowMap, vec3( kdeX.z, kdeY[ j ], shadowCoord.z ) ) );
+				shadow /= 144.;`;
+
 // Stínová mapa kryje 64 m kolem hráče. S obráceným hloubkovým bufferem by
 // jádro vše za jejím dosahem bralo jako stín, pod letícím hráčem by tak ležel
 // tmavý čtverec. U okraje mapy stíny plynule zeslábnou.
 export function okrajStinu(T) {
   const kus = T.ShaderChunk.shadowmap_pars_fragment, k = kus.indexOf('float getSunShadow(');
   T.ShaderChunk.shadowmap_pars_fragment = kus.slice(0,k)
+    .replace(/vec2 radius = shadowRadius \* texelSize;[\s\S]*?\) \* 0\.2;/, hladkyStin)
     .replaceAll('inFrustum && shadowCoord.z <= 1.0','inFrustum && shadowCoord.z >= 0.0 && shadowCoord.z <= 1.0')
     .replaceAll('return mix( 1.0, shadow, shadowIntensity );',`vec2 okraj = min( shadowCoord.xy, 1.0 - shadowCoord.xy );
       return mix( 1.0, shadow, shadowIntensity * smoothstep( 0.0, .14, min( okraj.x, okraj.y ) ) );`)+kus.slice(k);

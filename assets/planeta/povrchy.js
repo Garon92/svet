@@ -1,18 +1,19 @@
-import { N, prameny, osvetli } from './horizont.js?v=6f74fcf0';
-import { povetrnost, jemnyRelief } from './materialy.js?v=6f74fcf0';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=6f74fcf0';
-import { texturaTerenu } from './podlozi.js?v=6f74fcf0';
-import { fasada } from './fasada.js?v=6f74fcf0';
-import { sOparem } from './opar.js?v=6f74fcf0';
-import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=6f74fcf0';
-import { prazdneSnimky } from './letecky.js?v=6f74fcf0';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=6f74fcf0';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=6f74fcf0';
-import { kresbaDlazby } from './dlazba.js?v=6f74fcf0';
-import { lezici } from './snih.js?v=6f74fcf0';
+import { N, prameny, osvetli } from './horizont.js?v=41551e6b';
+import { povetrnost, jemnyRelief } from './materialy.js?v=41551e6b';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=41551e6b';
+import { texturaTerenu } from './podlozi.js?v=41551e6b';
+import { fasada } from './fasada.js?v=41551e6b';
+import { miraVrcholu } from './mira-sten.js?v=41551e6b';
+import { sOparem } from './opar.js?v=41551e6b';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=41551e6b';
+import { prazdneSnimky } from './letecky.js?v=41551e6b';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=41551e6b';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=41551e6b';
+import { kresbaDlazby } from './dlazba.js?v=41551e6b';
+import { lezici } from './snih.js?v=41551e6b';
 import * as T from '../vendor/three-187/three.module.js';
 
-const sum = `
+export const sum = `
 float hash2(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
   p3+=dot(p3,p3.yzx+33.33);
@@ -23,6 +24,23 @@ float noise2(vec2 p){
   u=u*u*(3.-2.*u);
   return mix(mix(hash2(i),hash2(i+vec2(1,0)),u.x),mix(hash2(i+vec2(0,1)),hash2(i+1.),u.x),u.y);
 }
+// Jak velkou část pixelu širokého p kolem v kryje pás <od,do_> nebo vše nad mezí. Hrany
+// kreslené ve shaderu vyhlazování obrazovky nevidí a bez toho by měly schody.
+float pas(float od,float do_,float v,float p){ return clamp((min(do_,v+.5*p)-max(od,v-.5*p))/p,0.,1.); }
+float nad(float mez,float v,float p){ return clamp((v-mez)/p+.5,0.,1.); }
+// Podíl pixelu, ve kterém platí fract(x)>mez. Nahrazuje step() u opakovaných proužků.
+float pulsy(float mez,float x,float p){
+  vec2 k=vec2(x-.5*p,x+.5*p), i=floor(k)*(1.-mez)+max(fract(k)-mez,0.);
+  return clamp((i.y-i.x)/p,0.,1.);
+}
+// Vzorek s tolika buňkami na pixel už nejde vykreslit bez moaré, zůstane jeho průměr.
+float ostre(float bunek){ return 1.-smoothstep(.3,.75,bunek); }
+// Stín pásu <od,do_>, který vystupuje ze zdi. Posun s míří od pásu ke slunci.
+float stinPasu(float od,float do_,float v,float s,float p){
+  return s>0. ? pas(od-s,od,v,p) : pas(do_,do_-s,v,p);
+}
+// O kolik je klenutý otvor ve vzdálenosti d od osy nižší než uprostřed.
+float klenuti(float d,float pul,float vyska){ return vyska>0. ? vyska*(1.-sqrt(max(0.,1.-d*d/(pul*pul)))) : 0.; }
 // Praskliny jsou krátké lomené úseky. Vrstevnice šumu sama by kreslila uzavřené
 // křivky jako na mapě, proto ji rozlámeme a místy přerušíme. Šířka je v metrech.
 float praskliny(vec2 p, float sirka){
@@ -228,22 +246,22 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     shader.uniforms.okenice = { value: ['monzun', 'stredomori', 'atlantik'].includes(oblast?.region) };
     shader.vertexShader = 'varying vec3 misto; varying vec2 patro, kryt;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n misto=position; kryt=uv; patro=${domy ? 'uv' : 'normal.xy'};`);
-    if(domy) shader.vertexShader='attribute float poradi;\n'+shader.vertexShader.replace(
+    if(domy) shader.vertexShader='attribute vec4 poradi; varying vec2 miraZdi;\n'+shader.vertexShader.replace(
       '#include <logdepthbuf_vertex>',`#include <logdepthbuf_vertex>
         #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
           // Sousední pořadí musí přežít rozdílnou triangulaci i interpolaci
           // po ořezu. Posun se děje jen ve směru paprsku, ne v geometrii.
-          vFragDepth*=1.-.000032*poradi;
+          vFragDepth*=1.-.000032*poradi.x;
         #endif
         #ifdef USE_REVERSED_DEPTH_BUFFER
           // Stejné přiblížení v obrácené hloubce. Pravoúhlá kamera ho nemá.
-          gl_Position.z*=1.-projectionMatrix[2][3]*.000032*poradi;
+          gl_Position.z*=1.-projectionMatrix[2][3]*.000032*poradi.x;
         #endif
       `);
     shader.vertexShader=(domy ? 'attribute vec2 naklon; varying vec2 posunFoto; varying vec4 naStene;\n' : 'attribute float stena; varying float uVodopadu;\n')+
-      shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n ${domy ? 'posunFoto=naklon*.01;'+rozklad : 'uVodopadu=stena;'}`);
+      shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n ${domy ? 'posunFoto=naklon*.01;'+rozklad+miraVrcholu : 'uVodopadu=stena;'}`);
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
-      ${domy ? 'varying vec2 posunFoto; varying vec4 naStene;' : 'varying float uVodopadu;'}
+      ${domy ? 'varying vec2 posunFoto, miraZdi; varying vec4 naStene;' : 'varying float uVodopadu;'}
       uniform float noc;
       uniform vec4 tonUlice;
       uniform float snih;
@@ -264,6 +282,9 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       #include <color_fragment>
       float dal=length(vViewPosition);
       float mapaLesku=0.;
+      // Podíl přímého a rozptýleného světla v koutech, které síť nemá (výklenky oken, stíny říms),
+      // a síla zrna, které dostane jinak hladká zeď.
+      float primeSvetlo=1., rozptylene=1., zrnoZdi=1.;
       float vahaFota=0.;
       float strme=0.;
       ${domy ? fasada+snimekStaveb : zem}
@@ -291,4 +312,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=6f74fcf0';
+export { strom } from './vegetace.js?v=41551e6b';

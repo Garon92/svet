@@ -2,12 +2,12 @@
 // zblízka z větviček (koruny-zblizka.js). Vítr, sezóna, sníh i barva ze snímku jsou
 // pro obojí stejné, proto se strom při přiblížení nepohne ani nezmění odstín.
 import * as T from '../vendor/three-187/three.module.js';
-import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=6f74fcf0';
-import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=6f74fcf0';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=6f74fcf0';
-import { snimekKoruny } from './letecky-kresba.js?v=6f74fcf0';
-import { lezici } from './snih.js?v=6f74fcf0';
-import { sOparem } from './opar.js?v=6f74fcf0';
+import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=41551e6b';
+import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=41551e6b';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=41551e6b';
+import { snimekKoruny } from './letecky-kresba.js?v=41551e6b';
+import { lezici } from './snih.js?v=41551e6b';
+import { sOparem } from './opar.js?v=41551e6b';
 
 const promenne='uniform sampler2D vetvicky; uniform vec3 sezona; uniform vec2 smerVetru; uniform vec4 snih, blizko; varying vec3 mistoListu; varying float snihKoruny, opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';
 const vstupy='attribute vec4 opada, obal; attribute float zblizka; uniform float cas, vitr, prales;\n';

@@ -12,6 +12,13 @@ float ledNaZemi=pocasiZeme.y, bila=0.;
 float zvlhceni=pocasiZeme.x;
 vec2 plochaSveta=misto.xz+posun;
 vec2 sour=plochaSveta + vec2(.63,.91)*misto.y;
+#ifdef STAVBY
+  // Na zdi běží vzor podél stěny a svisle. Půdorysné souřadnice by ho natáhly do šikmých čar.
+  if(patro.x>=0.){
+    vec3 nZdi=normalize(vNormal*mat3(viewMatrix));
+    sour=vec2(dot(plochaSveta,vec2(nZdi.z,-nZdi.x)),misto.y);
+  }
+#endif
 vec3 makroDetail=texture2D(zrno,sour/18.).rgb;
 vec3 mikroDetail=texture2D(zrno,sour/1.53).rgb;
 float detailKamene=mikroDetail.g-.5;
@@ -60,6 +67,7 @@ float lesk=0.;
     nerovnost+=.008*sin(patro.x*25.)+.003*detailKamene;
     lesk=.086+zvlhceni*.21;
   } else {
+    drsne*=zrnoZdi;
     nerovnost+=.0023*detailKamene*(1.-mapaLesku);
     diffuseColor.rgb*=1.+blizkost*(1.-mapaLesku)*(.15+.85*drsne)*(.138*detailKamene+.147*(makroDetail.r-.5));
     lesk=.018;

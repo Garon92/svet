@@ -1,8 +1,8 @@
 // Bod provozovny určuje využití přízemí, nikoliv všech pater. Ze stejné
 // vektorové dlaždice stačí souřadnice, druh a vazba na obrys, bez názvů.
-import { meze, vBudove } from './prostor.js?v=6f74fcf0';
-import { plocha } from './zastavba.js?v=6f74fcf0';
-import { rozlisObrysy } from './obrysy-mist.js?v=6f74fcf0';
+import { meze, vBudove } from './prostor.js?v=41551e6b';
+import { plocha } from './zastavba.js?v=41551e6b';
+import { rozlisObrysy } from './obrysy-mist.js?v=41551e6b';
 
 const haly=new Set(['ice_rink','sports_hall','sports_centre','fieldhouse','arena']);
 const stravovani=new Set(['restaurant','cafe','fast_food','bar','pub','ice_cream']);

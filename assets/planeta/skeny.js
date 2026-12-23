@@ -65,7 +65,9 @@ float bezOdstinu=0.;
     vrstvaSkenu=patro.x== -6. ? 3. : cihly ? 5. : 4.;
     metrySkenu=cihly ? 2.4 : 2.;
     if(cihly) sourSkenu.y*=2.;
-    vahaSkenu*=mapaLesku>.03 ? 0. : cihly ? .69 : .48;
+    vahaSkenu*=mapaLesku>.03 ? 0. : cihly ? .69 : .48*zrnoZdi;
+    // Hladký štuk si vystačí s jednou texturou. Dva další vzorky by na něm nebyly vidět.
+    if(vahaSkenu<.1) vahaSkenu=0.;
   }else if(patro.x> -3.4 && patro.x< -2.6){
     vrstvaSkenu=6.; metrySkenu=2.5;
   }else if(patro.x> -4.4 && patro.x< -3.6){

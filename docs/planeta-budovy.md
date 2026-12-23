@@ -389,6 +389,22 @@ Dlaždice 256 × 256 m může v blízkém detailu obsahovat až 320 modulů s fy
 Samostatnou kontrolu měřítka, dvorů, oken z fotografií, průchodů, drobných částí, husté zástavby a shody kolizí se střechami spustí `node --test tools/test_planeta_zastavba.mjs tools/test_planeta_architektura.mjs tools/test_planeta_zdivo.mjs tools/test_planeta_klenba.mjs tools/test_planeta_rady.mjs`. Testy zahrnují obě úrovně detailu, složené kostely, výpadek výškopisu, nízkou předsíň, navazující domy i úmyslně oddělené řady.
 
 
+### Okna, omítky a stíny na zdi
+
+Zeď je rovná plocha, všechno na ní kreslí [shader průčelí](../assets/planeta/fasada.js). Okno má přesto hloubku: paprsek od oka se posune o 3 až 24 cm za líc zdi podle druhu domu a dopadne buď na sklo, nebo dřív na ostění, nadpraží či parapet. Ze směru slunce se počítá stín nadpraží, ostění, říms, parapetů i okenic. Mezi 60 a 125 m od hráče hloubka plynule zmizí.
+
+Hrany oken a proužků vyhlazuje sám shader podle toho, jakou část pixelu kryjí (`pas`, `nad`, `pulsy` v [povrchy.js](../assets/planeta/povrchy.js)). Z výšky proto místo blikajícího vzoru zůstane jeho průměr.
+
+Kolik metrů měří pole oken a patro, spočítá [mira-sten.js](../assets/planeta/mira-sten.js) už při stavbě dlaždice a uloží do dvou bajtů u vrcholu. Odhad z rozdílu sousedních pixelů měl zblízka chybu kolem deseti procent a příčky výloh se třásly.
+
+Omítka má jen slabé zrno, větší skvrny a stékance bere ze dvou vzorků společné textury. Hrubý povrch zůstal kameni, cihle a asi čtvrtině omítek. Sokl, šambrány a římsy dostane jen část domů, podíly podle druhu domu jsou výtvarný odhad.
+
+Klimatizace, mříže, cedule a rolety se počítají před okny. Grafický čip rezervuje paměť podle nejsložitějšího místa programu a okna by se jinak zdražila i domům, které nic z toho nemají. Stejná zeď přes celou obrazovku trvala při opačném pořadí o 42 % déle, teď je to v mezích chyby měření jako předtím.
+
+Okraj stínu od slunce skládá devět vzorků s pevnými vahami ([opar.js](../assets/planeta/opar.js)). Původní náhodně natočené vzorky nechávaly ve stínu zrno.
+
+Výpočty hlídá `node --test tools/test_planeta_okna_zdi.mjs`.
+
 ## Vstupy, výlohy a sportovní haly
 
 [Přiřazení bodů](../assets/planeta/provoz.js) probíhá po spojení všech dostupných půdorysů. Používá stejné dlaždice [OpenFreeMap](https://openfreemap.org/) s [body OpenMapTiles](https://openmaptiles.org/schema/#poi) a údaji [© přispěvatelů OpenStreetMap](https://www.openstreetmap.org/copyright). Umí využít také body vstupů a obrysy hal z [vrstvy areálů](../assets/planeta/arealy-data.js). Model budov sám další dotazy neposílá. Při výpadku doplňkových zdrojů zůstávají dostupné běžné mapové vrstvy. Připravené výpravy bez těchto údajů si podrží původní odhady.

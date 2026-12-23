@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=6f74fcf0';
+import { omez } from './prostor.js?v=41551e6b';
 
 // Průměrná teplota ledna a července a roční srážky po jednom stupni (University of
 // Delaware V5.01, 1981–2010, NOAA PSL). Teploty jsou přepočtené na hladinu moře,

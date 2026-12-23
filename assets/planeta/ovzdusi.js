@@ -1,10 +1,10 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=6f74fcf0';
-import { zaklad, obloha } from './obloha.js?v=6f74fcf0';
-import { sitToku } from './spad.js?v=6f74fcf0';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=6f74fcf0';
-import { podilKod, HUSTOTA } from './opar.js?v=6f74fcf0';
-import { lezi } from './snih.js?v=6f74fcf0';
+import { generator } from './prostor.js?v=41551e6b';
+import { zaklad, obloha } from './obloha.js?v=41551e6b';
+import { sitToku } from './spad.js?v=41551e6b';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=41551e6b';
+import { podilKod, HUSTOTA } from './opar.js?v=41551e6b';
+import { lezi } from './snih.js?v=41551e6b';
 
 function sum() {
   const gen = generator('obloha');
@@ -120,10 +120,10 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
   const osaX=new T.Vector3(),osaY=new T.Vector3(),osaZ=new T.Vector3();
   const svetlo = new T.DirectionalLight(0xffebc8, 2.12);
   Object.assign(svetlo.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: .5, far: 240 });
-  svetlo.shadow.mapSize.set(1024, 1024);
+  // Vzorek stínu má tři centimetry. Větší by dělaly pruhy na sloupcích a zábradlí.
+  svetlo.shadow.mapSize.set(2048, 2048);
   svetlo.shadow.normalBias = .045;
   svetlo.shadow.bias = -.00012;
-  svetlo.shadow.radius = 2;
   svetlo.castShadow = true;
   s.add(nebe, more, okolni, svetlo, svetlo.target);
   return {
