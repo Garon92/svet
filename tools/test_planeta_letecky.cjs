@@ -66,11 +66,13 @@ async function sluzby(kontext, kresli, bod, { dlazdice, druzice, zaloha, voda })
   const dotazy = [], { jejich, rozeber } = await rozborAdres();
   await kontext.route(jejich, async r => {
     const d = rozeber(r.request().url());
-    if (!d) return r.abort('failed').catch(() => {});
+    // Glóbus sám ukazuje náhled od stejné služby, celou zem v hrubých dlaždicích. Do hry nepatří.
+    if (!d || d.z < 12) return r.abort('failed').catch(() => {});
     dotazy.push(d);
     const o = await dlazdice(d);
     if (o === 'chyba') return r.abort('failed').catch(() => {});
     if (typeof o === 'number') return r.fulfill({ status: o, body: '' }).catch(() => {});
+    if (o.telo) return r.fulfill({ ...jpeg, body: o.telo }).catch(() => {});
     const { z, y, strana } = d, x = d.x + (o.posun || 0), [x0, z0] = rohDlazdice(z, x, y, bod), [x1, z1] = rohDlazdice(z, x + strana, y + strana, bod);
     await r.fulfill({ ...jpeg, ...(o.hranice == null ? {} : { contentType: 'image/png' }), body: await kresli({ x0, z0, x1, z1, bodu: strana * 256, ...o }) }).catch(() => {});
   });
@@ -165,13 +167,14 @@ const zkousky = {
 
   // Mimo Česko: mapový server posílá čtyři dlaždice v jednom obrázku a hrubší
   // zdroj se zvětšuje. Poloha musí sedět stejně a hra se nesmí ptát zbytečně.
+  // V Utahu ostřejší snímky Esri v testu chybějí, zbude úřední zdroj do z16.
   async zdroje(b, kresli) {
-    for (const [nazev, bod, zdroj, krize, presnost, urovne] of [
+    for (const [nazev, bod, zdroj, krize, presnost, urovne, chybi] of [
       ['čtveřice, Slovensko', NITRA, 'sk', [[70, -60], [-80, 50], [120, 90], [-120, -110], [60, 130], [-150, 40]].map(([x, z]) => ({ x, z, r: 16, s: 2 })), .5, [15, 17, 18]],
-      ['hrubší zdroj, Utah', UTAH, 'us', [[210, -190], [-230, 170], [250, 240], [-200, -260], [90, 280]].map(([x, z]) => ({ x, z, r: 40, s: 7 })), 1.2, [15, 16]],
+      ['hrubší zdroj, Utah', UTAH, 'us', [[210, -190], [-230, 170], [250, 240], [-200, -260], [90, 280]].map(([x, z]) => ({ x, z, r: 40, s: 7 })), 1.2, [15, 16], 'esri'],
     ]) {
       let dotazy;
-      const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, bod, { dlazdice: () => ({ krize }) }); } });
+      const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, bod, { dlazdice: d => d.zdroj === chybi ? 404 : { krize } }); } });
       await pristan(p, bod);
       const { y, strop } = await postav(p);
       await p.waitForTimeout(1500);
@@ -180,6 +183,8 @@ const zkousky = {
       const odchylky = await najdi(p, await kolmo(p, 1000, Math.max(250, strop - y + 60), 4096), 1000, vyber), nejvic = Math.max(...odchylky.map(v => v ? Math.hypot(...v) : Infinity));
       const stav = await p.evaluate(() => ({ ...document.getElementById('zp').mereni.letecky, zdroje: document.querySelector('.zp-zdroje').textContent }));
       console.log('zdroje ·', nazev, '· míst', vyber.length, '· největší odchylka', nejvic.toFixed(2), 'm · dotazů', dotazy.filter(d => d.z).length, '· dlaždic', stav.dlazdic, '·', stav.zdroje);
+      if (chybi) assert.ok(dotazy.some(d => d.zdroj === chybi), 'Hra se na ostřejší zdroj ani nezeptala');
+      dotazy = dotazy.filter(d => d.zdroj !== chybi);
       assert.ok(vyber.length >= 3, 'Málo volných míst: ' + vyber.length);
       assert.ok(nejvic < presnost, 'Kříž je jinde: ' + JSON.stringify(odchylky));
       assert.deepEqual([...new Set(dotazy.filter(d => d.z).map(d => d.zdroj))], [zdroj]);
@@ -361,7 +366,8 @@ const zkousky = {
     assert.ok(uvnitr[0] > uvnitr[1] + 20 && uvnitr[0] > uvnitr[2] + 20, 'Skutečná část hraniční dlaždice chybí');
     assert.ok(za[2] < Math.max(za[0], za[1]), 'Za hranicí prosvítá jiná dlaždice');
     assert.ok(!stav.chyb && stav.mimo > 10 && stav.dlazdic + stav.mimo === 97);
-    const adresy = dotazy.filter(d => d.z).map(d => [d.z, d.x, d.y].join());
+    // Prázdné místo zkusí ještě další zdroj, každého se ale zeptá jen jednou.
+    const adresy = dotazy.filter(d => d.z).map(d => [d.zdroj, d.z, d.x, d.y].join());
     assert.equal(new Set(adresy).size, adresy.length, 'Prázdná dlaždice se stahuje opakovaně');
     assert.deepEqual(p.chyby, []);
     await kontext.close();
@@ -470,21 +476,25 @@ const zkousky = {
     }
   },
 
-  // Kde žádný úřad snímky nenabízí, při úspoře dat a zákazu internetu neodejde žádná dlaždice.
+  // Kde žádný úřad snímky nenabízí, zeptá se hra jen Esri. Na moři má Esri náhradní obrázek
+  // „bez dat“ a hra to po několika pokusech vzdá. Za polárním kruhem mapy a při úspoře dat neodejde nic.
   async svet(b, kresli) {
-    for (const [nazev, bod, priprav, druzic] of [
-      ['Uluru', ULURU, null, 2],
-      ['oceán', [-150.2, -38.6], null, 2],
+    const { ORTOFOTA } = await import('../assets/planeta/ortofota.js'), bezDat = Buffer.alloc(ORTOFOTA.esri.prazdna);
+    for (const [nazev, bod, priprav, druzic, [od, nejvic] = [0, 0], dlazdice = () => ({})] of [
+      ['Uluru', ULURU, null, 2, [60, 200]],
+      ['oceán', [-150.2, -38.6], null, 2, [1, 66], () => ({ telo: bezDat })],
       ['pól', [40, 84.6], null, 0],
       ['Save-Data v Česku', POLE, k => k.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true })), 0],
     ]) {
       let dotazy;
-      const { kontext, p } = await stranka(b, { priprav: async k => { await priprav?.(k); dotazy = await sluzby(k, kresli, bod, { dlazdice: () => ({}), druzice: () => 503 }); } });
+      const { kontext, p } = await stranka(b, { priprav: async k => { await priprav?.(k); dotazy = await sluzby(k, kresli, bod, { dlazdice, druzice: () => 503 }); } });
       await pristan(p, bod, 12);
       const stav = await p.evaluate(() => document.getElementById('zp').mereni.letecky);
       const adresy = new Set(dotazy.filter(d => d.druzice).map(d => d.druzice));
       console.log('svět ·', nazev, '· dlaždic', dotazy.filter(d => d.z).length, '· družice', adresy.size, '·', JSON.stringify(stav));
-      assert.equal(dotazy.filter(d => d.z).length, 0, nazev + ': dotaz na letecký snímek');
+      const ostre = dotazy.filter(d => d.z);
+      assert.ok(ostre.length >= od && ostre.length <= nejvic, nazev + ': dotazů na letecký snímek ' + ostre.length);
+      assert.ok(ostre.every(d => d.zdroj === 'esri'), nazev + ': jiný zdroj než Esri');
       assert.equal(adresy.size, druzic, nazev + ': družicových snímků');
       // Adresa nese jen zaokrouhlený střed okolí, ne přesné místo.
       for (const a of adresy) assert.ok(!a.includes(String(bod[0])) && !a.includes(String(bod[1])));
@@ -500,7 +510,7 @@ const zkousky = {
     const bezStromu = async r => {
       const o = await r.fetch();
       let s = await o.text();
-      for (const [co, cim] of [["m.userData.druh = 'strom';", "{ m.userData.druh = 'strom'; m.layers.set(7); }"], ['podStromy(zaklad.data);', '$&\n  podrost.pridej = () => {};']]) {
+      for (const [co, cim] of [["m.userData.druh = 'strom';", "{ m.userData.druh = 'strom'; m.layers.set(7); }"], ['skupina.add(dal);', 'dal.layers.set(7); skupina.add(dal);'], ['podStromy(zaklad.data,noc);', '$&\n  podrost.pridej = () => {};']]) {
         assert.equal(s.split(co).length, 2, 'Test neodpovídá krajina.js.');
         s = s.replace(co, cim);
       }

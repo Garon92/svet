@@ -300,3 +300,11 @@ test('Kamenné díly staré radnice mají okna, podezdívka chrámu ne',()=>{
   assert.equal(dil({typ:'townhall',h:2.8}).zed,zed.podstavec);
   assert.equal(dil({}).zed,zed.podstavec);
 });
+
+test('Nové divadlo v barvě skla je prosklené, zděné a staré ne',()=>{
+  const d=velke({typ:'theatre',rok:2009,sloh:'moderni',novostavba:true,h:30,omitka:0x5a81a0},usa);
+  assert.deepEqual([d.zed,d.arch],[undefined,typ.sklo]);
+  assert.equal(velke({typ:'theatre',rok:2009,h:30,omitka:0xd9bf91},usa).zed,zed.galerie);
+  assert.equal(velke({typ:'theatre',rok:2009,h:30},usa).zed,zed.galerie);
+  assert.notEqual(velke({typ:'theatre',rok:1911,h:18,omitka:0x5a81a0}).arch,typ.sklo);
+});

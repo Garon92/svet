@@ -77,7 +77,8 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
         // do všech stran, okna mu začnou hned nad sousední střechou nebo ústupkem.
         // Štít činžáku mívá do 17 metrů. Delší stěna je průčelí a nad přízemní přístavbou
         // má okna. Nad vyšším sousedem je to do 28 metrů spíš požární zeď dvorního křídla.
-        const nadStrechou=vezak && L>=4.8 || (L>=18 && n<=2 || L>=28) && L>.6*nej && osazeni.patra>=n+2 && !d.rada;
+        // Dům aspoň o sedm pater vyšší má nad sousedem výhled na všechny strany.
+        const nadStrechou=(vezak || osazeni.patra>=n+7 && L>=6) && L>=4.8 || (L>=18 && n<=2 || L>=28) && L>.6*nej && osazeni.patra>=n+2 && !d.rada;
         // Loubí, vstupní síň nebo terasa před průčelím není soused, o kus dál je zase volno.
         // Vídeňská radnice by kvůli podloubí měla místo hlavního průčelí holou zeď.
         const predsin=!vezak && L>=8 && n<=.5*osazeni.patra &&

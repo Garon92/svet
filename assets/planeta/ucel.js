@@ -59,6 +59,9 @@ export function zdena(barva) {
   return .3*r+.59*g+.11*m>150;
 }
 
+// Novou operu nebo muzeum prozradí modrá či zelená barva skla i bez uvedeného staviva.
+export const jeSklo=b=>b.material==='glass' || !b.material && nova(b) && kulturni.has(trida(b)) && zdena(b.omitka ?? b.barva)===false;
+
 // Dům bez zvláštního účelu: byty, kanceláře, obchod, nebo účel vůbec neznáme.
 export const obycejna=b=>{ const t=trida(b); return (!t || bezna.has(t)) && b.subtype!=='religious' && b.rodicSubtype!=='religious'; };
 
@@ -193,7 +196,7 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   // Kino nebo divadlo ve vysokém domě zabírá jen pár pater, zbytek má okna.
   else if (!b.hrad && kulturni.has(typ) && !muzea.has(typ) && (typ==='cinema' ? b.levels>3 || v>21 : b.levels>7 || v>38)) povrch=undefined;
   // Centre Pompidou má v mapě sklo. Dostane prosklenou stěnu jako jiná skleněná budova.
-  else if (!b.hrad && kulturni.has(typ) && b.material==='glass' && nova(vzor.b)) povrch=undefined;
+  else if (!b.hrad && kulturni.has(typ) && jeSklo(b) && nova(vzor.b)) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) && nova(vzor.b) && m2>=125 && !(spodek && hv<5)) povrch=zed.galerie;
   // Muzeum, o kterém nevíme nic, je nejspíš obyčejná veřejná budova. Ve Spojených státech
   // bývají muzea bez oken, jinde novostavbu prozradí stavivo, barva nebo výška.

@@ -62,7 +62,8 @@ Muzea, divadla, radnice a další známé stavby celého světa, hrázděné dom
 [samostatný dokument](planeta-stavby.md).
 
 Slepé zdi zůstávají tam, kde dům sousedí s jiným. [Stěna](../assets/planeta/zdivo.js) delší než 18 metrů má okna nad
-přízemní přístavbou a delší než 28 metrů i nad vyšším sousedem. Kratší štít bývá požární zeď a má jen šedší nahození.
+přízemní přístavbou a delší než 28 metrů i nad vyšším sousedem. Totéž platí pro dům aspoň
+o sedm pater vyšší, než je soused. Kratší štít bývá požární zeď a má jen šedší nahození.
 
 ## Co se změnilo
 

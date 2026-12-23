@@ -47,6 +47,10 @@ nebo „kanceláře“.
   je prosklená celá (Centre Pompidou).
 - **Staré divadlo** vyšší než 22 metrů má vysokou střechu nad hledištěm, ne další patra oken. Reprezentační patra mají
   5,5 metru.
+- **Tenká slupka kolem domu** zbude v mapě, když se od budovy odečtou její části. Jako zeď od země by zakryla skutečné
+  průčelí, proto zmizí. Když je vyšší než dům za ní, zůstane jen část nad střechou. V New Yorku takhle zmizelo přes
+  sto tisíc metrů čtverečních falešných stěn, v Praze holá zeď před Muzeem hlavního města.
+- **Nová opera nebo muzeum v barvě skla** je prosklené i bez uvedeného staviva.
 - **Neznámé muzeum** mimo Spojené státy má okna jako jiná veřejná budova. Slepé stěny mu zůstanou, jen když mapa
   uvádí sklo, kov, beton nebo barvu skla.
 - **Kino nebo divadlo ve vysokém domě** zabírá jen pár pater, zbytek domu má okna. Totéž platí pro parkoviště v domě

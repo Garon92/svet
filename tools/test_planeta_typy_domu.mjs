@@ -139,6 +139,10 @@ test('Okna výškové budovy pokračují nad společnou podnoží. Plné věže 
   for(const h of [44,140,182]) assert(!stena(typ.bytovy,h).kod && stena(typ.bytovy,h).min===h,`soused ${h} m`);
   assert(stena(typ.bytovy,183).kod);
   assert(stena(typ.bytovy,23,{vyska:36,y:41},12).kod);
+  // Newyorský činžák o dvanácti patrech vedle dvoupatrového domu. O pět pater vyšší má zeď holou.
+  const nizky=stena(typ.cihla,11,{vyska:36,y:41},12);
+  assert.deepEqual([!!nizky.kod,nizky.min],[false,11]);
+  assert(stena(typ.cihla,11,{vyska:21,y:26},7).kod);
   assert.equal(stena(typ.letovisko,8).min,8);
   assert(!stena(typ.letovisko,8).kod);
   assert(!stena(typ.letovisko,135).kod && stena(typ.letovisko,135).min>=135);

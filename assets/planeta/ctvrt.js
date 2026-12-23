@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
 import { omez, generator } from './prostor.js?v=9bdad19e';
-import { zed, trida, zdena, honosna, jeSin } from './ucel.js?v=9bdad19e';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=9bdad19e';
 import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=9bdad19e';
 
 export const typ = Object.freeze({
@@ -91,10 +91,10 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (honosna(b,profil,m2,v,c)) return typ.palac;
   const znama=znamaStavba(typ,b,profil,druh,m2,v);
   if (znama!=null) return znama;
-  if (b.sloh==='moderni' && b.material!=='glass' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
+  if (b.sloh==='moderni' && !jeSklo(b) && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
   if (b.material==='wood' || b.material==='timber' || b.zdivo==='drevo' && v<11) return typ.drevo;
   if (b.material==='brick' || b.material==='bricks') return typ.cihla;
-  if (b.material==='glass') return typ.sklo;
+  if (jeSklo(b)) return typ.sklo;
   if (druh==='office' || druh==='commercial' && v>=10 && b.rok) {
     const sloh=verejnyDum(typ,b,'kancelar',m2,v);
     if (sloh) return sloh;

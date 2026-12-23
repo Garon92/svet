@@ -117,3 +117,32 @@ test('Sousední dům, stavba ve dvoře, pod přístřeškem ani kostelní věž 
   srovnejPrekryvy([budova,zvonice]);
   assert.equal(zvonice.min,3.5,'věž stojí od země');
 });
+
+test('Tenká slupka kolem domu nezakryje průčelí, nad střechou zůstane jen to, co přečnívá',()=>{
+  // Muzeum, od kterého mapa odečetla křídlo: po obvodu zbyl půlmetrový pás.
+  const pas=(v,b={})=>dum(obrys(-.5,-.5,41,16),v,{diry:[obrys(0,0,40,15)],...b});
+  const kridlo=()=>dum(obrys(0,0,40,15),17);
+  assert.deepEqual(srovnejPrekryvy([pas(13,{zed:40}),kridlo()]).map(d=>d.y),[22]);
+  assert.deepEqual(srovnejPrekryvy([pas(18),kridlo()]).map(d=>d.y),[22],'atika o metr výš');
+  const nad=pas(26,{patra:7,vyska:22.5}), [a,b]=srovnejPrekryvy([nad,kridlo()]);
+  assert.deepEqual([a===nad,a.podchod,a.min,b.y],[true,true,21.65,22]);
+  assert(a.patra<7 && Math.abs(a.vyska-9.35)<1e-6);
+  // Pás na podnoži mrakodrapu, který ani sám nestojí na zemi.
+  const vez=dum(obrys(0,0,40,15),200,{min:30,podchod:true});
+  assert.equal(srovnejPrekryvy([pas(200,{min:30,podchod:true}),vez]).length,1);
+  // Z druhé strany stojí nízký soused. Rozhoduje dům, který slupka obaluje.
+  const nizke=[dum(obrys(-30.6,-10,30,40),9),dum(obrys(40.6,-10,30,40),9)];
+  assert.equal(srovnejPrekryvy([pas(17),kridlo(),...nizke]).length,3);
+});
+
+test('Samostatná zeď, úzký dům ani ochoz nad střechou nejsou slupka',()=>{
+  const zed=dum(obrys(0,0,40,.5),4,{zed:29});
+  assert.equal(srovnejPrekryvy([zed,dum(obrys(0,8,40,15),12)]).length,2,'zeď osm metrů od domu');
+  const kolma=dum(obrys(0,-20,.5,20.4),4,{zed:29});
+  assert.equal(srovnejPrekryvy([kolma,dum(obrys(-10,0,40,15),12)]).length,2,'zeď kolmo k domu');
+  const uzky=dum(obrys(0,-2.4,30,2.4),9);
+  assert.equal(srovnejPrekryvy([uzky,dum(obrys(0,0,30,15),12)]).length,2,'přístavek široký dva metry');
+  const ochoz=dum(obrys(-.5,-.5,41,16),46,{min:43,podchod:true,zed:39,diry:[obrys(0,0,40,15)]});
+  srovnejPrekryvy([ochoz,dum(obrys(0,0,40,15),38)]);
+  assert.equal(ochoz.min,43);
+});
