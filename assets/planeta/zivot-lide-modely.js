@@ -2,14 +2,14 @@
 // co nese a jaké je počasí, určuje dál hra v zivot.js. Tady se k člověku vybere postava
 // a oblečení, spočítá se jeho póza ze zachyceného pohybu a nakreslí se i s věcmi v rukou.
 // Autory postav a pohybů uvádí docs/planeta-zivot.md.
-import { omez } from './prostor.js?v=b17a4eac';
-import { snezi } from './zivot-teplota.js?v=b17a4eac';
-import { destniky } from './zivot-lide.js?v=b17a4eac';
-import { zaZady } from './zivot-modely.js?v=b17a4eac';
-import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=b17a4eac';
-import * as K from './zivot-kostra.js?v=b17a4eac';
-import { rekvizity, DESTNIK, KUFR } from './zivot-rekvizity.js?v=b17a4eac';
-import { svetlaUlice, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu, pridejSvetla } from './zivot-svetlo.js?v=b17a4eac';
+import { omez } from './prostor.js?v=b41c4def';
+import { snezi } from './zivot-teplota.js?v=b41c4def';
+import { destniky } from './zivot-lide.js?v=b41c4def';
+import { zaZady } from './zivot-modely.js?v=b41c4def';
+import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=b41c4def';
+import * as K from './zivot-kostra.js?v=b41c4def';
+import { rekvizity, DESTNIK, KUFR } from './zivot-rekvizity.js?v=b41c4def';
+import { svetlaUlice, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu, pridejSvetla } from './zivot-svetlo.js?v=b41c4def';
 
 // Oblasti povrchu z převodu, poslední dvě se doplní až tady.
 const HLAVA=0, RUCE=1, PAZE=2, NOHY=3, VLAS=4, VRCH=5, SPODEK=6, BOTA=7, CEPICE=10, BATOH=11, KULICH=12;

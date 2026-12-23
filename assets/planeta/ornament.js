@@ -1,6 +1,6 @@
 // Geometrie v zdivo.js nese polohu mezi patou stavby a římsou. Na
 // rozdíl od obytné větve zde není cyklus podlaží, model pokoje ani výloh.
-import { zed } from './ucel.js?v=b17a4eac';
+import { zed } from './ucel.js?v=b41c4def';
 
 export const zdivo=`
   float kod=floor(.5-patro.x);

@@ -1,7 +1,7 @@
 // Nezávislé na vykreslovači. Srovnáváme přímky ze snímku s geometrií mapy.
 // Metry v osách x východ, z jih. Směr v radiánech od severu po směru hodin.
-import { vyrovnej } from './foto-povrch.js?v=b17a4eac';
-import { povrch, uvnitr } from './prostor.js?v=b17a4eac';
+import { vyrovnej } from './foto-povrch.js?v=b41c4def';
+import { povrch, uvnitr } from './prostor.js?v=b41c4def';
 
 const pi=Math.PI, rad=pi/180, w=512,h=320;
 const mez=(x,a,b)=>Math.max(a,Math.min(x,b));

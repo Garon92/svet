@@ -1,24 +1,24 @@
-import { prekazky } from './prekazky.js?v=b17a4eac';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=b17a4eac';
-import { detaily } from './podrost.js?v=b17a4eac';
-import { atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=b17a4eac';
-import { obzor } from './obzor.js?v=b17a4eac';
-import { zivot } from './zivot.js?v=b17a4eac';
-import { pobrezi } from './pobrezi.js?v=b17a4eac';
-import { zareLamp } from './osvetleni.js?v=b17a4eac';
-import { atrakce } from './atrakce.js?v=b17a4eac';
-import { tramvaje } from './tramvaj.js?v=b17a4eac';
-import { lanovka } from './lanovka.js?v=b17a4eac';
+import { prekazky } from './prekazky.js?v=b41c4def';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=b41c4def';
+import { detaily } from './podrost.js?v=b41c4def';
+import { atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=b41c4def';
+import { obzor } from './obzor.js?v=b41c4def';
+import { zivot } from './zivot.js?v=b41c4def';
+import { pobrezi } from './pobrezi.js?v=b41c4def';
+import { zareLamp } from './osvetleni.js?v=b41c4def';
+import { atrakce } from './atrakce.js?v=b41c4def';
+import { tramvaje } from './tramvaj.js?v=b41c4def';
+import { lanovka } from './lanovka.js?v=b41c4def';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=b17a4eac';
-import { sOparem } from './opar.js?v=b17a4eac';
-import { snimekKoruny } from './letecky-kresba.js?v=b17a4eac';
-import { postavPamatky } from './pamatky.js?v=b17a4eac';
-import { postavModel } from './pamatky-modely.js?v=b17a4eac';
-import { DIL, klic } from './prostor.js?v=b17a4eac';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=b41c4def';
+import { sOparem } from './opar.js?v=b41c4def';
+import { snimekKoruny } from './letecky-kresba.js?v=b41c4def';
+import { postavPamatky } from './pamatky.js?v=b41c4def';
+import { postavModel } from './pamatky-modely.js?v=b41c4def';
+import { DIL, klic } from './prostor.js?v=b41c4def';
 
-import { ovzdusi } from './ovzdusi.js?v=b17a4eac';
-import { vodopady } from './vodopady-kresba.js?v=b17a4eac';
+import { ovzdusi } from './ovzdusi.js?v=b41c4def';
+import { vodopady } from './vodopady-kresba.js?v=b41c4def';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -320,11 +320,14 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
       }
       scena.add(skupina);
       kresli.set(d.id, { detail: d.detail, skupina, animace, nizke, detailZeme:d.detailZeme });
+      nizkeX=NaN;
       if(d.detail) okoliBot.obnov();
     }
     dalsi();
   }
-  function krok(p, kamera, dt, pocatek, vyska, stav, hrac) {
+  // Drobností jsou tisíce. Co je vidět, se mění až s krokem hráče, novým dílem nebo úrovní detailu.
+  let nizkeX=NaN, nizkeZ=NaN, nizkeMez=0;
+  function krok(p, kamera, dt, pocatek, vyska, stav, hrac, zaber) {
     stin.visible = vyska < 7;
     stin.scale.set(hrac.ridi?hrac.sirkaVozu*1.1:1,1,hrac.ridi?hrac.delkaVozu*1.16:1);
     stin.rotation.set(hrac.svahVozu||0,hrac.ridi?-hrac.smer:0,hrac.naklonVozu||0,'YXZ');
@@ -333,9 +336,11 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     cas.value = stav.cas;
     dosah.value=dosahPatra(uroven);
     const mez=(dosah.value+48)**2;
+    const znovu=!((p.x-nizkeX)**2+(p.z-nizkeZ)**2<1 && mez===nizkeMez);
+    if(znovu) { nizkeX=p.x; nizkeZ=p.z; nizkeMez=mez; }
     for(const dil of kresli.values()) {
       dil.animace?.(cas.value,p);
-      for(const {m,x,z,dal} of dil.nizke) {
+      if(znovu) for(const {m,x,z,dal} of dil.nizke) {
         const v=(x-p.x)**2+(z-p.z)**2;
         m.visible=v<=(dal ? 9200 : mez);
         if(dal) dal.visible=!m.visible && v<=mez;
@@ -347,7 +352,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     smerVetru.value.set(stav.vitrX,stav.vitrZ);
     osvetleni.krok(stav, uroven===2, hrac);
     okoliBot.krok(p,kresli,vyska,uroven);
-    obyvatele.krok(cas.value, hrac, stav.hodina, stav, oblast.size>0 && kresli.size===oblast.size);
+    obyvatele.krok(cas.value, hrac, stav.hodina, stav, oblast.size>0 && kresli.size===oblast.size, zaber);
     jizda(cas.value,p);
     kolej(cas.value,p,noc.value);
     pristav(cas.value);

@@ -1,10 +1,10 @@
 // Hrad nebo zámek bývá v mapě jen půdorys bez výšky a bez střechy. Stál proto ve hře
 // jako nízká krabice. Věže ale z obrysu často vyčnívají jako oblouky nebo hranaté
 // rohy, takže se dají najít. Výšky, sklony střech a barvy zdí jsou odhad podle kraje.
-import { meze, vBudove, omez, generator } from './prostor.js?v=b17a4eac';
-import { plocha } from './zastavba.js?v=b17a4eac';
-import { sirkaLodi } from './lode.js?v=b17a4eac';
-import { japonskeHrady } from './tensu.js?v=b17a4eac';
+import { meze, vBudove, omez, generator } from './prostor.js?v=b41c4def';
+import { plocha } from './zastavba.js?v=b41c4def';
+import { sirkaLodi } from './lode.js?v=b41c4def';
+import { japonskeHrady } from './tensu.js?v=b41c4def';
 
 // Městský palác je jeden dům v řadě. Zámek a hrad bývají celý soubor staveb.
 const palace=/御殿|宮殿|\bpal[aá][cčtz]|\bpala(is|zz|st)|pałac|палац|дворец|residen[zc]|rezidenc|reședin|\bpa[çcz]os?\b|\bmanor|\bmansion|\bvill?a\b/i;

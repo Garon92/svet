@@ -1,6 +1,6 @@
 // Jediná místní soustava pro průsečík paprsku i zpětné promítnutí.
 // U stěny měříme t od začátku hrany a y od země, obojí v metrech.
-import { omez, meze, vBudove, povrch } from './prostor.js?v=b17a4eac';
+import { omez, meze, vBudove, povrch } from './prostor.js?v=b41c4def';
 
 const pi=Math.PI;
 export const krok=.2;

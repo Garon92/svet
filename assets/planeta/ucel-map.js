@@ -1,10 +1,10 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=b17a4eac';
-import { provozBodu } from './provoz.js?v=b17a4eac';
-import { plocha } from './zastavba.js?v=b17a4eac';
-import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=b17a4eac';
-import { jeReprezentacni } from './ucel.js?v=b17a4eac';
+import { meze, vBudove } from './prostor.js?v=b41c4def';
+import { provozBodu } from './provoz.js?v=b41c4def';
+import { plocha } from './zastavba.js?v=b41c4def';
+import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=b41c4def';
+import { jeReprezentacni } from './ucel.js?v=b41c4def';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};

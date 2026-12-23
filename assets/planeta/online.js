@@ -1,25 +1,25 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=b17a4eac';
+import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=b41c4def';
 
-import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=b17a4eac';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=b41c4def';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=b17a4eac';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=b17a4eac';
-import { slepSvy } from './svy-dlazdic.js?v=b17a4eac';
-import { doplnTela } from './tela.js?v=b17a4eac';
-import { typZony } from './provoz.js?v=b17a4eac';
-import { uvnitr } from './prostor.js?v=b17a4eac';
-import { zaznamenejBreh } from './brehy.js?v=b17a4eac';
-import { rozlisHladiny } from './vodni-plochy.js?v=b17a4eac';
-import { vyuziti } from './puda.js?v=b17a4eac';
-import { cestaZMapy } from './ulice.js?v=b17a4eac';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=b41c4def';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=b41c4def';
+import { slepSvy } from './svy-dlazdic.js?v=b41c4def';
+import { doplnTela } from './tela.js?v=b41c4def';
+import { typZony } from './provoz.js?v=b41c4def';
+import { uvnitr } from './prostor.js?v=b41c4def';
+import { zaznamenejBreh } from './brehy.js?v=b41c4def';
+import { rozlisHladiny } from './vodni-plochy.js?v=b41c4def';
+import { vyuziti } from './puda.js?v=b41c4def';
+import { cestaZMapy } from './ulice.js?v=b41c4def';
 
-import { zDlazdice } from './arealy-data.js?v=b17a4eac';
-import { vedeni } from './vedeni.js?v=b17a4eac';
-import { lhuta, prislo } from './sit.js?v=b17a4eac';
-import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=b17a4eac';
-import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=b17a4eac';
+import { zDlazdice } from './arealy-data.js?v=b41c4def';
+import { vedeni } from './vedeni.js?v=b41c4def';
+import { lhuta, prislo } from './sit.js?v=b41c4def';
+import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=b41c4def';
+import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=b41c4def';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const R = 1280, STEP = 8, N = 2 * R / STEP + 1;
@@ -571,9 +571,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=b17a4eac';
-import { usadMore } from './geoid.js?v=b17a4eac';
-import { srovnejMore } from './okolni-more.js?v=b17a4eac';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=b41c4def';
+import { usadMore } from './geoid.js?v=b41c4def';
+import { srovnejMore } from './okolni-more.js?v=b41c4def';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {

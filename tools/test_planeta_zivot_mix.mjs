@@ -201,6 +201,48 @@ test('Dětský model má vlastní proporce, oděv, batoh a prsty. Kufr se pohybu
   }
 });
 
+test('Lidé a auta mimo záběr se nekreslí, v záběru zůstanou všichni a po otočení se vrátí',()=>{
+  const d=mesto([silnice]);
+  d.stani=Array.from({length:60},(_,i)=>({x:i*5-150,z:-12,dx:0,dz:1}));
+  const scena=new T.Group(), hra=zivot(T,scena,d,'online',false), p={...hrac,x:0,z:0,y:1.7};
+  const kamera=new T.PerspectiveCamera(60,16/9,.1,900);
+  kamera.position.set(0,1.7,0);
+  // Kreslená auta podle strany, na které stojí.
+  const kresli=(t,smer)=>{
+    if(smer) kamera.lookAt(smer*100,1.7,0);
+    hra.krok(t,p,9,undefined,false,smer ? kamera : null);
+    const x=[], q=new T.Matrix4();
+    for(const m of scena.children) if(m.isInstancedMesh && m.name==='stani') for(let i=0;i<m.count;i++) { m.getMatrixAt(i,q); x.push(Math.round(q.elements[12])); }
+    return x.sort((a,b)=>a-b);
+  };
+  const vsude=kresli(1,0), vpravo=kresli(1.02,1), vlevo=kresli(1.04,-1);
+  assert.ok(vsude.some(x=>x>80) && vsude.some(x=>x<-80));
+  assert.deepEqual(vpravo.filter(x=>x>30),vsude.filter(x=>x>30),'v záběru nikdo nechybí');
+  assert.ok(vpravo.every(x=>x>-66),'daleko za zády se nic nekreslí');
+  assert.deepEqual(vpravo.filter(x=>Math.abs(x)<45),vsude.filter(x=>Math.abs(x)<45),'nablízku zůstanou všichni');
+  assert.deepEqual(vlevo.filter(x=>x<-30),vsude.filter(x=>x<-30),'po otočení se vrátí');
+  assert.deepEqual(kresli(1.06,0),vsude);
+  hra.zrus();
+});
+
+test('Kdo je daleko za dohledem, spí jen do chvíle, kdy se k němu hráč přiblíží',()=>{
+  const d=mesto([silnice]);
+  d.stani=Array.from({length:80},(_,i)=>({x:i*10-400,z:-12,dx:0,dz:1}));
+  const scena=new T.Group(), hra=zivot(T,scena,d,'online',false), cerstva=zivot(T,new T.Group(),d,'online',false);
+  // Pochod po jednom metru, potom skok. Nová hra na stejném místě musí vidět totéž.
+  let t=1;
+  const p={...hrac,x:-300,z:0};
+  for(;p.x<-180;p.x++) hra.krok(t+=.05,p,9);
+  const stani=(h,q)=>h.auta.okoli(q,170).filter(o=>o.stoji).map(o=>o.x).sort((a,b)=>a-b);
+  cerstva.krok(t,p,9);
+  assert.ok(stani(hra,p).length>8);
+  assert.deepEqual(stani(hra,p),stani(cerstva,p));
+  p.x=260; hra.krok(t+=.05,p,9); cerstva.krok(t,p,9);
+  assert.ok(stani(hra,p).length>8);
+  assert.deepEqual(stani(hra,p),stani(cerstva,p));
+  hra.zrus(); cerstva.zrus();
+});
+
 test('Změna úrovně detailu zachová rozměry, správné osy, převzetí auta a společný limit',()=>{
   for(const druh of Object.keys(vozy)) {
     const [delka,sirka,H,r,rozvor]=vozy[druh];

@@ -1,9 +1,9 @@
 // Polohusté stereo. Vzorkujeme texturu malého společného výřezu v metrech.
 // Vyhodnocení každé další kamery používá její vlastní projekci a rozlišení.
-import { omez } from './prostor.js?v=b17a4eac';
-import { paprsek, doKamery } from './foto-paprsek.js?v=b17a4eac';
-import { linearizuj } from './foto-svazek.js?v=b17a4eac';
-import { opakovany, zeleny } from './foto-textura.js?v=b17a4eac';
+import { omez } from './prostor.js?v=b41c4def';
+import { paprsek, doKamery } from './foto-paprsek.js?v=b41c4def';
+import { linearizuj } from './foto-svazek.js?v=b41c4def';
+import { opakovany, zeleny } from './foto-textura.js?v=b41c4def';
 
 const stred={u:.5,v:.5};
 const vyrez=()=>({jas:new Float64Array(25),prumer:0,norma:0,r:0,b:0,zelen:false});
