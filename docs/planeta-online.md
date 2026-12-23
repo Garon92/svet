@@ -211,7 +211,7 @@ Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
 | Výšková mapa | 1 až 4 dlaždice, do 2,6 MB, lhůta 4 s | Zeptá se záložní služby (do 1,25 MB). Když selžou obě nebo prohlížeč neumí ve workeru přečíst obrázek, použije se světový přehled. |
 | Okolní reliéf | Dva přehledy po 1 až 4 dlaždicích, každý do 2,6 MB, lhůta 2,35 s, stejná záloha | Nedostupný pás se vynechá, místní výšky zůstanou. |
 | Obrys moře v okolí | 1 až 4 PBF pro každý přehled, celkem do 1,5 MB, lhůta 2,35 s, jen u míst s výškou pod 70 m | Okolí zůstane podle výškopisu. |
-| Vektorová mapa | TileJSON a 4 až 9 PBF, od 58° šířky nejvýše 16 menších, do 12 MB, lhůta 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
+| Vektorová mapa | TileJSON a 4 až 9 PBF, od 58° šířky nejvýše 16 menších, do 12 MB, lhůta 2,8 s, při ztraceném spojení druhý pokus 5,2 s | Chybějící a poškozené dlaždice se přeskočí. Na co server neodpověděl ani napodruhé, to hra [zkouší dál po přistání](#když-mapa-dorazí-pozdě). V proláklinách a u moře může pomoci místní maska vody. |
 | Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají mosty a objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
 
 Lhůta platí pro službu, která mlčí. [Hlídá ji](../assets/planeta/sit.js) jeden společný modul pro všechny
@@ -223,6 +223,17 @@ trvá start jako dřív, kolem pěti vteřin. Po osmi vteřinách čekání to h
 která linku rovnoměrně dělí mezi spojení, 22. 12. 2026.
 
 Výšková a vektorová mapa se stahují zároveň, na vektorovou jdou nejvýše čtyři souběžné požadavky. Okolní reliéf a podrobnosti přijdou na řadu, až dorazí výšky z nejbližšího okolí. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.
+
+### Když mapa dorazí pozdě
+
+Na pomalé síti se vektorová mapa nemusí stihnout a místo ve městě se přistane na louce.
+Položka `meta.mapaChybi` počítá dlaždice, na které server neodpověděl nebo přišly
+poškozené. Odpověď 404 se nepočítá, tam mapa opravdu nic nemá. Dokud něco chybí,
+[proud krajiny](../assets/planeta/proud.js) se krátkým dotazem ptá, jestli mapa už
+odpovídá. Teprve potom připraví stejný výřez znovu a vymění ho za dosavadní. Kdo se od
+přistání nehnul, začne na místě vybraném podle úplné mapy, ostatní zůstanou, kde jsou.
+Druhá příprava se zahodí, když nepřinese nic nového. Ověřeno 23. 12. 2026 v Havaně:
+mapa byla 14 s nedostupná a město se dostavělo 9 s po jejím návratu.
 
 Když část vektorové mapy chybí a terén dosahuje k hladině moře nebo níže, hra si zkusí z místního přehledu vzít masku vody (limit 2,5 s). Maska odliší suchou proláklinu od jezera a oceánu jen v místech chybějících dlaždic. Zachová výšky a nastaví `meta.maska`. Malá jezera mohou v hrubé masce chybět. Pokud chybí i přehled, zbývá odhad podle výšky vůči moři. Při úplné online mapě se přehled nenačítá.
 

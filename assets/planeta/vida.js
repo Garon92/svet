@@ -2,10 +2,10 @@
 // https://data.source.coop/vida/google-microsoft-osm-open-buildings/README.md
 // Pouze možné nové půdorysy. Neobsahují spolehlivou výšku ani účel stavby.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=781c5158';
-import { meze, vBudove } from './prostor.js?v=781c5158';
-import { plocha, vyberSektory } from './zastavba.js?v=781c5158';
-import { slepSvy } from './svy-dlazdic.js?v=781c5158';
+import { archiv } from './archiv.js?v=c689c52b';
+import { meze, vBudove } from './prostor.js?v=c689c52b';
+import { plocha, vyberSektory } from './zastavba.js?v=c689c52b';
+import { slepSvy } from './svy-dlazdic.js?v=c689c52b';
 
 const URL='https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/vida/google-microsoft-osm-open-buildings/pmtiles/goog_msft_osm.pmtiles';
 const VRSTVA='goog_msft_osm_building_footprints';

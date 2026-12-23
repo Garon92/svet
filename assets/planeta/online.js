@@ -1,25 +1,25 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=781c5158';
+import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=c689c52b';
 
-import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=781c5158';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=c689c52b';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=781c5158';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=781c5158';
-import { slepSvy } from './svy-dlazdic.js?v=781c5158';
-import { doplnTela } from './tela.js?v=781c5158';
-import { typZony } from './provoz.js?v=781c5158';
-import { uvnitr } from './prostor.js?v=781c5158';
-import { zaznamenejBreh } from './brehy.js?v=781c5158';
-import { rozlisHladiny } from './vodni-plochy.js?v=781c5158';
-import { vyuziti } from './puda.js?v=781c5158';
-import { cestaZMapy } from './ulice.js?v=781c5158';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=c689c52b';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=c689c52b';
+import { slepSvy } from './svy-dlazdic.js?v=c689c52b';
+import { doplnTela } from './tela.js?v=c689c52b';
+import { typZony } from './provoz.js?v=c689c52b';
+import { uvnitr } from './prostor.js?v=c689c52b';
+import { zaznamenejBreh } from './brehy.js?v=c689c52b';
+import { rozlisHladiny } from './vodni-plochy.js?v=c689c52b';
+import { vyuziti } from './puda.js?v=c689c52b';
+import { cestaZMapy } from './ulice.js?v=c689c52b';
 
-import { zDlazdice } from './arealy-data.js?v=781c5158';
-import { vedeni } from './vedeni.js?v=781c5158';
-import { lhuta, prislo } from './sit.js?v=781c5158';
-import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=781c5158';
-import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=781c5158';
+import { zDlazdice } from './arealy-data.js?v=c689c52b';
+import { vedeni } from './vedeni.js?v=c689c52b';
+import { lhuta, prislo } from './sit.js?v=c689c52b';
+import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=c689c52b';
+import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=c689c52b';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const R = 1280, STEP = 8, N = 2 * R / STEP + 1;
@@ -51,6 +51,26 @@ async function zahod(url) {
   catch { /* Nedostupná mezipaměť neblokuje přistání. */ }
 }
 
+// Ztracené spojení vyřeší až nový dotaz, delší čekání na ten první by nepomohlo.
+// Podruhé se žádá jen o to, na co server neodpověděl. Chybějící nebo příliš velkou
+// dlaždici by vrátil stejnou.
+function dvaPokusy(prvni, druhy) {
+  const a = prvni();
+  let b, konec = false;
+  return {
+    get bajty() { return a.bajty + (b?.bajty || 0); },
+    get zasahy() { return a.zasahy + (b?.zasahy || 0); },
+    konec() { konec = true; a.konec(); b?.konec(); },
+    async nacti(url, max) {
+      try { return await a.nacti(url, max); }
+      catch (e) {
+        if (e.stav || konec) throw e;
+        return (b ??= druhy()).nacti(url, max);
+      }
+    },
+  };
+}
+
 // Do limitu počítáme i rozbalené bajty z mezipaměti a odpovědi bez Content-Length.
 function prenos(limit, ms) {
   const cas = lhuta(ms);
@@ -76,7 +96,7 @@ function prenos(limit, ms) {
         if (n > max || bajty > limit) {
           if (bajty > limit) cas.konec();
           await ctecka.cancel();
-          throw new Error('Příliš velká dlaždice.');
+          throw Object.assign(new Error('Příliš velká dlaždice.'), { stav: 413 });
         }
         casti.push(value);
       }
@@ -467,10 +487,14 @@ async function vektory(data, m, sit) {
   // Fronta začíná dlaždicí uprostřed, skládání je nezávislé na pořadí stažení.
   const odpovedi = [];
   let dalsi = 0;
+  data.meta.mapaChybi = 0;
   async function nacti() {
     while (dalsi < m.tiles.length) {
       const k = dalsi++;
-      odpovedi[k] = await sit.nacti(adresa(m.tiles[k]), 2300000).catch(() => null);
+      odpovedi[k] = await sit.nacti(adresa(m.tiles[k]), 2300000).catch(e => {
+        if (!e.stav) data.meta.mapaChybi++;
+        return null;
+      });
     }
   }
   await Promise.all(Array.from({ length: 4 }, nacti));
@@ -495,6 +519,7 @@ async function vektory(data, m, sit) {
       data.uziti = uziti;
       data.breh = breh;
       data.dlazba = dlazba;
+      data.meta.mapaChybi++;
       await zahod(adresa(m.tiles[i]));
     }
   }
@@ -571,9 +596,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=781c5158';
-import { usadMore } from './geoid.js?v=781c5158';
-import { srovnejMore } from './okolni-more.js?v=781c5158';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=c689c52b';
+import { usadMore } from './geoid.js?v=c689c52b';
+import { srovnejMore } from './okolni-more.js?v=c689c52b';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {
@@ -603,7 +628,7 @@ export async function online(origin, internet = true) {
   // soupeří až po stažení výšek z nejbližšího okolí.
   const teren = tridaMereni(origin).then(trida => vysky(dem, 4000, { meta, jemne: trida > 0 }));
   // Devět dlaždic kolem Louvru má po rozbalení přes 8 MB.
-  const pbf = prenos(12000000, 2800);
+  const pbf = dvaPokusy(() => prenos(12000000, 2800), () => prenos(12000000, 5200));
   const vektor = vektory(data, mapa, pbf).then(() => true, () => false);
   let jemne, obzor, zeZalohy;
   try {
@@ -617,7 +642,9 @@ export async function online(origin, internet = true) {
     if (mereni) meta.laser = true;
   } catch {
     pbf.konec();
-    return zaloha();
+    const nahrada = await zaloha();
+    nahrada.meta.mapaChybi = mapa.tiles.length + 1;
+    return nahrada;
   }
   meta.terrainZoom = dem.zoom;
   meta.vectorZoom = mapa.zoom;
@@ -625,6 +652,7 @@ export async function online(origin, internet = true) {
   if (!await vektor) {
     // Neúplný či nečitelný formát nesmí zahodit úspěšně načtené výšky.
     meta.vectorLoaded = 0;
+    meta.mapaChybi = meta.vectorTiles;
     delete data.zony;
     data.buildings = []; data.roads = []; data.tunely = []; data.provozovny = []; data.pozemky = []; data.vedeni = []; data.areas = [];
   }

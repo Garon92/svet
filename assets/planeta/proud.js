@@ -1,18 +1,26 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=781c5158';
-import { krajina } from './krajina.js?v=781c5158';
-import { pohyb } from './pohyb.js?v=781c5158';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=781c5158';
+import { pametFotografii } from './foto-pamet.js?v=c689c52b';
+import { krajina } from './krajina.js?v=c689c52b';
+import { pohyb } from './pohyb.js?v=c689c52b';
+import { vBudove } from './prostor.js?v=c689c52b';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=c689c52b';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
 const adresa = new URL('./svet.js', import.meta.url);
 adresa.search = new URL(import.meta.url).search;
 
+async function mapaOdpovida() {
+  try {
+    const r = await fetch('https://tiles.openfreemap.org/planet', { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(5000) });
+    return r.ok && !!(await r.arrayBuffer()).byteLength;
+  } catch { return false; }
+}
+
 export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
-  let aktivni, dalsi, odklad = 0, kandidat, od = 0;
+  let aktivni, dalsi, nahrada, odklad = 0, kandidat, od = 0;
 
   function zahod(a) {
     if (!a || a.zavreno) return;
@@ -20,14 +28,15 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
     a.worker?.terminate();
     a.svet?.zrus();
   }
-  function nacti(m, navazat) {
+  function nacti(m, navazat, dostavba) {
     const a = { m, scena: new T.Scene() };
     if (navazat) letecky.chystej(m.origin);
     else letecky.pristan(m.origin, m.start);
     function selhani(text) {
       if (a.zavreno) return;
       zahod(a);
-      if (a === dalsi) {
+      if (a === nahrada) nahrada = null;
+      else if (a === dalsi) {
         dalsi = null;
         odklad = performance.now() + 5500;
         oznam('Další krajinu se nepovedlo načíst. Za chvíli to zkusíme znovu.');
@@ -54,6 +63,7 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
         a.data = z.data;
         a.svet = krajina(a.scena, w, z, m.id, uspora, letecky);
         const bod = navazat ? mistniBod(aktivni.m, aktivni.fyzika.p, m) : m.start || z.data.spawn;
+        a.bod = bod;
         a.fyzika = pohyb(z.data, bod, m.smer, oznam);
         if (!navazat) zmena(a, false);
         else a.svet.okoli(...bod);
@@ -66,14 +76,14 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
       if(!online)fotografie.smaz();
       const fotoPamet=online && m.id==='online' && !navigator.connection?.saveData ?
         fotografie.najdi(m.origin,performance.now()) : undefined;
-      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, uspora, soused:navazat, internet:online, letecky:letecky.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka,
-        dopad: m.id==='online' && !navazat && !m.start && !m.klic ? { smer:m.smer || 0 } : null });
+      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, uspora, soused:navazat && !dostavba, internet:online, letecky:letecky.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka,
+        dopad: m.id==='online' && (!navazat || dostavba) && !m.start && !m.klic ? { smer:m.smer || 0 } : null });
     } catch { queueMicrotask(() => selhani('Prohlížeč neumí připravit mapu na pozadí.')); }
     return a;
   }
   function zrus() {
-    zahod(aktivni); zahod(dalsi);
-    aktivni = dalsi = kandidat = null;
+    zahod(aktivni); zahod(dalsi); zahod(nahrada);
+    aktivni = dalsi = nahrada = kandidat = null;
     odklad = 0;
   }
   function krok(t) {
@@ -89,7 +99,8 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
     const klic = cil.mrizka.join();
     if (klic !== kandidat) { kandidat = klic; od = t; }
     if (dalsi?.m.mrizka.join() !== klic && t - od > 220) {
-      zahod(dalsi);
+      zahod(dalsi); zahod(nahrada);
+      nahrada = null;
       dalsi = nacti(cil, true);
     }
     if (!dalsi?.svet) return;
@@ -105,5 +116,40 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
     zmena(aktivni, true);
     zahod(stary);
   }
-  return { krok, zrus, spust(m) { zrus(); aktivni = nacti(m, false); } };
+  // Na pomalé síti se mapa při přistání nemusí stihnout a hráč stojí na louce
+  // místo ve městě. Zkoušíme ji dál a město kolem něj dostavíme, až dorazí.
+  function dostav(t) {
+    const a = aktivni, chybi = a?.data?.meta?.mapaChybi;
+    if (!chybi || !a.svet || a.m.id !== 'online') return;
+    if (!nahrada) {
+      a.znovu ??= t + 2200;
+      if (dalsi || t < a.znovu || !internet() || navigator.onLine === false) return;
+      a.pokusu = (a.pokusu || 0) + 1;
+      a.znovu = Infinity;
+      // Nejdřív jen krátký dotaz, jestli mapa odpovídá. Celá krajina se chystá až potom.
+      mapaOdpovida().then(ano => {
+        if (a !== aktivni || a.zavreno) return;
+        a.znovu = performance.now() + (ano ? 9000 * a.pokusu : Math.min(30000, 1700 * 1.4 ** a.pokusu));
+        if (ano && !dalsi && internet()) nahrada = nacti(a.m, true, true);
+      });
+      return;
+    }
+    const b = nahrada, { p } = a.fyzika;
+    if (!b.svet) return;
+    if ((b.data.meta?.mapaChybi || 0) >= chybi) { zahod(b); nahrada = null; return; }
+    b.svet.okoli(p.x, p.z);
+    const [hotovo, celkem] = b.svet.stav();
+    if (!celkem || hotovo !== celkem) return;
+    // Kdo se ještě nehnul, začne na místě vybraném podle nové mapy. Ostatní
+    // zůstanou, kde jsou, jen když by stáli uvnitř domu, vyjdou před něj.
+    const nehnul = !a.m.start && Math.hypot(p.x - a.bod[0], p.z - a.bod[1]) < 2.5;
+    prenes(a.m, p, b.m, b.fyzika, a.data.waterLevel - b.data.waterLevel);
+    if (nehnul || !p.leti && b.data.domy.some(d => vBudove(d, p.x, p.z))) b.fyzika = pohyb(b.data, b.data.spawn, p.smer, oznam);
+    aktivni = b;
+    nahrada = null;
+    zmena(b, true, nehnul);
+    zahod(a);
+    oznam('Mapa dorazila. Teď je tu všechno na svém místě.');
+  }
+  return { krok, dostav, zrus, spust(m) { zrus(); aktivni = nacti(m, false); } };
 }

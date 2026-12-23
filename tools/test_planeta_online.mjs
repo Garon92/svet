@@ -125,11 +125,12 @@ test('Oáza Síwa pod hladinou moře zůstane souší i při částečném a úp
   vyska = -18;
   for (const vse of [true, false]) {
     ulozene.clear();
-    let pokus = 0;
-    chyba = url => vse ? !url.endsWith('.png') : url.endsWith('.pbf') && ++pokus === 1;
+    let mrtva;
+    chyba = url => vse ? !url.endsWith('.png') : url.endsWith('.pbf') && url === (mrtva ??= url);
     const data = await online([25.51944, 29.20528]);
     assert.ok(!data.meta.zaloha && data.meta.maska && data.meta.limited);
     assert.equal(data.meta.vectorLoaded, vse ? 0 : data.meta.vectorTiles - 1);
+    assert.equal(data.meta.mapaChybi, vse ? data.meta.vectorTiles : 1);
     const stred = 160 * 321 + 160;
     assert.ok(data.cover[stred] !== 80 && data.heights[stred] > 0);
     assert.equal(data.heights[stred] + data.waterLevel, -18);
@@ -269,10 +270,12 @@ test('Jediná PNG dlaždice uprostřed výřezu nemůže přetéct do prázdné 
 
 test('Jeden chybějící PBF, opakovaný let a opětovné použití indexu i dlaždic', async () => {
   ulozene.clear();
-  let pokus = 0;
-  chyba = url => url.endsWith('.pbf') && ++pokus === 1;
+  let mrtva;
+  chyba = url => url.endsWith('.pbf') && url === (mrtva ??= url);
   const { meta } = await online([179.999, 0]);
   assert.equal(meta.vectorLoaded + 1, meta.vectorTiles);
+  assert.equal(meta.mapaChybi, 1);
+  assert.equal(dotazy.filter(u => u === mrtva).length, 2);
   assert.ok(meta.limited && meta.version === 'v1');
   chyba = null;
   dotazy.length = 0;
@@ -281,6 +284,23 @@ test('Jeden chybějící PBF, opakovaný let a opětovné použití indexu i dla
   assert.ok(b.meta.cacheHits > meta.vectorTiles && !b.meta.limited);
   const c = await online(doMapy(b.origin, 1024, 0));
   assert.ok(c.meta.cacheHits > 1 && c.meta.vectorTiles <= 9 && !c.meta.limited);
+});
+
+test('Ztracené spojení s mapou napraví druhý pokus, chybějící dlaždici hra znovu nežádá', async () => {
+  const poprve = new Set();
+  chyba = url => (url.endsWith('.pbf') || url.endsWith('/planet')) && !poprve.has(url) && poprve.add(url);
+  const a = await online([14.42, 50.08]);
+  assert.ok(poprve.size > 1);
+  assert.equal(a.meta.vectorLoaded, a.meta.vectorTiles);
+  assert.ok(!a.meta.mapaChybi && !a.meta.limited);
+  // Odpověď 404 znamená, že tam mapa nic nemá. Není důvod ji dohánět.
+  chyba = null; dotazy.length = 0; ulozene.clear();
+  let prvni;
+  chybi = url => url.endsWith('.pbf') && url === (prvni ??= url);
+  const b = await online([14.42, 50.08]);
+  assert.equal(b.meta.vectorLoaded, b.meta.vectorTiles - 1);
+  assert.equal(b.meta.mapaChybi, 0);
+  assert.equal(dotazy.filter(u => u === prvni).length, 1);
 });
 
 test('Chybné PNG a PBF v mezipaměti nahradí příští přistání bez stažení platných sousedů', async () => {
