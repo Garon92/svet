@@ -7,6 +7,8 @@ import { omez } from './prostor.js?v=9bdad19e';
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
   if (d.garaz) return zed.omitka;
+  const podleStaviva={brick:zed.cihla,stone:zed.kamen,concrete:zed.beton,cement_block:zed.beton,wood:zed.drevo,timber:zed.drevo,plaster:zed.omitka}[d.material];
+  if (podleStaviva) return podleStaviva;
   if (d.hospodarska || d.arch===typ.drevo) return zed.drevo;
   if (d.arch===typ.hala) return zed.plech;
   if ([typ.cihla,typ.radovy,typ.dvorec,typ.tovarna].includes(d.arch)) return zed.cihla;
@@ -77,8 +79,10 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
         // do všech stran, okna mu začnou hned nad sousední střechou nebo ústupkem.
         // Štít činžáku mívá do 17 metrů. Delší stěna je průčelí a nad přízemní přístavbou
         // má okna. Nad vyšším sousedem je to do 28 metrů spíš požární zeď dvorního křídla.
-        // Dům aspoň o sedm pater vyšší má nad sousedem výhled na všechny strany.
-        const nadStrechou=(vezak || osazeni.patra>=n+7 && L>=6) && L>=4.8 || (L>=18 && n<=2 || L>=28) && L>.6*nej && osazeni.patra>=n+2 && !d.rada;
+        // Dům aspoň o sedm pater vyšší má nad sousedem výhled na všechny strany,
+        // nová veřejná nebo obchodní budova už o dvě. Požární štíty patří k činžákům.
+        const vyhled=osazeni.patra>=n+(a===typ.ustav && d.rok>=1960 ? 2 : 7) && L>=6;
+        const nadStrechou=(vezak || vyhled) && L>=4.8 || (L>=18 && n<=2 || L>=28) && L>.6*nej && osazeni.patra>=n+2 && !d.rada;
         // Loubí, vstupní síň nebo terasa před průčelím není soused, o kus dál je zase volno.
         // Vídeňská radnice by kvůli podloubí měla místo hlavního průčelí holou zeď.
         const predsin=!vezak && L>=8 && n<=.5*osazeni.patra &&

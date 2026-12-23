@@ -21,10 +21,14 @@ function zaHracem(p, zem, y, cil, uhel, smer, rameno) {
   const dx = -Math.sin(smer) * Math.cos(uhel), dz = Math.cos(smer) * Math.cos(uhel);
   const nejvys = Math.tan(Math.min(1.35, .35 - uhel));
   const rovne = .042 - Math.sin(uhel);
-  let dy = rovne, i = 0;
+  let dy = rovne, i = 0, minule = y;
   for (let r = 0; r < rameno;) {
     r = Math.min(r + .17, rameno);
-    const k = (zem(p.x + dx*r, p.z + dz*r, cil + dy*r, MEZERA) + MEZERA - cil) / r;
+    const vyska = zem(p.x + dx*r, p.z + dz*r, cil + dy*r, MEZERA);
+    // Střecha přečnívá zeď až o metr. Nad ní by okap hráče zakryl.
+    const okap = vyska-minule > 1.2 ? Math.min(1.05, r*.6) : 0;
+    const k = (vyska + MEZERA - cil) / (r-okap);
+    minule = vyska;
     if (k <= dy) continue;
     if (cil + k*r > y + VRSEK + r*nejvys) break;
     dy = k;

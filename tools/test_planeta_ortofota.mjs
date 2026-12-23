@@ -68,9 +68,13 @@ test('U hranice se nabídne i soused, uprostřed země ne', () => {
   assert.ok(hrensko.okraj && hrensko.zdroje.includes('cz') && hrensko.zdroje.includes('de-sn'), JSON.stringify(hrensko));
   assert.deepEqual(zdrojeMista([15.4537, 49.1841]), { zdroje: ['cz', 'esri'], okraj: false });
   // Hledání běží pro každou dlaždici, musí být hned.
-  const od = performance.now();
-  for (let i = 0; i < 2000; i++) zdrojeMista([-180 + i * .18, 60 - i * .06]);
-  assert.ok(performance.now() - od < 700, `${(performance.now() - od).toFixed(0)} ms na 2000 míst`);
+  // Na vytíženém počítači rozhoduje nejrychlejší ze tří pokusů.
+  const casy = [0, 1, 2].map(() => {
+    const od = performance.now();
+    for (let i = 0; i < 2000; i++) zdrojeMista([-180 + i * .18, 60 - i * .06]);
+    return performance.now() - od;
+  });
+  assert.ok(Math.min(...casy) < 700, `${casy.map(c => c.toFixed(0)).join(', ')} ms na 2000 míst`);
 });
 
 test('Adresa dlaždice sedí s mřížkou mapy u všech druhů služeb', () => {

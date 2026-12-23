@@ -82,6 +82,14 @@ test('Nad svah za zády se kamera zvedne a postava zůstane v obraze', () => {
   // Dům tři metry za zády kameru jen přitáhne, zvedat ji není proč.
   const dvur = zaber((_x,z)=>z>2.9 ? 19 : 10);
   assert.ok(dvur.videt && dvur.z<2.9 && dvur.y<=rovina.y && dvur.y>rovina.y-.12,JSON.stringify(dvur));
+  // Domek níž ve svahu, okap přečnívá zeď o metr. Kamera se buď vejde před zeď, nebo vidí hráče přes okap.
+  for (const zed of [2.95,3.2,3.45]) for (const okap of [2.1,2.6,3]) {
+    const a = zaber((_x,z)=>z>zed ? 10+okap+(z-zed)*.2 : 10);
+    if (!a.videt || a.z<zed) continue;
+    const q=(zed-1)/a.z;
+    assert.ok(1.5+(a.y-1.5)*q>okap,`zeď ${zed}, okap ${okap}: ${JSON.stringify(a)}`);
+  }
+  assert.ok(zaber((_x,z)=>z>2.95 ? 12.65 : 10).videt);
   // Kmen ani hradba v seznamu překážek kameru nepustí.
   const les = n => { const zem = () => 10; zem.naraz = (_x,z) => z>n && z<n+.6; return zaber(zem); };
   assert.ok(!les(1).videt && les(2.9).videt && les(2.9).z<2.9);

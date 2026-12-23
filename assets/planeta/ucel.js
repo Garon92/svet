@@ -1,4 +1,5 @@
-import { staraTovarna, stara, nova } from './sloh.js?v=9bdad19e';
+import { staraTovarna, stara, nova, zdena } from './sloh.js?v=9bdad19e';
+export { zdena };
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
 // Stěna se volí nejprve pro celou stavbu, pak případně pro jednotlivé boky.
@@ -49,16 +50,6 @@ export function honosna(b,profil,m2,v,c) {
     zdena(b.omitka ?? b.barva)!==false;
 }
 
-// Barva z mapy napoví i materiál: béžová, cihlová a světlá je zeď s okny,
-// modrá, zelená a tmavě šedá sklo. Bez barvy nevíme nic.
-export function zdena(barva) {
-  if (!Number.isInteger(barva)) return;
-  const r=barva>>16, g=barva>>8&255, m=barva&255;
-  if (r-m>=16 && r>=g-2) return true;
-  if (m-r>=8 || g-r>=10) return false;
-  return .3*r+.59*g+.11*m>150;
-}
-
 // Novou operu nebo muzeum prozradí modrá či zelená barva skla i bez uvedeného staviva.
 export const jeSklo=b=>b.material==='glass' || !b.material && nova(b) && kulturni.has(trida(b)) && zdena(b.omitka ?? b.barva)===false;
 
@@ -88,9 +79,9 @@ export function odhadPrvku(b,profil,celek,m2,v) {
     if (4*Math.PI*m2>.89*obvod*obvod) return {...b,tvar:'pyramidal',subtype:'entertainment'};
   }
   if (!b.dilOMT) return b;
-  const r=b.omitka>>16, g=b.omitka>>8&255, mod=b.omitka&255;
+  const nater=b.omitka ?? b.kodStaviva, r=nater>>16, g=nater>>8&255, mod=nater&255;
   const neutralni=Math.max(r,g,mod)-Math.min(r,g,mod)<40;
-  if(celek?.terasy && neutralni && b.omitka!=null && !b.spodek && b.h<=11 && !b.typ && !b.pruceli) {
+  if(celek?.terasy && neutralni && nater!=null && !b.spodek && b.h<=11 && !b.typ && !b.pruceli) {
     let l=0;
     for(let i=0,j=b.p.length-1;i<b.p.length;j=i++) l=Math.max(l,Math.hypot(b.p[i][0]-b.p[j][0],b.p[i][1]-b.p[j][1]));
     const schody=l*l>m2*2.35 && l>2.86*v && b.p.length===4 && v>2.7;
@@ -98,11 +89,11 @@ export function odhadPrvku(b,profil,celek,m2,v) {
     return {...b,material:'stone'};
   }
   if (!celek?.pavilon) return b;
-  const tasky=r>161 && r>g*1.25 && g>(b.omitka&255)*1.27;
+  const tasky=r>161 && r>g*1.25 && g>mod*1.27;
   if (b.spodek && tasky) {
     const konstrukce=v-b.spodek>6;
     return {...b,tvar:'gabled',vyskaStrechy:(v-b.spodek)*(konstrukce ? .36 : 1),
-      material:'wood',omitka:0xa23224,barvaStrechy:b.barvaStrechy ?? b.omitka};
+      material:'wood',omitka:0xa23224,barvaStrechy:b.barvaStrechy ?? nater};
   }
   if (b.spodek && v-b.spodek<=Math.min(24,Math.max(11,Math.sqrt(m2)*.57)) && b.p.length<=6) {
     return {...b,tvar:v-b.spodek>4.1 ? 'hipped' : 'skillion',vyskaStrechy:v-b.spodek,
@@ -128,6 +119,8 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   const pomnik=pomniky.has(typ) || pomniky.has(b.rodicTyp);
   const kamen=b.material==='stone' || b.material==='sandstone' || b.material==='marble';
   const drevo=b.material==='wood' || b.material==='timber';
+  // Skleněný díl je prosklené schodiště, výtah nebo spojovací krček. Pilíř ani věž z něj není.
+  const sklo=b.material==='glass', cihly=b.material==='brick';
   const sedlo=b.tvar==='gabled' || b.tvar==='hipped' || b.tvar==='pyramidal';
   const obla=b.tvar==='dome' || b.tvar==='onion';
   const hv=h-(b.vyskaStrechy || 0);
@@ -141,16 +134,16 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   const sirka=Math.min(m2/Math.max(.01,delka),4*m2/Math.max(.01,obvod));
   const vysoka=v>12 && v>Math.sqrt(m2)*1.58;
   // Pruh kolem jádra mrakodrapu je úzký jen na papíře (odskoky.js).
-  const pilir=!pruh && (m2<5 || sirka<1.38 || !bydleni && !patra &&
+  const pilir=!pruh && !(sklo && m2>=3 && h>6) && (m2<5 || sirka<1.38 || !bydleni && !patra && !sklo &&
     (m2<11 && h>5 || m2<27 && h>Math.sqrt(m2)*3.2 && !kostel && !obla && !sedlo));
-  const trn=!!(spodek && (m2<5 || h<2.45 || hv<1.1 || !bydleni && !patra && h<=3.35 && v>9));
-  const clanek=!b.tambur && (pilir || pomnik || trn || (celek?.sloup && kamen && m2<230 && !(sOkny.has(typ) && m2>40 && h>5)) ||
+  const trn=!!(spodek && (m2<5 || h<2.45 || hv<1.1 || !bydleni && !patra && !sklo && h<=3.35 && v>9));
+  const clanek=!b.tambur && (pilir || pomnik || trn || (celek?.sloup && kamen && m2<230 && !((sOkny.has(typ) || bydleni) && m2>40 && h>5)) ||
     ((celek?.kamen || kamen) && (m2<12 || h<2.4)));
-  const uzky=!pruh && !patra && !bydleni && m2<15 && !b.pruceli?.presne;
+  const uzky=!pruh && !patra && !bydleni && !sklo && m2<15 && !b.pruceli?.presne;
   // Štíhlá kulatá nebo osmiboká stavba bez účelu je věž, dům takový nebývá.
   // Nad sto metrů už jde o mrakodrap, třeba dvojčata hotelu Waldorf Astoria.
   const oblaVez=b.p.length>=8 && 4*Math.PI*m2>.86*obvod*obvod && m2<320 && v>2.1*Math.sqrt(m2) && v<105;
-  const vysokaVez=!pruh && !patra && !bydleni && vysoka && (m2<33 || oblaVez ||
+  const vysokaVez=!pruh && !patra && !bydleni && !sklo && vysoka && (m2<33 || oblaVez ||
     (m2<95 && (profil.region==='stred' && v>32 || b.rodic || kamen)) || obla || (sedlo && v>25));
   const pagoda=asijsky && !patra && m2>58 && m2<2200 && v>11 && !b.diry?.length &&
     b.p.length>=6 && b.p.length<=72 && b.tvar==='pyramidal' && Math.sqrt(m2)>.6*delka &&
@@ -167,7 +160,7 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
     else povrch=zed.podstavec;
   }
   else if (sportovni.has(typ) && !spodek && m2>90 && h>3.1) povrch=zed.sport;
-  else if (bezOken.has(typ)) povrch=kamen ? zed.kamen : drevo ? zed.drevo : zed.beton;
+  else if (bezOken.has(typ)) povrch=kamen ? zed.kamen : drevo ? zed.drevo : cihly ? zed.cihla : zed.beton;
   else if (technicke.has(typ)) povrch=zed.silo;
   // Přes třicet metrů už jsou garáže jen dole v obyčejném domě.
   else if ((typ==='parking' || typ==='parking_garage' || typ==='multi_storey') && v<=32) povrch=zed.parkovani;
@@ -181,10 +174,11 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
     } else if (obla && (hv<5 || spodek) || hv<3.8 || m2<32) povrch=zed.kamen;
     else if (typ==='mosque' || typ==='synagogue' || typ==='temple' || typ==='shrine') povrch=zed.oblouk;
     else povrch=zed.lod;
-  } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !b.hrad && !b.vezHradu && !bydleni && !patra && m2>14 && (!sOkny.has(typ) || h<3.2))) {
+  } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !b.hrad && !b.vezHradu && !bydleni && !patra && m2>14 && (!sOkny.has(typ) || h<3.2) &&
+    (b.kodStaviva==null || asijsky || h<7 || m2<60))) {
     povrch=zed.podstavec;
   } else if (hranol || vysokaVez || tvrz) povrch=hranol || vysoka ? zed.vez : zed.hradba;
-  else if (uzky || (spodek && !bydleni && (hv<3 || !pruh && m2<38))) povrch=kamen ? zed.kamen : zed.omitka;
+  else if (uzky || (spodek && !bydleni && !sklo && (hv<3 || !pruh && m2<38))) povrch=kamen ? zed.kamen : cihly ? zed.cihla : zed.omitka;
   else if (typ==='transformer_tower' || typ==='substation' || typ==='utility' || typ==='technical') povrch=zed.vetrani;
   else if (hala.has(typ) && !patra && !staraTovarna(b,m2,v)) povrch=zed.svetlik;
   // Muzeum v hradu má hradní okna, ne slepou stěnu výstavního sálu.

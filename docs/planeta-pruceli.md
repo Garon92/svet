@@ -63,7 +63,29 @@ Muzea, divadla, radnice a další známé stavby celého světa, hrázděné dom
 
 Slepé zdi zůstávají tam, kde dům sousedí s jiným. [Stěna](../assets/planeta/zdivo.js) delší než 18 metrů má okna nad
 přízemní přístavbou a delší než 28 metrů i nad vyšším sousedem. Totéž platí pro dům aspoň
-o sedm pater vyšší, než je soused. Kratší štít bývá požární zeď a má jen šedší nahození.
+o sedm pater vyšší, než je soused, a pro novou obchodní nebo veřejnou budovu vyšší o dvě patra.
+Kratší štít bývá požární zeď a má jen šedší nahození.
+
+## Stavivo z mapy
+
+Mapové dlaždice nesou u domu jedinou barvu. Když v OpenStreetMap chybí barva zdi, ale je tam stavivo, zapíšou
+[pevný kód](https://github.com/openmaptiles/openmaptiles/blob/master/layers/building/building.sql):
+sklo je `#5a81a0`, cihla `#bd8161`, kámen `#b4a995` a tak dál. Hra ho dřív brala jako nátěr, takže skleněný mrakodrap
+mohl vyjít jako modrý cihlový dům. Teď z kódu [pozná stavivo](../assets/planeta/zastavba.js) a barvu zdi zvolí podle něj.
+
+- Skleněná budova je prosklená, i když je to úzké schodiště nebo jeden díl věže.
+- Cihlový dům má spáry cihel, v Británii, Irsku, Belgii, Nizozemsku a Dánsku podobu řadového domu.
+- Plechová nízká stavba je hala, věž s plechovým obkladem má okna.
+- Kamenný venkovský dům má malá okna, vysoký kamenný obklad je hladký.
+- Omítnutý, betonový nebo kamenný dům už nedostane náhodně cihly ani prkna.
+- Sytě modrý nebo zelený dům bez udaného staviva má sklo nebo moderní průčelí, ne modré cihly.
+
+Jen kód místo barvy mělo 15 % domů v centru Seattlu (366), 8 % v Londýně (675) a Vancouveru (275), 3 % v New Yorku (288)
+a 1 % v Praze (45). Měřeno 23. 12. 2026 v okolí místa přistání.
+
+Mrakodrap bývá v mapě poskládaný z mnoha úzkých dílů. [Hra je sečte](../assets/planeta/odskoky.js), a když jich je víc než tři
+a mají dohromady aspoň 180 m², dostanou okna jako jedna budova. Barevná pole a spáry panelů patří jen sídlištím střední
+a východní Evropy a bývalého Sovětského svazu, jinde má věžák jednobarevnou zeď.
 
 ## Co se změnilo
 
@@ -85,3 +107,4 @@ i odvozovat z nich vlastní data, jako příklad uvádějí soupis stromů podle
 
 `node --test tools/test_planeta_evidence.mjs` ověří převod všech evidencí, zaokrouhlení polohy v dotazu, výpadky, barvy
 družicové mapy, rozlišení bloku a panelové řady a výběr průčelí podle roku. Dostupnost služeb test nekontroluje.
+`node --test tools/test_planeta_staviva.mjs` ověří kódy staviva, jejich průčelí a mrakodrapy z úzkých dílů.

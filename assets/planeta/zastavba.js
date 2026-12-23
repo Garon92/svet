@@ -36,6 +36,17 @@ function cislo(h, max) {
   return v > 0 && v < max ? v : 0;
 }
 
+// Dlaždice OpenMapTiles nemají pole pro stavivo. Dům bez vlastní barvy dostane místo ní
+// pevnou barvu podle building:material, pro sklo vždy #5a81a0. Je to kód, ne nátěr.
+// https://github.com/openmaptiles/openmaptiles/blob/master/layers/building/building.sql
+const kodyStaviva={'#5a81a0':'glass','#bd8161':'brick','#dadbdb':'plaster','#d48741':'wood','#d3c2b0':'concrete',
+  '#b7b1a6':'metal','#b4a995':'stone','#9d8b75':'mud','#6a7880':'cement_block','#b3b0a9':'timber_framing'};
+// Pilíře, atiky a jiné díly bez oken nemají styl domu, barvu jim dá přímo stavivo.
+const barvaStaviva={glass:0x64879f,brick:0xa5694f,plaster:0xdadbdb,wood:0x8a6242,concrete:0xc4beb3,
+  metal:0xaaadac,stone:0xb4a995,mud:0xa98a68,cement_block:0x9f9d97,timber_framing:0xb3b0a9};
+// Tahle staviva rozhodují o podobě stěny sama, u ostatních se díl řídí hlavní hmotou budovy.
+const urcujici=new Set(['glass','brick','wood']);
+
 export function atributyBudovy(t) {
   const vyska = cislo(t.height,1200), model = cislo(t.render_height,1200);
   const pocet = t['building:levels'] ?? t.levels;
@@ -55,7 +66,9 @@ export function atributyBudovy(t) {
   if (vyska) info.mereni = true;
   if (levels) info.levels = levels;
   if (spodek) info.spodek = spodek;
-  const zed = odstin(t['building:colour'] ?? t.colour), strecha = odstin(t['roof:colour']);
+  const kod = typeof t.colour==='string' ? kodyStaviva[t.colour.toLowerCase()] : undefined;
+  if (kod && !info.material) { info.material=kod; info.kodStaviva=odstin(t.colour); }
+  const zed = odstin(t['building:colour'] ?? (kod ? undefined : t.colour)), strecha = odstin(t['roof:colour']);
   if (zed !== undefined) info.omitka = zed;
   if (strecha !== undefined) info.barvaStrechy = strecha;
   return info;
@@ -134,8 +147,9 @@ function zalozeni(buildings) {
         b.p.length<=18 && plocha(b.p)<110;
     }
     if (b.material==='wood') k.drevo=true;
-    if(b.dilOMT && b.omitka!=null) {
-      const r=b.omitka>>16, g=b.omitka>>8&255, mod=b.omitka&255;
+    const nater=b.omitka ?? b.kodStaviva;
+    if(b.dilOMT && nater!=null) {
+      const r=nater>>16, g=nater>>8&255, mod=nater&255;
       if (Math.max(r,g,mod)-Math.min(r,g,mod)<40 && r>110 && b.h<=11) k.terasy=(k.terasy || 0)+1;
       if (r>138 && r>g*1.73 && r>mod*1.9) k.drevo=true;
       if (r>160 && r>g*1.3 && g>mod*1.27 && b.h>5) k.taska=true;
@@ -388,7 +402,9 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const spodek = podlaha > 0 && podlaha < v-.1 ? podlaha : 0;
   const rozpeti = Math.min(box.x1-box.x0, box.z1-box.z0);
   // Díly jedné budovy se řídí její hlavní hmotou, jinak by křídla muzea vypadala každé jinak.
-  const vzor = jadro && !b.material ? {...jadro,v:jadro.b===b || jadro.b.h===5 ? v : jadro.b.h,c:okoli(jadro.x,jadro.z)} :
+  const vlastni=b.material && (b.kodStaviva==null || jadro && b.material!==jadro.b.material &&
+    (urcujici.has(b.material) || urcujici.has(jadro.b.material)));
+  const vzor = jadro && !vlastni ? {...jadro,v:jadro.b===b || jadro.b.h===5 ? v : jadro.b.h,c:okoli(jadro.x,jadro.z)} :
     {b,m2,v,rozpeti,c:mistni,pruh:jadro?.pruh};
   const {povrch,clanek,pagoda}=rozlis(b,profil,celek,m2,v,spodek,vzor);
   const sport=povrch===zed.sport;
@@ -466,7 +482,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if(klenuti && stit) d.odvozenyTvar=true;
   if(['apartments','flats','dormitory'].includes(b.typ)) d.bytovy=true;
   if(['bungalow','house','detached','semidetached_house','farm','cabin','villa'].includes(b.typ))d.rodinny=true;
-  if(['wood','timber','stone','glass','concrete','panels','brick','metal','plaster'].includes(b.material))d.material=b.material;
+  if(['wood','timber','stone','glass','concrete','panels','brick','metal','plaster','mud','cement_block'].includes(b.material))d.material=b.material;
   if (b.schody) d.schody=true;
   if (b.zvoniceVez) d.zvoniceVez=true;
   if (celek?.pavilon && d.stit && ['CHN','TWN','KOR','PRK','JPN','VNM','MNG'].includes(profil.stat)) d.glazura=true;
@@ -577,7 +593,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (b.vrsek && stit) d.vrsek=b.vrsek;
   if (Number.isInteger(b.barvaBane)) d.barvaBane=b.barvaBane;
   if (typeof b.materialStrechy==='string') d.materialStrechy=b.materialStrechy;
-  const spolecna = okoli?.barvy?.(b), omitka = b.omitka ?? b.barva ?? spolecna?.omitka;
+  const spolecna = okoli?.barvy?.(b), omitka = b.omitka ?? b.barva ??
+    (b.kodStaviva==null ? spolecna?.omitka : d.zed || d.clanek ? barvaStaviva[b.material] : undefined);
   if (Number.isInteger(omitka)) d.omitka = omitka;
   else if (spolecna) d.odstin = spolecna.odstin;
   if (Number.isInteger(b.barvaStrechy ?? b.krytina)) d.barvaStrechy = b.barvaStrechy ?? b.krytina;

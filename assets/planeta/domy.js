@@ -91,6 +91,10 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
   const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880,krovy:118};
   let zbyva=domy.length;
   const kamen = [0xc59c71, 0xd9b690, 0xd3a675, 0xe7c494];
+  const sklenene = [0x64879f, 0x7b919d, 0x567683, 0x8a9aa1, 0x6c8a8c];
+  // V Severní Americe, Austrálii a na Zélandu se prkna natírají, jinde zůstává barva dřeva.
+  const palubky=profil.region==='sever' ? null : ['USA','CAN','AUS','NZL'].includes(profil.stat) ?
+    [0xe9e6dd,0xd9d4c5,0xc3c8c6,0xb7c0bd,0xe3d9bf,0x9fb0b8,0x8b7a66,0xa39b86] : [0x9b6946,0x86603f,0xa87c54,0x77583e];
   const vyplne = [0xf3eee2, 0xece1c8, 0xf6f2e8, 0xe5d1a4, 0xdfbf94, 0xd6a88c, 0xeee8da, 0xe8dfcf];
   const steny = [0xdedcd6, 0xc9c7c1, 0xe9e7e2, 0xb4b1aa, 0xcfc5b4, 0xa3a19c, 0xf0efeb, 0x9a6a50];
   for (const d of domy) {
@@ -101,18 +105,23 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const odstiny = d.kamen ? kamen : d.hrazdeni ? vyplne : panel ? omitkyBloku : !d.zed && slohove[d.arch] || profil.fasady;
     const zaklad = odstiny[Math.floor((d.odstin ?? styl) * odstiny.length)];
     const vezicka=d.clanek && d.stit && d.arch===typ.chram;
+    // Díly jedné budovy ze stejného staviva mají i stejný odstín.
+    const volba=d.odstin ?? styl;
     const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 :
       d.zed===zed.pavilon ? 0x9e3024 : d.zed===zed.podstavec ? 0xbdb6a7 :
       d.zed===zed.lod || d.zed===zed.zvonice || d.zed===zed.vez ? 0xc3b395 :
       d.zed===zed.sport ? 0xb5c4c6 : d.zed===zed.sal ? 0xdacdb9 : d.zed===zed.galerie ? steny[Math.floor(styl*steny.length)] : d.zed===zed.silo ? 0xb1b5b6 :
       d.obchodniDum ? (styl<.32?0xb7b9b9:styl<.72?0x8c979b:0xc2b7a3) :
+      d.material==='stone' ? (volba<.51?0xae9e87:0xbdb6a9) :
+      d.material==='cement_block' ? (volba<.5?0xa7a59e:0x969690) :
+      d.material==='mud' ? (volba<.5?0xa98a68:0xb99c78) :
+      d.material==='glass' && !d.zed ? sklenene[Math.floor(volba*sklenene.length)] :
       d.arch===typ.dvorec ? (styl<.56 ? 0x9a9287 : 0xb8b8b0) :
       d.arch===typ.kancelare ? (styl<.5 ? 0x868b8f : 0xb4bbb9) :
-      d.arch===typ.radovy || d.arch===typ.cihla || d.arch===typ.tovarna || d.povrch===2 ? plotyCihel[Math.floor(styl*plotyCihel.length)] :
-      d.material==='stone' ? (styl<.51?0xae9e87:0xbdb6a9) :
-      d.material==='concrete' && !panel ? (styl<.45?0xb7b8b2:0xc2bdb2) :
+      d.arch===typ.radovy || d.arch===typ.cihla || d.arch===typ.tovarna || d.povrch===2 || d.material==='brick' ? plotyCihel[Math.floor(volba*plotyCihel.length)] :
+      d.material==='concrete' && !panel ? (volba<.45?0xb7b8b2:0xc2bdb2) :
       d.arch===typ.zdeny ? (styl<.48 ? 0xa68263 : 0xd1ae85) :
-      d.povrch===3 && profil.region!=='sever' ? 0x9b6946 :
+      d.povrch===3 && palubky ? palubky[Math.floor(volba*palubky.length)] :
       d.povrch===4 ? 0xadb4b5 : zaklad;
     const barvaZdi=d.omitka ?? omitka;
     const c=barva(d.kamen ? zaklad : d.zed===zed.pavilon ? barvaZdi : stavebniBarva(barvaZdi));

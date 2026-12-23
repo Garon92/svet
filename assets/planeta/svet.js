@@ -311,7 +311,7 @@ function priprav() {
   }
   if(data.tunely && data.meta) data.meta.pruchody=pruchody(domy,roads,data.tunely,teren);
   if(data.meta){
-    sjednotRady(domy,buildings,data.meta);
+    sjednotRady(domy,buildings,data.meta,profil.stat);
     if(data.tunely)data.meta.podloubi=najdiPodloubi(domy,data.tunely,teren);
     data.meta.halyBudov=domy.filter(d=>d.sportovniHala).length;
   }

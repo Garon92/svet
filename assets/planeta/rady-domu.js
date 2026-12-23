@@ -59,7 +59,7 @@ function spoj(a,b) {
   u.spoje.push(s); v.spoje.push(s);
 }
 
-function pruh(spoj) {
+function pruh(spoj,stat) {
   const {sx,sz}=spoj;
   const casti=new Set(),styky=new Set(),fronta=[spoj];
   while(fronta.length && casti.size<48) {
@@ -95,7 +95,7 @@ function pruh(spoj) {
     // Původní náhodnost zůstane pro obyvatele, světla, rolety i květiny.
     d.stylSekce=d.styl;
     d.styl=zaklad;
-    d.znaky=znakyPanelu(zaklad);
+    d.znaky=znakyPanelu(zaklad,stat);
     if(!d.obchody?.length) delete d.prodejna;
     if(d.stit && !b.tvar && odhad.has(d.zdroj)) {
       // U počtu podlaží byla střecha k výšce přičtena navíc.
@@ -120,7 +120,7 @@ function pruh(spoj) {
   return rada.length;
 }
 
-export function sjednotRady(domy,buildings,meta) {
+export function sjednotRady(domy,buildings,meta,stat) {
   const hrany=new Map(),dily=[];
   let k=0;
   for(const b of buildings) {
@@ -146,7 +146,7 @@ export function sjednotRady(domy,buildings,meta) {
   // Nejprve přímé řady, rohová sekce nezahájí další řadu napříč.
   dily.sort((a,b)=>b.spoje.length-a.spoje.length);
   for (const v of dily) if(!v.hotovo) for (const s of v.spoje) {
-    const n=pruh(s);
+    const n=pruh(s,stat);
     if(n) { rady++; sekceCelkem+=n; break; }
   }
   if(rady && meta) Object.assign(meta,{rady,sekce:sekceCelkem});

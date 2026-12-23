@@ -21,6 +21,9 @@ const verejne=new Set(['government','administrative','civic','public','court','c
   'train_station','transportation','townhall','library']);
 const velkaVerejna=new Set(['museum','exhibition_hall','arts_centre','theatre']);
 const vyuka=new Set(['school','education','college','university','kindergarten','hospital','medical','clinic']);
+const kovove=new Set(['metal','steel','tin','metal_plates','aluminium']);
+const hlinene=new Set(['mud','clay','adobe','loam']);
+const cihlove=new Set(['GBR','IRL','NLD','BEL','DNK']), cinzovni=new Set(['FRA','BEL','LUX','MCO']);
 
 // Statistika se skládá po stejných buňkách jako odhad výšky v zastavba.js.
 // Plochu velkých hal omezíme, protože by vyplnily celý sousední blok.
@@ -85,16 +88,26 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (b.hrad) return b.hrad!=='hrad' ? v>=7 && m2>110 ? typ.palac : typ.mestsky :
     b.material==='brick' ? typ.cihla : b.material==='stone' ? typ.zdeny : typ.omitka;
   if (jeHrazdeny(b,profil,c,m2,v)) return typ.omitka;
-  if (prumysl.has(b.typ) || b.material==='metal' || b.loft)
-    return !holy.has(b.typ) && b.material!=='metal' && verejnyDum(typ,b,'vyroba',m2,v) || typ.hala;
+  // Plechová bývá hala nebo přístřešek. Vyšší dům z kovu má obklad a okna, domek prkna z plechu.
+  const kov=kovove.has(b.material), domov=rodinne.has(druh) || obytne.has(druh);
+  if (prumysl.has(b.typ) || b.loft || kov && v<=12 && !vyuka.has(druh) && (!domov || r==='tropy' || r==='monzun' || r==='suche'))
+    return !holy.has(b.typ) && !kov && verejnyDum(typ,b,'vyroba',m2,v) || typ.hala;
   if ((b.sloh==='klasicismus' || b.sloh==='palac') && v>=7 && m2>110)return typ.palac;
   if (honosna(b,profil,m2,v,c)) return typ.palac;
   const znama=znamaStavba(typ,b,profil,druh,m2,v);
   if (znama!=null) return znama;
   if (b.sloh==='moderni' && !jeSklo(b) && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
   if (b.material==='wood' || b.material==='timber' || b.zdivo==='drevo' && v<11) return typ.drevo;
-  if (b.material==='brick' || b.material==='bricks') return typ.cihla;
+  if (b.material==='brick' || b.material==='bricks')
+    return cihlove.has(stat) && v<=13 && (rodinne.has(druh) || druh==='terrace' || (!druh || obytne.has(druh)) && (c?.husta || c?.male)) ? typ.radovy : typ.cihla;
   if (jeSklo(b)) return typ.sklo;
+  if (hlinene.has(b.material) && v<14) return typ.hlineny;
+  if (kov && !vyuka.has(druh)) return domov ? v>12 ? typ.novy : typ.drevo : typ.kancelare;
+  // Kamenný venkovský dům má malá okna. Vysoký dům s kamenným obkladem je hladký, bez spár panelů.
+  if (b.material==='stone' && !vyuka.has(druh) && !verejne.has(druh) && !velkaVerejna.has(druh)) {
+    if (v<8.6 && m2<600 && !sluzby.has(druh) && r!=='stredomori' && !['FRA','USA','CAN','AUS','NZL'].includes(stat)) return typ.zdeny;
+    if (v>17 && r!=='stred' && !cinzovni.has(stat) && !(b.rok>=1961)) return typ.prosty;
+  }
   if (druh==='office' || druh==='commercial' && v>=10 && b.rok) {
     const sloh=verejnyDum(typ,b,'kancelar',m2,v);
     if (sloh) return sloh;
@@ -140,9 +153,9 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (r==='stredomori') return v>15 && !c?.stred ? typ.letovisko : typ.okenice;
   if (r==='sever' && v<=13 && !rodinny && !sluzba && !obytne.has(druh) && m2>660 && b.p.length>=8)
     return typ.ustav;
-  if (r==='sever' && v<=10 && !c?.stred && (m2<480 || rodinny)) return typ.drevo;
+  if (r==='sever' && v<=10 && !c?.stred && (m2<480 || rodinny) && !b.material) return typ.drevo;
   if (r==='vysocina') return v>11 ? typ.bytovy : m2>270 && c?.stred ? typ.veranda : typ.zdeny;
-  if (b.typ==='terrace' || (['GBR','IRL','NLD','BEL'].includes(stat) && v<=13 && (c?.husta || c?.male))) return typ.radovy;
+  if (b.typ==='terrace' || (['GBR','IRL','NLD','BEL'].includes(stat) && v<=13 && (c?.husta || c?.male))) return b.material ? typ.vila : typ.radovy;
   if (r==='stred' && !c?.husta && v<10 && !sluzba && !obytne.has(b.typ) &&
       (b.typ==='farm' || m2>75 && (c?.pokryti || 0)<.24)) return typ.statek;
   if (rodinny || (v<10 && m2<325 && !c?.husta)) return typ.vila;

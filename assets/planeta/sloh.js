@@ -42,6 +42,22 @@ export function znamaStavba(typ,b,profil,druh,m2,v) {
   if(verejnost.has(druh) || skoly.has(druh)) return b.rok>=1990 || b.novostavba ? los<.5 ? typ.sklo : typ.kancelare : m2>220 ? typ.ustav : undefined;
 }
 
+// Barva z mapy napoví i materiál: béžová, cihlová a světlá je zeď s okny,
+// modrá, zelená a tmavě šedá sklo. Bez barvy nevíme nic.
+export function zdena(barva) {
+  if (!Number.isInteger(barva)) return;
+  const r=barva>>16, g=barva>>8&255, m=barva&255;
+  if (r-m>=16 && r>=g-2) return true;
+  if (m-r>=8 || g-r>=10) return false;
+  return .3*r+.59*g+.11*m>150;
+}
+// Tmavší modrá je barva skla. Světle modrá bývá i omítka, na panelovém domě skoro vždycky.
+export function barvaSkla(barva) {
+  if (!Number.isInteger(barva)) return false;
+  const r=barva>>16, g=barva>>8&255, m=barva&255;
+  return m-r>=24 && m>=g-8 && .3*r+.59*g+.11*m<150;
+}
+
 // Hrázděný dům z mapy, jinak odhad podle kraje (kraje.js). Jen menší dům ve starém
 // jádru města nebo vesnice, u kterého nic neříká, že je mladší nebo z jiného staviva.
 const jineho=new Set(['garage','garages','shed','industrial','warehouse','factory','supermarket','office','school','hospital','train_station','greenhouse',
@@ -62,8 +78,15 @@ export function bytovyDum(typ,b,profil,c,m2,v) {
   const blok=b.celek?.blok || b.diry?.length && m2>420;
   const patro=b.levels>2 ? v/b.levels : 0;
   const honosny=m2>400 && v>=18 && (patro>3.75 || !patro && los<.3);
-  const cihla=los<(cihelne[stat] || 0) && b.zdivo!=='panel' && b.zdivo!=='kamen';
-  if (b.zdivo==='panel') return rok>=1996 ? typ.novy : typ.bytovy;
+  // Režná cihla je odhad podle země. Známé jiné stavivo nebo modrá a zelená barva ho vylučují.
+  const nater=b.omitka ?? b.barva;
+  const cihla=los<(cihelne[stat] || 0) && b.zdivo!=='panel' && b.zdivo!=='kamen' && !b.material && zdena(nater)!==false;
+  if (!b.material && !b.zdivo && !stara(b) && !(b.rok<1970) && barvaSkla(nater)) {
+    if (v>34) return typ.sklo;
+    if (v>14 && !evropa) return typ.novy;
+  }
+  if (b.material==='concrete' && !stara(b) && (evropa || r==='zapad' || r==='sever')) return rok>=1992 ? typ.novy : v>14 ? typ.bytovy : typ.prosty;
+  if (b.zdivo==='panel' || b.material==='panels') return rok>=1996 ? typ.novy : typ.bytovy;
   if (tropicke.has(r) || r==='suche' || r==='vysocina') return rok>=1992 && v>14 && r!=='tropy' ? typ.novy : undefined;
   if (r==='vychod') return rok>=1998 && v>14 ? typ.novy : undefined;
   if (rok>=1992) return cihla && los<.35 && v<24 ? typ.cihla : typ.novy;
@@ -86,7 +109,7 @@ export function bytovyDum(typ,b,profil,c,m2,v) {
 }
 
 // Cihlová tovární hala o více patrech. Mladší haly mají plech a pás oken pod střechou.
-export const staraTovarna=(b,m2,v)=>!!(b.loft || b.rok && b.rok<1946) && v>6 && m2>160;
+export const staraTovarna=(b,m2,v)=>!!(b.loft || b.rok && b.rok<1946 || b.material==='brick' && !nova(b)) && v>6 && m2>160;
 
 // Kanceláře, školy a dílny podle doby, kdy se tak stavělo.
 export function verejnyDum(typ,b,druh,m2,v) {
@@ -97,8 +120,12 @@ export function verejnyDum(typ,b,druh,m2,v) {
   if (druh==='skola') return b.rok && b.rok<1946 && v>7 ? typ.ustav : undefined;
 }
 
+// Barevná pole a spáry mezi panely patří k sídlištím střední a východní Evropy a bývalého
+// Sovětského svazu. Věžák v Seattlu nebo v Paříži má jednobarevnou hladkou zeď.
+const panely=new Set(['CZE','SVK','POL','HUN','DEU','ROU','BGR','ALB','SRB','HRV','BIH','MKD','MNE','XKX','SVN','EST','LVA','LTU',
+  'UKR','BLR','RUS','MDA','KAZ','GEO','ARM','AZE','UZB','KGZ','TKM','TJK','MNG']);
 // Celá řada panelových sekcí má jeden kabát: zateplený, nebo s viditelnými spárami.
-export const znakyPanelu=styl=>(styl<.58 ? znak.hladky : 0)+(styl*13%1>.5 ? znak.pruhy : 0);
+export const znakyPanelu=(styl,stat)=>panely.has(stat) ? (styl<.58 ? znak.hladky : 0)+(styl*13%1>.5 ? znak.pruhy : 0) : znak.hladky;
 
 const zabradli={FRA:.88,MCO:.9,ESP:.92,PRT:.74,ITA:.28,ARG:.7,URY:.7,CHL:.4,PER:.4,MEX:.6,COL:.5,ECU:.5,CUB:.7,PRI:.6,DOM:.5,
   MAR:.3,TUN:.3,DZA:.55,BEL:.35,ROU:.25,GRC:.4,CHE:.3,ISR:.2,LBN:.4};
@@ -119,7 +146,8 @@ export function znakyPruceli(typ,d,b,profil) {
   if (q<podil) z|=znak.okenice;
   if (r<(a===typ.palac ? .42 : a===typ.ustav ? .3 : a===typ.mestsky ? .16 : a===typ.hlineny ? .5 : 0)) z|=znak.oblouky;
   // Zateplený panelák nemá vidět spáry, zato bývá natřený do barevných polí.
-  if (a===typ.bytovy && s<.58) z|=znak.hladky;
-  if (s>.5) z|=znak.pruhy;
+  const panel=a===typ.bytovy, natrene=panely.has(stat);
+  if (panel && (s<.58 || !natrene)) z|=znak.hladky;
+  if (s>.5 && (!panel || natrene)) z|=znak.pruhy;
   return z;
 }

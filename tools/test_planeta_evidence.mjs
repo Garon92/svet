@@ -206,8 +206,15 @@ test('Francouzská okna mají zábradlí, česká skoro nikdy, a dům vypadá po
   assert.ok(podil('FRA','zapad',znak.okenice,typ.vila)>.65 && podil('CHE','stred',znak.okenice,typ.statek)>.6);
   assert.equal(podil('CZE','stred',znak.hladky),0,'hladký kabát patří panelákům');
   assert.equal(znakyPruceli(typ,{arch:typ.mestsky},{id:77},cr),znakyPruceli(typ,{arch:typ.mestsky},{id:77},cr));
-  assert.equal(znakyPanelu(.1)&znak.hladky,znak.hladky);
-  assert.equal(znakyPanelu(.9)&znak.hladky,0);
+  assert.equal(znakyPanelu(.1,'CZE')&znak.hladky,znak.hladky);
+  assert.equal(znakyPanelu(.9,'CZE')&znak.hladky,0);
+  // Barevná pole a spáry patří k panelákům u nás a na východ od nás, ne do Seattlu.
+  assert.ok(podil('CZE','stred',znak.pruhy,typ.bytovy)>.4 && podil('RUS','vychod',znak.pruhy,typ.bytovy)>.4);
+  for(const [stat,region] of [['USA','zapad'],['FRA','zapad'],['BRA','tropy']]) {
+    assert.deepEqual([podil(stat,region,znak.pruhy,typ.bytovy),podil(stat,region,znak.hladky,typ.bytovy)],[0,1],stat);
+    for(const styl of [.04,.3,.62,.9]) assert.equal(znakyPanelu(styl,stat),znak.hladky);
+  }
+  assert.ok(podil('USA','zapad',znak.pruhy)>.3,'ostatní průčelí se nemění');
 });
 
 test('Dlouhé průčelí nad přízemní přístavbou okna má, štít činžáku zůstane slepý',()=>{
@@ -221,4 +228,8 @@ test('Dlouhé průčelí nad přízemní přístavbou okna má, štít činžák
     assert.equal(f.kod,zed.omitka);
     assert.equal(f.pozarni,true);
   }
+  // Nový obchodní dům má výhled i nad o něco nižším sousedem, starý úřad v bloku ne.
+  const dum=(rok,sousedPatra,delka=16)=>stena(delka,sousedPatra,{arch:typ.ustav,rok},40);
+  assert.ok(!dum(2007,3).kod && Math.abs(dum(2007,3).min-9)<.01);
+  for(const f of [dum(2007,5),dum(1908,3),dum(undefined,3),dum(2007,3,4)]) assert.ok(f.kod);
 });

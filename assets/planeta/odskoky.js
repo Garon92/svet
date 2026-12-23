@@ -43,9 +43,20 @@ export function jadraVezaku(buildings) {
   for (const b of buildings) if (b.rodic && b.h>(vrcholy.get(b.rodic) || 0)) vrcholy.set(b.rodic,b.h);
   // Věžák má jiná okna než jeho nízká podnož. Nižší budova je celá z jednoho kusu.
   const celek=b=>b.rodic && (vrcholy.get(b.rodic)<45 ? '' : b.h>=24 ? 'vez ' : 'podnoz ')+b.rodic;
+  // Štíhlý mrakodrap bývá v mapě poskládaný z úzkých dílů a dost velké jádro nemá žádný z nich.
+  // Okna mu dáme podle součtu podobně vysokých dílů, které stojí na zemi vedle sebe.
+  const slozene=new Map();
   for (const b of buildings) {
     if (!svetska(b) || b.h<24 && !b.rodic) continue;
     const m2=Math.abs(obsah(b.p));
+    if (b.rodic && b.h>=24 && vrcholy.get(b.rodic)>=45 && !(b.spodek>.3*b.h)) {
+      const m=meze(b.p), s=slozene.get(b.rodic);
+      if (!s) slozene.set(b.rodic,{...m,dily:[[b.h,m2]],b,nej:m2});
+      else {
+        s.dily.push([b.h,m2]); s.x0=Math.min(s.x0,m.x0); s.x1=Math.max(s.x1,m.x1); s.z0=Math.min(s.z0,m.z0); s.z1=Math.max(s.z1,m.z1);
+        if (m2>s.nej) { s.nej=m2; s.b=b; }
+      }
+    }
     if (m2<130) continue;
     const m=meze(b.p), rozpeti=Math.min(m.x1-m.x0,m.z1-m.z0);
     if (rozpeti<8) continue;
@@ -60,11 +71,20 @@ export function jadraVezaku(buildings) {
       }
     }
   }
+  // Dva díly nad sebou jsou patka a věž (Saint-Sulpice), mrakodrap jich má vedle sebe víc.
+  const podobne=b=>{
+    let m2=0, n=0;
+    for (const [h,plocha] of slozene.get(b.rodic)?.dily || []) if (h>=.75*b.h) { m2+=plocha; n++; }
+    return n>3 ? m2 : 0;
+  };
+  for (const [rodic,s] of slozene) if (!celky.has('vez '+rodic) && podobne(s.b)>=180)
+    celky.set('vez '+rodic,{b:s.b,m2:podobne(s.b),rozpeti:Math.min(s.x1-s.x0,s.z1-s.z0),x:(s.x0+s.x1)/2,z:(s.z0+s.z1)/2});
   return (b,m2)=>{
     if (!svetska(b)) return;
     // Hlavní hmoty jedné budovy sdílejí okna, i když je mapa dělí po výšce.
     const spolecna=celky.get(celek(b));
-    if (m2>=130 || b.h<24 || !mrizka.size) return spolecna;
+    if (m2>=130 || b.h<24 || !mrizka.size && !slozene.size) return spolecna;
+    if (spolecna && podobne(b)>=180) return {...spolecna,pruh:true};
     // Věž, která nad okolí vyčnívá, zůstane věží. Pod šedesát metrů předepíše vzhled jen
     // velká hmota téže budovy, ne vyšší činžák vedle ani patka kostelní věže (Saint-Sulpice).
     // Nárožní věže Národního muzea mapa k budově nehlásí, stojí ale uvnitř jejího půdorysu.

@@ -189,7 +189,7 @@ export function doplnOSM(domy,prvky) {
     if (!nalez) continue;
     let pouzito=false;
     for (const k of ['typ','tvar','vyskaStrechy','smerStrechy','orientaceStrechy','material','omitka','barvaStrechy']) {
-      if (nalez[k]!=null && (b[k]==null || k==='typ' && b[k]==='building')) { b[k]=nalez[k]; pouzito=true; }
+      if (nalez[k]!=null && (b[k]==null || k==='typ' && b[k]==='building' || k==='material' && b.kodStaviva!=null)) { b[k]=nalez[k]; pouzito=true; }
     }
     if (posvatne.has(b.typ)) b.subtype='religious';
     if (b.typ==='greenhouse') b.greenhouse=true;
