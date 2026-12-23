@@ -1,3 +1,5 @@
+import { taskaZeSnimku } from './krytina.js?v=e6a51173';
+
 // Shader skutečných snímků. Souřadnice jsou metry od středu výřezu, stejné
 // jako u půdorysů. Barva je v lineárním prostoru a před osvětlením.
 export const snimky = `
@@ -33,6 +35,7 @@ void ctiMozaiku(inout Snimek s, sampler2D obraz, sampler2D platnost, float n, ve
   // Dlaždice zvětšená z hrubší úrovně má body úměrně větší.
   s.bod+=v*(1.+3.*p.g)/(256.*m.z);
 }
+${taskaZeSnimku}
 // Součet vážených barev na skutečnou barvu, bez příměsi černé na okraji.
 void srovnej(inout Snimek s){ if(s.vaha>.001) { s.ostre/=s.vaha; s.tlumene/=s.vaha; s.bod/=s.vaha; } }
 // Zblízka by byl hrubý snímek rozmazaný. Vystřídá kresbu až z větší dálky.
@@ -249,7 +252,9 @@ if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patr
   vahaFota=foto.vaha*smoothstep(.16,.42,vodorovne)*smoothstep(25.*k,60.*k,dal);
   float kresba=clamp(dot(diffuseColor.rgb,jasnost)/max(.004,dot(vColor.rgb,jasnost)),.55,1.5);
   kresba=mix(1.,kresba,1.-.85*smoothstep(45.,170.,dal));
-  diffuseColor.rgb=mix(diffuseColor.rgb,foto.ostre*kresba,vahaFota);
+  // Kódy krytin mají rozestup 5 000, taška je první z nich.
+  vec3 krytina=patro.x>-5500. ? sytaTaska(foto.ostre) : foto.ostre;
+  diffuseColor.rgb=mix(diffuseColor.rgb,krytina*kresba,vahaFota);
 }
 `;
 

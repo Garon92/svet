@@ -104,6 +104,31 @@ Počet domů podle průčelí do 350 metrů od místa přistání, měřeno 23. 
 | Amsterdam | 617 omítaných činžáků | 491 cihlových, 192 omítaných, 188 řadových |
 | New York, Midtown | 273 panelových, 15 cihlových | 141 bytových, 111 cihlových, 95 paláců, 47 prosklených |
 
+## Barvy omítek a pálených střech
+
+**Omítky.** Střední a východní Evropa (26 zemí) měla jen pět odstínů, mezi nimi růžový, mátový a hnědý, a žádný
+bílý ani šedý. [Nová paleta](../assets/planeta/oblasti.js) vychází z odrazivostí změřených na fotkách pražských ulic.
+Sedmnáct odstínů patří novým nátěrům, hlavně bílým a světle šedým, sedm starším tvrdým omítkám. Pro ostatní země je to
+odhad. Města se známou barvou, třeba Vídeň, mají dál vlastní seznam. Dva domy se stejným nátěrem se navíc o pár procent
+liší jasem.
+
+**Pálená taška.** Na leteckých snímcích je vybledlá. Medián poměru červené k zelené v lineárních barvách:
+
+| Místo a zdroj | Snímek | Ve hře po úpravě |
+| --- | ---: | ---: |
+| Praha, Žižkov (ČÚZK) | 1,87 | 2,57 |
+| Telč (ČÚZK) | 2,23 | 2,71 |
+| Dubrovník (Esri) | 2,14 | 2,67 |
+| Florencie (Esri) | 1,53 | 2,07 |
+
+Na fotkách z ulic vychází kolem 3,1. Funkce `sytaTaska` v [krytina.js](../assets/planeta/krytina.js) poměr posune o 62 %
+zbývající cesty ke třem a ubere modrou. Jas střechy se nemění, jen velmi světlá taška ztmavne na odrazivost 0,56.
+Úprava platí pro střechy s taškovou krytinou. Šedé, hnědé a ploché střechy a barvy zapsané v mapě zůstávají, jak byly.
+
+**Štíty.** Štít široký aspoň 4,6 metru a vysoký aspoň 2 metry má jedno nebo dvě okna a nad nimi okénko na půdu, pokud
+se pod šikminu vejdou. Do štítu, ke kterému přiléhá vyšší soused, okno nepatří. Dřív tam byly větrací otvory, nebo nic.
+Skutečná poloha oken není v žádném otevřeném zdroji, jde o odhad.
+
 ## Proč ne Google Street View
 
 [Podmínky Google](https://cloud.google.com/maps-platform/terms) v bodě 3.2.3 zakazují snímky hromadně stahovat, ukládat

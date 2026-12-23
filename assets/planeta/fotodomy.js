@@ -1,12 +1,12 @@
 // Po dosavadním základním přiřazení snímků ověřujeme jednotlivé hrany.
 // Žádné fotografie ani pracovní rastry neputují do modelu.
-import { omez } from './prostor.js?v=b41c4def';
-import { krok, jas, pohledyDomu, spolecnePlochy } from './foto-rovina.js?v=b41c4def';
-import { rozlisOkna, overRozvrh } from './foto-shoda.js?v=b41c4def';
-import { lzeOdhadnout } from './fotovyska.js?v=b41c4def';
-import { jeSal } from './ucel.js?v=b41c4def';
-import { konecSalu, horniPas } from './foto-rimsa.js?v=b41c4def';
-import { detailSteny } from './foto-detail.js?v=b41c4def';
+import { omez } from './prostor.js?v=e6a51173';
+import { krok, jas, pohledyDomu, spolecnePlochy } from './foto-rovina.js?v=e6a51173';
+import { rozlisOkna, overRozvrh } from './foto-shoda.js?v=e6a51173';
+import { lzeOdhadnout } from './fotovyska.js?v=e6a51173';
+import { jeSal } from './ucel.js?v=e6a51173';
+import { konecSalu, horniPas } from './foto-rimsa.js?v=e6a51173';
+import { detailSteny } from './foto-detail.js?v=e6a51173';
 
 const cm=x=>Math.round(x*100)/100;
 function median(a){

@@ -1,4 +1,4 @@
-import { prislo } from './sit.js?v=b41c4def';
+import { prislo } from './sit.js?v=e6a51173';
 
 // Jednotlivé workery při přeletu sdílejí pouze výřezy veřejných verzovaných
 // archivů. Žádné fotografie, metadata fotografů ani souřadnice přistání.

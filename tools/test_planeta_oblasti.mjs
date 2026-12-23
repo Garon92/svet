@@ -15,6 +15,16 @@ try {
   assert.equal(await atlas(), mapy);
 } finally { globalThis.fetch = puvodni; }
 
+test('Omítky ve střední Evropě jsou hlavně bílé a šedé, syté okry jen občas', () => {
+  const rozdil = c => { const v = [c>>16, c>>8&255, c&255]; return Math.max(...v) - Math.min(...v); };
+  for (const bod of [[14.42, 50.08], [19.066, 47.504], [21.0, 52.23]]) {
+    const { fasady, region } = oblast(bod, 'online', mapy, 200);
+    assert.equal(region, 'stred');
+    assert.ok(fasady.filter(c => rozdil(c) < 24).length >= .5 * fasady.length);
+    assert.ok(fasady.filter(c => rozdil(c) > 60).length <= .15 * fasady.length);
+  }
+});
+
 test('Výřezy atlasu, směr jízdy a rozdíly uvnitř zemí', () => {
   for (const [bod, stat, biom, pas, region, vlevo] of [
     [[14.4, 50.09], 'CZE', 4, 'mirne', 'stred', false],

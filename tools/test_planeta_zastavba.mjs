@@ -1,4 +1,5 @@
 // Nezávislé na síti i aktuálním vydání dlaždic.
+import { vikyr } from '../assets/planeta/krytina.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Color } from '../assets/vendor/three-187/three.core.js';
@@ -77,7 +78,7 @@ test('Výška sedla podle mapy i obě pořadí stěn souhlasí s kolizemi',()=>{
     const f=indexBudov([d]);
     blizko(f(0,0),26);
     const body=[];
-    postavDomy([d],[],profil,false,(x,y,z,c,u)=>{if(u < -1000)body.push([x,y,z]);},k=>new Color(k),()=>10);
+    postavDomy([d],[],profil,false,(x,y,z,c,u)=>{if(u < -1000 && Math.abs(u-vikyr)>2)body.push([x,y,z]);},k=>new Color(k),()=>10);
     assert.equal(body.length,12);
     for(let i=0;i<body.length;i+=3) {
       const [x,y,z]=[0,1,2].map(k=>(body[i][k]+body[i+1][k]+body[i+2][k])/3);

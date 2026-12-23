@@ -1,8 +1,8 @@
 // Dlouhá zastřešená pěší osa uvnitř obvodu domu může být podloubí.
 // Vyžadujeme shodu se stěnou i skutečnými pěšími spojkami. Šířku,
 // rytmus sloupů a provedení oblouků už z mapové čáry vyčíst nelze.
-import { omez, vBudove } from './prostor.js?v=b41c4def';
-import { typ } from './ctvrt.js?v=b41c4def';
+import { omez, vBudove } from './prostor.js?v=e6a51173';
+import { typ } from './ctvrt.js?v=e6a51173';
 
 export function najdiPodloubi(domy,tunely,teren){
   const cesty=[],pripojky=[];

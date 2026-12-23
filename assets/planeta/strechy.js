@@ -228,6 +228,16 @@ function sikmeSvahy(d,vloz) {
   }
 }
 
+// Hrany složitějšího půdorysu, nad kterými stojí celý štít s vrcholem poblíž středu.
+export function celeStity(d) {
+  const {body,sedlo}=profilStitu(d), v=[];
+  if(sedlo) for(let i=0,j=body.length-1;i<body.length;j=i++) {
+    const a=body[j], b=body[i], t=(.5-a[3])/(b[3]-a[3]);
+    if((a[3]-.5)*(b[3]-.5)<0 && a[2]<.3 && b[2]<.3 && t>.4 && t<.6) v.push([a,b]);
+  }
+  return v;
+}
+
 // Svislé plochy jsou pouze stěny. Kolizní síť nad půdorysem je neobsahuje.
 export function vyplneStitu(d,vloz) {
   const {body,sedlo,valena}=profilStitu(d);

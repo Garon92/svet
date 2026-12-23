@@ -1,6 +1,6 @@
 // Posun osy U vybere materiál. Druhá složka zůstává v metrech.
 // Na proskleném čele vikýře jsou místo metrů podíly šířky a výšky.
-import { typ } from './ctvrt.js?v=b41c4def';
+import { typ } from './ctvrt.js?v=e6a51173';
 
 export const tasky=-3000, izolace=-8000, plech=-13000, bridlice=-18000, vikyr=-23000;
 export const glazura=-28000;
@@ -27,6 +27,30 @@ export function druhStrechy(d,profil) {
   if (d.arch===typ.radovy || profil.region==='vychod' || profil.region==='sever') return bridlice;
   return tasky;
 }
+
+// Pálená taška je na leteckých snímcích vybledlá. Opar přidá všem barvám totéž
+// a šikmé světlo ubere sytost: červená ku zelené tam vychází 1,5 až 2,4, na
+// fotkách z ulic 3,1. Jas se nemění a střech bez červené se úprava netýká.
+const hladce=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t);};
+export function sytaTaska({r,g,b}) {
+  const p=r/Math.max(g,.004), m=b/Math.max(g,.004), k=hladce(1.25,1.75,p)*(1-hladce(.95,1.15,m));
+  const P=p+k*.62*Math.max(0,3-p), M=m+k*(Math.min(m,.66)-m);
+  const G=(.3*r+.59*g+.11*b)/(.3*P+.59+.11*M), strop=k ? Math.min(1,.56/Math.max(.001,P*G)) : 1, s=1+k*(strop-1);
+  return {r:P*G*s,g:G*s,b:M*G*s};
+}
+const naSvetlo=v=>v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4, zeSvetla=v=>v<=.0031308 ? 12.92*v : 1.055*v**(1/2.4)-.055;
+export function syta(rgb) {
+  const c=sytaTaska({r:naSvetlo((rgb>>16)/255),g:naSvetlo((rgb>>8&255)/255),b:naSvetlo((rgb&255)/255)});
+  return [c.r,c.g,c.b].reduce((s,v)=>s*256+Math.round(255*Math.min(1,Math.max(0,zeSvetla(v)))),0);
+}
+export const taskaZeSnimku=`
+vec3 sytaTaska(vec3 c){
+  float p=c.r/max(c.g,.004), m=c.b/max(c.g,.004), k=smoothstep(1.25,1.75,p)*(1.-smoothstep(.95,1.15,m));
+  p+=k*.62*max(0.,3.-p); m=mix(m,min(m,.66),k);
+  float g=dot(c,vec3(.3,.59,.11))/(.3*p+.59+.11*m);
+  return vec3(p,1.,m)*g*mix(1.,min(1.,.56/max(.001,p*g)),k);
+}
+`;
 
 export const povrchStrechy=`
   if (patro.x<-30500.) {

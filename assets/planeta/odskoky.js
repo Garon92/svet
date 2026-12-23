@@ -1,8 +1,8 @@
 // Mrakodrap s odskoky mívá v mapě každý stupeň jako úzký pruh kolem vyššího jádra
 // a zkosený roh jako samostatný klín. Sám o sobě by takový díl vypadal jako kamenná
 // věž nebo sloup bez oken. Patří ale k jádru a má mít i jeho okna.
-import { generator, meze, uvnitr } from './prostor.js?v=b41c4def';
-import { obycejna, jeReprezentacni, trida } from './ucel.js?v=b41c4def';
+import { generator, meze, uvnitr } from './prostor.js?v=e6a51173';
+import { obycejna, jeReprezentacni, trida } from './ucel.js?v=e6a51173';
 
 const BUNKA=32, ODSTUPY=[.8,3,6];
 const klic=(x,z)=>Math.floor(x/BUNKA)*4096+Math.floor(z/BUNKA);

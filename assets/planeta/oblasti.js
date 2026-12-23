@@ -1,8 +1,8 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=b41c4def';
-import { lhuta } from './sit.js?v=b41c4def';
-import { staveni, barvaMesta, cihlyKraje, dreviny, podilBaobabu, podilHrazdeni } from './kraje.js?v=b41c4def';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=e6a51173';
+import { lhuta } from './sit.js?v=e6a51173';
+import { staveni, barvaMesta, cihlyKraje, dreviny, podilBaobabu, podilHrazdeni } from './kraje.js?v=e6a51173';
 
 let cteni;
 export function atlas() {
@@ -50,7 +50,10 @@ const palety = {
   stredomori: [.53, [0xfff9e4, 0xeec699, 0xf3e6c6, 0xf1ad8a, 0xeee7d9], [0xc9653b, 0xc15437, 0xe8cda2]],
   suche: [.04, [0xd8b18a, 0xf1d6ad, 0xe6bf94, 0xecdec5, 0xb88358], [0xd9b690, 0xb49274, 0xd5bd9e]],
   sever: [.83, [0x973b2d, 0x8eacae, 0xeec675, 0xdbc0a5, 0xe0e4dd], [0x4f5356, 0x8e4a36, 0x657277]],
-  stred: [.63, [0xf6e0b0, 0xf1dad1, 0xe0c1a8, 0xc7d7d0, 0xf7eed6], [0xb84830, 0xd47648, 0x635e65, 0x8e4d3e]],
+  // Omítky změřené na fotkách pražských ulic: dvě třetiny nových nátěrů, hlavně
+  // bílé a světle šedé, zbytek starší tvrdé omítky. Poměr drží počet položek.
+  stred: [.63, [0xecebe7, 0xeae7e2, 0xe7e6e4, 0xe5e4e2, 0xe7e2d6, 0xe6e0d1, 0xe7dfcb, 0xd4d4d1, 0xc4c4c3, 0xddd6ca, 0xe5dbc4,
+    0xe5d1a6, 0xe3c78e, 0xd9bf93, 0xdfc7b3, 0xcbd0bc, 0xcecbce, 0xb5a895, 0xc2b6a5, 0xc5b495, 0xb1aeaa, 0xcec5b5, 0xbaac95, 0xbfbcb8], [0xb84830, 0xd47648, 0x635e65, 0x8e4d3e]],
   zapad: [.41, [0xb17057, 0xe5d6b7, 0xf3e6d5, 0xb5c4c9, 0xcaa789], [0x635c60, 0xa06754, 0x787172]],
   kolonie: [.6, [0xf7f0df, 0xf0dcb4, 0xe3b57e, 0xf3e6cc, 0xd9957a, 0xc8d6cf], [0xb5573a, 0xc4683f, 0xa4503a]],
   tropy: [.56, [0xffd581, 0xeaac87, 0xf5dec2, 0xa4ceaf, 0xeedcd3], [0xba5039, 0xb78d64, 0x94a2a3]],

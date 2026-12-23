@@ -1,7 +1,7 @@
-import { povrchStrechy } from './krytina.js?v=b41c4def';
-import { okno } from './okna.js?v=b41c4def';
-import { rozmery } from './ctvrt.js?v=b41c4def';
-import { zdivo } from './ornament.js?v=b41c4def';
+import { povrchStrechy } from './krytina.js?v=e6a51173';
+import { okno } from './okna.js?v=e6a51173';
+import { rozmery } from './ctvrt.js?v=e6a51173';
+import { zdivo } from './ornament.js?v=e6a51173';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -604,20 +604,11 @@ if (patro.x>=0. && dal<1640.) {
     *(.784+.369*hash2(vec2(floor(prkno),.112))-.39*hrana);
   if (fract(misto.y*.52)<.06) diffuseColor.rgb*=.5;
 } else if (patro.x < -25.5) {
-  // Lemování šikmin a dvojice větracích otvorů ve štítě.
+  // Lemování šikmin štítu. Okna podkroví staví domy.js podle šířky štítu.
   float x=abs(patro.x+26.)*5., y=patro.y;
   float kraj=1.-x-y;
   if(kraj<.068 || y<.049) diffuseColor.rgb=vec3(.84,.777,.634);
   if(kraj<.021 || abs(y-.098)<.014) diffuseColor.rgb*=.57;
-  if (y>.9 || (abs(x-.45)<.022 && y<.425)) diffuseColor.rgb=vec3(.84,.774,.631);
-  float venec=length(vec2(x,y-.648));
-  if (abs(venec-.092)<.019 || abs(venec-.051)<.009) diffuseColor.rgb=vec3(.87,.81,.663);
-  if(abs(x-.214)<.091 && y>.226 && y<.517) {
-    diffuseColor.rgb=vec3(.91,.829,.671);
-    if(abs(x-.214)<.062 && y>.26 && y<.47) {
-      diffuseColor.rgb=vec3(.082,.066,.059)*(.48+.52*step(.48,fract(y*26.)));
-    }
-  }
 } else if (patro.x < -24.5) {
   vec2 m=vec2((misto.x+misto.z)*5.1,patro.y*3.);
   vec2 dil=fract(m);
