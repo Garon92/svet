@@ -105,6 +105,7 @@ export function odhadPrvku(b,profil,celek,m2,v) {
 }
 
 export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
+  if (b.zidka) return {povrch:b.zidka,clanek:false,pagoda:false};
   const typ=trida(b), pruh=vzor.pruh;
   const druh=b.subtype || b.rodicSubtype;
   const h=v-spodek;

@@ -36,16 +36,16 @@ function zasah(hrany,t,r){
   return {s0:-Math.min(max+1,(doK+max)*.5),s1:-Math.max(min-1,(od+min)*.5)};
 }
 
-function prekryv(a,b){
+export function prekryv(a,b,mezera=.63){
   // Test oddělující osy pro dvojici obdélníků. Dlouhá fasáda i uzavřený
   // dvůr mohou mít další vstup natočený pod zcela jiným úhlem.
   const polomer=(o,x,z)=>o.r*Math.abs(o.nx*x+o.nz*z)+(o.s1-o.s0)*.5*Math.abs(o.nz*x-o.nx*z);
   const u=b.x-b.nz*(b.s0+b.s1)*.5-a.x;
   const v=b.z+b.nx*(b.s0+b.s1)*.5-a.z;
-  if(a.s0==null)return Math.abs(u*a.nx+v*a.nz)<a.r+polomer(b,a.nx,a.nz)+.63;
+  if(a.s0==null)return Math.abs(u*a.nx+v*a.nz)<a.r+polomer(b,a.nx,a.nz)+mezera;
   const x=u+a.nz*(a.s0+a.s1)*.5,z=v-a.nx*(a.s0+a.s1)*.5;
   for(const {nx,nz} of [a,b])for(const [u,v] of [[nx,nz],[nz,-nx]]){
-    if(Math.abs(x*u+z*v)>polomer(a,u,v)+polomer(b,u,v)+.63)return false;
+    if(Math.abs(x*u+z*v)>polomer(a,u,v)+polomer(b,u,v)+mezera)return false;
   }
   return true;
 }

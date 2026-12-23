@@ -43,6 +43,8 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
 - Rok stavby, stavivo a účel domů v Živé planetě: úřední evidence osmi zemí a měst (RÚIAN © ČÚZK, BD TOPO © IGN, BAG © Kadaster,
   GWR © BFS, Stadt Wien, NYC PLUTO, DataSF, City of Melbourne) a World Settlement Footprint Evolution © DLR 2024 (CC BY 4.0) –
   [přehled a licence](docs/planeta-pruceli.md).
+- Průchody domy a městské hradby v Živé planetě: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) –
+  `data/planeta/zdi/` z `tools/build_planeta_zdi.py`, [postup](docs/planeta-zdi.md).
 - Okresy Česka: RÚIAN © [ČÚZK](https://cuzk.gov.cz/) (CC BY 4.0) – `data/cesko_okresy.json` z `tools/build_okresy.py`;
   kódy starých SPZ z Wikidat (CC0).
 - Čechy, Morava a Slezsko: hranice obcí z RÚIAN © ČÚZK (CC BY 4.0) a jejich historická země z Wikidat (CC0) –

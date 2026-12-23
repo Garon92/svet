@@ -450,6 +450,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (b.hrad || b.vezHradu || b.zricenina) d.hrad=b.hrad || (b.zricenina ? 'zricenina' : 'vez');
   if (b.sidlo) d.sidlo=b.sidlo;
   if (b.cimburi) d.cimburi=true;
+  if (b.zidka) d.zidka=true;
+  if (b.svy) d.svy=b.svy;
   if (b.vzor) d.vzor=b.vzor;
   if (b.tvar==='flat') d.plocha = true;
   // U hradů bývá v mapě jediné patro. Na dvacetimetrové zdi by z něj vyšla kostelní okna.

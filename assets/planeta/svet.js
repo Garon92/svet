@@ -14,6 +14,7 @@ import { vychozisteSidla, mimoKoleje, naHore, odZdi } from './vychoziste.js?v=9b
 import { jmenoStavby } from './ulice.js?v=9bdad19e';
 import { modelDomu, okoliDomu } from './zastavba.js?v=9bdad19e';
 import { oznacBloky } from './bloky.js?v=9bdad19e';
+import { postavHradby } from './hradby.js?v=9bdad19e';
 import { oddelZvonice } from './zvonice.js?v=9bdad19e';
 import { doplnVrsky, uhladOblouky } from './vrsky.js?v=9bdad19e';
 import { strechyLodi } from './lode.js?v=9bdad19e';
@@ -66,6 +67,7 @@ import { odstinVyrezu, sladOdstin } from './letecky-mapa.js?v=9bdad19e';
 import { porost, predemPokryv } from './porost.js?v=9bdad19e';
 
 import { podrobneArealy, pripojArealy } from './arealy-data.js?v=9bdad19e';
+import { zdiMapy, pripojZdi } from './zdi-mapa.js?v=9bdad19e';
 import { navrhStani } from './zivot-stani.js?v=9bdad19e';
 
 import { pripravSport, srovnejHriste } from './sport.js?v=9bdad19e';
@@ -239,7 +241,7 @@ function priprav() {
   const mosty=pripravMosty(roads,teren,data.obrysyMostu,voda);
   const visute=mostniPole(roads,teren,data.buildings,voda);
   // Podklady i modely ponecháme ve stejném pořadí pro spojování řad.
-  const buildings=visute ? data.buildings.filter(b=>!b.nosnikMostu) : data.buildings;
+  let buildings=visute ? data.buildings.filter(b=>!b.nosnikMostu) : data.buildings;
   if(data.meta) {
     data.meta.mosty=mosty;
     if(visute)data.meta.visute=visute;
@@ -269,6 +271,7 @@ function priprav() {
   doplnVrsky(buildings,profil,data.meta);
   strechyLodi(buildings,profil,data.meta);
   vymalujVasila(buildings,data.origin);
+  buildings=postavHradby(buildings,data,profil,teren);
   oznacBloky(buildings);
   const domy = [], okoli = okoliDomu(buildings);
   for (const b of buildings) {
@@ -1027,6 +1030,7 @@ self.onmessage = async ({ data: zprava }) => {
     const rgb = druzice(r);
     const pomalu = globalThis.navigator?.connection?.saveData;
     const arealy = onlineRezim && pripojeno && !pomalu ? podrobneArealy(bod,vrstvy,zprava.okraje!==false) : null;
+    const zdi = onlineRezim && pripojeno ? zdiMapy(bod).catch(()=>{}) : null;
     const letecky = pripojeno && onlineRezim && !pomalu ? ortofoto(bod) : null;
     const archivFoto = onlineRezim && pripojeno && !pomalu ? nactiDlazdici(bod) : null;
     const pamet=pripojeno && onlineRezim && !pomalu && zprava.fotoPamet;
@@ -1056,6 +1060,7 @@ self.onmessage = async ({ data: zprava }) => {
       if (onlineRezim) {
         dokonciPodrobnosti(data);
         pripojArealy(data,await arealy);
+        pripojZdi(data,await zdi);
       }
       else if(jemne) dokonciVypravu(data, info, await jemne);
       data.orto = await letecky;

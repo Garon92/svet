@@ -61,6 +61,8 @@ Podmínky ověřeny 21. a 22. 12. 2026.
 
 Aktuální využití [výškopisu ČÚZK, GEM-15, Open Buildings Temporal a CHMv2](planeta-podrobnosti.md) i omezení GlobalBuildingAtlas popisujeme samostatně. [Podklady pro konkrétní místo](planeta-snimky.md) zahrnují také otevřené fotky ulic a odhady z nich. Rok stavby, stavivo a účel domů bere hra z [úředních evidencí budov](planeta-pruceli.md).
 
+Průchody domy a hradby celého světa pocházejí z OpenStreetMap. Kopii databáze poskytla služba QLever, [postup a licenci](planeta-zdi.md) popisuje samostatný dokument.
+
 Tabulka shrnuje možnosti rozšíření a původní zkoušky. Ověření přístupu k souborům nebo katalogu samo o sobě nepotvrzuje přesnost v konkrétní ulici.
 
 | Zdroj a licence | Ověření dostupnosti a rozsah | Vhodné použití a omezení |

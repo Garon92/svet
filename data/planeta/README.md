@@ -18,6 +18,13 @@ Počty platí pro celý výřez včetně okraje. Velikosti vycházejí z místn�
 Rozsah přenosu záleží na webovém serveru a mezipaměti.
 Rozpočet jednoho připraveného výřezu je 1,5 MB JSON, 256 KiB po gzip, 6 000 budov a 1 000 úseků cest.
 
+## Průchody a hradby celého světa
+
+Složka [zdi](zdi) obsahuje 194 malých binárních souborů s průchody domy a městskými hradbami.
+Je to odvozená databáze © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright) pod
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Obsah, formát a sestavení popisuje
+[dokument o zdech](../../docs/planeta-zdi.md) a [nástroj](../../tools/build_planeta_zdi.py), který soubory vytváří.
+
 ## Původ, změny a licence
 
 **Mapová databáze © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).**

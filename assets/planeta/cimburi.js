@@ -6,7 +6,7 @@ export function cimburi(d,smer,bod,c,detail) {
   const {p,y}=d;
   let zbyva=detail ? 300 : 160;
   for(let i=0;i<p.length && zbyva>0;i++) {
-    if(d.spoje?.includes(i)) continue;
+    if(d.spoje?.includes(i) || d.svy?.includes(i)) continue;
     const [x,z]=p[i], [xx,zz]=p[(i+1)%p.length], L=Math.hypot(xx-x,zz-z);
     if(L<.5) continue;
     const ux=(xx-x)/L, uz=(zz-z)/L, nx=uz*smer, nz=-ux*smer;

@@ -48,7 +48,8 @@ function viceOtvoru(d,detail,bod,c,barva,otevrene){
       a=Math.max(a,doK);
     }
   }
-  for(const otvor of [o,...(o.dalsi||[])])klenba({...d,pruchod:{...otvor,dalsi:null}},detail,bod,c,barva,cele);
+  const vse=[o,...(o.dalsi||[])];
+  vse.forEach((otvor,i)=>klenba({...d,pruchod:{...otvor,dalsi:null,...(o.chodba?{ostatni:vse.filter(v=>v!==otvor),snizeni:i*.009}:{})}},detail,bod,c,barva,cele));
 }
 
 export function klenba(d,detail,bod,c,barva,otevrene) {
@@ -56,7 +57,7 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
   const {x,z,nx,nz,r,pata,oblouk}=d.pruchod;
   const vrch=d.min, nasada=vrch-oblouk;
   const strop=k=>nasada+oblouk*Math.sqrt(Math.max(0,1-(k/r)**2));
-  const {s0=-Infinity,s1=Infinity}=d.pruchod;
+  const {s0=-Infinity,s1=Infinity,ostatni,snizeni=0}=d.pruchod;
   const hrany=[],body=[];
   let orientace=0;
   for(const p of [d.p,...(d.diry||[])]){
@@ -87,12 +88,12 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
   // Souřadnice bodů jsou [k,s,výška]. Žádnou část spodní hrany věže
   // nezavírá původní vodorovná deska, viditelný je jen zakřivený strop.
   function plocha(a,b,e,f,odstin,jas,u=oblouk ? -6 : -1) {
-    function vrchol([k,s,y]) {
+    function vrchol([k,s,y,v=s]) {
       // Strop i ostění mají vlastní souřadnice v metrech. Svítilny
       // jsou zapuštěné ve stropu a nesnižují průchozí výšku.
       const uv=u===-99?-99.24+.048*Math.max(-4,Math.min(4,k)):
         u===-98.8?-98.965+.03*Math.min(14,nasada-y):u;
-      bod(x+k*nx-s*nz,y,z+k*nz+s*nx,odstin,uv,u===-99 || u===-98.8 ? s : u===-zed.kamen ? 12.5 : 0,jas);
+      bod(x+k*nx-s*nz,y,z+k*nz+s*nx,odstin,uv,u===-99 || u===-98.8 ? v : u===-zed.kamen ? 12.5 : 0,jas);
     }
     function trojuhelnik(a,b,e) {
       const i=b[0]-a[0],j=b[1]-a[1],l=b[2]-a[2];
@@ -167,6 +168,18 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
       kus(Math.max(h.od,rezy[i-1]),Math.min(h.doK,rezy[i]),true);
     }
   }
+  // Části úsečky, do kterých neústí jiný pruh chodby. Souřadnice [k,s], délky od začátku.
+  function volne(k,a,m,b){
+    const L=Math.hypot(m-k,b-a);
+    if(!ostatni?.length || L<eps)return [[0,L]];
+    const X=x+k*nx-a*nz,Z=z+k*nz+a*nx,dk=(m-k)/L,ds=(b-a)/L,ven=[];
+    let od=0;
+    for(const v of [...rezyZdi({...ostatni[0],dalsi:ostatni.slice(1)},X,Z,dk*nx-ds*nz,dk*nz+ds*nx,L),{od:L,doK:L}]){
+      if(v.od>od+.004)ven.push([od,v.od]);
+      od=Math.max(od,v.doK);
+    }
+    return ven;
+  }
   // U roviny pilíře potřebujeme zdivo na jedné straně a otvor na druhé.
   // Je-li k ní vnější hrana tečná, nevznikne přes ústí nadbytečná zeď.
   function prurezy(k,kladny) {
@@ -195,14 +208,28 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
     for(let i=1;i<uvnitr.length;i+=2) for(let j=1;j<za.length;j+=2) {
       const a=Math.max(s0,osa(uvnitr[i-1],k),osa(za[j-1],k));
       const b=Math.min(s1,osa(uvnitr[i],k),osa(za[j],k));
-      if(b>a+eps) plocha([k,a,pata],[k,a,nasada],[k,b,nasada],[k,b,pata],c,.61,-98.8);
+      if(b>a+eps) for(const [m,n] of volne(k,a,k,b)) plocha([k,a+m,pata],[k,a+m,nasada],[k,a+n,nasada],[k,a+n,pata],c,.61,-98.8);
     }
+  }
+  // Čelo chodby, která uvnitř domu končí nebo zahýbá.
+  if(ostatni)for(const s of [s0,s1])for(let i=1;i<rezy.length;i++){
+    const l=rezy[i-1],u=rezy[i],strany=prurezy((l+u)/2);
+    let uvnitr=false;
+    for(const h of strany)if(osa(h,(l+u)/2)<s)uvnitr=!uvnitr;
+    if(uvnitr)for(const [m,n] of volne(l,s,u,s))plocha([l+m,s,pata,l+m],[l+m,s,nasada,l+m],[l+n,s,nasada,l+n],[l+n,s,pata,l+n],c,.57,-98.8);
   }
   for(let i=1;i<rezy.length;i++) {
     const l=rezy[i-1],u=rezy[i], y=strop(l),v=strop(u);
     const strany=prurezy((l+u)/2);
     for(let j=1;j<strany.length;j+=2) {
       const a=strany[j-1],b=strany[j];
+      if(ostatni){
+        // Chodba končí i uprostřed domu, strop proto ořízneme na délku pruhu.
+        if(osa(a,(l+u)/2)>=s1 || osa(b,(l+u)/2)<=s0)continue;
+        const s=(h,k)=>Math.min(s1,Math.max(s0,osa(h,k)));
+        plocha([l,s(a,l),y-snizeni],[u,s(a,u),v-snizeni],[u,s(b,u),v-snizeni],[l,s(b,l),y-snizeni],c,.395,-99);
+        continue;
+      }
       if(osa(a,(l+u)/2)<s0 || osa(b,(l+u)/2)>s1)continue;
       plocha([l,osa(a,l),y],[u,osa(a,u),v],[u,osa(b,u),v],[l,osa(b,l),y],c,.395,-99);
     }

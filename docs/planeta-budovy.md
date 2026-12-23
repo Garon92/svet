@@ -398,6 +398,8 @@ Samostatnou kontrolu měřítka, dvorů, oken z fotografií, průchodů, drobný
 
 ## Pěší průchody
 
+Celoplanetární data o průchodech a hradbách, zdi ve svahu a lomené chodby popisuje [samostatný dokument](planeta-zdi.md).
+
 Okna začínají až nad průjezdem. Zámek na skále, do kterého vede most v úrovni patra, by
 tak přišel o všechna (Červená Lhota). Když by nad průjezdem zbylo méně než 2,6 metru zdi,
 zámkem se neprochází a cesta skončí u brány.
