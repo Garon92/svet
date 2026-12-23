@@ -13,7 +13,7 @@ const chramy=new Set(['church','chapel','basilica','cathedral','temple','mosque'
 const veze=new Set(['tower','watchtower','observation_tower','water_tower','clock_tower','lighthouse','campanile']);
 const pomniky=new Set(['statue','obelisk','column','pillar','pier','monument','memorial','mausoleum','tomb','arch',
   'pedestal','base','plinth','sculpture','fountain','triumphal_arch']);
-const bezOken=new Set(['roof','carport','canopy','shelter','ruins','construction','bridge','bridge_support','wall',
+const bezOken=new Set(['roof','carport','canopy','shelter','ruins','bridge','bridge_support','wall',
   'gate','gatehouse','fort','bunker','retaining_wall','grandstand','stadium','sports_centre','sports_hall','stand',
   'platform','steps','fence','foundation','storage','chimney','mast','pylon','ramp','staircase','dam','bastion']);
 const sportovni=new Set(['sports_hall','sports_centre','fieldhouse','arena','ice_rink','gymnasium']);
@@ -27,7 +27,8 @@ export const jeSin=k=>k===zed.sal || k===zed.galerie;
 const bezna=new Set(['house','houses','apartments','residential','dormitory','detached','commercial','office','hotel',
   'retail','school','hospital','university','terrace','mixed_use','bungalow','semidetached_house']);
 const asie=new Set(['CHN','TWN','KOR','PRK','JPN','VNM','MNG']);
-const prazdne=new Set(['yes','building','building_part','part','other','unclassified','unknown']);
+// Stavba, kterou mapa vede jako rozestavěnou, bývá dávno hotová. O účelu to nic neříká.
+const prazdne=new Set(['yes','building','building_part','part','other','unclassified','unknown','construction']);
 
 // Velké muzeum, radnice, soud nebo divadlo ve staré zástavbě Evropy a Ameriky bývá palác
 // s okny a římsami, ne slepá výstavní síň ani kancelář ze skla. Moderní ikony stojí většinou
@@ -37,7 +38,9 @@ const reprezentacni=new Set(['museum','theatre','opera','townhall','city_hall','
 const palace=new Set(['FRA','BEL','NLD','LUX','DEU','AUT','CHE','GBR','IRL','DNK','SWE','NOR','FIN','EST','LVA','LTU','POL','CZE','SVK',
   'HUN','SVN','HRV','SRB','ROU','BGR','UKR','RUS','BLR','ITA','ESP','PRT','GRC','ARG','URY','CHL','BRA','MEX','CUB','PER','COL']);
 export const jeReprezentacni=t=>reprezentacni.has(t);
-const staryKamen=new Set(['stone','sandstone','limestone','marble']);
+// Kamenný díl radnice nebo knihovny má okna, u chrámu nebo pomníku je to podezdívka.
+const sOkny=new Set([...reprezentacni,'library','college','train_station','bank','arts_centre']);
+const staryKamen=new Set(['stone','sandstone','limestone','marble']), novodobe=new Set(['glass','metal','steel','concrete']);
 export function honosna(b,profil,m2,v,c) {
   const t=b.verejna || trida(b);
   return reprezentacni.has(t) && (palace.has(profil.stat) || profil.stat==='USA' && t!=='museum' && t!=='theatre') &&
@@ -138,7 +141,7 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   const pilir=!pruh && (m2<5 || sirka<1.38 || !bydleni && !patra &&
     (m2<11 && h>5 || m2<27 && h>Math.sqrt(m2)*3.2 && !kostel && !obla && !sedlo));
   const trn=!!(spodek && (m2<5 || h<2.45 || hv<1.1 || !bydleni && !patra && h<=3.35 && v>9));
-  const clanek=!b.tambur && (pilir || pomnik || trn || (celek?.sloup && kamen && m2<230) ||
+  const clanek=!b.tambur && (pilir || pomnik || trn || (celek?.sloup && kamen && m2<230 && !(sOkny.has(typ) && m2>40 && h>5)) ||
     ((celek?.kamen || kamen) && (m2<12 || h<2.4)));
   const uzky=!pruh && !patra && !bydleni && m2<15 && !b.pruceli?.presne;
   // Štíhlá kulatá nebo osmiboká stavba bez účelu je věž, dům takový nebývá.
@@ -163,7 +166,8 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   else if (sportovni.has(typ) && !spodek && m2>90 && h>3.1) povrch=zed.sport;
   else if (bezOken.has(typ)) povrch=kamen ? zed.kamen : drevo ? zed.drevo : zed.beton;
   else if (technicke.has(typ)) povrch=zed.silo;
-  else if (typ==='parking' || typ==='parking_garage' || typ==='multi_storey') povrch=zed.parkovani;
+  // Přes třicet metrů už jsou garáže jen dole v obyčejném domě.
+  else if ((typ==='parking' || typ==='parking_garage' || typ==='multi_storey') && v<=32) povrch=zed.parkovani;
   else if (drevenaSin) povrch=zed.pavilon;
   // Zeď pod kupolí má oblouková okna, u kapitolu a muzea řadu sloupů.
   else if (b.tambur) povrch=hv<4 ? zed.kamen : kostel ? zed.oblouk : zed.sal;
@@ -174,7 +178,7 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
     } else if (obla && (hv<5 || spodek) || hv<3.8 || m2<32) povrch=zed.kamen;
     else if (typ==='mosque' || typ==='synagogue' || typ==='temple' || typ==='shrine') povrch=zed.oblouk;
     else povrch=zed.lod;
-  } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !b.hrad && !b.vezHradu && !bydleni && !patra && m2>14)) {
+  } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !b.hrad && !b.vezHradu && !bydleni && !patra && m2>14 && (!sOkny.has(typ) || h<3.2))) {
     povrch=zed.podstavec;
   } else if (hranol || vysokaVez || tvrz) povrch=hranol || vysoka ? zed.vez : zed.hradba;
   else if (uzky || (spodek && !bydleni && (hv<3 || !pruh && m2<38))) povrch=kamen ? zed.kamen : zed.omitka;
@@ -184,10 +188,17 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   else if (honosna(vzor.b,profil,vzor.m2,vzor.v,vzor.c)) povrch=undefined;
   // Staré divadlo nebo malé muzeum v běžném domě má okna jako domy kolem. Holé stěny
   // a prosklené přízemí mají až stavby z druhé poloviny 20. století.
+  else if (!b.hrad && kulturni.has(typ) && spodek && stara(vzor.b) && m2>=90 && hv>=4) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) && !spodek && (stara(vzor.b) || !nova(vzor.b) && !b.rodic && vzor.m2<(muzea.has(typ) ? 1200 : 420))) povrch=undefined;
+  // Kino nebo divadlo ve vysokém domě zabírá jen pár pater, zbytek má okna.
+  else if (!b.hrad && kulturni.has(typ) && !muzea.has(typ) && (typ==='cinema' ? b.levels>3 || v>21 : b.levels>7 || v>38)) povrch=undefined;
   // Centre Pompidou má v mapě sklo. Dostane prosklenou stěnu jako jiná skleněná budova.
   else if (!b.hrad && kulturni.has(typ) && b.material==='glass' && nova(vzor.b)) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) && nova(vzor.b) && m2>=125 && !(spodek && hv<5)) povrch=zed.galerie;
+  // Muzeum, o kterém nevíme nic, je nejspíš obyčejná veřejná budova. Ve Spojených státech
+  // bývají muzea bez oken, jinde novostavbu prozradí stavivo, barva nebo výška.
+  else if (!b.hrad && muzea.has(typ) && !spodek && !b.rodic && profil.stat!=='USA' && v<=40 && !novodobe.has(b.material) &&
+    zdena(b.omitka ?? b.barva)!==false && vzor.b===b) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {
     povrch=m2<125 || spodek && hv<5 ? zed.kamen : zed.sal;
   }

@@ -162,7 +162,7 @@ test('Rozvrh a barva jsou ve vrcholech blízké i vzdálené sítě na správné
 });
 
 test('Sál používá jen potvrzené otvory bez dalších obytných řad',()=>{
-  const b=budova({typ:'museum',p:[[0,0],[18,0],[18,-70],[0,-70]]});
+  const b=budova({typ:'museum',material:'concrete',p:[[0,0],[18,0],[18,-70],[0,-70]]});
   fotodomy(data(b),kamery,{});
   const d=model(b);
   assert.equal(d.zed,zed.sal);

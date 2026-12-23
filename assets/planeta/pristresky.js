@@ -3,7 +3,7 @@
 import { uvnitr, omez } from './prostor.js?v=9bdad19e';
 
 const druhy=new Set(['roof','canopy','carport','shelter']);
-export const jePristresek=b=>druhy.has(b.typ) && !(b.spodek>0) && !b.min_height && !b.kamen && !b.hrad && !b.zidka && !b.prstenec && !(b.levels>1);
+export const jePristresek=b=>druhy.has(b.typ) && !(b.spodek>0) && !b.min_height && !b.kamen && !b.hrad && !b.zidka && !b.prstenec;
 
 // Výšku mapa většinou nezná, dlaždice pak uvádí pět metrů. Nízký altán má na výšku
 // člověka, zastřešení nádraží podle měření z družice.

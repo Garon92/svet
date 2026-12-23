@@ -8,7 +8,7 @@ import { postavDomy } from '../assets/planeta/domy.js';
 import { indexBudov } from '../assets/planeta/prostor.js';
 import { sitStrechy } from '../assets/planeta/strechy.js';
 import { osazeni, typ, upravPruceli, rozvrh } from '../assets/planeta/ctvrt.js';
-import { zed, zdena } from '../assets/planeta/ucel.js';
+import { zed, zdena, jeSin } from '../assets/planeta/ucel.js';
 import { bodyStaveb, doplnUcel } from '../assets/planeta/ucel-map.js';
 import { druhStrechy, bridlice, tasky, plech, izolace } from '../assets/planeta/krytina.js';
 
@@ -94,8 +94,10 @@ test('Velké muzeum, divadlo a radnice jsou v Evropě palác s okny, novostavba 
   for(const b of [{novostavba:true},{rok:1974},{sloh:'moderni'}]) assert.equal(velke({typ:'theatre',...b}).zed,zed.galerie,JSON.stringify(b));
   assert.equal(velke({typ:'theatre',sloh:'palac'},profil,null).arch,typ.palac);
   assert.equal(velke({typ:'museum',material:'sandstone'},profil,null).arch,typ.palac);
-  for(const b of [{material:'glass'},{material:'concrete'},{omitka:0x5a81a0},{h:9},{h:80}])
+  for(const b of [{material:'glass'},{material:'concrete'},{omitka:0x5a81a0},{h:80}])
     assert.equal(velke({typ:'museum',...b}).zed,zed.sal,JSON.stringify(b));
+  // O nízkém nebo asijském muzeu nevíme nic zvláštního, má okna jako jiná veřejná budova.
+  for(const d of [velke({typ:'museum',h:9}),velke({typ:'museum',h:19},{...profil,stat:'IND',region:'monzun'})]) assert.deepEqual([d.zed,d.arch],[undefined,typ.ustav]);
   assert.equal(velke({typ:'museum'},usa).zed,zed.sal);
   assert.equal(velke({typ:'courthouse'},usa).arch,typ.palac);
 });
@@ -133,7 +135,7 @@ test('Muzeum vedené v mapě jako kancelář pozná bod, který zastupuje celou 
   // Petit Palais stojí v parku a mapa mu dává osm metrů. V Číně je palác něco jiného.
   assert.equal(velke({typ:'museum',palac:true,h:8},profil,null).arch,typ.palac);
   assert.deepEqual((d=>[d.arch,d.vyska,d.zdroj])(velke({typ:'museum',palac:true,h:5},profil,null)),[typ.palac,15,'odhad']);
-  assert.equal(velke({typ:'museum',palac:true,h:14},{...profil,stat:'CHN',region:'zapad'},null).zed,zed.sal);
+  assert.equal(velke({typ:'museum',palac:true,h:14},{...profil,stat:'CHN',region:'zapad'},null).arch,typ.ustav);
   assert.equal(bod(123,'hotel').verejna,undefined);
 });
 
@@ -278,4 +280,23 @@ test('Stovky domů v jednom dílu zachovají prostorový rozpočet i poslední v
   assert.ok(blizke.vchody>=175);
   assert.equal(vzdalene.vchody,0);
   assert.ok(blizke.trojuhelniky-vzdalene.trojuhelniky<22500);
+});
+
+test('Rozestavěný mrakodrap, kino ve věžáku ani garáž pod domem nejsou slepé stěny',()=>{
+  const vez=velke({typ:'construction',h:145,levels:39});
+  assert.equal(vez.zed,undefined);
+  assert.equal(vez.arch,velke({h:145,levels:39}).arch,'jako dům bez účelu');
+  for(const b of [{typ:'cinema',h:40,levels:10},{typ:'cinema',h:30},{typ:'theatre',h:43,levels:10},{typ:'theatre',h:52}]) assert.equal(velke(b,usa).zed,undefined,JSON.stringify(b));
+  for(const b of [{typ:'cinema',h:14},{typ:'theatre',h:24}]) assert(jeSin(velke(b,usa).zed),JSON.stringify(b));
+  assert(jeSin(velke({typ:'museum',h:50,rok:2015},usa).zed),'vysoké nové muzeum');
+  assert.equal(velke({typ:'parking',h:20}).zed,zed.parkovani);
+  assert.equal(velke({typ:'parking',h:54}).zed,undefined);
+});
+
+test('Kamenné díly staré radnice mají okna, podezdívka chrámu ne',()=>{
+  const kanada={...usa,stat:'CAN'}, dil=b=>velke({rodic:'r',material:'stone',h:40,...b},kanada);
+  const radnice=dil({typ:'townhall',rok:1899,znama:true});
+  assert.deepEqual([radnice.zed,radnice.arch],[undefined,typ.palac]);
+  assert.equal(dil({typ:'townhall',h:2.8}).zed,zed.podstavec);
+  assert.equal(dil({}).zed,zed.podstavec);
 });

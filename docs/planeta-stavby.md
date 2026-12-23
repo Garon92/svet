@@ -47,6 +47,10 @@ nebo „kanceláře“.
   je prosklená celá (Centre Pompidou).
 - **Staré divadlo** vyšší než 22 metrů má vysokou střechu nad hledištěm, ne další patra oken. Reprezentační patra mají
   5,5 metru.
+- **Neznámé muzeum** mimo Spojené státy má okna jako jiná veřejná budova. Slepé stěny mu zůstanou, jen když mapa
+  uvádí sklo, kov, beton nebo barvu skla.
+- **Kino nebo divadlo ve vysokém domě** zabírá jen pár pater, zbytek domu má okna. Totéž platí pro parkoviště v domě
+  vyšším než 32 metrů a pro stavby, které mapa pořád vede jako rozestavěné.
 - **Velká budova bez výšky** dostane výšku podle družicového měření uvnitř svého půdorysu. Přírodovědné muzeum
   v Londýně mělo dřív pět metrů.
 - **Tmavě zlatá barva** z mapy se tlumí na pískovec. Národní divadlo v Praze bylo celé zlaté.

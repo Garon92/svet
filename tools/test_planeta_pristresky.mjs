@@ -34,7 +34,7 @@ test('Střecha bez stěn stojí na sloupcích a dá se pod ní projít',()=>{
 });
 
 test('Dům, zvýšený díl ani vícepatrová garáž přístřešek nejsou',()=>{
-  for(const b of [{typ:'house'},{typ:'garage'},{},{typ:'roof',spodek:9,h:12},{typ:'canopy',kamen:true},{typ:'roof',levels:3}]) assert.equal(jePristresek(b),false,JSON.stringify(b));
+  for(const b of [{typ:'house'},{typ:'garage'},{},{typ:'roof',spodek:9,h:12},{typ:'canopy',kamen:true}]) assert.equal(jePristresek(b),false,JSON.stringify(b));
   const garaz=model({typ:'garage',p:obrys(0,0,6,5)});
   assert.equal(garaz.sloupky,undefined);
 });

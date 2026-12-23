@@ -154,6 +154,10 @@ test('Hrázděné domy jsou z mapy všude, odhadem jen ve svém kraji a starém 
   for(const misto of [[-3.70,40.41],[14.42,50.08],[13.39,52.51],[2.35,48.86],[139.7,35.68]]) assert.equal(podilHrazdeni(misto),0,String(misto));
   const jadro={stred:true,husta:true,pokryti:.4}, dum=(b={})=>({id:1,p:obrys(0,0,12,10),h:10,...b});
   assert.equal(jeHrazdeny(dum({hrazdeny:true}),spanelsko,null,120,10),true);
+  assert.equal(jeHrazdeny(dum({material:'timber_framing'}),spanelsko,null,120,10),true);
+  assert.equal(jeHrazdeny(dum({zdivo:'drevo',rok:1780}),nemecko,null,120,10),true);
+  assert.equal(jeHrazdeny(dum({zdivo:'drevo',rok:1985}),nemecko,jadro,120,10),false);
+  assert.equal(jeHrazdeny(dum({zdivo:'drevo',rok:1780}),spanelsko,jadro,120,10),false);
   const podil=(profil,c,b={})=>Array.from({length:800},(_,id)=>jeHrazdeny(dum({id,...b}),profil,c,120,10)).filter(Boolean).length/800;
   assert(Math.abs(podil(nemecko,jadro)-nemecko.hrazdene)<.06);
   assert.equal(podil(spanelsko,jadro),0);

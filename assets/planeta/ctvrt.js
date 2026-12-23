@@ -19,6 +19,7 @@ const vez = new Set(['church','chapel','cathedral','temple','mosque','synagogue'
 const holy = new Set(['garage','garages','shed','barn','hut']);
 const verejne=new Set(['government','administrative','civic','public','court','courthouse','city_hall',
   'train_station','transportation','townhall','library']);
+const velkaVerejna=new Set(['museum','exhibition_hall','arts_centre','theatre']);
 const vyuka=new Set(['school','education','college','university','kindergarten','hospital','medical','clinic']);
 
 // Statistika se skládá po stejných buňkách jako odhad výšky v zastavba.js.
@@ -100,7 +101,7 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   }
   if (!b.material && b.typ==='office' && (v>17 || r!=='stred')) return vezak(b,profil,c,m2,v);
   if (vyuka.has(druh) || vyuka.has(b.subtype)) return verejnyDum(typ,b,'skola',m2,v) || typ.skola;
-  if (verejne.has(druh) && m2>90) return typ.ustav;
+  if (verejne.has(druh) && m2>90 || velkaVerejna.has(druh) && m2>1200) return typ.ustav;
   if (druh==='office' || (druh==='commercial' && v>=10)) return typ.kancelare;
   const rodinny=rodinne.has(druh), sluzba=sluzby.has(druh);
   if (!rodinny && !sluzba && c?.haly && m2>510 && v<13) return typ.hala;

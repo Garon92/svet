@@ -47,7 +47,8 @@ export function znamaStavba(typ,b,profil,druh,m2,v) {
 const jineho=new Set(['garage','garages','shed','industrial','warehouse','factory','supermarket','office','school','hospital','train_station','greenhouse',
   'church','chapel','cathedral','castle','tower','hangar','kindergarten','university','museum','theatre']);
 export function jeHrazdeny(b,profil,c,m2,v) {
-  if(b.hrazdeny) return v>=3.4 && v<27;
+  // Dřevěné zdi starého domu znamenají ve francouzské evidenci v těchto krajích hrázdění.
+  if(b.hrazdeny || b.material==='timber_framing' || profil.hrazdene && b.zdivo==='drevo' && !(b.rok>=1900)) return v>=3.4 && v<27;
   if(!profil.hrazdene || v<4.4 || v>16.5 || m2<42 || m2>460 || b.levels>5 || b.tvar==='flat' || b.material || b.zdivo || b.sloh || b.hrad ||
      jineho.has(b.typ) || b.rodic || b.spodek) return false;
   if(b.rok ? b.rok>=1880 : b.zastavenoOd>=1988 || !(c?.stred || c?.husta || c?.pokryti>.17)) return false;
