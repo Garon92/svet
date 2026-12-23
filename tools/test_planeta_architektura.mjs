@@ -9,7 +9,7 @@ import { indexBudov } from '../assets/planeta/prostor.js';
 import { sitStrechy } from '../assets/planeta/strechy.js';
 import { osazeni, typ, upravPruceli, rozvrh } from '../assets/planeta/ctvrt.js';
 import { zed, zdena } from '../assets/planeta/ucel.js';
-import { doplnUcel } from '../assets/planeta/ucel-map.js';
+import { bodyStaveb, doplnUcel } from '../assets/planeta/ucel-map.js';
 import { druhStrechy, bridlice, tasky, plech, izolace } from '../assets/planeta/krytina.js';
 
 const obrys=(x=0,z=0,l=18,w=9)=>[[x,z],[x+l,z],[x+l,z+w],[x,z+w]];
@@ -48,7 +48,8 @@ test('Stejný dům v centru města a mezi usedlostmi dostane jiné členění',(
 });
 
 const usa={...oblast([-73.98,40.75],'online'),stat:'USA'};
-const velke=(b={},oblast=profil)=>model({p:obrys(0,0,60,40),h:24,...b},undefined,oblast);
+const stareMesto=okoliDomu(Array.from({length:196},(_,i)=>({p:obrys(i%14*24-115,Math.floor(i/14)*22-114,20,16),levels:5,tvar:'hipped'})));
+const velke=(b={},oblast=profil,okoli=stareMesto)=>model({p:obrys(0,0,60,40),h:24,...b},okoli,oblast);
 
 test('Béžový, cihlový a světlý věžák je zděný, modrý a tmavě šedý skleněný',()=>{
   const vez=(b={})=>velke({h:90,...b},usa).arch;
@@ -82,22 +83,54 @@ test('Velké muzeum, divadlo a radnice jsou v Evropě palác s okny, novostavba 
     assert.deepEqual([d.arch,d.zed],[typ.palac,undefined],t);
   }
   // Národní divadlo má 1 177 m², malé městské muzeum palác není.
-  assert.equal(model({typ:'theatre',p:obrys(0,0,40,29),h:30}).arch,typ.palac);
-  assert.equal(model({typ:'museum',p:obrys(0,0,25,20),h:14}).zed,zed.sal);
+  assert.equal(velke({typ:'theatre',p:obrys(0,0,40,29),h:30}).arch,typ.palac);
+  assert.equal(velke({typ:'museum',p:obrys(0,0,25,20),h:14}).zed,zed.sal);
+  // Maďarské národní muzeum má v mapě jen necelých dvanáct metrů.
+  assert.equal(velke({typ:'museum',h:11.5}).arch,typ.palac);
+  // Opera v Oslu a Guggenheim v Bilbau stojí na nábřeží mimo starou zástavbu.
+  assert.equal(velke({typ:'theatre'},profil,null).zed,zed.sal);
+  assert.equal(velke({typ:'theatre',novostavba:true}).zed,zed.sal);
+  assert.equal(velke({typ:'theatre',sloh:'palac'},profil,null).arch,typ.palac);
+  assert.equal(velke({typ:'museum',material:'sandstone'},profil,null).arch,typ.palac);
   for(const b of [{sloh:'moderni'},{material:'glass'},{material:'concrete'},{omitka:0x5a81a0},{h:9},{h:80}])
     assert.equal(velke({typ:'museum',...b}).zed,zed.sal,JSON.stringify(b));
   assert.equal(velke({typ:'museum'},usa).zed,zed.sal);
   assert.equal(velke({typ:'courthouse'},usa).arch,typ.palac);
 });
 
+test('Velké muzeum, u kterého mapa nezná výšku, není nižší než domy kolem',()=>{
+  // Britské muzeum mělo ve hře pět metrů a holé stěny.
+  const kolem=(h,n=196)=>okoliDomu(Array.from({length:n},(_,i)=>({id:i,p:obrys(i%14*24-115,Math.floor(i/14)*22-114,20,16),h:h+i%3,levels:5,tvar:'hipped'})));
+  const muzeum=(b={},okoli=kolem(14))=>{ const d=model({typ:'museum',p:obrys(0,0,90,75),h:5,...b},okoli); return [Math.round(d.vyska),d.zdroj,d.arch]; };
+  assert.deepEqual(muzeum(),[15,'okoli',typ.palac]);
+  assert.deepEqual(muzeum({},kolem(33)),[21,'okoli',typ.palac],'mrakodrapy muzeum nezvednou');
+  assert.equal(muzeum({},kolem(4))[0],5,'mezi přízemními domy zůstane nízké');
+  assert.equal(muzeum({p:obrys(0,0,22,18)})[0],5,'malé muzeum');
+  assert.equal(muzeum({typ:'retail'})[0],5,'obchod');
+  assert.equal(muzeum({h:7})[0],7,'známá výška');
+  assert.deepEqual(muzeum({h:2}),[15,'okoli',typ.palac],'Britské muzeum má v mapě dva metry');
+  assert.equal(Math.round(model({typ:'museum',p:obrys(0,0,90,75),h:3.66},kolem(14)).vyska*100),366,'přízemní muzeum');
+});
+
 test('Muzeum vedené v mapě jako kancelář pozná bod, který zastupuje celou budovu',()=>{
-  const dum=()=>({id:'77/1/1/0',p:obrys(-60,-60,120,75),h:34,typ:'office',omitka:0xd9bf91});
+  const dum=()=>({id:'77/1/1/0',p:obrys(-60,-60,120,75),h:40,typ:'office',omitka:0xd9bf91});
   const bod=(id,t='museum')=>{ const b=dum(); doplnUcel([b],[{x:0,z:0,id,typ:t}],[]); return b; };
   assert.equal(velke(dum()).arch,typ.kancelare);
   // Trojka na konci čísla je celá budova, jednička jen bod uvnitř domu.
   assert.equal(bod(123).verejna,'museum');
   assert.equal(velke(bod(123)).arch,typ.palac);
   assert.equal(bod(121).verejna,undefined);
+  const jmeno=(name,id=123,klic='novostavba')=>{ const cile=[]; bodyStaveb({length:1,extent:4096,feature:()=>({type:1,id,properties:{class:'museum',name},loadGeometry:()=>[[{x:5,y:5}]]})},()=>[0,0],[-9,-9,9,9],cile); const b={...dum(),p:obrys(-40,-40,80,75)}; doplnUcel([b],cile,[]); return !!b[klic]; };
+  assert.deepEqual(['BMW Welt','Centre Pompidou','Ciutat de la Justícia','Museu d’Art Contemporani'].map(j=>jmeno(j)),[true,true,true,true]);
+  assert.deepEqual(['Národní muzeum','Kunsthistorisches Museum','Palazzo di Giustizia',undefined].map(j=>jmeno(j)),[false,false,false,false]);
+  assert.equal(jmeno('BMW Welt',121),false,'obchod s auty v přízemí');
+  const palac=name=>jmeno(name,121,'palac');
+  for(const j of ['Petit Palais','Museo del Palacio de Bellas Artes','Palác Kinských','Palazzo Madama','Palácio Nacional','Palace Theatre']) assert.equal(palac(j),true,j);
+  for(const j of ['Palacio de Congresos','Palais des Sports','Palác kultury','Palacio de Cristal','Palacio de los Deportes','Národní muzeum']) assert.equal(palac(j),false,j);
+  // Petit Palais stojí v parku a mapa mu dává osm metrů. V Číně je palác něco jiného.
+  assert.equal(velke({typ:'museum',palac:true,h:8},profil,null).arch,typ.palac);
+  assert.deepEqual((d=>[d.arch,d.vyska,d.zdroj])(velke({typ:'museum',palac:true,h:5},profil,null)),[typ.palac,15,'odhad']);
+  assert.equal(velke({typ:'museum',palac:true,h:14},{...profil,stat:'CHN',region:'zapad'},null).zed,zed.sal);
   assert.equal(bod(123,'hotel').verejna,undefined);
 });
 

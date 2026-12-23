@@ -1,10 +1,10 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=6ecbf131';
-import { provozBodu } from './provoz.js?v=6ecbf131';
-import { plocha } from './zastavba.js?v=6ecbf131';
-import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=6ecbf131';
-import { jeReprezentacni } from './ucel.js?v=6ecbf131';
+import { meze, vBudove } from './prostor.js?v=9bdad19e';
+import { provozBodu } from './provoz.js?v=9bdad19e';
+import { plocha } from './zastavba.js?v=9bdad19e';
+import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=9bdad19e';
+import { jeReprezentacni } from './ucel.js?v=9bdad19e';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -23,6 +23,12 @@ export function vyznam(t) {
 
 // Jméno, které patří celé stavbě, ne kapli uvnitř paláce nebo nemocnice.
 const katedrala=/[ck]at+h?[eé]dr|\b(duomo|dom|domkirche|minster|münster|basili[ck]a|basilique|abbey|abbaye|abtei)\b|dómkirkj|domkyrk|domkirk|tuomiokirk|bazilik|собор|καθεδρικ/i;
+
+// Muzeum aut, současného umění nebo justiční čtvrť není starý palác, ani když stojí mezi domy.
+const nove=/\b(bmw|mercedes|porsche|guggenheim|pompidou|philharmonie)\b|contempor|zeitgenöss|současného umění|współczesn|(ciutat|ciudad|città|cidade|cité) (de la |della |da |de )?(just[ií]|giustizia)|justizzentrum/i;
+
+// Palác podle jména. Kongresový, sportovní, kulturní ani křišťálový palác jím není.
+const palac=/\b(pal[aá]c|palacio|palácio|palais|palazzo|palace|palau|palast)\b/i, nepalac=/[ck]ongr|sport|deport|conv?en[cç]|[ck]ultur|cristal|crystal|křišť|festival|expo/i;
 
 // Vítězný oblouk nebo městská brána nemá okna, i když je v ní muzeum.
 const brany=/^(arc|arco|arch|porte|porta|puerta|brama|siegestor|gateway)(?=\s)|[\s-](arch|gate|tor|brána|brama)$/i;
@@ -44,7 +50,7 @@ export function bodyStaveb(vrstva,bod,box,cile,provozovny) {
     if(!typ || cile.length>=4200) continue;
     const hrad=typ==='castle' ? t.subclass==='ruins' ? 'zricenina' : druhHradu(t.name) :
       (typ==='museum' || typ==='attraction' || typ==='monument') && hradZeJmena(t.name);
-    cile.push({x,z,id:f.id,typ,kostel:chram,...(hlavni ? {hlavni} : {}),...(hrad ? {hrad} : {}),...((hrad==='hrad' || hrad==='zamek') && jeHradem(t.name) ? {jmenem:true} : {}),...(typ==='monument' && brany.test(t.name || '') ? {oblouk:true} : {})});
+    cile.push({x,z,id:f.id,typ,kostel:chram,...(hlavni ? {hlavni} : {}),...(nove.test(t.name || '') ? {novostavba:true} : {}),...(palac.test(t.name || '') && !nepalac.test(t.name) ? {palac:true} : {}),...(hrad ? {hrad} : {}),...((hrad==='hrad' || hrad==='zamek') && jeHradem(t.name) ? {jmenem:true} : {}),...(typ==='monument' && brany.test(t.name || '') ? {oblouk:true} : {})});
   }
 }
 
@@ -301,6 +307,8 @@ export function doplnUcel(domy,body,obrysy) {
     const k=skupina[0].d;
     // Národní muzeum v Praze má mapa zároveň jako kancelářskou budovu.
     if(verejna) k.b.verejna??=p.typ;
+    if(p.novostavba && !jenBod(p)) k.b.novostavba=true;
+    if(p.palac) k.b.palac=true;
     if(p.hlavni && k.m2>6500 && !k.b.typ && !k.b.rodic) {
       // Svatý Petr nebo Lateránská bazilika. Díly k nim přiřadí vrsky.js podle
       // překryvu, protože obrys tu může být vyšší než ony (Mexiko).

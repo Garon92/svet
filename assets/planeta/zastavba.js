@@ -1,11 +1,11 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=6ecbf131';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=9bdad19e';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=6ecbf131';
-import { lzeZastresit } from './domy.js?v=6ecbf131';
-import { zed, rozlis, odhadPrvku } from './ucel.js?v=6ecbf131';
-import { sikmyPrurez } from './strechy.js?v=6ecbf131';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=6ecbf131';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=6ecbf131';
+import { meze, omez, generator } from './prostor.js?v=9bdad19e';
+import { lzeZastresit } from './domy.js?v=9bdad19e';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=9bdad19e';
+import { sikmyPrurez } from './strechy.js?v=9bdad19e';
+import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=9bdad19e';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=9bdad19e';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -340,6 +340,14 @@ export function modelDomu(b, data, profil, teren, okoli) {
       zdroj='odhad';
     }
   }
+  // Velké muzeum, divadlo nebo radnice bez výšky nejsou nižší než domy kolem (Britské muzeum).
+  // To má v mapě dva metry, neznámou výšku dlaždice uvádí jako pět.
+  if(zdroj==='model' && v===b.h && (v===5 || v<3) && !b.modelVysky && (!celek || b.rodic==='omt/'+b.id) && !podlaha && !b.levels &&
+      lod>600 && jeReprezentacni(trida(b)) && (mistni?.vyska>8 || b.palac)){
+    // Petit Palais stojí v parku, výšku domů kolem tam není odkud vzít.
+    v=mistni?.vyska>8 ? omez(mistni.vyska,9.5,21) : 15;
+    zdroj=mistni?.vyska>8 ? 'okoli' : 'odhad';
+  }
   // Hrubá výška 5 m v dlaždici nemusí být změřená. Rozhodnutí o vzhledu
   // porovnáme ještě s výsledkem odhadu z okolí a rastru výšek.
   if(b.obchodniDum==='prodejna' && v>14.5)b={...b,obchodniDum:undefined};
@@ -347,7 +355,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const spodek = podlaha > 0 && podlaha < v-.1 ? podlaha : 0;
   const rozpeti = Math.min(box.x1-box.x0, box.z1-box.z0);
   // Díly jedné budovy se řídí její hlavní hmotou, jinak by křídla muzea vypadala každé jinak.
-  const vzor = jadro && !b.material ? {...jadro,v:jadro.b===b || jadro.b.h===5 ? v : jadro.b.h} : {b,m2,v,rozpeti,pruh:jadro?.pruh};
+  const vzor = jadro && !b.material ? {...jadro,v:jadro.b===b || jadro.b.h===5 ? v : jadro.b.h,c:okoli(jadro.x,jadro.z)} :
+    {b,m2,v,rozpeti,c:mistni,pruh:jadro?.pruh};
   const {povrch,clanek,pagoda}=rozlis(b,profil,celek,m2,v,spodek,vzor);
   const sport=povrch===zed.sport;
   const nakupy=b.obchodniDum || ['retail','supermarket','mall','department_store','shop'].includes(b.typ);
@@ -360,7 +369,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
     'onion','dome','round','skillion','saltbox'].includes(b.tvar);
   const stred = profil.region==='stred';
   const arch=sport ? typ.hala : b.kridlo ? typ.skola : nakupy && !spodek && (v<=10 || b.obchodniDum) ? typ.obchod :
-    architektura(vzor.b,profil,mistni,vzor.m2,vzor.v,vzor.rozpeti,povrch);
+    architektura(vzor.b,profil,vzor.c,vzor.m2,vzor.v,vzor.rozpeti,povrch);
   const sklon=b.dmp && Number.isFinite(b.sklonDmp) && b.sklonDmp>=0 ? b.sklonDmp : null;
   const lzeOdhadnout=povrch==null || povrch===zed.lod || povrch===zed.pavilon || povrch===zed.oblouk;
   const mestsky=arch===typ.palac || arch===typ.mestsky;

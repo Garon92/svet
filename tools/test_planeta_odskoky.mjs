@@ -12,8 +12,11 @@ import { barvyCelku } from '../assets/planeta/odskoky.js';
 const kvadr=(w,l,x=0,z=0)=>[[x-w/2,z-l/2],[x+w/2,z-l/2],[x+w/2,z+l/2],[x-w/2,z+l/2]];
 const usa={...oblast([-73.98,40.75],'online'),stat:'USA'}, cesko={...oblast([14.42,50.08],'online'),stat:'CZE',region:'stred'};
 const zem=()=>10;
-function mesto(budovy,profil=usa) {
-  const okoli=okoliDomu(budovy);
+// Stará zástavba kolem náměstí: pětipatrové domy v rozestupech 24 × 22 metrů.
+const ctvrt=Array.from({length:360},(_,i)=>[i%18*24-204,Math.floor(i/18)*22-198]).filter(([x,z])=>Math.abs(x)>70 || Math.abs(z)>66)
+  .map(([x,z],i)=>({id:'c/'+i,p:kvadr(20,16,x,z),h:18,levels:5,tvar:'hipped'}));
+function mesto(budovy,profil=usa,kolem=[]) {
+  const okoli=okoliDomu([...budovy,...kolem]);
   return budovy.map(b=>modelDomu(b,{origin:[-73.98,40.75],meta:{},step:8},profil,zem,okoli));
 }
 const dil=(id,p,h,navic={})=>({id,p,h,...navic});
@@ -64,11 +67,11 @@ test('Věž, která nad střechu vyčnívá, zůstane věží. Stejně tak samot
 test('Pod šedesát metrů sdílí vzhled jen velká budova s vlastními díly', () => {
   // Nárožní pavilony Národního muzea patří k paláci, věž Saint-Sulpice stojí na malé patce.
   const muzeum={rodic:'omt/2',typ:'museum',omitka:0xd9bf91};
-  const [palac,pavilon]=mesto([dil(1,kvadr(90,84),34,muzeum),dil(2,kvadr(10,9,50),38,{rodic:'omt/2',omitka:0xd9bf91})],cesko);
+  const [palac,pavilon]=mesto([dil(1,kvadr(90,84),34,muzeum),dil(2,kvadr(10,9,50),38,{rodic:'omt/2',omitka:0xd9bf91})],cesko,ctvrt);
   assert.equal(palac.arch,typ.palac);
   assert.deepEqual([palac.zed,pavilon.zed,pavilon.arch,pavilon.styl],[undefined,undefined,typ.palac,palac.styl]);
   // Věž zakreslená bez vazby k budově patří k ní, když stojí v jejím půdorysu, vedle něj ne.
-  const nahore=(x,h=38)=>mesto([dil(1,kvadr(90,84),34,muzeum),dil(2,kvadr(10,9,x,30),h,{omitka:0xd9bf91})],cesko)[1];
+  const nahore=(x,h=38)=>mesto([dil(1,kvadr(90,84),34,muzeum),dil(2,kvadr(10,9,x,30),h,{omitka:0xd9bf91})],cesko,ctvrt)[1];
   assert.deepEqual([nahore(38).zed,nahore(38).arch],[undefined,typ.palac]);
   assert.equal(nahore(38,60).zed,zed.vez,'vysoká věž uprostřed paláce');
   assert.equal(nahore(51).zed,zed.vez,'věž vedle paláce');

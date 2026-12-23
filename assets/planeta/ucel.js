@@ -25,16 +25,20 @@ const bezna=new Set(['house','houses','apartments','residential','dormitory','de
 const asie=new Set(['CHN','TWN','KOR','PRK','JPN','VNM','MNG']);
 const prazdne=new Set(['yes','building','building_part','part','other','unclassified','unknown']);
 
-// Velké muzeum, radnice, soud nebo divadlo z Evropy a Ameriky bývá palác s okny a římsami,
-// ne slepá výstavní síň ani kancelář ze skla. Novou stavbu prozradí sloh, materiál nebo barva.
+// Velké muzeum, radnice, soud nebo divadlo ve staré zástavbě Evropy a Ameriky bývá palác
+// s okny a římsami, ne slepá výstavní síň ani kancelář ze skla. Moderní ikony stojí většinou
+// mimo ni (opera v Oslu, Guggenheim v Bilbau), jinak je prozradí jméno, sloh, materiál nebo barva.
+// Palác v parku nebo na velkém náměstí se pozná podle jména (Petit Palais, Palacio de Bellas Artes).
 const reprezentacni=new Set(['museum','theatre','opera','townhall','city_hall','courthouse','government','palace','parliament']);
 const palace=new Set(['FRA','BEL','NLD','LUX','DEU','AUT','CHE','GBR','IRL','DNK','SWE','NOR','FIN','EST','LVA','LTU','POL','CZE','SVK',
   'HUN','SVN','HRV','SRB','ROU','BGR','UKR','RUS','BLR','ITA','ESP','PRT','GRC','ARG','URY','CHL','BRA','MEX','CUB','PER','COL']);
 export const jeReprezentacni=t=>reprezentacni.has(t);
-export function honosna(b,profil,m2,v) {
+const staryKamen=new Set(['stone','sandstone','limestone','marble']);
+export function honosna(b,profil,m2,v,c) {
   const t=b.verejna || trida(b);
   return reprezentacni.has(t) && (palace.has(profil.stat) || profil.stat==='USA' && t!=='museum' && t!=='theatre') &&
-    m2>=(kulturni.has(t) ? 600 : 1400) && v>=13 && v<=58 && b.sloh!=='moderni' && !['glass','metal','steel','concrete'].includes(b.material) &&
+    m2>=(kulturni.has(t) ? 600 : 1400) && v>=(b.palac ? 7 : 9.5) && v<=58 && b.sloh!=='moderni' && !b.novostavba &&
+    (c?.stred || b.palac || b.sloh==='palac' || b.sloh==='klasicismus' || staryKamen.has(b.material)) && !['glass','metal','steel','concrete'].includes(b.material) &&
     zdena(b.omitka ?? b.barva)!==false;
 }
 
@@ -100,7 +104,7 @@ export function odhadPrvku(b,profil,celek,m2,v) {
 }
 
 export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
-  const typ=trida(b), pruh=vzor?.pruh;
+  const typ=trida(b), pruh=vzor.pruh;
   const druh=b.subtype || b.rodicSubtype;
   const h=v-spodek;
   const patra=b.levels>1;
@@ -172,7 +176,7 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   else if (typ==='transformer_tower' || typ==='substation' || typ==='utility' || typ==='technical') povrch=zed.vetrani;
   else if (hala.has(typ) && !patra) povrch=zed.svetlik;
   // Muzeum v hradu má hradní okna, ne slepou stěnu výstavního sálu.
-  else if (vzor ? honosna(vzor.b,profil,vzor.m2,vzor.v) : honosna(b,profil,m2,v)) povrch=undefined;
+  else if (honosna(vzor.b,profil,vzor.m2,vzor.v,vzor.c)) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {
     povrch=m2<125 || spodek && hv<5 ? zed.kamen : zed.sal;
   }

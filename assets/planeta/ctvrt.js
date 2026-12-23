@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=6ecbf131';
-import { zed, trida, zdena, honosna } from './ucel.js?v=6ecbf131';
+import { omez, generator } from './prostor.js?v=9bdad19e';
+import { zed, trida, zdena, honosna } from './ucel.js?v=9bdad19e';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -49,9 +49,6 @@ export function ctvrt(s) {
   };
 }
 
-// Známá funkce a stavební materiál mají přednost před typem čtvrti.
-// V ostatních případech rozhoduje měřítko domu vůči sousedům, hustota
-// zástavby a region. Stejná ulice tak nemá přízemí obchodu v každé garáži.
 // Jaký podíl věžáků má zeď s okny, když mapa neuvádí barvu ani materiál. V New Yorku
 // jsou podle známých barev zděné tři čtvrtiny, v čínských městech převažují obytné věže.
 const zdenych={USA:.7,CHN:.75,SGP:.7,CAN:.45,ARE:.45};
@@ -69,6 +66,9 @@ function vezak(b,profil,c,m2,v) {
   return b.typ==='office' ? typ.kancelare : typ.bytovy;
 }
 
+// Známá funkce a stavební materiál mají přednost před typem čtvrti.
+// V ostatních případech rozhoduje měřítko domu vůči sousedům, hustota
+// zástavby a region. Stejná ulice tak nemá přízemí obchodu v každé garáži.
 export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   const r=profil.region, stat=profil.stat;
   if (b.greenhouse || b.kamen) return typ.omitka;
@@ -81,7 +81,7 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
     b.material==='brick' ? typ.cihla : b.material==='stone' ? typ.zdeny : typ.omitka;
   if (prumysl.has(b.typ) || b.material==='metal') return typ.hala;
   if ((b.sloh==='klasicismus' || b.sloh==='palac') && v>=7 && m2>110)return typ.palac;
-  if (honosna(b,profil,m2,v)) return typ.palac;
+  if (honosna(b,profil,m2,v,c)) return typ.palac;
   if (b.sloh==='moderni' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
   if (b.material==='wood' || b.material==='timber') return typ.drevo;
   if (b.material==='brick' || b.material==='bricks') return typ.cihla;

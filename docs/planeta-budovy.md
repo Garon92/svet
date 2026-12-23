@@ -143,10 +143,12 @@ Každou [stěnu](../assets/planeta/zdivo.js) posuzujeme samostatně. Na styku se
 
 ### Kdy má stěna okna
 
-- Palác, zámek ani členitá budova nemají náhodně slepé boky. Orlík, Národní muzeum
-  i věžáky složené z mnoha krátkých stěn proto mají okna kolem dokola.
-- Dům do 17 pater ukazuje nižšímu sousedovi plnou požární zeď. Věžáku začnou okna nad
-  sousedovou střechou a rozhoduje nejnižší soused podél stěny.
+- Palác, zámek ani členitá budova nemají náhodně slepé boky, Orlík a Národní muzeum
+  proto mají okna kolem dokola.
+- Dům do 17 pater ukazuje nižšímu sousedovi plnou požární zeď a užší boky může mít
+  slepé. Tak vypadají činžáky v Buenos Aires i nižší domy na Manhattanu.
+- Věžák má okna na všech volných stranách, a to i na ústupcích výš než 40 metrů nad
+  ulicí. Začínají hned nad střechou souseda, rozhoduje ten nejnižší podél stěny.
 - Loubí, terasa nebo vstupní síň před průčelím není soused, pokud je o 11 metrů dál
   zase volno. Jinak by vídeňská radnice měla na náměstí holou zeď.
 
@@ -155,7 +157,6 @@ Každou [stěnu](../assets/planeta/zdivo.js) posuzujeme samostatně. Na styku se
 Newyorský mrakodrap má v mapě každý stupeň jako úzký pruh kolem jádra a zkosený roh
 jako klín. Samostatně by takový díl vypadal jako kamenná věž bez oken, proto hra
 [hledá jádro](../assets/planeta/odskoky.js), kterého se dotýká, a dá mu stejná okna.
-V okolí Empire State Building ubylo holých stěn ze 107 000 na 24 000 m².
 
 - Jádro je vyšší než 62 metrů a má aspoň 300 m², nad sto metrů stačí i menší.
   Pod 62 metrů předepisuje vzhled jen velká hmota téže budovy. Nárožní věž k ní patří,
@@ -180,9 +181,21 @@ v Číně tři čtvrtiny, v Emirátech a Kanadě necelá polovina. Nad 130 metr�
 ### Radnice, muzea a divadla
 
 Velké veřejné budovy v Evropě a Latinské Americe bývají paláce. Muzeum, divadlo, soud
-nebo radnice s výškou 13 až 58 metrů proto dostane okna a římsy místo slepých stěn
+nebo radnice s výškou 10 až 58 metrů proto dostane okna a římsy místo slepých stěn
 výstavní síně. Muzeum a divadlo musí mít aspoň 600 m², úřad 1 400 m². V USA to platí
-pro úřady, ne pro muzea a divadla. Novostavbu prozradí sloh, materiál nebo barva z mapy.
+pro úřady, ne pro muzea a divadla.
+
+Podmínkou je hustá stará zástavba kolem, historický sloh nebo kamenné zdivo. Moderní
+stavby stojí většinou mimo ni, třeba opery v Oslu a Kodani nebo Guggenheimovo muzeum
+v Bilbau. V centru prozradí novostavbu jméno (Pompidou, BMW, justiční čtvrť), sloh,
+materiál nebo barva. Palác v parku nebo na velkém náměstí se pozná podle jména (Petit
+Palais, Palacio de Bellas Artes). Kongresový, sportovní ani kulturní palác se nepočítá.
+Teatro Colón v Buenos Aires a Altes Museum v Berlíně takové jméno nemají, takže jim
+zůstaly stěny výstavní síně.
+
+Když mapa nezná výšku, dlaždice uvádí pět metrů, u Britského muzea dokonce dva. Velká
+veřejná budova by tak byla nižší než domy v ulici. Dostane proto běžnou výšku okolí,
+nejvýš 21 metrů, a palác v parku 15 metrů.
 
 Účel se bere i z bodu, který v mapě zastupuje celou budovu. Národní muzeum v Praze je
 v ní totiž zároveň vedené jako kanceláře a hra z něj dělala skleněný kvádr.

@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=6ecbf131';
-import { typ } from './ctvrt.js?v=6ecbf131';
-import { omez } from './prostor.js?v=6ecbf131';
+import { zed } from './ucel.js?v=9bdad19e';
+import { typ } from './ctvrt.js?v=9bdad19e';
+import { omez } from './prostor.js?v=9bdad19e';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -52,6 +52,8 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
   // střechou plným štítem. Přemostění nad ulicí se jako soused nepočítá.
   const spodek=d.podchod ? d.min : d.y-osazeni.patra*osazeni.krok;
   const zem=teren(stredX,stredZ);
+  // Věžák, nebo jeho ústupek vysoko nad ulicí. Slepé boky a požární zdi k němu nepatří.
+  const vezak=prosklena || osazeni.patra>=18 || d.min-zem>=40;
   if (!hlavni && strecha) {
     const soused=(u,v)=>strecha(u+nx*.39,v+nz*.39,spodek,.95);
     const minimum=Math.max(zem,spodek)+1.4;
@@ -64,21 +66,20 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
         // městech je celý obytný dům zasazen do širšího nízkého soklu.
         // U věžáku rozhoduje nejnižší soused podél stěny. Okna za vyšším nejsou
         // vidět, nad nižším by ale chyběla v celé šířce.
-        const vezak=prosklena || osazeni.patra>=18;
         const kryje=vezak && L>=8 ? Math.min(vyska,...[.08,.26,.74,.92].map(t=>soused(x+(xx-x)*t,z+(zz-z)*t))) :
           Math.max(vyska,bok);
         const n=Math.ceil((kryje-spodek)/osazeni.krok-.05);
         // Pavilon paláce nemá souseda, stojí na střeše vlastní stavby.
         const nadSoklem=d.naTele || (a===typ.letovisko || a===typ.bytovy && L>.55*nej) &&
           osazeni.patra>=8 && n<=Math.min(4,osazeni.patra*.34) && L>=4.8;
-        // Dům o pár pater vyšší ukazuje sousedovi holou požární zeď. Věžák nad
-        // činžákem má výhled do všech stran, okna mu začnou nad jeho střechou.
-        const nadStrechou=vezak && n<=.6*osazeni.patra && L>=4.8;
+        // Dům o pár pater vyšší ukazuje sousedovi holou požární zeď. Věžák má výhled
+        // do všech stran, okna mu začnou hned nad sousední střechou nebo ústupkem.
+        const nadStrechou=vezak && L>=4.8;
         // Loubí, vstupní síň nebo terasa před průčelím není soused, o kus dál je zase volno.
         // Vídeňská radnice by kvůli podloubí měla místo hlavního průčelí holou zeď.
         const predsin=!vezak && L>=8 && n<=.5*osazeni.patra &&
           [.25,.5,.75].filter(t=>!(strecha(x+(xx-x)*t+nx*11,z+(zz-z)*t+nz*11,spodek,.95)>minimum)).length>1;
-        if(!prosklena && !nadSoklem && !nadStrechou && !predsin || n>=osazeni.patra-(d.naTele ? 0 : 1) || d.pruchod){f.kod=plna;return;}
+        if(!prosklena && !nadSoklem && !nadStrechou && !predsin || n>=osazeni.patra-(d.naTele || vezak ? 0 : 1) || d.pruchod){f.kod=plna;return;}
         f.min=Math.max(f.min,spodek+n*osazeni.krok);
       }
     }
@@ -86,7 +87,7 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
   if (!hlavni && !foto) {
     const stit=d.sedlo!=null && !dvur && (i+d.sedlo)%2===1;
     const kratka=L<nej*(dvur ? .21 : .52);
-    const bocni=kratka && !dvur && L<15.5;
+    const bocni=kratka && !dvur && L<15.5 && !vezak;
     const konecBloku=bocni && (a===typ.bytovy && d.styl<.74 && !clenity || a===typ.radovy || a===typ.dvorec);
     const ustupek=!prosklena && (clenity ? L<2.2 : L<2.54 || L<3.8 && nej>1.91*L);
     const slepyStit=stit && (a===typ.statek || a===typ.dvorec ||

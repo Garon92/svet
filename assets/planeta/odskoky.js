@@ -1,8 +1,8 @@
 // Mrakodrap s odskoky mívá v mapě každý stupeň jako úzký pruh kolem vyššího jádra
 // a zkosený roh jako samostatný klín. Sám o sobě by takový díl vypadal jako kamenná
 // věž nebo sloup bez oken. Patří ale k jádru a má mít i jeho okna.
-import { generator, meze, uvnitr } from './prostor.js?v=6ecbf131';
-import { obycejna, jeReprezentacni, trida } from './ucel.js?v=6ecbf131';
+import { generator, meze, uvnitr } from './prostor.js?v=9bdad19e';
+import { obycejna, jeReprezentacni, trida } from './ucel.js?v=9bdad19e';
 
 const BUNKA=32, ODSTUPY=[.8,3,6];
 const klic=(x,z)=>Math.floor(x/BUNKA)*4096+Math.floor(z/BUNKA);
@@ -49,7 +49,7 @@ export function jadraVezaku(buildings) {
     if (m2<130) continue;
     const m=meze(b.p), rozpeti=Math.min(m.x1-m.x0,m.z1-m.z0);
     if (rozpeti<8) continue;
-    const k={b,m2,rozpeti}, id=celek(b);
+    const k={b,m2,rozpeti,x:(m.x0+m.x1)/2,z:(m.z0+m.z1)/2}, id=celek(b);
     if (id && !(celky.get(id)?.m2>=m2)) celky.set(id,k);
     if (b.h<24) continue;
     for (let x=Math.floor(m.x0/BUNKA);x<=Math.floor(m.x1/BUNKA);x++) {
