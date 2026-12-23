@@ -291,6 +291,7 @@ export function dokonciVypravu(data, info, jemne) {
   // Hodnota 1–2 m není důkaz rozvinuté koruny, ale v souvislém
   // shluku pomůže odlišit nízké křoví od čistého trávníku.
   data.nizkaKoruna=(x,z)=>chm(x,z,false,true);
+  data.nizkaZelen=chm.ker;
   info.chm=true;
   data.koruna=(x,z)=>{
     const t=cover[c+Math.round(x/step)+size*Math.round(z/step)];

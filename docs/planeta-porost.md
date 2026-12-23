@@ -62,13 +62,36 @@ Na žádném z těchto míst se hlavní kmen neobjevil ve vzorku s výslovnou
 nulou. V Brooklynu a Niamey vyšly shodné počty také ve WebKitu. V hustém
 centru Tokia zůstává mezi silnicemi a domy málo místa pro kmeny. V Dubaji
 bylo málo kladných vzorků korun a světlé povrchy často neměly použitelnou
-barvu. I v dosahu CHM mohou chybět mladé stromky, nízké keře a úzké pásy
+barvu. I v dosahu CHM mohou chybět mladé stromky a úzké pásy
 zeleně. Ve vzdálenějších částech scény se používá hrubší náhled. Při chybě
 nebo výpadku snímku jsou zahrady obecnější a skutečné hranice parcel
 z těchto dat nelze zjistit. Výsledky ovlivňuje dostupnost jednotlivých vrstev.
 
 Regrese pro nezávislé výpadky, okraje ulic, odstíny, mezery a úzké koruny
 spouští `node --test tools/test_planeta_zelen.mjs`.
+
+## Keře a živé ploty
+
+Mapa korun CHMv2 má do tří set metrů od místa přistání jeden bod na metr a zná i zeleň vysokou
+jeden až tři metry. Hra ji dřív zahazovala, protože část nízkých hodnot leží na střechách, autech
+a okrajích korun. [Výběr keřů](../assets/planeta/kere.js) proto každý bod prověří:
+
+* nesmí ležet na domě ani těsně u jeho zdi, na cestě, na hřišti a ve vodě,
+* vysoká koruna smí být nejvýš z jedné strany, jinak jde o okraj stromu,
+* aspoň dva sousední body musí být také zelené a nízké, osamělý bod je šum,
+* letecký snímek tam musí ukazovat zeleň. Když je celý snímek z doby bez listí, rozhodne jen mapa korun.
+
+Na snímku Jižního Města keře sedí na skutečné živé ploty a zahrady, ve Stromovce na břehy potoka.
+V okruhu podrobných dílů jich je v Jižním Městě přes šest tisíc, v Petřinách kolem pěti set.
+Výška odpovídá mapě, druh ne: jestli je keř stálezelený, hra odhaduje podle tmavosti na snímku.
+V zimě proto část keřů zůstane zelená a z ostatních jsou jen větvičky.
+
+Kde podrobná mapa korun chybí nebo nedorazí, dostanou jen obytné domy záhony podél zdí mimo vchody.
+Tohle je odhad a skutečné keře tam být nemusí. Pod každým keřem je záhon hlíny, aby nerostl z dlažby.
+Zblízka má keř 27 trsů listí, od padesáti metrů jen deset.
+
+Živé ploty se ukážou i tam, kde je dobrovolníci do mapy nezakreslili. Keř vyšší než tři metry
+hra vede jako strom. Pravidla kontroluje `node --test tools/test_planeta_kere.mjs`.
 
 ## Koruny, podrost a pole
 

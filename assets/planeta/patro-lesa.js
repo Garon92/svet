@@ -5,7 +5,7 @@ export function rozdelPatra(les,kapradi,detail) {
   const patra=new Map();
   for(let i=0;i<les.length;i+=7) {
     let typ=les[i+5];
-    const male=typ===2 || typ===5 || typ===7;
+    const male=typ===2 || typ===5 || typ===7 || typ===20 || typ===21;
     const krok=male?64:128;
     const a=detail?Math.floor(les[i]/krok):0,b=detail?Math.floor(les[i+2]/krok):0;
     if(typ===5 && kapradi && les[i+6]<.42)typ=9;

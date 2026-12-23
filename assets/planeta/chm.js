@@ -133,10 +133,13 @@ function vzorkovac({a,b,sirka,blizko,daleko},bloky) {
     if (h<3) return les && (!blok.pocet || h>0) ? undefined : 0;
     return h;
   }
-  return (x,z,les=false,podrost=false)=>{
+  const koruna=(x,z,les=false,podrost=false)=>{
     const u=a+x*k, v=b+z*k;
     return bod(u,v,blizko,les,podrost) ?? bod(u,v,daleko,les,podrost);
   };
+  // Nízkou zeleň po metru zná jen podrobná úroveň, hrubší náhled ji průměruje.
+  koruna.ker=(x,z)=>bod(a+x*k,b+z*k,blizko,false,true);
+  return koruna;
 }
 
 export async function chm(origin,signal,uspora=false) {

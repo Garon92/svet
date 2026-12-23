@@ -291,11 +291,13 @@ export function prusvitKorun(geo,info,dil,indexy) {
 
 export function strom(druhyTyp, detail, oblast) {
   const druh = druhStromu(oblast,Number(druhyTyp));
-  const sLianami=druhyTyp===6 || druhyTyp===17, krovi=druhyTyp===5 || druhyTyp===14;
+  const sLianami=druhyTyp===6 || druhyTyp===17, okrasa=druhyTyp===20 || druhyTyp===21, krovi=druhyTyp===5 || druhyTyp===14 || okrasa;
   const alej=druhyTyp===8 || druhyTyp>=10 && druhyTyp<=13;
   const ridke=alej && oblast.snimky?.fotovegetace?.objekty.some(b=>b.prusvit);
   const sad=druh==='ovocny';
   const [v, r, h, barvy] = sLianami ? [10.1,5.3,4.7,[0x155130,0x29753a,0x87a83b]] :
+    okrasa ? [.62,1,.72,druhyTyp===20 ? oblast.pas==='tropy' ? [0x1f5427,0x35742f,0x468338] : [0x2c4c25,0x42692f,0x527a39] :
+      oblast.pas==='sucho' ? [0x5b6c33,0x7b8c46,0x8d9a55] : [0x45692a,0x628b36,0x759c40]] :
     krovi ? [.48,1.35,.86,oblast.pas==='tropy'?[0x1c4e27,0x316c2c,0x58922d]:[0x33551f,0x5d7826,0x88aa3c]] :
     alej ? [6.15,4.78,3.8,oblast.pas==='tropy'?[0x21562e,0x346d38,0x69923a]:[0x315e25,0x517735,0x74983a]] :
     druhy[druh];
@@ -303,7 +305,7 @@ export function strom(druhyTyp, detail, oblast) {
   const nahoda = generator(['porost', druh]);
   const palma = druh === 'palma', datle = palma && oblast.pas === 'sucho';
   const jehlici = druh === 'smrk' || druh === 'cypris';
-  const kura = new T.Color(druh === 'prales' ? 0x655440 : druh === 'briza' ? 0xdfddce : palma ? 0x957457 : druh === 'akacie' ? 0x695343 : druh === 'baobab' ? 0xa58d7c : 0x735640);
+  const kura = new T.Color(druh === 'prales' ? 0x655440 : druh === 'briza' ? 0xdfddce : palma ? 0x957457 : druh === 'akacie' ? 0x695343 : druh === 'baobab' ? 0xa58d7c : 0x6f5d4b);
   const sirka = sad ? .174 : druh === 'ker' ? .062 : druh === 'prales' ? .382 : palma && !datle ? .23 : .315;
   const barva = barvy.map(b => new T.Color(b));
   function bod(x, y, z, nx, ny, nz, c, jas, u, v) {
@@ -393,6 +395,23 @@ export function strom(druhyTyp, detail, oblast) {
         const k=body.length/3;
         if(j)plocha(k-4,k-3,k-2,k-1);
       }
+    }
+  } else if(okrasa) {
+    // Hustý keř až k zemi. Drobné trsy leží na kopuli a svítí jako jeden celek:
+    // normály míří od středu keře a odstín se mění jen s výškou.
+    const kulisa=detail ? 2 : 1;
+    for(let i=0;i<kulisa;i++) trs(0,.5,0,.78,.52,i*1.57+.4,.06,barva[0],.55,i%2);
+    const patra=detail ? [[8,.25,.8,.42,.36,.08],[8,.6,.83,.4,.36,.2],[6,.93,.56,.39,.34,.75],[3,1.14,.2,.38,.31,1.2]] :
+      [[5,.36,.76,.62,.46,.1],[4,.88,.46,.58,.45,.75]];
+    for(const [n,Y,polomer,w,vys,sklon] of patra) for(let i=0;i<n;i++) {
+      const a=(i+.43*n)*6.283/n+.6*(nahoda()-.5), ca=Math.cos(a), sa=Math.sin(a), R=polomer*(.87+.24*nahoda()), S=sklon+.3*(nahoda()-.5);
+      const y0=Y+.1*(nahoda()-.5), otoc=1.1*(nahoda()-.5), co=Math.cos(otoc), so=Math.sin(otoc), zrc=nahoda()<.5 ? -1 : 1, typ=(i+n)%2, tun=nahoda(), prvni=body.length/3;
+      for(const q of [-1,1]) for(const s of [-1,1]) {
+        const t=(s*co-q*so*.8)*w, o=(q*co+s*so*.8)*vys, ven=R-Math.sin(S)*o, y=Math.max(-.05,y0+Math.cos(S)*o);
+        const x=ca*ven-sa*t, z=sa*ven+ca*t;
+        bod(x,y,z,x,.3+1.25*Math.max(0,y-.25),z,barva[tun<.3 ? 2 : 1],(.6+.4*Math.min(1,y/1.15))*(.95+.1*tun),(typ+.5+zrc*s*.46)/2,.75+q*.23);
+      }
+      plocha(prvni,prvni+1,prvni+2,prvni+3);
     }
   } else if(krovi) {
     // Mnoho nízkých, překrývajících se keřů musí být levnějších než
@@ -580,17 +599,17 @@ export function strom(druhyTyp, detail, oblast) {
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }
-  geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3).fill(krovi?-1:Number(geo.userData.opada)),1));
+  geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3).fill(druhyTyp===20?-2:krovi?-1:Number(geo.userData.opada)),1));
   geo.setIndex(index);
   return geo;
 }
 
 // Měkký stín pod korunou nad povrchem je nezávislý na slunci. Krátká
 // síť sleduje sklon svahu. Všechny stromy jednoho dílu sdílí jeden objekt.
-export function podStromy(data) {
-  const teren = povrch(data);
+export function podStromy(data, noc={value:0}) {
+  const teren = povrch(data), mlha=mlhaStinu(T);
   const material = new T.ShaderMaterial({
-    ...mlhaStinu(T), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
+    ...mlha, uniforms:{...mlha.uniforms,noc}, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`
       #include <common>
       #include <fog_pars_vertex>
@@ -607,19 +626,27 @@ export function podStromy(data) {
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       varying vec2 misto;
+      uniform float noc;
       void main(){
       #include <logdepthbuf_fragment>
 
-        float r=dot(misto,misto);
+        // Okrasný keř roste ze záhonu hlíny, ne z trávníku ani z dlažby.
+        bool zahon=misto.x>4.;
+        vec2 m=zahon ? misto-vec2(8.,0.) : misto;
+        float r=dot(m,m);
         float stin=.3*exp(-4.3*r)+.4*exp(-96.*r);
         gl_FragColor=vec4(.045,.072,.052,stin);
+        if(zahon) {
+          float okraj=r+.16*sin(5.*atan(m.y,m.x)+3.)+.08*sin(11.*atan(m.y,m.x));
+          gl_FragColor=vec4(mix(vec3(.078,.06,.042),vec3(.175,.137,.097),smoothstep(.1,.9,r))*(1.-.96*noc),.9*(1.-smoothstep(.62,.95,okraj)));
+        }
         ${silaVMlze}
       }`
   });
   const polomer = data.oblast.stromy.map(d => d === 'palma' ? 2.85 : druhy[d][1]*1.12);
   polomer[3]=druhy.ovocny[1]*1.12;
   for(const [typ,d] of Object.entries(data.oblast.dalsiStromy||{}))
-    polomer[typ]=d==='palma' ? 2.85 : druhy[d][1]*1.12;
+    polomer[typ]=+typ===20 || +typ===21 ? 1.5 : d==='palma' ? 2.85 : druhy[d][1]*1.12;
   return {
     pridej(skupina, les, fotoStromy) {
       if (!les.length) return;
@@ -628,6 +655,7 @@ export function podStromy(data) {
         if (les[i+5] === 2 || les[i+5] === 7) continue;
         const id=fotoStromy?.[i/7];
         const strom=id!=null && data.oblast.snimky.fotovegetace.objekty[id];
+        const zahon=les[i+5]===20 || les[i+5]===21;
         const x = les[i], z = les[i+2], r = strom ? strom.polomer : polomer[les[i+5]]*les[i+3];
         const t=strom?.koruna3d;
         const natahni=t && (t.protazeni>1.015 || Math.hypot(t.posunX,t.posunZ)>.035);
@@ -638,7 +666,7 @@ export function podStromy(data) {
           const u=x+r*(c*a/q+s*b*q)+(natahni?t.posunX:0);
           const v=z+r*(c*b*q-s*a/q)+(natahni?t.posunZ:0);
           body.push(u,teren(u,v)+.055,v);
-          uv.push(a,b);
+          uv.push(zahon ? a+8 : a,b);
         }
         for (const j of [0,1,3,4]) index.push(k+j,k+j+3,k+j+1,k+j+1,k+j+3,k+j+4);
       }

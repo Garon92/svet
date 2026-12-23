@@ -17,6 +17,8 @@ export function doplnDruhy(data,profil,kod) {
     if(teple && !profil.stromy.includes('listnac'))druhy[8]='listnac';
   }
   if(kod.includes(10)||kod.includes(20)||kod.includes(95) || kod.includes(90) || data.nalet?.some(v=>v>65))druhy[5]='ker';
+  // Okrasné keře: stálezelený a opadavý.
+  if(data.kere || kod.includes(50))druhy[20]=druhy[21]='ker';
   if(profil.prales || profil.pas==='tropy' && sirka<25 && (kod.includes(95) || data.koruna && kod.includes(10)))druhy[6]='prales';
 }
 

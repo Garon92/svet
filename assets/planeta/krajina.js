@@ -84,7 +84,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const okoliBot=detaily(scena, zaklad.data.oblast, cas, sezona, vitr, snih, smerVetru);
   let uroven=uspora ? 1 : 2;
   const kmeny=prekazky(zaklad.data);
-  const podrost = podStromy(zaklad.data);
+  const podrost = podStromy(zaklad.data,noc);
   const listi = new T.MeshLambertMaterial({ map: atlasListi(), alphaTest: .31, vertexColors: true, side: T.DoubleSide });
   // Běžné stromy a tráva nepotřebují další atribut pro každý vrchol.
   listi.defaultAttributeValues={obal:[0,0,0,0]};
@@ -98,15 +98,20 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
       #include <begin_vertex>
       vec3 kmen=instanceMatrix[3].xyz;
       ${snimekKoruny.zapis}
+      // Keř stojí na snímku často ve stínu stromu vedle. Celý kvůli tomu nezčerná.
+      if(opada.x<0.) tonKoruny.rgb*=max(1.,.74/max(.05,dot(tonKoruny.rgb,vec3(.25,.65,.1))));
       vec2 tok=vec2(dot(smerVetru,instanceMatrix[0].xz),dot(smerVetru,instanceMatrix[2].xz));
       tok/=max(length(tok),.01);
       float faze=cas*1.54-dot(kmen.xz,smerVetru)*.42;
       float los=fract(103.7*instanceColor.r+29.7*instanceColor.g);
       float tvar=position.y*.29+6.283*los;
       mistoListu=position;
+      // Odstín listí patří koruně. Kůra se strom od stromu liší hlavně jasem.
+      if(uv.x>.5 && uv.x<.584 && uv.y>.416 && uv.y<.5)
+        vColor.rgb=color.rgb*mix(instanceColor.rgb,vec3(dot(instanceColor.rgb,vec3(.34,.5,.16))),.85);
       opadavost=opada.x==-1.?1.:max(0.,opada.x);
       // Malá část stromů, hlavně duby a buky, drží hnědé listí do jara.
-      if(los<.07) opadavost*=.5;
+      if(los<.07 && opada.x>=0.) opadavost*=.5;
       prusvit=clamp(dot(opada.yz,sezona.xy),0.,1.);
       mezera=obal.z;
       viditelnost=1.;
@@ -188,7 +193,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
       // Až po vlastní zeleni stromu, jinak by větvičky i sníh zůstaly zelené.
       if(!kura){
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.117,.075),.74*prusvit);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.125,.062)*(.7+.6*sampledDiffuseColor.g),bezListi ? 0. : min(1.,zima*1.8));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.172,.112,.066)*(.7+.6*sampledDiffuseColor.g),bezListi ? 0. : min(1.,zima*1.8));
         if(bezListi) diffuseColor.rgb=mix(vec3(.112,.09,.074)*(.82+.4*sampledDiffuseColor.g),vec3(.2,.172,.15)*(.7+.6*sampledDiffuseColor.g),smoothstep(30.,110.,vzdListu));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.82,.91),snih.y*abs(vNormal.y)*.86);
       }
@@ -300,7 +305,15 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
         m.castShadow = d.detail && !male;
         m.customDepthMaterial = stinKorun;
         if(male)nizke.push({m,x,z});
-        if (typ === 2 || typ === 7) m.raycast = () => {};
+        if(d.detail && (typ===20 || typ===21)) {
+          // Od šedesáti metrů stačí keři třetina trsů, polohy zůstávají společné.
+          const dal=new T.InstancedMesh(druhy[modely[typ][0]],listi,m.count);
+          dal.instanceMatrix=m.instanceMatrix; dal.instanceColor=m.instanceColor;
+          dal.raycast=()=>{};
+          nizke.at(-1).dal=dal;
+          skupina.add(dal);
+        }
+        if (typ === 2 || typ === 7 || typ === 20 || typ === 21) m.raycast = () => {};
         else m.userData.druh = 'strom';
         skupina.add(m);
       }
@@ -321,7 +334,11 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     const mez=(dosah.value+48)**2;
     for(const dil of kresli.values()) {
       dil.animace?.(cas.value,p);
-      for(const {m,x,z} of dil.nizke)m.visible=(x-p.x)**2+(z-p.z)**2<=mez;
+      for(const {m,x,z,dal} of dil.nizke) {
+        const v=(x-p.x)**2+(z-p.z)**2;
+        m.visible=v<=(dal ? 9200 : mez);
+        if(dal) dal.visible=!m.visible && v<=mez;
+      }
     }
     vitr.value = stav.vitr;
     noc.value = 1 - stav.den;

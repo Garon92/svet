@@ -15,6 +15,7 @@ import { jmenoStavby } from './ulice.js?v=9bdad19e';
 import { modelDomu, okoliDomu } from './zastavba.js?v=9bdad19e';
 import { oznacBloky } from './bloky.js?v=9bdad19e';
 import { postavHradby } from './hradby.js?v=9bdad19e';
+import { najdiKere, zahonyUDomu } from './kere.js?v=9bdad19e';
 import { oddelZvonice } from './zvonice.js?v=9bdad19e';
 import { doplnVrsky, uhladOblouky } from './vrsky.js?v=9bdad19e';
 import { strechyLodi } from './lode.js?v=9bdad19e';
@@ -320,6 +321,7 @@ function priprav() {
   }
   data.kod=kod;
   data.nalet=zarustani(data,profil,kod);
+  data.kere=najdiKere(data,{strecha,teren,klic});
   doplnDruhy(data,profil,kod);
   const zahrady=maskaZahrad(data,kod);
   data.orto = null;
@@ -848,6 +850,17 @@ function vytvorDil(a, b, detail, px=0, pz=0) {
       stromy.push(px,h-.27*vel,pz,vel,u+1.61,list<.38?1:0,1-f);
       if(f<.78)break;
     }
+  }
+  if(detail && profil.dalsiStromy[20]) {
+    const volno=(x,z)=>teren(x,z)>.2 && !uCesty(x,z,.55) && !obsazeno?.(x,z) && !vPlose(data.bezStromu,x,z) && data.uziti?.[
+      (data.size**2-1)/2+Math.round(z/data.step)*data.size+Math.round(x/data.step)]!==HRISTE;
+    const zelene=(x,z)=>volno(x,z) && [10,20,30,41,50].includes(typ(x,z)) && strecha(x,z)<=teren(x,z);
+    for(const [kere,ok] of [[data.kere?.get(klic(a,b)) || [],volno],[zahonyUDomu(dil(x0,z0).domy,{ker:data.nizkaZelen,teren,volno:zelene}),()=>true]])
+      for(let i=0;i<kere.length;i+=5) {
+        const x=kere[i], z=kere[i+1], v=kere[i+2];
+        if(!ok(x,z) || Math.hypot(x-data.spawn[0],z-data.spawn[1])<3.2 || vynechZFotky(data,x,z)) continue;
+        stromy.push(x,teren(x,z)-.05,z,v/1.32,(kere[i+4]*97)%6.283,kere[i+3],kere[i+4]);
+      }
   }
   // Svazky trav jen na blízkém povrchu. Střídání holých a zarostlých míst
   // sleduje pokryv, trs nevyrůstá ze silnice, sněhu ani z budovy.
