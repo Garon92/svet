@@ -469,7 +469,10 @@ z geometrických těles. Každý typ sdílí jednu geometrii a vykresluje se př
 `InstancedMesh`. Shader otáčí klouby, kola i hlavy, liší barvy oděvů a
 vzor pruhů zeber. Stejný pohyb využívají stíny. V jednom snímku se vykreslí
 nejvýše 25 jedinců každého typu do vzdálenosti 188 metrů, v úsporném režimu
-devět do 125 metrů. Vzdálené postavy a osobní auta mají jednodušší síť
+devět do 125 metrů. Kdo je dál než 46 metrů a mimo záběr, nedostane v tom
+snímku pózu ani stín. Lidé a auta daleko za dohledem spí, dokud by se k nim
+hráč nemohl přiblížit. V New Yorku tím medián jejich výpočtu na jednom Macu
+klesl z 5,8 na 2,7 milisekundy na snímek. Vzdálené postavy a osobní auta mají jednodušší síť
 se stejnou polohou, klouby, rozvorem a odstíny. Přechod mezi oběma
 úrovněmi je u lidí kolem 34 metrů a u aut kolem 51 metrů. Úsporný režim
 je přepíná už kolem 18 a 28 metrů. Vodítko psa zůstává u podrobné ruky
