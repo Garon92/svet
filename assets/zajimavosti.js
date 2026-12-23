@@ -1,7 +1,7 @@
 // „Věděl jsi, že…?“ – zajímavosti o Česku, světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=6d1aad8a';
-import { ctiSam } from './hlas.js?v=6d1aad8a';
+import { h } from './dom.js?v=b17a4eac';
+import { ctiSam } from './hlas.js?v=b17a4eac';
 
 export const ZAJIMAVOSTI = {
   cesko: ['🏰 Pražský hrad je podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě.',

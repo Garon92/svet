@@ -3,10 +3,10 @@
 // Letecké snímky: úřady ze seznamu v ortofota.js.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=6d1aad8a';
-import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=6d1aad8a';
-import { vynechPrazdne, zjemniStiny, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=6d1aad8a';
-import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic } from './ortofota.js?v=6d1aad8a';
+import { nacti, zacelDiry } from './snimky.js?v=b17a4eac';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=b17a4eac';
+import { vynechPrazdne, zjemniStiny, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=b17a4eac';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic } from './ortofota.js?v=b17a4eac';
 
 const TERRASCOPE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
   '&styles=&crs=EPSG:3857&time=2021-01-01&layers=esa-worldcover-';

@@ -1,7 +1,7 @@
 // Výšková mapa popisuje horní obálku korun. Z jednoho vysokého pixelu
 // nelze odvodit polohu kmene, natož zaplnit stromy celý trávník.
-import { DIL, omez } from './prostor.js?v=6d1aad8a';
-import { PARK, LOUKA, ZAHRADA, HRISTE, BYDLENI } from './puda.js?v=6d1aad8a';
+import { DIL, omez } from './prostor.js?v=b17a4eac';
+import { PARK, LOUKA, ZAHRADA, HRISTE, BYDLENI } from './puda.js?v=b17a4eac';
 
 // Rozteč pokusných bodů je větší než řada úzkých korun. U mezer
 // v zástavbě zkusíme i sousední místo v dosahu necelých tří metrů.

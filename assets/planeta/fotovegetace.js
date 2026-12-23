@@ -1,10 +1,10 @@
 // Počítá se výhradně v místních metrech výřezu. Polohu kmene a výšku
 // lze změřit jen při vhodném úhlu obou pozorování. Souhlas fotografie
 // s rastrem výšek je odhad a pozná se i po předání výsledku do hry.
-import { meze, vBudove, uvnitr, povrch, omez } from './prostor.js?v=6d1aad8a';
-import { HRISTE } from './puda.js?v=6d1aad8a';
-import { pohledNaListi } from './foto-listi.js?v=6d1aad8a';
-import { patroKorun, podrost, pruhled, zpresniKoruny } from './foto-objem.js?v=6d1aad8a';
+import { meze, vBudove, uvnitr, povrch, omez } from './prostor.js?v=b17a4eac';
+import { HRISTE } from './puda.js?v=b17a4eac';
+import { pohledNaListi } from './foto-listi.js?v=b17a4eac';
+import { patroKorun, podrost, pruhled, zpresniKoruny } from './foto-objem.js?v=b17a4eac';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const zaokr=x=>Math.round(x*100)/100;

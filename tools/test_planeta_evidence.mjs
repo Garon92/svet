@@ -166,7 +166,9 @@ test('Rok stavby a stavivo rozhodnou o podobě obytného domu',()=>{
   assert.equal(dum({rok:2001,zdivo:'panel'})(typ.novy),1);
   assert.equal(dum({rok:2012})(typ.novy),1);
   assert.equal(dum({rok:1900})(typ.mestsky),1,'pražský činžák');
-  assert.equal(dum({rok:1955})(typ.prosty),1);
+  assert.equal(dum({rok:1948})(typ.prosty),1);
+  assert.equal(dum({rok:1955})(typ.mestsky),1,'socialistický realismus');
+  assert.equal(dum({rok:1955},cr,8)(typ.prosty),1,'nízký dům se nezdobil');
   const mezivalecny=dum({rok:1932});
   assert.ok(mezivalecny(typ.prosty)>.5 && mezivalecny(typ.mestsky)>.2 && mezivalecny(typ.bytovy)===0);
   const amsterdam=dum({rok:1900},{region:'atlantik',stat:'NLD'});

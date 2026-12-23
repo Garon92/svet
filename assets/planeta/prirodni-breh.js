@@ -1,4 +1,4 @@
-import { meze, uvnitr, omez } from './prostor.js?v=6d1aad8a';
+import { meze, uvnitr, omez } from './prostor.js?v=b17a4eac';
 
 // Přibližná vzdálenost od nejbližšího mořského uzlu. Dva průchody
 // stačí pro celý výřez. U břehu použijeme přesnější vzdálenost od

@@ -102,6 +102,25 @@ test('Velké muzeum, divadlo a radnice jsou v Evropě palác s okny, novostavba 
   assert.equal(velke({typ:'courthouse'},usa).arch,typ.palac);
 });
 
+test('Poválečný úřad a nádraží v Asii nemají římsy ani oblouky, stará radnice ano',()=>{
+  const kraj=(stat,region)=>({...profil,stat,region});
+  const ustav=(b={},oblast=profil)=>{ const d=model({typ:'train_station',p:obrys(0,0,60,18),h:17.5,...b},null,oblast); return [d.arch,!!d.moderni]; };
+  assert.deepEqual(ustav(),[typ.ustav,false],'evropské nádraží bez údajů');
+  assert.deepEqual(ustav({rok:1968}),[typ.ustav,true]);
+  assert.deepEqual(ustav({rok:1905}),[typ.ustav,false]);
+  // Socialistický realismus v Porubě nebo v Nové Huti zdobil úřady i bytové domy.
+  for(const [rok,stat,moderni] of [[1953,'CZE',false],[1964,'CZE',true],[1948,'CZE',true],[1948,'UKR',false],[1953,'NLD',true]])
+    assert.equal(ustav({rok},kraj(stat,'stred'))[1],moderni,rok+' '+stat);
+  const byty=(rok,stat='CZE')=>model({typ:'apartments',p:obrys(0,0,40,12),h:15,levels:4,rok},null,kraj(stat,'stred')).arch;
+  assert.deepEqual([byty(1954),byty(1965),byty(1954,'NLD')===typ.mestsky],[typ.mestsky,typ.bytovy,false]);
+  assert.deepEqual(ustav({tvar:'flat'}),[typ.ustav,true],'plochá střecha z mapy');
+  for(const [stat,region] of [['JPN','vychod'],['KOR','vychod'],['IND','monzun'],['KEN','vysocina']]) {
+    assert.deepEqual(ustav({},kraj(stat,region)),[typ.ustav,true],stat);
+    assert.equal(ustav({rok:1914},kraj(stat,region))[1],false,stat+' 1914');
+    assert.equal(ustav({pamatka:true},kraj(stat,region))[1],false,stat+' památka');
+  }
+});
+
 test('Velké muzeum, u kterého mapa nezná výšku, není nižší než domy kolem',()=>{
   // Britské muzeum mělo ve hře pět metrů a holé stěny.
   const kolem=(h,n=196)=>okoliDomu(Array.from({length:n},(_,i)=>({id:i,p:obrys(i%14*24-115,Math.floor(i/14)*22-114,20,16),h:h+i%3,levels:5,tvar:'hipped'})));

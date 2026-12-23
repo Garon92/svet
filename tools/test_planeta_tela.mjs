@@ -1,10 +1,11 @@
 // Tělo stavby z obrysu, který dlaždice skryly, protože stavba má v mapě vlastní díl.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rozsir, vyskaTela, doplnTela, ucelDilu, sladTela } from '../assets/planeta/tela.js';
+import { rozsir, vyskaTela, vyskaPodnoze, doplnTela, ucelDilu, sladTela, vratPodnoze } from '../assets/planeta/tela.js';
 import { doplnUcel } from '../assets/planeta/ucel-map.js';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { modelDomu, plocha } from '../assets/planeta/zastavba.js';
+import { strechaCZ } from '../assets/planeta/domy-cz.js';
 
 let cislo=0;
 const kvadr=(a,b,x=0,z=0)=>[[x-a/2,z-b/2],[x+a/2,z-b/2],[x+a/2,z+b/2],[x-a/2,z+b/2]];
@@ -35,6 +36,49 @@ test('Stavba zakreslená po dílech, stadion ani nesmyslný obrys tělo nedostan
   bez([dil(kvadr(9,9),9)],dil(kvadr(600,600),9));
   bez([dil(kvadr(9,9),9)],dil(kvadr(60,60),1));
   assert.equal(doplnTela([],[]),0);
+});
+
+test('Nezakreslené nízké křídlo školy se doplní, dvůr s cestou zůstane volný', () => {
+  // Petřiny: vysoký střed zabírá přes polovinu obrysu, nízké křídlo kolem v mapě chybí.
+  const skola=()=>[dil(kvadr(36,30,-12,0),15,{typ:'school',omitka:0xddccaa})], obrys=()=>dil(kvadr(60,30),15);
+  const domy=skola();
+  assert.equal(doplnTela(domy,[obrys()]),1);
+  const telo=domy.find(b=>b.telo);
+  assert.ok(telo.podnoz && telo.h>=3.9 && telo.h<=8,'výška '+telo.h);
+  ucelDilu(domy);
+  assert.equal(telo.rodicTyp,'school');
+  // Křídlo převezme zdi hlavní budovy, ne naopak.
+  const a={telo:'t',podnoz:true,p:kvadr(60,30),arch:1,styl:.1}, b={naTele:'t',p:kvadr(36,30),arch:18,styl:.7,omitka:5};
+  sladTela([a,b]);
+  assert.deepEqual([a.arch,a.styl,a.omitka,b.arch,b.styl],[18,.7,5,18,.7]);
+  const cesta=[{p:[[14,-40],[14,40]]}];
+  assert.equal(doplnTela(skola(),[obrys()],[],cesta),0,'průchozí dvůr');
+  assert.equal(doplnTela(skola(),[obrys()],[],[{p:[[14,-40],[14,40]],most:true}]),1,'most nad křídlem');
+  assert.equal(doplnTela([dil(kvadr(57,30,-1.5,0),15)],[obrys()]),0,'úzký okraj není křídlo');
+  // Výšku podnože mapa někdy zná, jinak rozhodne nejnižší díl.
+  const vyska=(h,...v)=>vyskaPodnoze(h,v.map(x=>({b:{h:x},m2:300})));
+  assert.deepEqual([vyska(8,48),vyska(5,48),vyska(15,4,15),vyska(12,9)],[8,8,4,3.9]);
+});
+
+test('Podnož mrakodrapu si nevezme patra ani výšku celé stavby', () => {
+  const vez=dil(kvadr(44,40,-8,0),180), domy=[vez];
+  assert.equal(doplnTela(domy,[dil(kvadr(64,46),5)]),1);
+  const podnoz=domy.find(b=>b.podnoz);
+  // Registr v New Yorku najde pod bodem stavby 53 pater a přiřadí je největšímu obrysu.
+  Object.assign(podnoz,{levels:53,evidencePatra:true,vyskaOSM:199,h:199});
+  vratPodnoze(domy);
+  const d=modelDomu(podnoz,{buildings:domy,meta:{},vyskyDomu:()=>60},profil,()=>0);
+  assert.ok(d.vyska<=8.5 && !d.hreben && d.podnoz,'výška '+d.vyska+' + '+d.hreben);
+  assert.equal(vez.h,180);
+  // Laser v Česku měří jen to, co z podnože vyčnívá mimo věž.
+  const [obrys,skola]=[dil(kvadr(60,40),15),dil(kvadr(40,40,-10,0),16)], cz=[skola];
+  doplnTela(cz,[obrys]);
+  const kridlo=cz.find(b=>b.podnoz), nadZemi=x=>x<10 ? 16 : 4.4;
+  assert.ok(Math.abs(strechaCZ(kridlo,{nadZemi,krok:1.5}).vyska-4.4)<.8);
+  // Stejně vysoké střechy se nesmí přebíjet.
+  Object.assign(kridlo,{dmp:true,h:16.1});
+  vratPodnoze(cz);
+  assert.ok(Math.abs(kridlo.h-skola.h)>=.25);
 });
 
 test('Výška těla se odhadne podle dílů, které jsou v mapě zvlášť', () => {

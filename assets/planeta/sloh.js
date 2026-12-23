@@ -1,7 +1,7 @@
 // Sloh domu. Rok stavby z úřední evidence, stavivo, účel a místní zvyk vyberou
 // průčelí. Bez roku rozhodne tvar zástavby a družicový záznam, odkdy tu město
 // stojí. Je to odhad podoby, mapa u většiny domů o oknech nic neříká.
-import { generator } from './prostor.js?v=6d1aad8a';
+import { generator } from './prostor.js?v=b17a4eac';
 
 // Příznaky putují s každým vrcholem stěny do materiálu.
 export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16,hrazdeni:32});
@@ -25,6 +25,17 @@ const verejnost=new Set(['museum','theatre','opera','townhall','city_hall','cour
 const skoly=new Set(['university','college','school','hospital']);
 const zapad=new Set(['stred','sever','stredomori','zapad','kolonie']);
 const domky=new Set(['house','detached','semidetached_house','bungalow','farm','cabin']);
+// Socialistický realismus: do roku 1957 se ve východním bloku stavělo s římsami, šambránami
+// a sedlovou střechou, třeba v Porubě, v Nové Huti nebo ve varšavském MDM. V Sovětském svazu hned po válce.
+const sorelaOd={RUS:1946,UKR:1946,BLR:1946,EST:1946,LVA:1946,LTU:1946,MDA:1946,GEO:1946,ARM:1946,AZE:1946,KAZ:1946,UZB:1946,KGZ:1946,
+  TJK:1946,TKM:1946,CZE:1950,SVK:1950,POL:1950,HUN:1950,ROU:1950,BGR:1950,ALB:1950};
+export const sorela=(b,stat)=>b.rok>=sorelaOd[stat] && b.rok<=1957 && b.sloh!=='moderni' && b.zdivo!=='panel';
+
+// Úřad, škola nebo nádraží z poválečné doby má rovná okna bez říms a oblouků. Bez známého roku
+// to platí tam, kde se evropsky zdobená průčelí stavěla vzácně, a pro domy s plochou střechou.
+const bezOzdob=new Set(['vychod','monzun','tropy','vysocina']);
+export const prostyUstav=(b,profil,c)=>nova(b) && !sorela(b,profil.stat) ||
+  !b.rok && !b.sloh && !b.pamatka && !b.palac && (bezOzdob.has(profil.region) || b.tvar==='flat' || !!c?.bloky);
 export function znamaStavba(typ,b,profil,druh,m2,v) {
   if(!b.znama || b.material==='wood' || b.material==='timber' || domky.has(druh) || v<7 || m2<90) return;
   const evropska=zapad.has(profil.region) || cinzaky.has(profil.stat);
@@ -96,6 +107,7 @@ export function bytovyDum(typ,b,profil,c,m2,v) {
   }
   if (r==='kolonie') return rok>=1955 ? typ.bytovy : undefined;
   if (rok>=1961) return cihla && v<26 ? typ.cihla : v<14 && b.zdivo==='cihla' ? typ.prosty : typ.bytovy;
+  if (sorela(b,stat) && v>=10.5 && m2>230) return honosny && patro>3.75 ? typ.palac : typ.mestsky;
   if (rok>=1946) return cihla ? typ.cihla : typ.prosty;
   if (rok>=1921) return cihla ? typ.cihla : evropa && los<.34 ? typ.mestsky : typ.prosty;
   if (rok) return cihla ? v<=13 && stat!=='USA' ? typ.radovy : typ.cihla :

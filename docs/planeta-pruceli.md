@@ -66,6 +66,12 @@ přízemní přístavbou a delší než 28 metrů i nad vyšším sousedem. Tot�
 o sedm pater vyšší, než je soused, a pro novou obchodní nebo veřejnou budovu vyšší o dvě patra.
 Kratší štít bývá požární zeď a má jen šedší nahození.
 
+Úřad, škola nebo nádraží z poválečné doby má rovná okna bez říms a oblouků. Bez známého
+roku to platí i ve východní a jižní Asii, v tropech, ve východní Africe, pro ploché
+střechy a pro domy na sídlišti. Výjimkou je socialistický realismus: v zemích východního
+bloku mají domy z let 1950 až 1957 (v Sovětském svazu od roku 1946) římsy a šambrány,
+třeba v Porubě. Projeví se to jen u domů, u kterých známe rok.
+
 ## Stavivo z mapy
 
 Mapové dlaždice nesou u domu jedinou barvu. Když v OpenStreetMap chybí barva zdi, ale je tam stavivo, zapíšou

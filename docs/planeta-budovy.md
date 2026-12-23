@@ -126,6 +126,10 @@ v Madridu 38 staveb a v Drážďanech 28.
 - Nízký díl schovaný celý v těle se vynechá, vyšší se nepatrně rozšíří, aby se dvě
   stěny ve stejné rovině nepřebíjely.
 - Účel, omítku a okna sdílí tělo se svými díly.
+- Když díly pokryjí víc než polovinu obrysu a zbude aspoň 60 m², chybí obvykle nízké
+  křídlo, vstupní hala nebo podnož věžáku. Hra je doplní do výšky, kterou má obrys
+  v mapě, jinak 4 až 8 metrů podle nejnižšího dílu. Výška je odhad. Kudy vede cesta,
+  tam zůstane dvůr. Na jednom přistání tak v městech přibývá asi 10 až 45 staveb.
 
 Počet doplněných těl je v `meta.tela`.
 

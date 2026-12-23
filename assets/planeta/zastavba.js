@@ -1,13 +1,13 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=6d1aad8a';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=b17a4eac';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=6d1aad8a';
-import { lzeZastresit } from './domy.js?v=6d1aad8a';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=6d1aad8a';
-import { sikmyPrurez } from './strechy.js?v=6d1aad8a';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=6d1aad8a';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=6d1aad8a';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=6d1aad8a';
-import { znakyPruceli, stara, jeHrazdeny } from './sloh.js?v=6d1aad8a';
+import { meze, omez, generator, vBudove } from './prostor.js?v=b17a4eac';
+import { lzeZastresit } from './domy.js?v=b17a4eac';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=b17a4eac';
+import { sikmyPrurez } from './strechy.js?v=b17a4eac';
+import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=b17a4eac';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=b17a4eac';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=b17a4eac';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=b17a4eac';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -306,7 +306,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
     m2<1450 && (m2<340 || Math.max(box.x1-box.x0,box.z1-box.z0)**2>2.75*m2);
   let v = b.hradVyska || (b.vyskaOSM>0 ? b.vyskaOSM : b.h), zdroj = b.hradVyska ? 'odhad' : primo ? 'vyska' : 'model', shoda;
   if ((b.dmp || b.openBuildings) && Number.isFinite(v) && v>0) zdroj=b.openBuildings ? 'openBuildings' : 'dmp';
-  else if(b.zvoniceVez || b.zvoniceLod || b.hradVyska) zdroj='odhad';
+  else if(b.zvoniceVez || b.zvoniceLod || b.hradVyska || b.podnoz) zdroj='odhad';
   else if (b.greenhouse && !primo && !b.fotoVyska && (!v || v===5)) { v = 3; zdroj = 'odhad'; }
   else if (b.fotoVyska) zdroj='snimky';
   else if (b.okap && !primo) { v = b.okap; zdroj = 'registr'; }
@@ -475,7 +475,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (clanek) d.clanek=true;
   if (b.komin)d.komin=b.komin;
   if (b.sloh)d.sloh=b.sloh;
-  if (arch===typ.ustav && (b.sloh==='moderni' || !b.sloh && m2>660 && v<13 && profil.region==='sever'))d.moderni=true;
+  if (arch===typ.ustav && (prostyUstav(b,profil,vzor.c) || !b.sloh && m2>660 && v<13 && profil.region==='sever'))d.moderni=true;
   if (povrch) d.zed=povrch;
   if(b.drik || b.odhadZony || b.kridlo)d.odvozenyTvar=true;
   if(sport) d.sportovniHala=true;
@@ -497,6 +497,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (pristresek) postavPristresek(d,lod,teren,b.material==='wood' || b.material==='timber' || lod<34 && generator(['drevo',b.id])()<.35,generator(['pristresek',b.id])());
   if (b.overture) d.overture = true;
   if (b.telo) d.telo=b.id;
+  if (b.podnoz) d.podnoz=true;
   if (b.naTele) d.naTele=b.naTele;
   if (b.hrad || b.vezHradu || b.zricenina) d.hrad=b.hrad || (b.zricenina ? 'zricenina' : 'vez');
   if (b.sidlo) d.sidlo=b.sidlo;

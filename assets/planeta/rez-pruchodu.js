@@ -1,7 +1,7 @@
 // Osa spojky může vést přes jedno křídlo domu do dvora. V měřítku ulice
 // dělí dvě taková křídla jen pár metrů. Neprodloužíme řez až k protější ulici.
 // t roste od prvního portálu, k je příčná vzdálenost v metrech.
-import { omez, vBudove } from './prostor.js?v=6d1aad8a';
+import { omez, vBudove } from './prostor.js?v=b17a4eac';
 
 // Průsečíky seřadíme přes všechny prstence, stejně jako při stavbě podhledu.
 function pasy(hrany,k){

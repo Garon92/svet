@@ -1,9 +1,9 @@
 // Odhad výšky domu z číselných rastrů ČÚZK a z počtů podlaží ČSÚ.
 // Žádné body RSO neodcházejí z workeru, pouze výsledné vlastnosti domů.
-import { meze, vBudove } from './prostor.js?v=6d1aad8a';
-import { plocha } from './zastavba.js?v=6d1aad8a';
-import { priradRSO, pouzijRSO } from './rso.js?v=6d1aad8a';
-import { zmerZvonici } from './zvonice.js?v=6d1aad8a';
+import { meze, vBudove } from './prostor.js?v=b17a4eac';
+import { plocha } from './zastavba.js?v=b17a4eac';
+import { priradRSO, pouzijRSO } from './rso.js?v=b17a4eac';
+import { zmerZvonici } from './zvonice.js?v=b17a4eac';
 
 const obytne=new Set(['house','residential','apartments','detached','semidetached_house','dormitory','terrace']);
 const mensi=new Set(['garage','garages','shed','hut','carport']);
@@ -33,7 +33,7 @@ export function strechaCZ(b,{nadZemi,teren,krok}) {
   let uvnitr=0;
   for(let i=0;i<nx;i++) for(let j=0;j<nz;j++) {
     const x=x0+(x1-x0)*(i+.5)/nx, z=z0+(z1-z0)*(j+.5)/nz;
-    if (!vBudove(b,x,z)) continue;
+    if (!vBudove(b,x,z) || b.dilyTela?.some(d=>vBudove(d,x,z))) continue;
     uvnitr++;
     const v=nadZemi(x,z);
     if (!(v>=2.2 && v<250)) continue;
@@ -138,7 +138,7 @@ export function ceskeDomy({buildings:domy,meta},vrstvy) {
   naHranach(domy,udaje,odhady);
   for(const b of domy) {
     const zaznam=udaje.get(b), odhad=odhady.get(b);
-    if (zaznam) {
+    if (zaznam && !b.podnoz) {
       pouzijRSO(b,zaznam,primo(b) ? b.h : odhad?.vyska);
       if (b.rso) rso++;
       if (b.rsoPatra) pocet++;

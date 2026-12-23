@@ -1,9 +1,10 @@
 // Dlaždice skryjí obrys každé stavby, která má v mapě aspoň jeden vlastní díl.
 // Když je tím dílem jen věž, kupole nebo přístavek, zbylo by ze stavby prázdné
 // místo: v Segovii věž bez katedrály, z Louvru pár pavilonů. Kde díly pokryjí
-// méně než polovinu půdorysu, nakreslíme proto i obrys.
-import { meze, vBudove } from './prostor.js?v=6d1aad8a';
-import { plocha } from './zastavba.js?v=6d1aad8a';
+// méně než polovinu půdorysu, nakreslíme proto i obrys. Když pokryjí víc, zbývá
+// obvykle nízké křídlo, vstupní hala nebo podnož věžáku. Ty doplníme jako nízkou část.
+import { meze, vBudove } from './prostor.js?v=b17a4eac';
+import { plocha } from './zastavba.js?v=b17a4eac';
 
 const bunka=64, sit=16;
 // Obrys stadionu má uprostřed hřiště a to musí zůstat volné.
@@ -45,7 +46,30 @@ export function vyskaTela(h,m2,casti) {
   return telo;
 }
 
-export function doplnTela(domy,obrysy,pozemky=[]) {
+// Výška nezakreslené části. Podnož věžáku ji v mapě někdy má, jinak je to odhad
+// podle nejnižšího dílu na zemi.
+export function vyskaPodnoze(h,casti) {
+  const zem=casti.filter(({b,m2})=>!(b.spodek>=2) && m2>=20 && b.h>=2.5).map(({b})=>b.h);
+  if(!zem.length) return 0;
+  const nejnizsi=Math.min(...zem);
+  if(h!==5 && h>=2.5 && h<=.75*nejnizsi) return h;
+  return nejnizsi<=4.6 ? nejnizsi : Math.min(8,Math.max(3.9,.42*nejnizsi));
+}
+
+// Kudy vede cesta, tam je dvůr nebo průjezd, ne nízké křídlo.
+function vedeCesta(cesty,k,zbytek) {
+  for(const c of cesty) {
+    if(c.most || c.x1<k.x0 || c.x0>k.x1 || c.z1<k.z0 || c.z0>k.z1) continue;
+    let delka=0;
+    for(let i=1;i<c.p.length;i++) {
+      const [ax,az]=c.p[i-1], [bx,bz]=c.p[i], n=Math.min(400,Math.ceil(Math.hypot(bx-ax,bz-az)));
+      for(let j=0;j<n;j++) if(zbytek(ax+(j+.5)/n*(bx-ax),az+(j+.5)/n*(bz-az)) && ++delka>=7) return true;
+    }
+  }
+  return false;
+}
+
+export function doplnTela(domy,obrysy,pozemky=[],cesty=[]) {
   const seznam=[], bunky=new Map();
   const projdi=(o,fn)=>{
     for(let i=Math.floor(o.x0/bunka);i<=Math.floor(o.x1/bunka);i++)
@@ -66,6 +90,7 @@ export function doplnTela(domy,obrysy,pozemky=[]) {
     projdi(m,i=>{ for(const k of bunky.get(i) || []) if(kryje(m,k)) k.casti.add(d??={b,...m,m2:plocha(b.p)}); });
   };
   for(const b of domy) zapis(b);
+  const trasy=cesty.map(c=>({p:c.p,most:c.most,...meze(c.p)}));
   const volne=pozemky.filter(q=>otevrene.has(q.typ) && q.p?.length>2).map(q=>({...q,...meze(q.p)}));
   let n=0;
   const pohlcene=new Set();
@@ -73,6 +98,7 @@ export function doplnTela(domy,obrysy,pozemky=[]) {
   for(const k of seznam.sort((a,b)=>a.m2-b.m2)) {
     const casti=[...k.casti], hriste=volne.filter(q=>kryje(q,k));
     let bodu=0, zem=0, nahore=0, volno=0;
+    const zbylo=new Uint8Array(sit*sit);
     for(let i=0;i<sit;i++) for(let j=0;j<sit;j++) {
       const x=k.x0+(i+.5)/sit*(k.x1-k.x0), z=k.z0+(j+.5)/sit*(k.z1-k.z0);
       if(!vBudove(k.b,x,z)) continue;
@@ -81,11 +107,23 @@ export function doplnTela(domy,obrysy,pozemky=[]) {
       const nad=casti.filter(d=>x>=d.x0 && x<=d.x1 && z>=d.z0 && z<=d.z1 && vBudove(d.b,x,z));
       if(nad.some(d=>!(d.b.spodek>=4))) zem++;
       else if(nad.length) nahore++;
+      else zbylo[i*sit+j]=1;
     }
     // Vršky bez spodku podkládá ucel-map.js, ten zná výšku, ve které začínají.
-    if(bodu<6 || zem+nahore>=.5*bodu || nahore>=.15*bodu || volno>.08*bodu) continue;
+    if(bodu<6 || nahore>=.15*bodu || volno>.08*bodu) continue;
+    const chybi=1-(zem+nahore)/bodu, nizka=chybi<=.5;
+    if(nizka && (chybi<.07 || chybi*k.m2<60)) continue;
     const uvnitr=casti.filter(d=>d.m2<=k.m2 && vBudove(k.b,(d.x0+d.x1)/2,(d.z0+d.z1)/2));
-    const telo={...k.b,h:vyskaTela(k.b.h,k.m2,uvnitr),telo:true};
+    const h=nizka ? vyskaPodnoze(k.b.h,uvnitr) : vyskaTela(k.b.h,k.m2,uvnitr);
+    if(nizka) {
+      const zbytek=(x,z)=>{
+        const i=Math.floor((x-k.x0)/(k.x1-k.x0)*sit), j=Math.floor((z-k.z0)/(k.z1-k.z0)*sit);
+        return i>=0 && i<sit && j>=0 && j<sit && !!zbylo[i*sit+j] && vBudove(k.b,x,z) && !casti.some(d=>vBudove(d.b,x,z));
+      };
+      if(!h || vedeCesta(trasy,k,zbytek)) continue;
+    }
+    const telo={...k.b,h,telo:true};
+    if(nizka) { telo.podnoz=h; telo.dilyTela=uvnitr.map(d=>d.b); }
     for(const {b} of uvnitr) {
       if(b.telo) continue;
       if(!(b.spodek>=4)) {
@@ -107,17 +145,49 @@ export function doplnTela(domy,obrysy,pozemky=[]) {
   return n;
 }
 
+// Úřední evidence i seznamy staveb znají výšku a patra celé stavby. Podnož mrakodrapu
+// by podle nich měla padesát pater, proto si nízká část nechá svou výšku. V Česku ji
+// místo odhadu změří laser, a to jen mimo vyšší díly (domy-cz.js).
+const celaStavba=['levels','rozsahPater','rsoPatra','evidencePatra','vyskaOSM','okap','fotoVyska','mereni','openBuildings'];
+export function vratPodnoze(domy) {
+  for(const b of domy) {
+    if(!b.podnoz) continue;
+    for(const k of celaStavba) delete b[k];
+    b.tvar??='flat';
+    if(!b.dmp) b.h=b.podnoz;
+    // Dvě střechy ve stejné výšce by se při pohybu přebíjely.
+    if(b.dilyTela?.some(d=>Math.abs(d.h-b.h)<.25)) b.h-=.4;
+    delete b.dilyTela;
+  }
+}
+
 // Věž, pavilon i nástavba patří ke stejné stavbě. Mají stejný účel jako tělo…
 export function ucelDilu(domy) {
   const tela=new Map();
   for(const b of domy) if(b.telo && (b.typ || b.rodicTyp)) tela.set(b.id,b.typ || b.rodicTyp);
   if(tela.size) for(const b of domy) if(b.naTele && !b.typ && !b.rodicTyp && tela.has(b.naTele)) b.rodicTyp=tela.get(b.naTele);
+  // Nízká část naopak patří k tomu, co na ní stojí.
+  const dily=new Map();
+  for(const b of domy) if(b.naTele && (b.typ || b.rodicTyp)) dily.set(b.naTele,b.typ || b.rodicTyp);
+  for(const b of domy) if(b.podnoz && !b.typ && !b.rodicTyp && dily.has(b.id)) b.rodicTyp=dily.get(b.id);
 }
 
 // …i stejnou omítku a okna.
 export function sladTela(domy) {
   const tela=new Map();
   for(const d of domy) if(d.telo) tela.set(d.telo,d);
+  // Nízké křídlo má zdi podle největšího dílu, ostatní díly si nechají svůj vzhled.
+  const hlavni=new Map();
+  for(const d of domy) if(d.naTele && tela.get(d.naTele)?.podnoz) {
+    const m2=plocha(d.p);
+    if(!(hlavni.get(d.naTele)?.m2>=m2)) hlavni.set(d.naTele,{d,m2});
+  }
+  for(const [id,{d}] of hlavni) {
+    const t=tela.get(id);
+    t.styl=d.styl; t.omitka=d.omitka; t.barva=d.barva;
+    if(!d.zed && !t.zed) { t.arch=d.arch; t.znaky=d.znaky; if(d.povrch) t.povrch=d.povrch; else delete t.povrch; }
+    tela.delete(id);
+  }
   if(tela.size) for(const d of domy) {
     const t=d.naTele && tela.get(d.naTele);
     if(!t) continue;
