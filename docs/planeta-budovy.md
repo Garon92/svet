@@ -193,9 +193,9 @@ Palais, Palacio de Bellas Artes). Kongresový, sportovní ani kulturní palác s
 Teatro Colón v Buenos Aires a Altes Museum v Berlíně takové jméno nemají, takže jim
 zůstaly stěny výstavní síně.
 
-Když mapa nezná výšku, dlaždice uvádí pět metrů, u Britského muzea dokonce dva. Velká
-veřejná budova by tak byla nižší než domy v ulici. Dostane proto běžnou výšku okolí,
-nejvýš 21 metrů, a palác v parku 15 metrů.
+Když mapa nezná výšku, dlaždice uvádí pět metrů, u jedné části Britského muzea dokonce
+dva. Velká veřejná budova by tak byla nižší než domy v ulici. Dostane proto běžnou výšku
+okolí, nejvýš 21 metrů, a palác v parku 15 metrů (Petit Palais).
 
 Účel se bere i z bodu, který v mapě zastupuje celou budovu. Národní muzeum v Praze je
 v ní totiž zároveň vedené jako kanceláře a hra z něj dělala skleněný kvádr.
