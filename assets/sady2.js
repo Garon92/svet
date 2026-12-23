@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=03d20512';
-import { ROZHLEDNY } from './rozhledny-data.js?v=03d20512';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=1d1dc64e';
+import { ROZHLEDNY } from './rozhledny-data.js?v=1d1dc64e';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -46,7 +46,7 @@ export const SADY2 = {
       ['Eiffelova věž', [2.2945, 48.8584], '🗼', `Byla 41 let nejvyšší stavbou světa. Je vysoká 330 m, ${kolikPetrinu(330)} – Petřínská rozhledna je její malá napodobenina.`, 'Eiffelova věž', '330 m · 1889'],
       ['Vysílač Kojál', [16.816, 49.37], '📡', 'Nejvyšší stavba Česka – 339 metrů vysoký stožár vysílače nedaleko Brna. Ještě vyšší stožár u Liblic (355 m) v roce 2026 odstřelili.', 'Vysílač Kojál', '339 m · 1985'],
       ['AZ Tower', [16.606, 49.184], '🏢', 'Nejvyšší budova Česka v Brně – 111 metrů a 30 pater.', 'AZ Tower', '111 m · 2013'],
-      ['Petřínská rozhledna', [14.395, 50.083], '🗼', 'Pražská „Eiffelovka“ je vysoká 63,5 metru – podle ní tu porovnáváme ostatní stavby.', 'Petřínská rozhledna', '63,5 m · 1891'],
+      ['Petřínská rozhledna', [14.3951, 50.0835], '🗼', 'Pražská „Eiffelovka“ je vysoká 63,5 metru – podle ní tu porovnáváme ostatní stavby.', 'Petřínská rozhledna', '63,5 m · 1891'],
     ],
   },
   mosty: {

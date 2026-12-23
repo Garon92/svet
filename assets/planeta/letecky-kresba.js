@@ -1,4 +1,4 @@
-import { taskaZeSnimku } from './krytina.js?v=03d20512';
+import { taskaZeSnimku } from './krytina.js?v=1d1dc64e';
 
 // Shader skutečných snímků. Souřadnice jsou metry od středu výřezu, stejné
 // jako u půdorysů. Barva je v lineárním prostoru a před osvětlením.

@@ -1,21 +1,21 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=03d20512';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=03d20512';
-import { prizemi, prvkySteny } from './parter.js?v=03d20512';
-import { druhStrechy, izolace, tasky, vikyr, otvorLucerny, syta } from './krytina.js?v=03d20512';
-import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=03d20512';
-import { cihlyKraje } from './kraje.js?v=03d20512';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=1d1dc64e';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=1d1dc64e';
+import { prizemi, prvkySteny } from './parter.js?v=1d1dc64e';
+import { druhStrechy, izolace, tasky, vikyr, otvorLucerny, syta } from './krytina.js?v=1d1dc64e';
+import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=1d1dc64e';
+import { cihlyKraje } from './kraje.js?v=1d1dc64e';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=03d20512';
-import { zed, jeSin } from './ucel.js?v=03d20512';
-import { rozvrzeniSteny, celaStena, jeClenity } from './zdivo.js?v=03d20512';
-import { stavPodloubi } from './podloubi.js?v=03d20512';
-import { vykresliSloupky } from './pristresky.js?v=03d20512';
-import { vykresliNastavby } from './vybaveni-strech.js?v=03d20512';
-import { klenba, rezyZdi } from './klenba.js?v=03d20512';
-import { stenaProdejny } from './obchodni-dum.js?v=03d20512';
-import { cimburi } from './cimburi.js?v=03d20512';
-import { dilVzoru } from './vasil.js?v=03d20512';
+import { bodySedla, svahySedla } from './prostor.js?v=1d1dc64e';
+import { zed, jeSin } from './ucel.js?v=1d1dc64e';
+import { rozvrzeniSteny, celaStena, jeClenity } from './zdivo.js?v=1d1dc64e';
+import { stavPodloubi } from './podloubi.js?v=1d1dc64e';
+import { vykresliSloupky } from './pristresky.js?v=1d1dc64e';
+import { vykresliNastavby } from './vybaveni-strech.js?v=1d1dc64e';
+import { klenba, rezyZdi } from './klenba.js?v=1d1dc64e';
+import { stenaProdejny } from './obchodni-dum.js?v=1d1dc64e';
+import { cimburi } from './cimburi.js?v=1d1dc64e';
+import { dilVzoru } from './vasil.js?v=1d1dc64e';
 
 // Dva sousedé se stejným nátěrem nejsou nikdy stejně staří ani čistí. Pět stupňů jasu.
 function stari(rgb,volba) {

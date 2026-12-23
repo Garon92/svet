@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=03d20512';
-import { titulek } from './titulky.js?v=03d20512';
-import { SADY2, textKvete } from './sady2.js?v=03d20512';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=03d20512';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=03d20512';
+import { h, ostrejsiNahled } from './dom.js?v=1d1dc64e';
+import { titulek } from './titulky.js?v=1d1dc64e';
+import { SADY2, textKvete } from './sady2.js?v=1d1dc64e';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=1d1dc64e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=1d1dc64e';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -151,7 +151,7 @@ export const SADY = {
       ['Zbrašovské aragonitové jeskyně', [17.79, 49.528], '🫧', 'Teplé jeskyně (14 °C) s aragonitovými „ježky“ a jezírky, nad kterými se drží oxid uhličitý.', 'Zbrašovské aragonitové jeskyně'],
       ['Bozkovské dolomitové jeskyně', [15.347, 50.665], '🌊', 'Mají největší podzemní jezero v Česku s průzračnou modrou vodou.', 'Bozkovské dolomitové jeskyně'],
       ['Jeskyně Na Špičáku', [17.256, 50.304], '📜', 'Jedna z nejstarších známých jeskyní v Česku – na stěnách jsou nápisy návštěvníků z 16. století.', 'Jeskyně Na Špičáku'],
-      ['Petřínská rozhledna', [14.395, 50.083], '🗼', 'Malá „Eiffelovka“ v Praze z roku 1891. Vede na ni 299 schodů a za jasného dne je vidět až na Sněžku.', 'Petřínská rozhledna'],
+      ['Petřínská rozhledna', [14.3951, 50.0835], '🗼', 'Malá „Eiffelovka“ v Praze z roku 1891. Vede na ni 299 schodů a za jasného dne je vidět až na Sněžku.', 'Petřínská rozhledna'],
       ['Ještěd', [14.985, 50.733], '📡', 'Hotel a vysílač ve tvaru rakety na vrcholu hory nad Libercem – jedna z nejznámějších staveb Česka.', 'Ještěd'],
       ['Kleť', [14.284, 48.865], '🏰', 'Nejstarší kamenná rozhledna v Česku (1825). Je odsud vidět celá jižní Šumava a za jasna i Alpy.', 'Kleť'],
       ['Děčínský Sněžník', [14.093, 50.79], '🌲', 'Kamenná rozhledna na stolové hoře nad Labem. Výhled do Saska i na České středohoří.', 'Děčínský Sněžník'],

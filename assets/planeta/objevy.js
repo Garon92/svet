@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=03d20512';
+import { popisDomu } from './podklady.js?v=1d1dc64e';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=03d20512';
+import { vBudove, zMapy } from './prostor.js?v=1d1dc64e';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
