@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=816e3846';
-import { typ } from './ctvrt.js?v=816e3846';
-import { omez } from './prostor.js?v=816e3846';
+import { zed } from './ucel.js?v=a4899b47';
+import { typ } from './ctvrt.js?v=a4899b47';
+import { omez } from './prostor.js?v=a4899b47';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -50,9 +50,10 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
         // má ale věž znovu volný výhled nad jeho střechou. V některých
         // městech je celý obytný dům zasazen do širšího nízkého soklu.
         const n=Math.ceil((Math.max(vyska,bok)-spodek)/osazeni.krok-.05);
-        const nadSoklem=(a===typ.letovisko || a===typ.bytovy && L>.55*nej) &&
+        // Pavilon paláce nemá souseda, stojí na střeše vlastní stavby.
+        const nadSoklem=d.naTele || (a===typ.letovisko || a===typ.bytovy && L>.55*nej) &&
           osazeni.patra>=8 && n<=Math.min(4,osazeni.patra*.34) && L>=4.8;
-        if(!prosklena && !nadSoklem || n>=osazeni.patra-1 || d.pruchod){f.kod=plna;return;}
+        if(!prosklena && !nadSoklem || n>=osazeni.patra-(d.naTele ? 0 : 1) || d.pruchod){f.kod=plna;return;}
         f.min=Math.max(f.min,spodek+n*osazeni.krok);
       }
     }

@@ -112,6 +112,14 @@ const tvary = {
     [.62,.663,4],[.52,.679],[.357,.735],[.22,.813],[.105,.897],
     [.063,.91,4],[.054,.924,4],[.048,.965,4],[.022,.98,4]],
 };
+// Báň s malovaným vzorem má tytéž obrysy, jen víc prstenců, aby pruhy nebyly zubaté.
+tvary.malovana=[[1,0],...tvary.cibule.slice(0,-1)].flatMap(([r,h],i,a)=>{
+  if(!i) return [];
+  const [q,g]=a[i-1];
+  return [[(q+r)/2,(g+h)/2],[r,h]];
+});
+tvary.malovana.push([.035,.945,4]);
+const zlataSpicka=new Set(['cibule','malovana']);
 
 // Dvojice vodorovných řezů valby. Kratší hrany tvoří boky, délka
 // hřebene vychází ze skutečné šířky křídel. Týž postup umí mansardu
@@ -354,7 +362,7 @@ export function sitStrechy(d) {
       rada=vyssi;
     }
     const spicka=[x,z,d.hreben];
-    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka,d.modelStrechy==='pagoda' || d.lucerna || d.bane==='cibule' ? 4 : 0);
+    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka,d.modelStrechy==='pagoda' || d.lucerna || zlataSpicka.has(d.bane) ? 4 : 0);
   } else hrebety(d,vloz);
   ulozene.set(d,troj);
   return troj;
@@ -363,7 +371,7 @@ export function sitStrechy(d) {
 export function vyskaStrechy(d,x,z) {
   const v=[x,z];
   // U převisů leží první průsečík shora na nejvyšším prstenci.
-  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda' || d.lucerna || d.bane==='cibule';
+  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda' || d.lucerna || zlataSpicka.has(d.bane);
   for (let i=0;i<sit.length;i++) {
     const [a,b,c]=sit[shora ? sit.length-1-i : i];
     const s=kriz(a,b,c), u=kriz(v,b,c)/s, t=kriz(a,v,c)/s;

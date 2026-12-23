@@ -26,7 +26,10 @@ test('Kulatý vršek chrámu dostane kupoli, výška ani půdorys se nezmění',
   const buben=dil(kruh(33,18),66,41,kostel), ban=dil(kruh(31.7,18),85,66,kostel);
   const lucerna=dil(kruh(3.9,8),102,95,kostel), lod=dil(kvadr(50,45),42,0,{...kostel,typ:'church'});
   const obrys=JSON.stringify(ban.p);
-  assert.deepEqual(vedro([lod,buben,ban,lucerna],'GBR'),{kupole:1,spice:1,driky:0});
+  // Mezi bání do 85 metrů a lucernou od 95 mapa nic nemá, dřík se doplní.
+  const domy=[lod,buben,ban,lucerna];
+  assert.deepEqual(vedro(domy,'GBR'),{kupole:1,spice:1,driky:0,dosedlo:1});
+  assert.deepEqual([domy.length,domy[4].spodek,domy[4].h,domy[4].p],[5,85,95,lucerna.p]);
   assert.equal(ban.tvar,'dome');
   assert.equal(ban.h,85);
   assert.equal(JSON.stringify(ban.p),obrys);
@@ -87,7 +90,7 @@ test('Osmiboký hrot vysoko na věži je špice, i když ho mapa kreslí jako v�
 
 test('Kapitol složený ze zužujících se kotoučů dostane bílou kupoli', () => {
   const k=[dil(kruh(44,16),27,21),dil(kruh(37.4,16),40,27),dil(kruh(32.3,16),50,39),dil(kruh(29.2,16),52,49),dil(kruh(26.4,16),68,51)];
-  assert.deepEqual(vedro(k,'USA'),{kupole:1,spice:0,driky:0});
+  assert.deepEqual(vedro([dil(kvadr(106,68),21,0),...k],'USA'),{kupole:1,spice:0,driky:0});
   assert.equal(k[4].tvar,'dome');
   assert.equal(k[4].barvaBane,0xe7e3d9);
   assert.equal(model(k[2]).zed,zed.sal,'pod kupolí stojí řada sloupů, ne skleněná kancelář');
@@ -197,6 +200,24 @@ test('Vršek zvonice bez dříku stojí na zemi, lávka a převis se nezmění',
     vedro(sada,'ITA');
     assert.equal(JSON.stringify(sada),pred,co);
   }
+});
+
+test('Patro bez domu pod sebou dosedne na zem, stojí-li už na něčem, nezmění se', () => {
+  // Vratislav: z domu ve tvaru L zná mapa jen poslední patro ve 27 metrech.
+  const L=[[0,0],[80,0],[80,14],[14,14],[14,80],[0,80]], patro=dil(L,31,27);
+  assert.equal(vedro([patro],'POL').dosedlo,1);
+  assert.deepEqual([patro.spodek,patro.h],[undefined,31]);
+  // S domem pod sebou klesne jen na jeho střechu.
+  const vyssi=dil(L,31,27), dum=dil(L,20,0);
+  assert.equal(vedro([dum,vyssi],'POL').dosedlo,1);
+  assert.deepEqual([vyssi.spodek,dum.h],[20,20]);
+  const stoji=dil(L,31,27);
+  assert.equal(vedro([dil(L,27,0),stoji],'POL'),undefined);
+  assert.equal(stoji.spodek,27);
+  // Londýnské oko: malá kabina nad zemí zůstane viset.
+  const kabina=dil(kvadr(2.5,4),60,57);
+  assert.equal(vedro([kabina],'GBR'),undefined);
+  assert.equal(kabina.spodek,57);
 });
 
 test('Štíhlá kulatá věž není panelák a ve střední Evropě má kužel', () => {

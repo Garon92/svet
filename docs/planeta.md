@@ -213,7 +213,7 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
 | Oblast | Nastavení nebo cíl |
 | --- | --- |
 | Dostupnost | Cíl do 5–10 s od vstupu na dobrém připojení. Čas ve hře se měří od žádosti o výřez po první vykreslení. |
-| Data | Jeden lokální výřez do 1,5 MB, do 256 KiB po gzip. Online do 1,2 MB reliéfu a 8 MB vektorů po rozbalení. |
+| Data | Jeden lokální výřez do 1,5 MB, do 256 KiB po gzip. Online do 1,2 MB reliéfu a 12 MB vektorů po rozbalení. |
 | Geometrie | 321 × 321 bodů terénu, krok 8 m. Jeden díl měří 256 × 256 m. Nejvýše tři požadavky na díly na jeden worker. Při přeletu běží nejvýše dva workery. |
 | Detail | Tři stupně s dosahem detailu 208, 258 a 335 m od středu dílu. Okolí do 740, 920 a 1 160 m. Na hranicích zůstává detail blízko hráče. Přepočet okruhu po 64 m, snížení po třech pomalých intervalech, obnova po devíti rychlých. |
 | Grafika | Cíl 60 FPS při 1080p na M1 Pro, 30 FPS na tabletu. Přibližně 2,25 milionu pixelů, při úspoře 1,25 milionu. Pod 26 FPS se snižuje rozlišení. Stínová mapa 1 024² jen ve vyšší kvalitě. |

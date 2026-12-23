@@ -109,6 +109,37 @@ test('Při výběru výšky střechy rozlišíme svah, šikmou střechu, výstup
   assert.equal(strechaCZ(b,{teren,nadZemi:x=>x>10?11:undefined,krok:2}),undefined);
 });
 
+test('Hrad změří jen laser ČÚZK, kostel, věž a údaj z mapy zůstanou',()=>{
+  const hrad=dum(0,{typ:'castle'}), palac=dum(40,{typ:'castle',levels:6,h:22}), dil=dum(80,{rodic:'omt/1',rodicTyp:'castle'}),
+    znama=dum(120,{typ:'castle',h:30,vyskaOSM:true}), vez=dum(160,{typ:'tower'}), kostel=dum(200,{typ:'church'}), vezDil=dum(240,{h:33,rodic:'omt/1',rodicTyp:'castle'});
+  const domy=[hrad,palac,dil,znama,vez,kostel,vezDil];
+  ceskeDomy(data(...domy),{teren:()=>126,krok:2,nadZemi:()=>27.5,rso:[]});
+  for(const b of [hrad,palac,dil]) { assert.equal(b.dmp,true,b.id); assert(Math.abs(b.h-27.5)<.01,`${b.id} ${b.h}`); }
+  assert.deepEqual([znama,vez,kostel,vezDil].map(b=>[b.h,!!b.dmp]),[[30,false],[5,false],[5,false],[33,false]]);
+  // Velká věž Karlštejna: mapa má osm pater, laser kvůli strmé střeše jen o deset centimetrů víc.
+  const velkaVez=dum(0,{typ:'castle',levels:8,h:30}), kridlo={id:'k',h:30,typ:'castle',levels:8,p:obrys(60,0,60,20)};
+  ceskeDomy(data(velkaVez,kridlo),{teren:()=>126,krok:2,nadZemi:()=>30.1,rso:[]});
+  assert.deepEqual([velkaVez.h,!!velkaVez.dmp,Math.round(kridlo.h*10),!!kridlo.dmp],[30,false,301,true]);
+  // Hrubší družicový odhad hrad nemění.
+  for(const b of [dum(0,{typ:'castle'}),dum(0,{rodic:'omt/1',rodicTyp:'castle'})]) assert.equal(odhadStrechy(b,()=>9,4),undefined);
+  assert.equal(odhadStrechy(dum(0),()=>9,4),9);
+  // Zřícenina: víc než půlka půdorysu je bez zdí, výška se neurčí.
+  const zbytky=dum(0,{typ:'castle'});
+  ceskeDomy(data(zbytky),{teren:()=>126,krok:2,nadZemi:x=>x<8 ? 12 : .3,rso:[]});
+  assert.equal(zbytky.h,5);
+});
+
+test('U hradu má laser přednost před zjevně chybnou výškou z mapy',()=>{
+  // Bouzov: ohrazení 3 m, hlavní budova s nádvořím 9 m a obytné předhradí 6 m, všechno zapsané rukou.
+  const zapsana=(p,h,attr)=>({id:'b'+h,h,mereni:true,p,...attr});
+  const ohrada=zapsana(obrys(0,0,60,50),3,{typ:'castle'}), hlavni=zapsana(obrys(5,5,48,40),9,{diry:[obrys(18,18,18,12)]}),
+    predhradi=zapsana(obrys(-10,58,45,24),6,{typ:'residential'}), presna=zapsana(obrys(70,0,30,20),22), hala=zapsana(obrys(400,0,40,30),7);
+  const domy=[ohrada,hlavni,predhradi,presna,hala];
+  ceskeDomy(data(...domy),{teren:()=>400,krok:2,nadZemi:()=>25,rso:[]});
+  assert.deepEqual(domy.map(b=>[Math.round(b.h),!!b.dmp,!!b.mereni]),
+    [[3,false,true],[25,true,false],[25,true,false],[22,false,true],[7,false,true]]);
+});
+
 test('Části stejného obrysu Overture na hraně dlaždic sdílejí podlaží jen se shodným ID',()=>{
   const prvni=dum(0,{id:'jeden',overture:true,okraj:true});
   const druhy=dum(20,{...prvni,p:obrys(20,0,4,20)});

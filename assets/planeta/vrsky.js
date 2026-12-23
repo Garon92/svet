@@ -2,9 +2,9 @@
 // rovně jako hrnec. Kulatý díl nahoře na chrámu ale jinou podobu skoro nemívá,
 // takže ji doplníme z půdorysu, výšky a zvyklostí země. Obrys a celková výška
 // zůstávají z mapy. Tvar a barva jsou odhad a hra je tak i popisuje.
-import { meze, vBudove } from './prostor.js?v=816e3846';
-import { plocha } from './zastavba.js?v=816e3846';
-import { kostel } from './ucel-map.js?v=816e3846';
+import { meze, vBudove } from './prostor.js?v=a4899b47';
+import { plocha } from './zastavba.js?v=a4899b47';
+import { kostel } from './ucel-map.js?v=a4899b47';
 
 const svatyne=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue','religious',
   'shrine','monastery','mausoleum','tomb','place_of_worship','baptistery']);
@@ -23,7 +23,7 @@ function dil(b) {
   return {...m,b,m2,x:(m.x0+m.x1)/2,z:(m.z0+m.z1)/2,prumer:2*Math.sqrt(m2/Math.PI),kulatost:4*Math.PI*m2/Math.max(1,l*l)};
 }
 
-const kandidat=b=>(!b.tvar || b.odhadTvaru) && !b.kamen && !b.greenhouse && !b.diry?.length && b.p.length>=6 && b.p.length<=72 &&
+const kandidat=b=>(!b.tvar || b.odhadTvaru) && !b.kamen && !b.zricenina && !b.greenhouse && !b.diry?.length && b.p.length>=6 && b.p.length<=72 &&
   (!(b.levels>0) || posvatny(b)) && b.h>5.5 && b.h-(b.spodek || 0)>1.6;
 
 // Vzdálenost bodu od nejbližší stěny. Loď se závěru dotýká celou zdí, její
@@ -170,6 +170,37 @@ function podlozVeze(seznam,sousedeDilu,domy) {
   return n;
 }
 
+// Někdy mapa nezná patro pod dílem a kus stavby by levitoval (Vratislav, zvonice
+// v Benátkách). Dosedne na to, co je pod ním, nebo na zem. Tenké střechy na
+// sloupech a kabiny Londýnského oka zůstanou.
+const levituje=b=>b.spodek>=3 && b.p.length<=60 && !b.kamen && b.typ!=='canopy' && !b.typ?.includes('bridge');
+function dosad(seznam,sousedeDilu,domy) {
+  let n=0;
+  for(const k of seznam.sort((a,b)=>a.b.spodek-b.b.spodek)) {
+    const {b,x,z}=k, uvnitr=[[x,z],...b.p.map(([u,v])=>[u*.75+x*.25,v*.75+z*.25])];
+    let pod=0, drzi=false;
+    for(const q of sousedeDilu(k)) {
+      if((q.b.spodek || 0)>b.spodek+.3 || !uvnitrOboru(q,k,1.5)) continue;
+      const kryje=uvnitr.some(([u,v])=>vBudove(q.b,u,v));
+      if(q.b.h<b.spodek-1) { if(kryje) pod=Math.max(pod,q.b.h); continue; }
+      if(kryje || b.p.some(([u,v])=>odStrany(q.b.p,u,v)<1.2) || q.b.p.some(([u,v])=>odStrany(b.p,u,v)<1.2)) { drzi=true; break; }
+    }
+    if(drzi || b.spodek-pod<1.5) continue;
+    // Pod nízkou nebo rozlehlou střechou bez ničeho pod ní bývají jen sloupy.
+    // Poslední patro dlouhého bytového domu je úzké, i když má velkou plochu.
+    if(!pod && (b.spodek<6.5 || k.m2>900 && Math.sqrt(k.m2*k.kulatost/Math.PI)>22)) continue;
+    if(b.h-b.spodek>=2.6 && k.m2>=40) {
+      if(pod) b.spodek=pod; else delete b.spodek;
+    } else if(pod && k.m2<=400 && b.spodek-pod<=10 && b.spodek>=2*k.prumer) {
+      const {tvar,vyskaStrechy,...zbytek}=b, vlozka={...zbytek,id:b.id+'/drik',spodek:pod,h:b.spodek,tvar:'flat'};
+      domy.push(vlozka);
+      sousedeDilu.pridej(vlozka);
+    } else continue;
+    n++;
+  }
+  return n;
+}
+
 // Pozlacený kulatý vršek je báň, i když mapa u věže účel neuvádí (Kyjev).
 const zlaty=v=>{
   const r=v>>16&255, g=v>>8&255, m=v&255;
@@ -186,6 +217,8 @@ function okoli(k,sousede,hotovo) {
   const vrchol=b.h-Math.max(3,.2*(b.h-(b.spodek || 0)));
   for(const q of sousede) {
     const c=q.b, uvnitr=vBudove(c,x,z), nizsi=c.h<b.h-.7;
+    // Tělo doplněné z obrysu může mít výšku neznámou, patu kupole z něj nepoznáme.
+    if(c.telo && c.h===5) continue;
     if(uvnitr && !nizsi && q.m2>1.3*k.m2 && !(c.spodek>=b.h-3)) return;
     if(uvnitr && c.h>b.h+.9) {
       // Úzký vyšší díl je lucerna. Širší znamená, že pokračuje sama stavba.
@@ -263,23 +296,25 @@ export function doplnVrsky(domy,profil,meta) {
   if(!meta) return;
   const pribuzni=soused(domy);
   spojChramy(domy,pribuzni);
-  const kulate=[], visi=[], lode=[];
+  const kulate=[], visi=[], lode=[], vzduchem=[];
   for(const b of domy) {
     const kulaty=kandidat(b), vzduch=visici(b), lod=jeLod(b);
-    if(!kulaty && !vzduch && !lod) continue;
+    const volny=levituje(b);
+    if(!kulaty && !vzduch && !lod && !volny) continue;
     const k=dil(b);
+    if(volny) vzduchem.push(k);
     // Lucerna nahoře bývá zakreslená nepřesně, stačí jí dvanáct rohů dokola.
     if(kulaty && k.kulatost>=(b.spodek>0 && (b.p.length>=10 || zlaceny(b)) ? .87 : .9) && k.prumer>=2.6 && k.prumer<=76) kulate.push(k);
     if(vzduch) visi.push(k);
     if(lod && k.m2>=250 && k.m2<=1800 && k.kulatost>=.5 && k.kulatost<.9) lode.push(k);
   }
-  if(!kulate.length && !visi.length && !lode.length) return;
+  if(!kulate.length && !visi.length && !lode.length && !vzduchem.length) return;
   const bunky=new Map(), projdi=(o,fn)=>{
     for(let i=Math.floor((o.x0-2)/bunka);i<=Math.floor((o.x1+2)/bunka);i++)
       for(let j=Math.floor((o.z0-2)/bunka);j<=Math.floor((o.z1+2)/bunka);j++) fn(i*4096+j);
   };
   // Stačí sousedé kulatých dílů, celé město měřit nemusíme.
-  for(const k of [...kulate,...visi,...lode]) projdi(k,i=>bunky.set(i,[]));
+  for(const k of [...kulate,...visi,...lode,...vzduchem]) projdi(k,i=>bunky.set(i,[]));
   const pridej=b=>{
     if(!(b.h>0) || b.kamen) return;
     let o;
@@ -295,6 +330,8 @@ export function doplnVrsky(domy,profil,meta) {
   const vrchol=new Map();
   for(const b of domy) if(b.rodic && b.h>(vrchol.get(b.rodic) || 0)) vrchol.set(b.rodic,b.h);
   const nove=[], pryc=new Set(), hotovo=new Set(), pocty={kupole:0,spice:0,driky:podlozVeze(visi,sousedeDilu,domy)};
+  const dosedlo=dosad(vzduchem,sousedeDilu,domy);
+  if(dosedlo) pocty.dosedlo=dosedlo;
   kupoleNadLodi(lode,sousedeDilu,nove,pocty,profil.stat);
   // Ani čtverhranná zvonice u nás nekončí rovně.
   if(profil.region==='stred') for(const k of visi) {
@@ -331,7 +368,11 @@ export function doplnVrsky(domy,profil,meta) {
     if(!(svate && pata>0) && !urad && !jehla && !zlata) continue;
     if(stihly && (D<13 || b.spodek && T>=3.2*D)) {
       b.tvar='pyramidal';
-      b.vyskaStrechy=b.spodek ? .87*T : Math.min(2.6*D,.31*b.h);
+      // Sanktusník nad křížením lodí je v mapě sloup od země až po hrot
+      // (pařížská Notre-Dame). Tak štíhlá je jen jehla, minaret sem nepatří.
+      const sanktusnik=!b.spodek && o.pata>0 && T>=6*D && b.p.length<=10 && b.typ!=='mosque' && b.rodicTyp!=='mosque' &&
+        (gotika.has(profil.region) || profil.region==='stred');
+      b.vyskaStrechy=b.spodek ? .87*T : sanktusnik ? .58*T : Math.min(2.6*D,.31*b.h);
       b.vrsek='spice';
       pocty.spice++;
       // Šikmá žebra prolamované špice zná mapa jen jako svislé desky.
@@ -382,7 +423,7 @@ export function doplnVrsky(domy,profil,meta) {
         b.spodek=pata;
       }
       if(zlata && zlaty(b.omitka)) b.barvaStrechy??=b.omitka;
-      podoba(b,D,profil.stat);
+      podoba(b,D,profil.stat,b.naTele ? T : Infinity);
     }
     hotovo.add(b);
   }
@@ -392,7 +433,7 @@ export function doplnVrsky(domy,profil,meta) {
     for(const b of zbyle) domy.push(b);
   }
   domy.push(...nove);
-  if(pocty.kupole || pocty.spice || pocty.driky) meta.vrsky=pocty;
+  if(pocty.kupole || pocty.spice || pocty.driky || pocty.dosedlo) meta.vrsky=pocty;
 }
 
 const cibule=new Set(['RUS','UKR','BLR','MDA']), kuzele=new Set(['GEO','ARM']);
@@ -408,9 +449,11 @@ const svetlyKamen=(b,stat)=>stat==='USA' ? 0xe9e6de :
 
 // Tvar a barva podle země a víry. Barva z mapy má přednost, u velké báně pak
 // i skutečný odstín ze snímku, malou by družice nerozlišila.
-function podoba(b,D,stat) {
+function podoba(b,D,stat,volno=Infinity) {
   const typ=svatyne.has(b.typ) ? b.typ : svatyne.has(b.rodicTyp) ? b.rodicTyp : b.subtype==='religious' ? 'religious' : '';
-  const mesita=typ==='mosque' || typ==='mausoleum' || typ==='tomb', mez=b.h-(b.spodek || 0);
+  const mesita=typ==='mosque' || typ==='mausoleum' || typ==='tomb';
+  // Na doplněném těle báň nezačíná pod jeho střechou.
+  const mez=Math.min(b.h-(b.spodek || 0),Math.max(volno,.5*D));
   const vyber=a=>a[Math.abs(Math.floor(b.p[0][0]*7.3+b.p[0][1]*3.1))%a.length];
   const zvedni=v=>{ b.vrsek='cibule'; b.vyskaStrechy=Math.min(mez,Math.max(b.vyskaStrechy,v*D)); };
   let barva=vyber([med,olovo,0x666e74]);

@@ -13,7 +13,7 @@ const kvadr=(a,b,x=0,z=0,uhel=0)=>[[-a/2,-b/2],[a/2,-b/2],[a/2,b/2],[-a/2,b/2]]
 const osmistran=D=>Array.from({length:8},(_,i)=>[D/2*Math.cos(i*Math.PI/4),D/2*Math.sin(i*Math.PI/4)]);
 const dil=(p,h,vic={})=>({id:'l'+cislo++,p,h,rodic:'omt/1',rodicTyp:'church',...vic});
 const profil=oblast([14.42,50.08],'online',{},200);
-const zastres=(domy,region='stred',meta={})=>{ strechyLodi(domy,{region},meta); return meta.strechyLodi; };
+const zastres=(domy,region='stred',meta={},stat)=>{ strechyLodi(domy,{region,stat},meta); return meta.strechyLodi; };
 
 test('Šířka lodi nezávisí na natočení a příčná loď ji nerozšíří', () => {
   for(const uhel of [0,.4,1.1]) {
@@ -70,7 +70,12 @@ test('Věž, terasa, dům ani výprava bez mapy se nezmění', () => {
   assert.equal(hotova.tvar,'flat');
   // Sevilla: katedrála zakreslená do posledního dílu má na střeše terasy.
   const terasy=Array.from({length:8},(_,i)=>dil(kvadr(14,40,i*14),26));
-  assert.equal(zastres(terasy,'stredomori'),undefined);
+  assert.equal(zastres(terasy,'stredomori',{},'ESP'),undefined);
+  // Římské baziliky mají krov i pod nízkou střechou, stejně podrobný obrys nic nemění.
+  assert.equal(zastres(Array.from({length:8},(_,i)=>dil(kvadr(14,40,i*14),26)),'stredomori',{},'ITA'),8);
+  // Milánský dóm má v mapě nad terasami celou střední loď od patra nahoru.
+  const milan=[...Array.from({length:8},(_,i)=>dil(kvadr(14,40,i*14),26)),dil(kvadr(20,60,0,60),62,{spodek:28})];
+  assert.equal(zastres(milan,'stredomori',{},'ITA'),undefined);
   const lod=dil(kvadr(25,40),40);
   strechyLodi([lod],{region:'stred'},undefined);
   assert.equal(lod.tvar,undefined);

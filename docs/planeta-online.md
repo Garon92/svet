@@ -169,12 +169,19 @@ kam dítě ukázalo.
 - Hledá se ve 48 směrech po třech metrech, nejdál 420 metrů. Stavba se má vejít do obrazu na výšku i na šířku.
 - Výhled nesmí zakrývat jiný dům ani svah. Stromy se počítají zčásti, korunami je stavba vidět aspoň trochu.
 - Přednost má delší strana stavby, slunce v zádech a směr, kterým byla natočená mapa.
-- Hráč nestojí v lese, na kolejích ani na široké silnici a kamera má místo i za jeho zády.
+- Hráč nestojí v lese, ve vodě, na kolejích ani na široké silnici a kamera má místo i za jeho zády.
 - Místo není u plotu a žádný plot nestojí v cestě výhledu.
 - Když je před stavbou jen úzká ulička, hra hráče otočí tam, kde má nejvíc místa. Počítá i s hradbami a s místem pro kameru za zády.
 - Kdo trefí prudký svah těsně pod vrcholem, začne na vrcholu, pokud je do 60 metrů. Ze skalní stěny ho hra
   přesune na nejbližší římsu do 90 metrů. Když žádná není, zůstane na místě a dívá se vlastníma očima.
 - Ploty, které hra jen odhaduje, nestojí blíž než 14 metrů od startu. Ploty zakreslené v mapě zůstanou.
+- Od mrakodrapu vyššího než asi 400 metrů hráč poodejde dál, zblízka by viděl jen vchod.
+- Kdo trefí hrad nebo zámek, začne venku a vidí ho celý i s věžemi. Hra počítá, jaká část sídla
+  je z místa opravdu vidět, a vybírá ze všech směrů. Přednost má široká strana, odstup a slunce v zádech.
+  Věže se počítají dvojnásob. Jedním stromem hrad prosvítá, přes hluboký les vidět není.
+  Karlštejn tak hráč uvidí zdola z údolí, Chambord zepředu z parku, Loket přes Ohři a Trosky z louky
+  s oběma věžemi. Bod hradu v atlasu může ležet až 90 metrů vedle. Když hrad není vidět odnikud,
+  hráč zůstane tam, kam přistál.
 - U [slavných staveb](planeta-pamatky.md#kde-se-přistane) stačí dopadnout do 45 metrů od nich. Hra je ukáže z nejhezčí strany a na Čínské zdi postaví hráče rovnou na ochoz.
 
 Výběr běží ve vlákně, které připravuje krajinu, ještě před výsadbou stromů a parkováním. Ty pak místo
@@ -200,7 +207,7 @@ Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
 | Výšková mapa | 1 až 4 dlaždice, do 2,6 MB, lhůta 4 s | Zeptá se záložní služby (do 1,25 MB). Když selžou obě nebo prohlížeč neumí ve workeru přečíst obrázek, použije se světový přehled. |
 | Okolní reliéf | Dva přehledy po 1 až 4 dlaždicích, každý do 2,6 MB, lhůta 2,35 s, stejná záloha | Nedostupný pás se vynechá, místní výšky zůstanou. |
 | Obrys moře v okolí | 1 až 4 PBF pro každý přehled, celkem do 1,5 MB, lhůta 2,35 s, jen u míst s výškou pod 70 m | Okolí zůstane podle výškopisu. |
-| Vektorová mapa | TileJSON a 4 až 9 PBF, od 58° šířky nejvýše 16 menších, do 8 MB, lhůta 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
+| Vektorová mapa | TileJSON a 4 až 9 PBF, od 58° šířky nejvýše 16 menších, do 12 MB, lhůta 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
 | Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají mosty a objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
 
 Lhůta platí pro službu, která mlčí. [Hlídá ji](../assets/planeta/sit.js) jeden společný modul pro všechny

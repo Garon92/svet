@@ -22,7 +22,7 @@ Egyptské ministerstvo cestovního ruchu a památek uvádí u [Chufuovy pyramidy
 
 ## Slavné stavby světa
 
-Deset dalších staveb skládá [stavebnice](../assets/planeta/stavebnice.js) z jednoduchých dílů: kvádrů, stěn s oblouky, rotačních těles a hladkých ploch. Jejich popis je v souboru [pamatky-modely.js](../assets/planeta/pamatky-modely.js). Model vzniká až v zařízení, stránka tedy nestahuje žádné soubory s modely ani textury. Nejsložitější model má asi 50 tisíc trojúhelníků a vznikne za setiny sekundy.
+Šestnáct dalších staveb skládá [stavebnice](../assets/planeta/stavebnice.js) z jednoduchých dílů: kvádrů, stěn s oblouky, rotačních těles a hladkých ploch. Jejich popis je v souborech [pamatky-modely.js](../assets/planeta/pamatky-modely.js) a [pamatky-veze.js](../assets/planeta/pamatky-veze.js). Model vzniká až v zařízení, stránka tedy nestahuje žádné soubory s modely ani textury. Nejsložitější model má asi 50 tisíc trojúhelníků a vznikne za setiny sekundy.
 
 Průčelí míří podle buzoly na daný azimut, 0° je sever a 90° východ. Rozměry označené ≈ jsou odhad.
 
@@ -38,10 +38,16 @@ Průčelí míří podle buzoly na daný azimut, 0° je sever a 90° východ. Ro
 | Ahu Tongariki | −109,276965° | −27,125788° | 301° | 15 soch vysokých 5,6–8,7 m, jediná má kamenný klobouk | [Imagina](https://imaginaisladepascua.com/en/easter-island-sightseeing/easter-island-archaeology/ahu-tongariki/) |
 | Velká čínská zeď | 116,565769° | 40,430185° | – | ochoz 4,6 m široký a ≈ 6 m nad zemí, 25 věží | [Wikipedie](https://en.wikipedia.org/wiki/Mutianyu) |
 | Pokladnice v Petře | 35,451555° | 30,322085° | 69° | průčelí 25,3 × 39,1 m | [Wikipedie](https://en.wikipedia.org/wiki/Al-Khazneh) |
+| Pyramida v Louvru | 2,335854° | 48,861013° | 290,4° | výška 21,65 m, 603 kosočtverečných a 70 trojúhelníkových tabulí | [Louvre](https://www.louvre.fr/en/explore/the-palace/a-pyramid-for-a-symbol), [Structurae](https://structurae.net/structures/louvre-pyramid) |
+| Zvonice svatého Marka | 12,339047° | 45,434036° | 70,6° | 12,1 × 12,1 m, výška 98,6 m | [Basilica di San Marco](https://www.basilicasanmarco.it/en/campanile/), [Wikipedie](https://en.wikipedia.org/wiki/St_Mark%27s_Campanile) |
+| Big Ben | −0,124578° | 51,500706° | 5,5° | 11,2 × 11,2 m, výška 96 m, ciferníky 7 m se středem 55 m nad zemí | [Wikipedie](https://en.wikipedia.org/wiki/Big_Ben), přehled údajů britského parlamentu |
+| Šikmá věž v Pise | 10,396635° | 43,723004° | 180° | průměr dříku 15,5 m, výška 56,6 m, náklon necelé 4° k jihu, 15 oblouků dole a 30 v každém ze šesti ochozů | [Wikipedie](https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa), [Ingenia](https://ingenia.org.uk/articles/the-stabilisation-of-the-leaning-tower-of-pisa/) |
+| Tokyo Tower | 139,745445° | 35,65859° | 213,6° | výška 332,9 m, plošiny ve 150 a 249,6 m, rozteč noh 81,5 m podle mapy | [Japan Towers](https://japantowers.jp/en/tokyo_tower), [Wikipedie](https://en.wikipedia.org/wiki/Tokyo_Tower) |
+| Tchaj-pej 101 | 121,564803° | 25,033671° | 181,5° | výška 508 m, půdorys podle mapy, členění pater ≈ | [Guinness World Records](https://www.guinnessworldrecords.com/world-records/774616-largest-tuned-mass-damper) |
 
 Osy a obrysy Kolosea, pevnosti pod Sochou Svobody, opery, Stonehenge a [hradby u Mu-tchien-jü](../assets/planeta/velka-zed.js) vycházejí z [OpenStreetMap](https://www.openstreetmap.org/copyright) (© přispěvatelé OpenStreetMap, ODbL), ověřeno 22. 12. 2026.
 
-Co je zjednodušené: hlediště Kolosea a skála kolem Pokladnice mají jen přibližný tvar. Aréna Kolosea leží v modelu nad úrovní okolní země, protože herní terén nejde vyhloubit. Vstupní chodba k ní proto mírně stoupá.
+Co je zjednodušené: hlediště Kolosea a skála kolem Pokladnice mají jen přibližný tvar. Aréna Kolosea leží v modelu nad úrovní okolní země, protože herní terén nejde vyhloubit. Vstupní chodba k ní proto mírně stoupá. U Tokyo Toweru jsou pruhy nátěru a u mrakodrapu Tchaj-pej 101 poměry osmi dílů jen odhad podle vzhledu, uvedené zdroje je nepotvrzují.
 
 ### Pohyb po stavbách
 
@@ -51,6 +57,8 @@ Co je zjednodušené: hlediště Kolosea a skála kolem Pokladnice mají jen př
 
 - Podstava se srovná podle terénu za rohy. Na hoře Corcovado známe výšku vrcholu předem, výšková mapa ostrý štít shladí. Pokladnice stojí na dně soutěsky.
 - Kolem Tádž Mahalu, Sochy Svobody, Stonehenge, Kukulkánovy pyramidy a soch moai je nízký trávník místo vysoké louky.
+- U věží zmizí i samostatné mapové desky těsně před zdí, třeba staré ciferníky Big Benu.
+- Kolem pyramidy v Louvru zůstane palác, z mapy zmizí jen pyramidy zakreslené jako kvádry.
 - Zmizí ploty a zídky z mapy, které by zakryly podnož nebo zablokovaly schody. Podél Čínské zdi zmizí i její úseky zakreslené jako budovy.
 - V soutěsce před Pokladnicí hra odstraní falešné domy z odhadů a na vrcholu Corcovada sníží jejich výšku na nejvýš 4,5 m.
 

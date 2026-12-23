@@ -1,17 +1,19 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=816e3846';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=816e3846';
-import { prizemi, prvkySteny } from './parter.js?v=816e3846';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=816e3846';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=816e3846';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=a4899b47';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=a4899b47';
+import { prizemi, prvkySteny } from './parter.js?v=a4899b47';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=a4899b47';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=a4899b47';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=816e3846';
-import { zed } from './ucel.js?v=816e3846';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=816e3846';
-import { stavPodloubi } from './podloubi.js?v=816e3846';
-import { vykresliNastavby } from './vybaveni-strech.js?v=816e3846';
-import { klenba, rezyZdi } from './klenba.js?v=816e3846';
-import { stenaProdejny } from './obchodni-dum.js?v=816e3846';
+import { bodySedla, svahySedla } from './prostor.js?v=a4899b47';
+import { zed } from './ucel.js?v=a4899b47';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=a4899b47';
+import { stavPodloubi } from './podloubi.js?v=a4899b47';
+import { vykresliNastavby } from './vybaveni-strech.js?v=a4899b47';
+import { klenba, rezyZdi } from './klenba.js?v=a4899b47';
+import { stenaProdejny } from './obchodni-dum.js?v=a4899b47';
+import { cimburi } from './cimburi.js?v=a4899b47';
+import { dilVzoru } from './vasil.js?v=a4899b47';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -274,6 +276,11 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         else if (t.material===2) bod(x,y+h,z,rimsa,vikyr+l,r,.92);
         else if (t.material===1) bod(x,y+h,z,c,-1,0,.72);
         else if (d.schody) bod(x,y+h,z,c,-49,h,.92);
+        else if (d.vzor) {
+          // Barvu dostane celý trojúhelník podle svého těžiště, vzor tak má ostré hrany.
+          const m=Math.atan2(t[0][1]+t[1][1]+t[2][1]-3*cz,t[0][0]+t[1][0]+t[2][0]-3*cx)/(2*Math.PI)+1;
+          bod(x,y+h,z,barva(d.vzor.barvy[dilVzoru(d.vzor.druh,m%1,(t[0][2]+t[1][2]+t[2][2])/(3*hreben))]),-1,0,.9+.18*h/hreben);
+        }
         else if (pagoda || zeber) {
           const a=Math.atan2(t[0][1]-cz,t[0][0]-cx), b=Math.hypot(x-cx,z-cz)<.001 ? a : Math.atan2(z-cz,x-cx);
           const theta=b-a>Math.PI ? b-2*Math.PI : a-b>Math.PI ? b+2*Math.PI : b;
@@ -328,6 +335,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         if (d.podchod && !d.pruchod) for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
       }
     }
+    if(d.cimburi && !d.stit) cimburi(d,smer,bod,c,detail);
     if(d.nastavby)vykresliNastavby(d,bod,barva,detail);
     if (vchod) {
       rozpocet.vchody-=1+vedlejsi.length;

@@ -1,6 +1,7 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu, zdrojVysek } from './podklady.js?v=816e3846';
-import { ORTOFOTA } from './ortofota.js?v=816e3846';
+import { stavPodkladu, zdrojVysek } from './podklady.js?v=a4899b47';
+import { ORTOFOTA } from './ortofota.js?v=a4899b47';
+const JEMNOST = 3; // bodů minimapy na jedno políčko terénu (8 m)
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -282,12 +283,21 @@ export function panel(d, akce, misto, hrat, signal) {
       $('start').hidden = true;
       platno.focus({ preventScroll: true });
       const { size, domy } = zaklad.data;
+      const zem = document.createElement('canvas');
+      zem.width = zem.height = size;
+      zem.getContext('2d').putImageData(new ImageData(zaklad.mapa, size, size), 0, 0);
       podklad = document.createElement('canvas');
-      podklad.width = podklad.height = size;
+      podklad.width = podklad.height = size * JEMNOST;
       const g = podklad.getContext('2d');
-      g.putImageData(new ImageData(zaklad.mapa, size, size), 0, 0);
+      g.drawImage(zem, -JEMNOST / 2, -JEMNOST / 2, size * JEMNOST, size * JEMNOST);
+      g.setTransform(JEMNOST / 8, 0, 0, JEMNOST / 8, 160 * JEMNOST, 160 * JEMNOST);
       g.fillStyle = '#fff3d1';
-      for (const b of domy) g.fillRect((b.x0 + 1280) / 8, (b.z0 + 1280) / 8, (b.x1 - b.x0) / 8, (b.z1 - b.z0) / 8);
+      // Skutečný půdorys i s dvory. Obdélník by u paláce zakryl celé nádvoří.
+      for (const b of domy) {
+        g.beginPath();
+        for (const p of b.diry ? [b.p, ...b.diry] : [b.p]) p.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z));
+        g.fill('evenodd');
+      }
     },
     vstup(ridi) {
       return [smer.x + drzi('KeyD', 'ArrowRight') - drzi('KeyA', 'ArrowLeft'),
@@ -340,7 +350,7 @@ export function panel(d, akce, misto, hrat, signal) {
       if ($('mapa').offsetWidth) {
         mapka.fillStyle = '#40657b';
         mapka.fillRect(0, 0, 240, 240);
-        mapka.drawImage(podklad, (p.x + 1280) / 8 - 37, (p.z + 1280) / 8 - 37, 74, 74, 0, 0, 240, 240);
+        mapka.drawImage(podklad, ((p.x + 1280) / 8 - 37) * JEMNOST, ((p.z + 1280) / 8 - 37) * JEMNOST, 74 * JEMNOST, 74 * JEMNOST, 0, 0, 240, 240);
         if(cil){
           const x=cil.x-p.x,z=cil.z-p.z, m=Math.min(240/592,105/(Math.hypot(x,z)||1));
           mapka.beginPath();mapka.arc(120+m*x,120+m*z,9,0,Math.PI*2);

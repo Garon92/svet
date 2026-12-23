@@ -112,6 +112,31 @@ Důležitou částí rozpoznatelné siluety jsou velmi malé půdorysy. U část
 
 Skrytý obrys také vysvětlí, proč se vršek mrakodrapu vznáší nad prázdným místem. Mapa má někdy jako díly jen patra nad podnoží a spodek zůstal pouze v obrysu. Hra proto prochází obrysy, pod kterými na zemi skoro nic nestojí, a doplní je až k nejnižšímu rozsáhlejšímu dílu. V Tokiu tak dostala spodních 117 metrů věž Docomo, v Singapuru nejvyšší mrakodrap podnož do 30 metrů. Ve dvaceti středech velkých měst takto přibylo 27 spodků. Má-li podnož i vlastní díly, dosedne věž rovnou na zem. Tenké střechy tržnic, spojovací lávky, převisy a stavby na mapovaných sloupech se nemění. Tvar doplněné části zůstává odhadem.
 
+### Stavba, ze které byla vidět jen věž
+
+Dlaždice skryjí obrys každé stavby, která má v mapě aspoň jeden vlastní díl. Když je
+tím dílem jen věž nebo kupole, zbylo ve hře prázdné místo: v Segovii věž bez
+katedrály, z Louvru pár pavilonů. [Hra proto nakreslí i obrys](../assets/planeta/tela.js),
+pokud díly pokryjí méně než polovinu jeho plochy. V Lübecku tak přibylo asi 670 domů,
+v Madridu 38 staveb a v Drážďanech 28.
+
+- Obrys nese výšku celé stavby, často tedy výšku věže. Tělo je nižší: končí tam, kde
+  začíná nástavba, věžák stojí na podnoži do 8 metrů a jinak hra odhadne 45 % výšky.
+- Stadion zůstane otevřený, pozná se podle hřiště uvnitř.
+- Nízký díl schovaný celý v těle se vynechá, vyšší se nepatrně rozšíří, aby se dvě
+  stěny ve stejné rovině nepřebíjely.
+- Účel, omítku a okna sdílí tělo se svými díly.
+
+Počet doplněných těl je v `meta.tela`.
+
+### Patra, která visela ve vzduchu
+
+Některý dům má v mapě jen poslední patro, dřív proto ve Vratislavi viselo 27 metrů nad
+zemí. Hra najde, co je pod ním, a spustí ho na nejbližší střechu nebo na zem. Tenké
+střechy na sloupech, rozlehlé haly, lávky a kabiny Londýnského oka zůstanou. Ze 178
+zkontrolovaných míst visí po opravě 184 dílů z 32 541, hlavně lávky a střechy.
+Počet spuštěných dílů je v `meta.vrsky.dosedlo`.
+
 [Typ konstrukce](../assets/planeta/ucel.js) vychází také z tloušťky, výšky a umístění jednotlivých částí. Zvonice má otvory v horní části, chrámová loď může mít vitráže, sloupy a sokly zůstávají plné. Haly, garáže a technické stavby dostávají například pásy světlíků či mřížky větrání. Pro tyto prvky se ani z dálky nespouští kreslení obytných místností. Tvar štítů, množství otvorů, barva glazury a ornamenty jsou stylizace. Vykreslení tlumí krajně syté odstíny stavebních barev, původní hodnoty zůstávají v modelu.
 
 Každou [stěnu](../assets/planeta/zdivo.js) posuzujeme samostatně. Na styku se sousední stavbou, v krátkých ústupcích a na některých bočních štítech volíme plné zdivo. Výlohy směřují do ulice. Na svahu mohou být jednotlivá okna přízemí zakrytá, zatímco zbytek řady má stále stejnou výšku. Kde chybí účel i dostatečné detaily půdorysu, může hra zvolit chybný typ.
@@ -179,7 +204,21 @@ proto se u ní nepoužije.
   čísla prvku, nebo podle polohy a jména. Kaple uvnitř paláce celý palác na kostel
   nezmění, rozhodují slova jako katedrála, dóm nebo bazilika.
 
+Štíhlý sloup od země až po hrot je sanktusník nad křížením lodí, třeba na pařížské
+Notre-Dame. Dostane vysokou jehlu, minaret zůstane minaretem.
+
 Počet upravených vršků je v `meta.vrsky`.
+
+### Vasil Blažený
+
+Moskevský chrám má v mapě stovky dílů, ale žádné barvy, a kopule v ní jsou složené
+z osmibokých plátků. [Hra je kreslí znovu](../assets/planeta/vasil.js) ve stejné výšce
+a každé dá její vzor: zelenobílý závit, červenobílé vlny, modré a bílé pruhy. Barvy
+jsou podle tří fotografií z Wikimedia Commons, které hra neobsahuje:
+[detail kopulí](https://commons.wikimedia.org/wiki/File:Detail_of_the_domes_of_Saint_Basil%27s_Cathedral,_Moscow,_Russia.jpg) (CC BY 4.0),
+[celkový pohled](https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral,_Moscow_-_General_view1.jpg) (CC BY 4.0)
+a [snímek ze srpna 2026](https://commons.wikimedia.org/wiki/File:Храм_Василия_Блаженного,_Москва_03.08.2026.jpg) (CC BY-SA 4.0).
+Vzory jsou zjednodušené. Skutečné kopule mají jemnější reliéf.
 
 ### Střechy vysokých lodí
 
@@ -194,8 +233,9 @@ Díl posazený na nižší zeď, který je na šířku větší než na výšku,
 Mimo tyto kraje se nic nemění.
 
 Rovný vršek zůstane věžím, dílům pod vyšší lodí, stavbám s plochou střechou
-naměřenou z výšek a jižním katedrálám zakresleným do posledního dílu. Po střeše
-katedrály v Seville se opravdu dá chodit. Věž s fiálami na rozích, například
+naměřenou z výšek a španělským a portugalským katedrálám zakresleným do posledního
+dílu. Po střeše katedrály v Seville i milánského dómu se opravdu dá chodit. Římské
+baziliky krov mají. Věž s fiálami na rozích, například
 v Yorku, jehlan také nedostane, fiály by nad ním visely.
 
 Počet je v `meta.strechyLodi`.
@@ -208,6 +248,47 @@ pak dostaly vlastní odhad výšky, barvy i střechy a uprostřed domu vznikl sc
 a sedí-li na sebe konce stěn do 1,3 metru. V Praze se to týká 176 domů, ve Florencii
 229, v Rize 126 a ve Stockholmu 145. Kus bez protějšku zůstane, jak je.
 Počet najdeš v `meta.svy`.
+
+## Hrady a zámky
+
+Hrad je v mapě většinou jen půdorys bez výšky a bez střechy. Ve hře stál jako nízká
+krabice. [Pravidlo pro hrady](../assets/planeta/hrady.js) platí pro celý svět a z půdorysu
+vyčte, co se dá:
+
+- **Věže** hledá v obrysu. Oblá bašta je oblouk, který z něj vyčnívá, hranatá věž je
+  výrazný roh. Hluboká jich tak dostala jedenáct, Konopiště čtyři.
+- **Druh sídla** určí jméno: hrad, zámek, nebo palác. Zámek a hrad bývají celý soubor
+  domů, městský palác je jeden dům v řadě a sousedy nemění. Hrad zapsaný v mapě jako
+  muzeum (Alcázar v Segovii) se pozná také podle jména. Kaple, radnice nebo knihovna
+  v zámku nic nemění, Špilberk ani Slavkov proto nevypadají jako kostel a knihovna.
+- **Město:** v husté zástavbě je hradem jen stavba, která se tak jmenuje nebo stojí do sta
+  metrů od pojmenovaného hradu. V Gentu, Budapešti nebo Praze má totiž mapa jako hrad zapsané
+  i desítky městských domů. Ty jsou ve hře městský palác a hráč kvůli nim jinam neuhne.
+- **Předhradí** patří u osamělého hradu k němu, i když v něm mapa vede byty nebo kancelář
+  a dělí je příkop. Ve městě se k hradu počítají jen stavby, které se ho dotýkají.
+- **Střecha, zdi a barva** jsou podle kraje: strmá a omítaná ve střední Evropě,
+  břidlicová ve Francii, cihla kolem Baltu, kámen s cimbuřím v Británii a ve Španělsku.
+- **Cimbuří** má obrubu půl metru a zuby do 1,2 metru.
+- **Zřícenina** zůstane bez střechy a bez oken. Z Trosek nebo Házmburku stojí jen úzké věže.
+  Pravidlo je bere, jen když stojí na skále, která vyčnívá aspoň pět metrů nad okolí.
+  Špičatou střechu, jakou u nás mívají kulaté věže, zřícenina nedostane.
+- **Japonský hrad** má [vlastní pravidlo](../assets/planeta/tensu.js). Hlavní věž dostane
+  kamennou podezdívku a dvě až pět zužujících se bílých pater se širokými střechami.
+  Celková výška je z mapy. Předlohou poměrů je Himedži, kde ze zhruba 46 metrů
+  připadá [31,5 metru na věž](https://www.nippon.com/en/articles/-/17046) a
+  [14,85 metru na podezdívku](https://livejapan.com/en/in-kansai/in-pref-hyogo/in-himeji_akashi/article-a2000058).
+
+Půdorys je skutečný. V Česku je změřená i celková výška křídel, hra ji čte z laserového
+[měření ČÚZK](../assets/planeta/domy-cz.js): Hluboká má 27 metrů, Pernštejn 34. Laser má u hradu
+přednost i před výškou zapsanou v mapě, když vyjde aspoň o polovinu vyšší. Bouzov měl v mapě
+devět metrů místo pětadvaceti. Strmou věž naopak podměří, a tak u půdorysu do 520 m² platí
+vyšší údaj z mapy. Jinde je výška zdí odhad, stejně jako všude tvary střech, okna a vršky věží,
+a karta **Poznat** to u hradu říká.
+
+Katedrála uvnitř hradu zůstane katedrálou, palác vyšší než 45 metrů je mrakodrap a střechu
+nedostane. Kolik se toho upravilo, je v `meta.hrady`.
+
+Brána a vítězný oblouk mají kamenné zdi bez oken, i když je v nich podle mapy muzeum.
 
 ## Souvislé bytové domy
 

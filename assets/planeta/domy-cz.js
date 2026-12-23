@@ -1,9 +1,9 @@
 // Odhad výšky domu z číselných rastrů ČÚZK a z počtů podlaží ČSÚ.
 // Žádné body RSO neodcházejí z workeru, pouze výsledné vlastnosti domů.
-import { meze, vBudove } from './prostor.js?v=816e3846';
-import { plocha } from './zastavba.js?v=816e3846';
-import { priradRSO, pouzijRSO } from './rso.js?v=816e3846';
-import { zmerZvonici } from './zvonice.js?v=816e3846';
+import { meze, vBudove } from './prostor.js?v=a4899b47';
+import { plocha } from './zastavba.js?v=a4899b47';
+import { priradRSO, pouzijRSO } from './rso.js?v=a4899b47';
+import { zmerZvonici } from './zvonice.js?v=a4899b47';
 
 const obytne=new Set(['house','residential','apartments','detached','semidetached_house','dormitory','terrace']);
 const mensi=new Set(['garage','garages','shed','hut','carport']);
@@ -11,15 +11,19 @@ const cisla=(a,b)=>a-b;
 const q=(v,f)=>v[Math.floor((v.length-1)*f)];
 const primo=b=>b.mereni || b.vyskaOSM || b.zdroj==='vyska' || b.fotoVyska;
 const pamatky=new Set(['church','mosque','chapel','temple','cathedral','synagogue','religious',
-  'shrine','tower','castle','monument','memorial','attraction']);
-export const chranenaCast=b=>b.spodek || b.min_height || b.kamen || b.greenhouse || b.p.length<3 ||
+  'shrine','tower','monument','memorial','attraction']);
+const hrad=b=>b.typ==='castle' || b.rodicTyp==='castle';
+// Hrad se od lasera změřit smí, jeho křídla jsou vysoká rovnoměrně. Hrubší odhady
+// z jiných zdrojů ho nemění. Kostel a věž mají na půdorysu víc různých výšek.
+const pevna=b=>b.spodek || b.min_height || b.kamen || b.greenhouse || b.p.length<3 ||
   pamatky.has(b.typ) || pamatky.has(b.rodicTyp) || b.rodicSubtype==='religious' || b.subtype==='religious' ||
   (b.rodic || b.rodicTyp) && b.h && b.h!==5;
+export const chranenaCast=b=>hrad(b) || pevna(b);
 
 // Rozptyl samotného DMP uvnitř obrysu napoví, zda je střecha šikmá.
 // Rozptyl rozdílu DMP a DMR by na svahu rostl i u zcela ploché střechy.
 export function strechaCZ(b,{nadZemi,teren,krok}) {
-  if (primo(b) || chranenaCast(b) || !nadZemi || !krok) return;
+  if (primo(b) || pevna(b) || !nadZemi || !krok) return;
   const {x0,x1,z0,z1}=meze(b.p);
   const a=plocha(b.p);
   if (a<20 || x1-x0<3 || z1-z0<3) return;
@@ -61,10 +65,12 @@ export function strechaCZ(b,{nadZemi,teren,krok}) {
 }
 
 function doplnDMP(b,strecha,zaznam) {
-  if (!strecha || chranenaCast(b)) return;
+  if (!strecha || pevna(b)) return;
   const {vyska,sklon}=strecha;
   const patra=b.levels || b.rozsahPater?.[0];
   if (patra && vyska<patra*2.35) return;
+  // Strmou střechu věže laser podměří. Velké věži Karlštejna by zbyla polovina.
+  if (hrad(b) && b.h && b.h!==5 && vyska<1.15*b.h && plocha(b.p)<520) return;
   // V okolí Prahy je 1 často výchozí podlaží u mnohem vyšších domů.
   // Při zřejmém rozporu bez záznamu RSO odhadneme patra z výškopisu.
   if (b.levels===1 && zaznam?.rozsah?.[1]!==1 && !b.rsoPatra && !b.rodic && !b.vyskaStrechy && obytne.has(b.typ) &&
@@ -80,7 +86,7 @@ function doplnDMP(b,strecha,zaznam) {
 function naHranach(domy,udaje,odhady) {
   const skupiny=new Map();
   for (const b of domy) {
-    if (!b.overture || !b.id || !b.okraj || chranenaCast(b)) continue;
+    if (!b.overture || !b.id || !b.okraj || pevna(b)) continue;
     if (!skupiny.has(b.id)) skupiny.set(b.id,[]);
     skupiny.get(b.id).push(b);
   }
@@ -96,6 +102,26 @@ function naHranach(domy,udaje,odhady) {
   }
 }
 
+// Výška zapsaná do mapy rukou bývá u hradu odhad od stolu, Bouzov v ní má devět metrů.
+// Když laser vidí aspoň o polovinu víc, platí laser. Podnož, na které stojí vyšší
+// stavba, by změřil i s ní, proto zůstane. Jinde mapě věříme, dům mohl vyrůst po měření.
+function opravHrady(domy,vrstvy,odhady) {
+  const misto=b=>{ const m=meze(b.p); return {b,x:(m.x0+m.x1)/2,z:(m.z0+m.z1)/2,m2:plocha(b.p)}; };
+  const hrady=domy.filter(b=>b.typ==='castle').map(misto).filter(k=>k.m2>=500);
+  if(!hrady.length) return;
+  const velke=domy.map(misto).filter(k=>k.m2>=500 && hrady.some(h=>Math.hypot(h.x-k.x,h.z-k.z)<1.3*Math.sqrt(h.m2)+.5*Math.sqrt(k.m2)));
+  for(const k of velke) {
+    const {b}=k;
+    if(!primo(b) || b.fotoVyska || pevna(b) || velke.some(q=>q!==k && q.b.h>b.h && q.m2>.25*k.m2 && vBudove(b,q.x,q.z))) continue;
+    const odhad=strechaCZ({...b,mereni:false,vyskaOSM:undefined,zdroj:undefined},vrstvy);
+    if(!odhad || odhad.vyska<1.5*b.h+2) continue;
+    b.mereni=false;
+    delete b.vyskaOSM;
+    delete b.zdroj;
+    odhady.set(b,odhad);
+  }
+}
+
 export function ceskeDomy({buildings:domy,meta},vrstvy) {
   const udaje=vrstvy.rso?.length ? priradRSO(domy,vrstvy.rso) : new Map();
   const odhady=new Map();
@@ -107,6 +133,7 @@ export function ceskeDomy({buildings:domy,meta},vrstvy) {
       const odhad=strechaCZ(b,vrstvy);
       if (odhad) odhady.set(b,odhad);
     }
+    opravHrady(domy,vrstvy,odhady);
   }
   naHranach(domy,udaje,odhady);
   for(const b of domy) {

@@ -1,8 +1,9 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=816e3846';
-import { provozBodu } from './provoz.js?v=816e3846';
-import { plocha } from './zastavba.js?v=816e3846';
+import { meze, vBudove } from './prostor.js?v=a4899b47';
+import { provozBodu } from './provoz.js?v=a4899b47';
+import { plocha } from './zastavba.js?v=a4899b47';
+import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=a4899b47';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -22,21 +23,27 @@ export function vyznam(t) {
 // Jméno, které patří celé stavbě, ne kapli uvnitř paláce nebo nemocnice.
 const katedrala=/[ck]at+h?[eé]dr|\b(duomo|dom|domkirche|minster|münster|basili[ck]a|basilique|abbey|abbaye|abtei)\b|dómkirkj|domkyrk|domkirk|tuomiokirk|bazilik|собор|καθεδρικ/i;
 
+// Vítězný oblouk nebo městská brána nemá okna, i když je v ní muzeum.
+const brany=/^(arc|arco|arch|porte|porta|puerta|brama|siegestor|gateway)(?=\s)|[\s-](arch|gate|tor|brána|brama)$/i;
+
 export function bodyStaveb(vrstva,bod,box,cile,provozovny) {
   if(!vrstva || vrstva.length>52000) return;
   for(let i=0;i<vrstva.length && (cile.length<4200 || provozovny?.length<6400);i++) {
     const f=vrstva.feature(i);
     if(f.type!==1) continue;
     const t=f.properties, typ=vyznam(t), provoz=provozovny && provozBodu(t);
-    if(!provoz && !typ || t.indoor && t.indoor!=='no' || t.level<0) continue;
+    const chram=t.class==='place_of_worship' || t.subclass==='place_of_worship', hlavni=chram && katedrala.test(t.name || '');
+    // Katedrálu v Mexiku má mapa jako místo uvnitř budovy.
+    if(!provoz && !typ || t.indoor && t.indoor!=='no' && !hlavni || t.level<0) continue;
     const p=f.loadGeometry()[0]?.[0];
     if(!p) continue;
     const [x,z]=bod(p,vrstva.extent);
     if(x<box[0] || z<box[1] || x>=box[2] || z>=box[3]) continue;
     if(provoz && provozovny.length<6400) provozovny.push({x,z,id:f.id,typ:provoz});
     if(!typ || cile.length>=4200) continue;
-    const chram=t.class==='place_of_worship' || t.subclass==='place_of_worship';
-    cile.push({x,z,id:f.id,typ,kostel:chram,...(chram && katedrala.test(t.name || '') ? {hlavni:true} : {})});
+    const hrad=typ==='castle' ? t.subclass==='ruins' ? 'zricenina' : druhHradu(t.name) :
+      (typ==='museum' || typ==='attraction' || typ==='monument') && hradZeJmena(t.name);
+    cile.push({x,z,id:f.id,typ,kostel:chram,...(hlavni ? {hlavni} : {}),...(hrad ? {hrad} : {}),...((hrad==='hrad' || hrad==='zamek') && jeHradem(t.name) ? {jmenem:true} : {}),...(typ==='monument' && brany.test(t.name || '') ? {oblouk:true} : {})});
   }
 }
 
@@ -64,6 +71,7 @@ function rodina(k,casti,typ) {
   for(const d of casti) {
     d.b.rodic=rodic;
     if(typ) d.b.rodicTyp=typ;
+    if(typ && d.b.telo) d.b.typ??=typ;
   }
 }
 
@@ -219,8 +227,28 @@ export function doplnUcel(domy,body,obrysy) {
   }
   podlozVrsky(domy,obrysy,bunky,uvnitr);
   const pouzite=new Set();
+  // Na zámku bývá i kaple, radnice nebo knihovna. Celá budova je ale pořád zámek,
+  // Špilberk kvůli kapli v křídle nezačne vypadat jako kostel. Bod leží často na nádvoří.
+  const sidla=new Set(), katedraly=body.filter(p=>p.hlavni);
+  for(const p of body) {
+    if(!p.jmenem) continue;
+    const [d]=(bunky.get(klic(p.x,p.z)) || []).filter(d=>!d.b.spodek && d.m2>=150 && d.m2<26000 && vBudove({p:d.b.p},p.x,p.z)).sort((a,b)=>b.m2-a.m2);
+    if(!d || d.b.typ || katedraly.some(q=>vBudove(d.b,q.x,q.z))) continue;
+    d.b.typ='castle';
+    sidla.add(d.b);
+  }
   for(const p of body) {
     if(dotazy<=0) break;
+    if(p.oblouk) {
+      const [obalka]=obrysy.filter(b=>!pouzite.has(b) && vBudove(b,p.x,p.z)).map(prvek).filter(k=>k.m2<6500).sort((a,b)=>b.m2-a.m2);
+      const casti=obalka ? prunik(obalka).filter(d=>!d.b.rodic) : [];
+      if(casti.length>1) {
+        pouzite.add(obalka.b);
+        rodina(obalka,casti,'monument');
+        for(const d of casti) { d.b.dilOMT=true; d.b.omitka??=0xdacdb2; }
+        continue;
+      }
+    }
     if(p.kostel && p.id!=null) {
       const obalka=obalky.get(koren(p.id))?.find(b=>vBudove(b,p.x,p.z));
       if(obalka && pouzite.has(obalka)) continue;
@@ -252,13 +280,17 @@ export function doplnUcel(domy,body,obrysy) {
       const shoda=p.id!=null && String(d.b.id).startsWith(p.id+'/');
       // Různé oddělené obrysy sdílejí f.id. Shoda ID bez polohy nestačí.
       // Letmý bod obchodu nebo pamětní desky neurčuje účel celého domu.
-      if(!shoda && (infraznacky.has(p.typ) || d.m2<24 || d.m2>6500 || d.b.spodek)) continue;
+      if(!shoda && (infraznacky.has(p.typ) || d.m2<24 || d.m2>(p.hlavni ? 26000 : 6500) || d.b.spodek)) continue;
       skupina.push({d,shoda});
     }
-    if(!skupina.length) continue;
+    if(!skupina.length || sidla.size && skupina.some(({d})=>sidla.has(d.b))) continue;
     skupina.sort((a,b)=>Number(b.shoda)-Number(a.shoda) || b.d.m2-a.d.m2);
     const k=skupina[0].d;
-    if(p.kostel && !k.b.rodicTyp) {
+    if(p.hlavni && k.m2>6500 && !k.b.typ && !k.b.rodic) {
+      // Svatý Petr nebo Lateránská bazilika. Díly k nim přiřadí vrsky.js podle
+      // překryvu, protože obrys tu může být vyšší než ony (Mexiko).
+      for(const {d} of skupina) if(d.m2>.9*k.m2 && !d.b.typ && !d.b.rodic) d.b.typ=p.typ;
+    } else if(p.kostel && !k.b.rodicTyp) {
       const hlavni=skupina.reduce((a,{d})=>d.m2>a.m2 && d.m2<6500 ? d : a,k);
       hlavni.b.typ=p.typ;
       kostel(hlavni,prunik(hlavni),p.typ);

@@ -103,6 +103,9 @@ const SLAVNE = {
   koloseum: [12.492319, 41.890206, 48.5], tadzMahal: [78.042088, 27.175023, 73], svoboda: [-74.044532, 40.689253, 93],
   opera: [151.215123, -33.857113, 64], kristus: [-43.210463, -22.951917, 38], stonehenge: [-1.826205, 51.178861, 6.6],
   kukulkan: [-88.568641, 20.682989, 30], moai: [-109.276965, -27.125788, 10.5], pokladnice: [35.451555, 30.322085, 59],
+  louvre: [2.335854, 48.861013, 21.65],
+  campanile: [12.339047, 45.434036, 98.6], bigben: [-0.124578, 51.500706, 96.3], sikmaVez: [10.396635, 43.723004, 56.6],
+  tokyoTower: [139.745445, 35.65859, 332.9], taipei101: [121.564803, 25.033671, 508],
 };
 function slavna(id, uprav) {
   const data = oblast(SLAVNE[id].slice(0, 2));
@@ -180,6 +183,43 @@ test('Kolem památky zmizí zákryty z mapy, tráva je posečená a vrchol hory 
   rozmisteniPlotu({ ...tadz.data, ploty: [plot(60), plot(140)], hriste: [], hranicePozemku: [], meta: {} }, [],
     { teren: () => 20, uCesty: () => false, strecha: () => -Infinity, typ: () => 30 }, (x, z, q) => useky.push(q));
   assert.ok(useky.length && useky.every(q => q.a[1] === 140 && q.b[1] === 140));
+});
+
+test('Kolem skleněné pyramidy zůstane palác, z mapy zmizí jen její kvádry a desky ciferníků u Big Benu', () => {
+  const ctverec = (id, x, z, r, vic) => ({ id, h: 11, p: [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], ...vic });
+  const { m, svet } = slavna('louvre');
+  // Křídla paláce svírají nádvoří ze tří stran. Jeden obrys, pyramida leží uvnitř jeho meze.
+  const palac = [[-120, -70], [120, -70], [120, 90], [80, 90], [80, -40], [-80, -40], [-80, 90], [-120, 90]].map(([u, v]) => svet(u, v));
+  const louvre = slavna('louvre', d => d.buildings.push({ id: 'palac', h: 11, p: palac }, ctverec('velka', 0, 0, 15),
+    ...m.mensi.map(([u, v], i) => ctverec('mala' + i, ...svet(u, v), 3.5)), ctverec('kiosek', ...svet(30, 40), 3)));
+  assert.deepEqual(louvre.data.buildings.map(b => b.id), ['palac', 'kiosek']);
+  const ben = slavna('bigben', d => d.buildings.push(ctverec('cifernik', 0, 8.8, 1, { h: 59, spodek: 51 }), ctverec('vez', 0, 0, 5, { h: 96 }),
+    ctverec('parlament', 0, 24, 12), ctverec('lavka', 0, 12, 1, { h: 30, spodek: 27 })));
+  assert.deepEqual(ben.data.buildings.map(b => b.id), ['parlament', 'lavka']);
+});
+
+test('Šikmá věž se naklání k jihu asi o čtyři stupně, ostatní věže stojí rovně', () => {
+  const naklon = id => {
+    const { mesh, m } = slavna(id), b = mesh.geometry.attributes.position, v = new T.Vector3(), vyska = SLAVNE[id][2];
+    // Střed dříku nad přístavky u paty a pod vrcholem
+    const stred = (od, po) => {
+      const meze = [Infinity, -Infinity, Infinity, -Infinity];
+      let n = 0, y = 0;
+      for (let i = 0; i < b.count; i++) {
+        v.fromBufferAttribute(b, i).applyMatrix4(mesh.matrixWorld);
+        if (v.y - m.y < od * vyska || v.y - m.y > po * vyska) continue;
+        n++; y += v.y;
+        meze[0] = Math.min(meze[0], v.x); meze[1] = Math.max(meze[1], v.x); meze[2] = Math.min(meze[2], v.z); meze[3] = Math.max(meze[3], v.z);
+      }
+      return [(meze[0] + meze[1]) / 2, y / n, (meze[2] + meze[3]) / 2];
+    };
+    const dole = stred(.3, .45), nahore = stred(.7, .85), stupne = d => Math.atan2(d, nahore[1] - dole[1]) * 180 / Math.PI;
+    return [stupne(nahore[0] - dole[0]), stupne(nahore[2] - dole[2])];
+  };
+  const [vychod, jih] = naklon('sikmaVez');
+  assert.ok(jih > 3.2 && jih < 4.8, 'náklon k jihu ' + jih.toFixed(2) + '°');
+  assert.ok(Math.abs(vychod) < .6, 'náklon do strany ' + vychod.toFixed(2) + '°');
+  for (const id of ['campanile', 'bigben', 'tokyoTower', 'taipei101']) assert.ok(Math.hypot(...naklon(id)) < 1, id + ' ' + naklon(id));
 });
 
 test('Velká čínská zeď vede po hřebeni, věžemi se dá projít a začíná se na ochozu', () => {

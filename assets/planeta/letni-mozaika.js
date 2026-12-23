@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=816e3846';
+import { omez } from './prostor.js?v=a4899b47';
 
 // Druhý zdroj družicových snímků. Mozaika EOxCloudless z roku 2016 je měkčí,
 // zato letní a bez děr. Zastoupí hlavní snímek při výpadku jeho služby, mimo

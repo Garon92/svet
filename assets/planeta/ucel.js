@@ -83,7 +83,7 @@ export function rozlis(b,profil,celek,m2,v,spodek) {
   const kostel=chramy.has(typ) || chramy.has(b.rodicTyp) || druh==='religious' ||
     b.rodicSubtype==='religious' || (!bydleni && celek?.fialy && celek?.spice);
   const hranol=veze.has(typ) || (celek?.vrcholVeze && !bydleni && !patra);
-  const tvrz=typ==='castle' || typ==='fortress' || typ==='city_gate';
+  const tvrz=!b.hrad && (typ==='castle' || typ==='fortress' || typ==='city_gate');
   const pomnik=pomniky.has(typ) || pomniky.has(b.rodicTyp);
   const kamen=b.material==='stone' || b.material==='sandstone' || b.material==='marble';
   const drevo=b.material==='wood' || b.material==='timber';
@@ -137,13 +137,14 @@ export function rozlis(b,profil,celek,m2,v,spodek) {
     } else if (obla && (hv<5 || spodek) || hv<3.8 || m2<32) povrch=zed.kamen;
     else if (typ==='mosque' || typ==='synagogue' || typ==='temple' || typ==='shrine') povrch=zed.oblouk;
     else povrch=zed.lod;
-  } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !bydleni && !patra && m2>14)) {
+  } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !b.hrad && !b.vezHradu && !bydleni && !patra && m2>14)) {
     povrch=zed.podstavec;
   } else if (hranol || vysokaVez || tvrz) povrch=hranol || vysoka ? zed.vez : zed.hradba;
   else if (uzky || (spodek && !bydleni && (hv<3 || m2<38))) povrch=kamen ? zed.kamen : zed.omitka;
   else if (typ==='transformer_tower' || typ==='substation' || typ==='utility' || typ==='technical') povrch=zed.vetrani;
   else if (hala.has(typ) && !patra) povrch=zed.svetlik;
-  else if (kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {
+  // Muzeum v hradu má hradní okna, ne slepou stěnu výstavního sálu.
+  else if (!b.hrad && kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {
     povrch=m2<125 || spodek && hv<5 ? zed.kamen : zed.sal;
   }
   return {povrch,clanek,pagoda,delka,typ};

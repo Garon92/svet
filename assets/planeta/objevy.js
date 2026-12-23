@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=816e3846';
+import { popisDomu } from './podklady.js?v=a4899b47';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=816e3846';
+import { vBudove, zMapy } from './prostor.js?v=a4899b47';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -30,6 +30,15 @@ export const objev = {
   plaz: { id: 'plaz', nazev: 'Slunečník na pláži', popis: 'V poledne bývá stín krátký. Zkus změnit čas a podívej se, kam se posune.', puvod: 'Obrys pláže pochází z mapy. Vybavení na písku přidala hra.' },
 };
 
+// Co se dá o sídle říct všude na světě stejně. Podrobnosti jednotlivých hradů neznáme.
+const hrady = {
+  hrad: ['Hrad', 'Hrady lidé stavěli na obranu. Proto mají silné zdi a malá okna.'],
+  zamek: ['Zámek', 'Zámek sloužil hlavně k pohodlnému bydlení. Bývá v něm víc velkých oken než na hradě.'],
+  palac: ['Palác', 'V paláci bydlel vládce nebo bohatá rodina.'],
+  vez: ['Věž hradu', 'Z věže bylo vidět daleko do kraje. Strážní si včas všimli, kdo přichází.'],
+  zricenina: ['Zřícenina hradu', 'Dřevěné střechy a stropy dávno zmizely. Zbyly jen kamenné zdi a věže.'],
+  hradba: ['Hradba', 'Zubům na vršku zdi se říká cimbuří. Obránci se za nimi mohli schovat.'],
+};
 const popisy = { 10: 'Les', 20: 'Křoviny', 30: 'Travnatá krajina', 40: 'Pole', 41: 'Ovocný sad', 50: 'Zastavěná plocha',
   60: 'Písek nebo skála', 70: 'Sníh nebo led', 80: 'Břeh', 90: 'Mokřad', 95: 'Mangrovy', 100: 'Mechy a lišejníky', 101: 'Pláž', 102: 'Pěší plocha', 103: 'Solná nebo bahnitá pláň' };
 
@@ -223,7 +232,8 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
           (stena.jistota<.54?' Shoda mezi snímky je slabší.':'');
       }
     }
-    if (dum) return { id: 'dum', nazev: dum.sportovniHala ? 'Sportovní hala' : dum.obchody?.length ? 'Dům s obchodem nebo službou' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.vrsek ? (dum.vrsek==='spice' ? 'Špička věže' : 'Kupole') : dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
+    const sidlo = dum && hrady[dum.hrad || dum.cimburi && 'hradba'];
+    if (dum) return { id: 'dum', nazev: sidlo ? sidlo[0] : dum.sportovniHala ? 'Sportovní hala' : dum.obchody?.length ? 'Dům s obchodem nebo službou' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.vrsek ? (dum.vrsek==='spice' ? 'Špička věže' : 'Kupole') : dum.sklenik ? 'Skleník' : 'Dům', popis: sidlo ? sidlo[1] : 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
       puvod: popisDomu(dum) + (dum.vchody?.some(q=>q.typ!=='cesta') ? ' V mapě je označený vchod.' :
         dum.vchody?.length ? ' Polohu dveří naznačuje pěšina.' : '') +
         (dum.obchody?.length ? ' Provozovnu ukazuje bod v mapě. Umístění výlohy odhadujeme.' : '') +
@@ -232,7 +242,7 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
         (popisSteny || (dum.pruceli?.plne?.length && !dum.pruceli.roztec ? ' Na části stěn ve dvou záběrech nebyly patrné otvory.' :
           dum.pruceli?.okoli ? ' Rytmus oken jsme odhadli podle sousedních domů.' :
           dum.pruceli?.presne ? ' Rozestupy oken na průčelí naznačují dva záběry z ulice.' :
-          dum.pruceli?.roztec ? ' Členění průčelí jsme odhadli z jednoho záběru.' :
+          dum.pruceli?.roztec && !dum.pruceli.odhad ? ' Členění průčelí jsme odhadli z jednoho záběru.' :
           dum.pruceli?.sirka ? ' Podíl oken jsme odhadli podle tmavších ploch na fotce.' : '')) +
         (dum.letecky ? ' Odstín střechy vychází z leteckého snímku.' : dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
     return { id: 'cesta', nazev: 'Cesta a její okolí', popis: 'Z výšky uvidíš, jak cesty propojují domy a celé čtvrti.',

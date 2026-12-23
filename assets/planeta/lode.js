@@ -2,8 +2,8 @@
 // věžáky s plochou střechou. Loď katedrály je ale vysoká taky a končila rovně
 // jako krabice. Mapa u ní uvádí celkovou výšku i s hřebenem, takže střechu
 // uvnitř té výšky jen dokreslíme. Sklon je odhad podle kraje.
-import { meze, vBudove } from './prostor.js?v=816e3846';
-import { plocha } from './zastavba.js?v=816e3846';
+import { meze, vBudove } from './prostor.js?v=a4899b47';
+import { plocha } from './zastavba.js?v=a4899b47';
 
 const chramy=new Set(['church','chapel','basilica','cathedral','monastery','religious']);
 // Výška střechy vůči šířce lodi a nejvyšší podíl z výšky celé stavby.
@@ -12,6 +12,8 @@ const strmost={
   stredomori:[.24,.25], kolonie:[.24,.25], atlantik:[.24,.25],
   monzun:[.4,.3], vysocina:[.4,.3], tropy:[.4,.3],
 };
+
+const gotika=new Set(['FRA','BEL','NLD','LUX']);
 
 // Šířka lodi z nejtěsnějšího obdélníku kolem půdorysu. Příčná loď a kaple
 // obdélník rozšíří, proto ji hlídá i plocha dělená délkou.
@@ -33,7 +35,8 @@ export function sirkaLodi(p,m2) {
 }
 
 export function strechyLodi(domy,profil,meta) {
-  const miry=strmost[profil.region];
+  // Francouzská gotika má krov skoro stejně strmý jako česká. Anglická ne.
+  const miry=profil.region==='zapad' && gotika.has(profil.stat) ? [.75,.42] : strmost[profil.region];
   if(!meta || !miry) return;
   const rody=new Map();
   for(const b of domy) {
@@ -49,9 +52,10 @@ export function strechyLodi(domy,profil,meta) {
   for(const casti of rody.values()) {
     // Kostel s kupolí je barokní nebo mladší a strmou gotickou střechu nemá.
     const kupole=casti.some(q=>q.b.vrsek==='kupole' || q.b.tvar==='dome');
-    // Kdo zakreslil jižní katedrálu do posledního dílu a střechu neuvedl,
-    // nejspíš vynechal terasu. Sevilla se dá po střeše obejít.
-    if(miry[0]<.3 && casti.filter(q=>q.m2>150).length>6) continue;
+    // Kdo zakreslil katedrálu do posledního dílu a střechu neuvedl, nejspíš
+    // vynechal terasu. Po střeše se dá obejít Sevilla i milánský dóm.
+    if(miry[0]<.3 && (profil.stat==='ESP' || profil.stat==='PRT' || casti.some(q=>q.m2>500 && !q.b.tvar && q.b.spodek>0 && q.b.h-q.b.spodek>=30)) &&
+      casti.filter(q=>q.m2>150).length>6) continue;
     for(const k of casti) {
       const {b,m2}=k, T=b.h-(b.spodek || 0);
       if(b.tvar || b.tambur || b.drik || b.diry?.length || b.h<14 || T<2 || b.p.length>144 || b.sklonDmp<.7) continue;

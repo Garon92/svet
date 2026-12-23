@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=816e3846';
-import { zed, trida } from './ucel.js?v=816e3846';
+import { omez } from './prostor.js?v=a4899b47';
+import { zed, trida } from './ucel.js?v=a4899b47';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -60,6 +60,8 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
       vez.has(druh) || b.rodicSubtype==='religious' || b.subtype==='religious') return typ.chram;
   if (ucel===zed.svetlik) return typ.hala;
   if (ucel!=null) return typ.omitka;
+  if (b.hrad) return b.hrad!=='hrad' ? v>=7 && m2>110 ? typ.palac : typ.mestsky :
+    b.material==='brick' ? typ.cihla : b.material==='stone' ? typ.zdeny : typ.omitka;
   if (prumysl.has(b.typ) || b.material==='metal') return typ.hala;
   if ((b.sloh==='klasicismus' || b.sloh==='palac') && v>=7 && m2>110)return typ.palac;
   if (b.sloh==='moderni' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
@@ -146,6 +148,7 @@ export function upravPruceli(p,obrys) {
     const plne=[...new Set(p.plne.filter(i=>Number.isInteger(i) && i>=0 && i<obrys.length && i!==p.hrana))];
     if(plne.length) vysledek.plne=plne;
   }
+  if (p.odhad===true) vysledek.odhad=true;
   if (p.okoli===true) vysledek.okoli=true;
   else if (Number.isInteger(p.hrana) && p.hrana>=0 && p.hrana<obrys.length) {
     const [x,z]=obrys[p.hrana], [a,b]=obrys[(p.hrana+1)%obrys.length];

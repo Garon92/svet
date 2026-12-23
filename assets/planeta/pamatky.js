@@ -1,8 +1,8 @@
 // Jednotky jsou metry. Zeměpisné body, rozměry a zdroje viz docs/planeta-pamatky.md.
 // Worker připraví pouze polohu a podklad. Trojrozměrný model vznikne jednou pro celý výřez.
-import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=816e3846';
-import { pripravZed } from './velka-zed.js?v=816e3846';
-import { PARK } from './puda.js?v=816e3846';
+import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=a4899b47';
+import { pripravZed } from './velka-zed.js?v=a4899b47';
+import { PARK } from './puda.js?v=a4899b47';
 
 const stavby = [
   { id: 'eiffel', nazev: 'Eiffelova věž', bod: [2.294479, 48.858296], a: 62.5, b: 62.5, h: 330, uhel: .716,
@@ -36,6 +36,21 @@ const stavby = [
   { id: 'pokladnice', model: 'pokladnice', nazev: 'Pokladnice v Petře', bod: [35.451555, 30.322085], a: 46, b: 36, h: 40, celo: 69,
     pudorys: [-46, 46, -61, 10], rovina: [-34, 34, -4, 40], okraj: 3, prechod: 12, dno: true, bezDomu: 150, pokryv: 60, stani: 37, pusto: 420, skaly: [0xa9735c, 0xc49a7e],
     popis: 'Průčelí vytesali Nabatejci do pískovcové skály asi před 2 000 lety. Do skalního města Petra se k němu chodí úzkou soutěskou.' },
+  { id: 'louvre', model: 'louvre', nazev: 'Pyramida v Louvru', bod: [2.335854, 48.861013], a: 17.7, b: 17.7, h: 21.65, celo: 290.4, okraj: 4, prechod: 30, pokryv: 102,
+    mensi: [[-45.6, 0], [45.6, 0], [0, -46.1]],
+    popis: 'Skleněnou pyramidou se chodí do muzea Louvre. Má 603 kosočtverečných a 70 trojúhelníkových tabulí. Najdeš kolem ní tři malé pyramidy?' },
+  // Věže kreslí pamatky-veze.js.
+  { id: 'campanile', model: 'campanile', nazev: 'Zvonice svatého Marka', bod: [12.339047, 45.434036], a: 6.05, b: 6.05, h: 98.6, celo: 70.6, odkud: 262,
+    pudorys: [-7.6, 7.6, -7.4, 13.5], okraj: 3, prechod: 14, pokryv: 102,
+    popis: 'V roce 1902 se zvonice zřítila a za deset let stála na stejném místě znovu. Úplně nahoře je zlatý archanděl Gabriel. Měří přes 98 metrů.' },
+  { id: 'bigben', model: 'bigben', nazev: 'Big Ben', bod: [-0.124578, 51.500706], a: 5.6, b: 5.6, h: 96.3, celo: 5.5, odkud: 300, okraj: 4, prechod: 14, pokryv: 102,
+    popis: 'Big Ben je původně jméno největšího zvonu. Dnes se tak říká celé věži. Měří 96 metrů a každý její ciferník je široký 7 metrů.' },
+  { id: 'sikmaVez', model: 'sikmaVez', nazev: 'Šikmá věž v Pise', bod: [10.396635, 43.723004], a: 8.6, b: 9.2, h: 56.6, celo: 180, odkud: 262, okraj: 5, prechod: 14, pokryv: 30,
+    popis: 'Začala se naklánět už při stavbě, protože stojí na měkké půdě. Na konci 20. století ji inženýři zpevnili a kousek narovnali.' },
+  { id: 'tokyoTower', model: 'tokyoTower', nazev: 'Tokyo Tower', bod: [139.745445, 35.65859], a: 44, b: 44, h: 332.9, celo: 213.6, okraj: 4, prechod: 24, pokryv: 102,
+    popis: 'Televizní věž z roku 1958 měří 333 metrů, o tři víc než Eiffelova věž. Je oranžová a bílá, aby ji dobře viděli piloti.' },
+  { id: 'taipei101', model: 'taipei101', nazev: 'Tchaj-pej 101', bod: [121.564803, 25.033671], a: 24, b: 24, h: 508, celo: 181.5, okraj: 8, prechod: 20, pokryv: 102,
+    popis: 'Když mrakodrap v roce 2004 otevřeli, byl nejvyšší na světě. Měří 508 metrů. Uvnitř visí obří koule, která tlumí kývání při větru a zemětřesení.' },
 ];
 const RAD = Math.PI / 180;
 
@@ -50,6 +65,22 @@ export const mistoPred = ({ x, z, c, s, stani }) => stani && [x - s * stani, z +
 
 function mistni({ x, z, c, s }, px, pz) {
   return [(px - x) * c + (pz - z) * s, (pz - z) * c - (px - x) * s];
+}
+
+// Zasahuje půdorys do obdélníku stavby? Palác Louvre pyramidu ze tří stran jen
+// obklopuje, jeho křídla proto musí zůstat.
+function zasahuje(p, [u0, u1, v0, v1]) {
+  const od = [u0 - 1, v0 - 1], po = [u1 + 1, v1 + 1];
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    let t0 = 0, t1 = 1;
+    for (const o of [0, 1]) {
+      const d = p[i][o] - p[j][o], a = od[o] - p[j][o], b = po[o] - p[j][o];
+      if (!d) { if (a > 0 || b < 0) t1 = -1; continue; }
+      t0 = Math.max(t0, Math.min(a / d, b / d)); t1 = Math.min(t1, Math.max(a / d, b / d));
+    }
+    if (t0 <= t1) return true;
+  }
+  return uvnitr(p, (u0 + u1) / 2, (v0 + v1) / 2);
 }
 
 // Shluky starověkých staveb podle OSM. Dlaždice slučují půdorysy ruin a domů
@@ -106,15 +137,13 @@ export function upravPodklad(data) {
     // Zábrany by zakryly podnož i výhled od místa přistání a hráč by k modelu nedošel.
     if (popis.model) (data.bezPlotu ||= []).push(kolem(m, 45), kolem({ ...m, pudorys: rovina }, 4));
     // Odebrat i úlomky půdorysů rozdělených na hranici mapových dlaždic.
-    data.buildings = data.buildings.filter(({ p }) => {
+    data.buildings = data.buildings.filter(({ p, spodek }) => {
+      // Ciferníky Big Benu má mapa jako samostatné desky těsně před věží.
+      if (spodek > 25 && p.every(([px, pz]) => { const [u, v] = mistni(m, px, pz); return u > pudorys[0] - 5 && u < pudorys[1] + 5 && v > pudorys[2] - 5 && v < pudorys[3] + 5; })) return false;
       if (popis.bezDomu && p.some(([px, pz]) => Math.hypot(px - x, pz - z) < popis.bezDomu)) return false;
-      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-      for (const [px, pz] of p) {
-        const [u, v] = mistni(m, px, pz);
-        x0 = Math.min(x0, u); x1 = Math.max(x1, u);
-        z0 = Math.min(z0, v); z1 = Math.max(z1, v);
-      }
-      return x0 > pudorys[1] + 1 || x1 < pudorys[0] - 1 || z0 > pudorys[3] + 1 || z1 < pudorys[2] - 1;
+      // Doplňky stavby kreslí model také, z mapy by na jejich místě zbyly kvádry.
+      if (popis.mensi?.some(([u, v]) => p.every(([px, pz]) => { const q = mistni(m, px, pz); return Math.hypot(q[0] - u, q[1] - v) < 9; }))) return false;
+      return !zasahuje(p.map(([px, pz]) => mistni(m, px, pz)), pudorys);
     });
     for (let j = Math.max(0, Math.ceil((z - r) / step) + stred); j < size && (j - stred) * step <= z + r; j++) {
       for (let i = Math.max(0, Math.ceil((x - r) / step) + stred); i < size && (i - stred) * step <= x + r; i++) {

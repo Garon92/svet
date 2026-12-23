@@ -1,8 +1,9 @@
 // Trojrozměrné modely slavných staveb. Rozměry a zdroje jsou v docs/planeta-pamatky.md,
 // polohu a srážky řeší pamatky.js. Tvary jsou zjednodušené, poměry skutečné.
-import { stavebnice } from './stavebnice.js?v=816e3846';
-import { srazkyModelu } from './pamatky-srazky.js?v=816e3846';
-import { generator, omez } from './prostor.js?v=816e3846';
+import { stavebnice } from './stavebnice.js?v=a4899b47';
+import { campanile, bigben, sikmaVez, tokyoTower, taipei101 } from './pamatky-veze.js?v=a4899b47';
+import { srazkyModelu } from './pamatky-srazky.js?v=a4899b47';
+import { generator, omez } from './prostor.js?v=a4899b47';
 
 const PI = Math.PI, zn = [-1, 1];
 const plynule = (a, b, x) => { const t = omez((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -832,7 +833,47 @@ function velkaZed(s, m) {
   });
 }
 
-export const modely = { pokladnice, velkaZed, tadzMahal, koloseum, svoboda, opera, kristus, stonehenge, kukulkan, moai };
+// ── Pyramida v Louvru ───────────────────────────────────────
+function louvre(s, m) {
+  const sklo = 0x6d8ea1, obloha = 0xbdd3de, ocel = 0xd8dcdc, zula = 0x98938a, tma = 0x34424a;
+  // Tabule jsou kosočtverce, jen dole vyjdou trojúhelníky. Odlesk oblohy sílí nahoru.
+  const jehlan = (r, h, n, lista) => {
+    const rng = generator('louvre/' + r), L = Math.hypot(r, h), N = [0, r / L, h / L];
+    const B = (i, j, o = 0) => [-r + (2 * i + j) * r / n, j * h / n + o * N[1], r - j * r / n + o * N[2]];
+    const odstin = j => s.smes(sklo, obloha, .12 + .6 * j / n + .28 * rng());
+    const pas = (a, b) => {
+      const d = b.map((v, k) => v - a[k]), l = Math.hypot(...d), w = lista / l;
+      const p = [(d[1] * N[2] - d[2] * N[1]) * w, (d[2] * N[0] - d[0] * N[2]) * w, (d[0] * N[1] - d[1] * N[0]) * w];
+      const bod = (q, k) => q.map((v, o) => v + k * p[o]);
+      s.ctyr(bod(a, -1), bod(a, 1), bod(b, 1), bod(b, -1), ocel);
+    };
+    for (let k = 0; k < 4; k++) s.posun([0, 0, 0], k * PI / 2, () => {
+      for (let i = 0; i < n; i++) s.troj(B(i, 0), B(i + 1, 0), B(i, 1), odstin(0));
+      for (let j = 0; j < n - 1; j++) for (let i = 1; i < n - j; i++) s.ctyr(B(i, j), B(i, j + 1), B(i - 1, j + 2), B(i - 1, j + 1), odstin(j + 1));
+      s.jenVidet(() => {
+        for (let i = 1; i < n; i++) { pas(B(i, 0, .05), B(i, n - i, .05)); pas(B(i, 0, .05), B(0, i, .05)); }
+        s.tyc([-r, 0, r], [0, h, 0], lista * 1.9, lista * 1.5, ocel, { n: 6 });
+      });
+    });
+  };
+  const R = m.a - .4;
+  s.kvadr([-m.a, -.6, -m.a], [m.a, .12, m.a], zula);
+  s.posun([0, .1, 0], 0, () => jehlan(R, m.h - .1, 18, .075));
+  // Vchod v průčelí k zahradám
+  s.kvadr([-3.5, 0, R - 4], [3.5, 3.3, R + .3], sklo);
+  s.kvadr([-3.8, 3.3, R - 4.2], [3.8, 3.6, R + .7], ocel, { spodek: true });
+  s.jenVidet(() => {
+    s.kvadr([-2.9, .1, R + .3], [2.9, 2.8, R + .36], tma);
+    for (const x of [-2.9, -1.45, 0, 1.45, 2.9]) s.kvadr([x - .07, .1, R + .3], [x + .07, 3.3, R + .44], ocel);
+  });
+  for (const [x, z] of m.mensi) s.posun([x, -.15, z], PI / 4, () => {
+    s.kvadr([-4.4, -.5, -4.4], [4.4, .2, 4.4], zula);
+    jehlan(4.1, 5, 5, .05);
+  });
+}
+
+export const modely = { pokladnice, velkaZed, tadzMahal, koloseum, svoboda, opera, kristus, stonehenge, kukulkan, moai, louvre,
+  campanile, bigben, sikmaVez, tokyoTower, taipei101 };
 
 // Barvu nesou vrcholy. Zblízka se přidá zrno, spáry kvádrů nebo dlaždice.
 export function postavModel(T, m) {
