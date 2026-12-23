@@ -1,13 +1,14 @@
-import { modelZivota } from './zivot-modely.js?v=20d2c876';
-import { vozy, hmotnostVozu } from './zivot-vozy.js?v=20d2c876';
+import { modelZivota } from './zivot-modely.js?v=9b8b4e4d';
+import { vozy, hmotnostVozu } from './zivot-vozy.js?v=9b8b4e4d';
+import { model } from './zivot-nahrada.js?v=9b8b4e4d';
 
 // Stejná geometrie, světla i lak jako u právě převzaté instance na ulici.
 export function modelRidice(T,vuz) {
   const typ=vuz.druh==='dodavka'||vuz.druh==='terenni' ? vuz.druh : 'auto';
   const cas={value:0},noc={value:0};
-  const sit=modelZivota(T,typ,1,cas,noc,vuz.vlevo,vuz.druh,.5,vuz.stat);
+  const sit=model('auta')?.vuzRidice(T,vuz,typ,cas,noc) || modelZivota(T,typ,1,cas,noc,vuz.vlevo,vuz.druh,.5,vuz.stat);
   const a=sit.geometry.attributes;
-  const r=vozy[vuz.druh]?.[3] || (typ==='dodavka' ? .353 : .365);
+  const r=sit.userData.polomerKola || vozy[vuz.druh]?.[3] || (typ==='dodavka' ? .353 : .365);
   const barva=vuz.barva;
   let faze=barva*6.28;
   if(typ==='auto') sit.setMatrixAt(0,new T.Matrix4().makeScale(sirka(barva),1,delka(barva)));
@@ -18,7 +19,7 @@ export function modelRidice(T,vuz) {
     noc.value=Number(sit.userData.noc)||0;
     faze=(faze+rychlost*dt/r)%(2*Math.PI);
     a.zivot.setXYZ(0,faze,vuz.stari||0,barva);
-    a.provozZ.setXYZW(0,-rejdy,0,0,Number(brzdi));
+    a.provozZ.setXYZW(0,-rejdy,0,sit.userData.podoba ? rychlost : 0,Number(brzdi));
     a.zivot.needsUpdate=a.provozZ.needsUpdate=true;
   };
   sit.userData.krok(0,0,0);

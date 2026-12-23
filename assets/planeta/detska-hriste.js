@@ -1,8 +1,8 @@
 // Počítáme jen s vybavením, pro které se skutečně našlo místo na zemi.
 // Půdorysy zde zahrnují i malou rezervu kolem modelu.
-import { omez, vBudove } from './prostor.js?v=20d2c876';
-import { misto } from './sport.js?v=20d2c876';
-import { plocha } from './zastavba.js?v=20d2c876';
+import { omez, vBudove } from './prostor.js?v=9b8b4e4d';
+import { misto } from './sport.js?v=9b8b4e4d';
+import { plocha } from './zastavba.js?v=9b8b4e4d';
 
 export const hracky={houpacka:[4.18,3.8],skluzavka:[4,1.45],pisek:[2.75,2.75],domecek:[4.91,2.25],
   vahadlo:[3.18,1.27],prolezacka:[2.35,2.35],tocidlo:[2.65,2.65],pruzina:[1.43,1.04],

@@ -1,5 +1,5 @@
 // Posouváme vždy o celé díly. Když se hráč otočí, vrací se ke stejnému středu a stejnému osivu.
-import { DIL, doMapy, zMapy } from './prostor.js?v=20d2c876';
+import { DIL, doMapy, zMapy } from './prostor.js?v=9b8b4e4d';
 const KROK = DIL * 4;
 const pol = (m) => Math.abs(m.origin[1]) > 85;
 

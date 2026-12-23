@@ -1,4 +1,4 @@
-import { flotila } from './zivot-flotila.js?v=20d2c876';
+import { flotila } from './zivot-flotila.js?v=9b8b4e4d';
 
 // Jednotkou je metr, příď vozu směřuje k −Z. Tytéž rozměry řídí
 // geometrii kol, polohu na svahu, odstup za autem i vůli v parkovacím místě.
@@ -447,17 +447,14 @@ export function karoserie(m,druh,typ,stat) {
   }
   oval(plast,0,podlaha+.11,-L-.082,W*.341,.094,.035);
   // Pouze formát tabulky, bez skutečných jmen, značek nebo čísel aut.
-  const kratka=['USA','CAN','MEX','JPN','BRA','ARG','AUS','CHL','TWN','IDN'].includes(stat);
-  const sirkaZnacky=kratka?.159:.226;
   for(const t of [-1,1]) {
+    const {w,h,zluta,modra}=tabulka(stat,t>0);
     const y=t>0 ? hrana(L)-.372 : podlaha+(klasik?.11:.23);
     const z=t*(L+(t>0 ? .066:.091));
     plech(plast,0,podlaha+.036,t*(L+.032),W*(sport?.628:.736),.052,.044);
-    const zluta=['NLD','ISR','LUX'].includes(stat) || t>0 && ['GBR','KEN','UGA','ZWE','ZMB','LKA'].includes(stat);
-    const w=sirkaZnacky,h=kratka?.074:.063;
     box(plast,0,y,z,w,h,.013);
     box(zluta?0xe7b645:bila,0,y,z+t*.014,w-.009,h-.009,.009);
-    if(flotila[stat]) box(0x21508e,-t*(w-.027),y,z+t*.024,.014,h-.009,.002);
+    if(modra) box(0x21508e,-t*(w-.027),y,z+t*.024,.014,h-.009,.002);
     for(let j=0;j<6;j++) {
       const x=t*(j-2.32)*w*.238;
       box(mat,x,y,z+t*.025,w*.038,.026,.002);
@@ -478,6 +475,14 @@ export function karoserie(m,druh,typ,stat) {
     tyc(mat,[.286,h1+.048,Z[3]],[0,h1+.09,Z[3]-.031],.009);
     if(kombi||suv) plech(lak,0,H-.022,Z[2],.698,.028,.11);
   }
+}
+
+// Formát registrační tabulky podle země: poloviční rozměry, žlutý podklad
+// a modrý pruh. Skutečné značky, jména ani čísla hra nikdy nekreslí.
+export function tabulka(stat,vzadu) {
+  const kratka=['USA','CAN','MEX','JPN','BRA','ARG','AUS','CHL','TWN','IDN'].includes(stat);
+  return {w:kratka?.159:.226,h:kratka?.074:.063,modra:!!flotila[stat],
+    zluta:['NLD','ISR','LUX'].includes(stat) || vzadu && ['GBR','KEN','UGA','ZWE','ZMB','LKA'].includes(stat)};
 }
 
 // Malý skútr s jezdcem. Osa řízení je oddělená od otáčení předního kola.

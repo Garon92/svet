@@ -125,6 +125,12 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
   [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/). Východ a západ Slunce: rovnice NOAA.
 - Tvar terénu v Živé planetě: [Mapterhorn](https://mapterhorn.com/) skládá volné národní výškopisy a Copernicus GLO-30
   ([seznam zdrojů a licencí](https://mapterhorn.com/attribution)), podrobně v [popisu výšek](docs/planeta-vyskopis.md).
+- Auta a lidé v Živé planetě: upravené modely ze Sketchfabu pod [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Auta vytvořili ANDREO12, Antonis_zks, Hyap, itsvipergfx, Karol Miklas, Max, PAndras, RADMATTER12, razor24,
+  SimonStrikesBack, tnnv, vershinin.nvkz, ziedarchi a ziomek.jakub, postavy Egunoff. Pohyby lidí:
+  [ACCAD Open Motion Project](https://accad.osu.edu/), The Ohio State University (CC BY 3.0) a
+  [100STYLE](https://zenodo.org/records/8127870), Mason, Starke a Komura 2022 (CC BY 4.0). Odkazy na jednotlivé
+  modely jsou v [popisu života ve hře](docs/planeta-zivot.md#autoři-modelů-a-pohybů).
 - Fotky a texty se načítají živě z Wikimedia Commons, Wikipedie a iNaturalist; u každé fotky je uveden autor a licence.
 - Vlajky: [flagcdn.com](https://flagcdn.com/) (public domain).
 - Knihovny: [MapLibre GL JS](https://maplibre.org/) 6.18.0 (BSD-3), [d3-geo](https://d3js.org/d3-geo) 3.1.1 (ISC),

@@ -2,8 +2,8 @@
 // Terrarium. Mapterhorn skládá národní měření, většinou laserová, a jinde
 // družicový model Copernicus GLO-30. Dlaždice Mapzen na AWS mají v horách
 // mezery a chyby až stovek metrů, hra je proto používá jen jako zálohu.
-import { TRIDY } from './vyskopis-uzemi.js?v=20d2c876';
-import { rozbalBlok } from './komprese.js?v=20d2c876';
+import { TRIDY } from './vyskopis-uzemi.js?v=9b8b4e4d';
+import { rozbalBlok } from './komprese.js?v=9b8b4e4d';
 
 const MAPTERHORN = 'https://tiles.mapterhorn.com/';
 const MAPZEN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';

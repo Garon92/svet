@@ -1,32 +1,33 @@
-import { napoveda } from './ovladani.js?v=20d2c876';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=20d2c876';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=20d2c876';
+import { napoveda } from './ovladani.js?v=9b8b4e4d';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=9b8b4e4d';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=9b8b4e4d';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=20d2c876';
-import { nastup, pobliz } from './rizeni.js?v=20d2c876';
-import { interier } from './kabina.js?v=20d2c876';
-import { modelRidice } from './zivot-ridic.js?v=20d2c876';
-import { zaZady } from './zivot-modely.js?v=20d2c876';
-import { panel } from './panel.js?v=20d2c876';
-import { mapaPuvodu } from './puvod.js?v=20d2c876';
-import { srazky } from './srazky.js?v=20d2c876';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=20d2c876';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=20d2c876';
-import { ozvuceni } from './zvuky.js?v=20d2c876';
-import { zacatek } from './cesta.js?v=20d2c876';
-import { proud } from './proud.js?v=20d2c876';
-import { letecky } from './letecky.js?v=20d2c876';
-import { ORTOFOTA } from './ortofota.js?v=20d2c876';
-import { mekkaSvetla, okrajStinu } from './opar.js?v=20d2c876';
-import { sestup, DOBA } from './sestup.js?v=20d2c876';
-import { presnaHloubka } from './presna-hloubka.js?v=20d2c876';
-import { rozliseni, JEMNE } from './rozliseni.js?v=20d2c876';
-import { vytvorCestovatele } from './cestovatel.js?v=20d2c876';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=20d2c876';
-import { polarniNazev } from './ulice.js?v=20d2c876';
-import { evidence } from './evidence.js?v=20d2c876';
+import { tipNaZvire } from './zivot.js?v=9b8b4e4d';
+import { nastup, pobliz } from './rizeni.js?v=9b8b4e4d';
+import { interier } from './kabina.js?v=9b8b4e4d';
+import { modelRidice } from './zivot-ridic.js?v=9b8b4e4d';
+import { zaZady } from './zivot-modely.js?v=9b8b4e4d';
+import { zdrojeModelu } from './zivot-nahrada.js?v=9b8b4e4d';
+import { panel } from './panel.js?v=9b8b4e4d';
+import { mapaPuvodu } from './puvod.js?v=9b8b4e4d';
+import { srazky } from './srazky.js?v=9b8b4e4d';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=9b8b4e4d';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=9b8b4e4d';
+import { ozvuceni } from './zvuky.js?v=9b8b4e4d';
+import { zacatek } from './cesta.js?v=9b8b4e4d';
+import { proud } from './proud.js?v=9b8b4e4d';
+import { letecky } from './letecky.js?v=9b8b4e4d';
+import { ORTOFOTA } from './ortofota.js?v=9b8b4e4d';
+import { mekkaSvetla, okrajStinu } from './opar.js?v=9b8b4e4d';
+import { sestup, DOBA } from './sestup.js?v=9b8b4e4d';
+import { presnaHloubka } from './presna-hloubka.js?v=9b8b4e4d';
+import { rozliseni, JEMNE } from './rozliseni.js?v=9b8b4e4d';
+import { vytvorCestovatele } from './cestovatel.js?v=9b8b4e4d';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=9b8b4e4d';
+import { polarniNazev } from './ulice.js?v=9b8b4e4d';
+import { evidence } from './evidence.js?v=9b8b4e4d';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=20d2c876';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=9b8b4e4d';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -605,6 +606,11 @@ export function otevri(api) {
         '© OpenStreetMap contributors (ODbL 1.0) · openstreetmap.org/copyright' + (online ? '' :
           ' · © ESA WorldCover project 2021 v200 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.')));
       obsah.append(prvek('small','Povrchové materiály z ambientCG.com · CC0'));
+      for (const [text, odkaz] of zdrojeModelu(merit.modely)) {
+        const a = prvek(api.odkazy() ? 'a' : 'small', text);
+        if (api.odkazy()) { a.href = odkaz; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        obsah.append(a);
+      }
       const naZemi = snimkyZeme.ortofota(), zBarev = ORTOFOTA[v.zdrojOrtofota];
       for (const z of new Set([...naZemi, zBarev].filter(Boolean))) {
         const a = prvek(api.odkazy() ? 'a' : 'small', [z.kredit, z.nazev, [naZemi.includes(z) && 'upravený snímek na povrchu krajiny',
@@ -821,6 +827,7 @@ export function otevri(api) {
       if (sn.chm) radky.push('CHMv2 © Meta / WRI a Taylor Geospatial Engine Labs · převzorkováno · CC BY 4.0');
       if (data.meta?.openBuildings) radky.push('Google Open Buildings Temporal 2023 · upravená data Copernicus Sentinel · ODbL 1.0');
       if (stav.zdroj) radky.push('Předpověď pro okolí · Open-Meteo · CC BY 4.0');
+      if (zdrojeModelu(merit.modely).length) radky.push('Modely aut a lidí · Sketchfab, ACCAD, 100STYLE · CC BY · autoři v Data');
       if (sn.prameny) radky.push('Panoramax · odvozené údaje · ' + [...new Set(sn.prameny.map(p=>p.autor + ' ' + p.licence))].join(' · '));
       radky.unshift('Herní model · ' + stavPodkladu(data).text);
       const paticka = 7 + radky.length * 15;
@@ -968,6 +975,7 @@ export function otevri(api) {
       Object.assign(merit, { volani: render.calls, trojuhelniky: render.triangles, geometrie: memory.geometries,
         textury: memory.textures, pametMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null });
       [merit.hotovo, merit.celkem] = svet.stav();
+      merit.modely = svet.modely;
       // Ustálený pokles snímkové frekvence omezí počet podrobných
       // dlaždic. Větší prodleva při vracení detailu brání přepínání tam a zpět.
       if(merit.startMs && t-start>3400 && !document.hidden){

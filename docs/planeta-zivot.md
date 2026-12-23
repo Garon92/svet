@@ -347,9 +347,124 @@ výtvarná kompozice připravená zvlášť pro každou ze tří výprav.
 | Fort Kochi | Volavku stříbřitou poznáš podle dlouhých tmavých nohou a žlutých prstů. | [Pozorování ptáků v Kérale](https://kerala.india.birding.day/v2taxon.php?l=en&s=108) a [popis druhu na BOTANY.cz](https://botany.cz/cs/egretta-garzetta/) |
 | Jezero Naivasha | Zebry stepní se pasou u břehu a hroši se brodí vodou. | Kenya Wildlife Service popisuje [hrochy u jezera](https://kws.go.ke/driven-by-curiosity-saynotobushmeat-campaign/) a uvádí [počty zeber ve výroční zprávě](https://www.kws.go.ke/sites/default/files/2019-11/KWS%20Annual%20Report%202014.pdf#page=16). |
 
+## Skutečná auta a postavy
+
+Po přistání stojí v ulici nejdřív kreslené tvary, takže start výpravy na nic
+dalšího nečeká. Až je krajina kolem vykreslená, počká hra ještě 1,2 sekundy
+a [stáhne](../assets/planeta/zivot-nahrada.js) balík [aut](../data/planeta/vozy.bin),
+po něm balík [postav](../data/planeta/lide.bin). Po kompresi gzip mají
+1,4 a 1,0 MB. Tvary se připravují po kouscích mezi snímky a programy pro
+grafiku se překládají mimo ně. Potom hra mezi dvěma snímky vymění všechna
+auta, později všechny lidi. Poloha, trasa, barva, řízení i denní program
+zůstanou stejné. V sousedním výřezu téže výpravy jsou už modely připravené.
+
+Kreslené tvary zůstanou v úsporném režimu, při zapnutém šetření dat a také
+tehdy, když se soubor nepodaří stáhnout nebo přečíst. Hra běží dál.
+Autobus, skútr, rikša, kolo, pes, kočárek a lidé u vody jsou kreslení vždy.
+
+[Auta](../assets/planeta/zivot-vozy-modely.js) mají 20 tvarů pro 13 druhů
+karoserie. O tvaru rozhoduje druh, stáří a náhodné číslo vozu, a proto stejné
+auto vypadá stejně v provozu, na parkovišti i pod řidičem. Rozměry a poloměr kol
+určuje dál tabulka v [zivot-vozy.js](../assets/planeta/zivot-vozy.js). Zblízka má
+auto 5 600 až 7 400 trojúhelníků, dál než 51 metrů asi 1 200. Textury balík
+neobsahuje. Každý vrchol nese druh povrchu, například lak, sklo, chrom
+nebo světlo, a shader k němu dopočítá odraz oblohy, siluety za sklem,
+disky a svítilny. Značky výrobců a nápisy odstranil převod. Tabulky kreslí hra
+a rozlišuje na nich jen formát podle země.
+
+[Postavy](../assets/planeta/zivot-lide-modely.js) vycházejí z 15 modelů lidí.
+Oblečení hra přebarvuje a odstíny pleti bere ze stejné palety jako dřív.
+Děti jsou zmenšené modely dospělých s větší hlavou. V zimě přibude čepice,
+turisté nosí batoh. [Kostra](../assets/planeta/zivot-kostra.js) s 28 klouby přehrává
+zachycenou chůzi, běh, stání, hovor a psaní na telefonu. Délka kroku odpovídá
+rychlosti, noha dosedá na skutečnou výšku chodníku nebo schodu
+a během opory neklouže. Pózy počítá procesor a předává je shaderu v textuře.
+Najednou se do ní vejde 176 postav, na dotykových zařízeních 72.
+V davu mají přednost nejbližší lidé i s dětmi a kamarády, se kterými jdou.
+Zblízka má postava 3 600 až 4 400 trojúhelníků, dál než 34 metrů asi 650.
+
+### Jak vznikly balíky
+
+Převod běží předem na počítači, ve hře ani na webu žádný není.
+[Převodník aut](../tools/build_planeta_vozy.py) ze zdrojového modelu odstraní interiér,
+kola, značky a neviditelné plochy, doplní chybějící skla, rozdělí povrch do tříd
+a zjednoduší síť na dvě úrovně. [Převodník postav](../tools/build_planeta_lide.py)
+sjednotí kostru, vybere části oděvu pro přebarvení, složí obličej a látky
+do jednoho atlasu a z pohybů vystřihne opakovatelné smyčky.
+Společné kroky obsahuje [planeta_sit.py](../tools/planeta_sit.py).
+
+```sh
+python tools/build_planeta_vozy.py <složka s modely> --mezi <složka na mezivýsledky>
+python tools/build_planeta_lide.py <složka zdrojů> --mezi <složka na mezivýsledky>
+```
+
+Vstupem jsou modely, kterým už předchozí krok mimo tento repozitář určil třídu
+materiálu a společnou kostru. Popis vstupu je na začátku obou skriptů. Skripty potřebují
+numpy, scipy, OpenCV a meshoptimizer, auta ještě scikit-image. Balík začíná značkou `ZPB1`, délkou hlavičky
+a hlavičkou JSON. Za ní následuje jediný blok dat, ve kterém hlavička určuje začátek
+a délku každého proudu. Polohy jsou uložené jako rozdíly po bajtech, takže je
+gzip dobře stlačí. Čte je [zivot-balik.js](../assets/planeta/zivot-balik.js).
+
+`node --test tools/test_planeta_auta_modely.mjs tools/test_planeta_lide_modely.mjs`
+kontroluje bez sítě velikost balíků, rozměry, kola a světla každého tvaru,
+délky kostí, dosednutí a skluz chodidel, výměnu ve scéně i návrat ke kresleným
+tvarům, když soubor chybí.
+
+### Autoři modelů a pohybů
+
+Všechny modely aut a postav jsou ze Sketchfabu a mají licenci
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upravili jsme je: mají méně
+trojúhelníků, jednotné materiály a žádné značky ani nápisy. Pick-up a minibus
+jsme odvodili z terénního vozu a z dodávky. Autoři modelů hru nepodporují
+ani neschvalují.
+
+| Tvar v balíku | Původní model | Autor |
+| --- | --- | --- |
+| `male_a` | [Skoda Fabia II, PBR](https://sketchfab.com/3d-models/d4ac03f054b04160945c13ac75cefa5d) | ziomek.jakub |
+| `male_b` | [(FREE) 1995 Fiat Punto GT](https://sketchfab.com/3d-models/48db6facb4b64e99b60f36b8c01185e1) | Karol Miklas |
+| `male_c` | [Skoda Felicia (1998 Facelift)](https://sketchfab.com/3d-models/346c9d3fcbaf4e84a8b443041239b3ad) | SimonStrikesBack |
+| `sedan_a`, `kombi_b` | [Skoda Octavia RS](https://sketchfab.com/3d-models/852ea89f86e647998b11b7eb9cac6f8a) | vershinin.nvkz |
+| `sedan_b` | [skoda](https://sketchfab.com/3d-models/1dbb40ecd2334a0f8e93569385cb41c5) | PAndras |
+| `sedan_c` | [Renault Logan 2015 FBX (FREE TO USE)](https://sketchfab.com/3d-models/20235fc4ceb2442ebad4f60de961e4f4) | itsvipergfx |
+| `kombi_a` | [Volkswagen Passat Variant R- Line2016](https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566) | ANDREO12 |
+| `suv_a` | [Skoda Kamiq GT 2020](https://sketchfab.com/3d-models/c45d77b41a814ab98a361a6f3fa855fb) | RADMATTER12 |
+| `suv_b` | [2015 Hyundai Tucson](https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589) | razor24 |
+| `suv_c` | [Mazda CX-5](https://sketchfab.com/3d-models/0ca0354c7b2a41bbb84c835ff046e8e5) | tnnv |
+| `suv_d` | [VW Tiguan 2021](https://sketchfab.com/3d-models/0a11d748fd8f4b3f9bc879aed8d6d208) | Hyap |
+| `mpv_a` | [Citroen PICASSO 3D model](https://sketchfab.com/3d-models/2fbf653e4e6c438b95a290928137cf9d) | ziedarchi |
+| `kupe_a` | [BMW Serie 1 2010](https://sketchfab.com/3d-models/757bc6c49d894ece85a6950c0a7fbb67) | Max (Max-5532) |
+| `fastback_a` | [Mazda 3 Hatchback vector](https://sketchfab.com/3d-models/4a169a5dec9f4407a47aa9b74f6bf5e4) | Antonis_zks |
+| `terenni_a`, `pickup_a` | [2011 Dacia (Renault) Duster](https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476) | razor24 |
+| `dodavka_a`, `minibus_a` | [2014 Fiat Ducato](https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01) | razor24 |
+| `dodavka_b` | [Mercedes Benz Sprinter 2006](https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73) | Max (Max-5532) |
+
+Všech 15 postav vytvořil [Egunoff](https://sketchfab.com/egunoff):
+[daniel](https://sketchfab.com/3d-models/c18e83daa9e847178697c60b01f1e6c0),
+[gordon](https://sketchfab.com/3d-models/38d97e79ef674f55834c7ceef70812a9),
+[daren](https://sketchfab.com/3d-models/682af9b4e83b4bcbba145b2596ba2abe),
+[arthur](https://sketchfab.com/3d-models/5efe768880ad49d2845a74a826c74a2f),
+[andrew](https://sketchfab.com/3d-models/3aaaf5c42dae43a1bd1ca447964f65b8),
+[nasier](https://sketchfab.com/3d-models/fa435c444771472d97a8bdbd3db6f545),
+[jamal](https://sketchfab.com/3d-models/a169a23fa24f4df39daace6c55b24194),
+[duke](https://sketchfab.com/3d-models/12ecadfe0f154fe8b7e9107cb186408a),
+[jessica](https://sketchfab.com/3d-models/9a567132f9524cc7ad9d4f71b770f892),
+[kelly](https://sketchfab.com/3d-models/b8b2c15ba88f40958c31711b3615166f),
+[veronika](https://sketchfab.com/3d-models/93375bff36fe43958668f2d2333818a2),
+[marie](https://sketchfab.com/3d-models/6210c4688a8048858a8655e5f9ab0b98),
+[mrsfirst](https://sketchfab.com/3d-models/625592f5ffc9470391ce30bbc24c70db),
+[clare](https://sketchfab.com/3d-models/dd7967c3cc5d44029081347d6912500e)
+a [nora](https://sketchfab.com/3d-models/2e1d91ec24d14fb0938b4f44fdca20d8).
+
+| Pohyby v balíku | Zdroj | Licence |
+| --- | --- | --- |
+| `chuze`, `chuze_z`, `beh`, `beh_z`, `rozhled`, `mluvi_z` | [ACCAD Open Motion Project](https://accad.osu.edu/), The Ohio State University | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `stani`, `kapsy`, `mobil`, `zalozene`, `ruce_vzadu`, `chuze_kapsy`, `chuze_mobil`, `chuze_vzadu` | [100STYLE](https://zenodo.org/records/8127870), Mason, Starke a Komura (2022) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+Pohyby jsme převedli na společnou kostru a zkrátili na opakovatelné smyčky.
+
 ## Vykreslení a kontrola
 
-[Modely](../assets/planeta/zivot-modely.js) vznikají přímo
+Kreslené [modely](../assets/planeta/zivot-modely.js) vznikají přímo
 z geometrických těles. Každý typ sdílí jednu geometrii a vykresluje se přes
 `InstancedMesh`. Shader otáčí klouby, kola i hlavy, liší barvy oděvů a
 vzor pruhů zeber. Stejný pohyb využívají stíny. V jednom snímku se vykreslí

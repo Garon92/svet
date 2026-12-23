@@ -1,26 +1,28 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch } from './prostor.js?v=20d2c876';
-import { namesti, ruch } from './zivot-okoli.js?v=20d2c876';
-import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=20d2c876';
-import { riditelnaAuta } from './zivot-ridic.js?v=20d2c876';
-import { lode } from './zivot-lode.js?v=20d2c876';
-import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=20d2c876';
-import { povrchArealu } from './chodniky.js?v=20d2c876';
-import { hloubkaVody } from './spad.js?v=20d2c876';
-import { parkovani, naParkovisti } from './zivot-parkovani.js?v=20d2c876';
-import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=20d2c876';
-import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=20d2c876';
-import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=20d2c876';
-import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=20d2c876';
-import { pohybUlice } from './zivot-chodci.js?v=20d2c876';
-import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=20d2c876';
-import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=20d2c876';
-import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=20d2c876';
-import { kontaktniStiny } from './zivot-stiny.js?v=20d2c876';
-import { modelZivota } from './zivot-modely.js?v=20d2c876';
-import { vetve } from './zivot-vetve.js?v=20d2c876';
-import { venci, prochazka } from './zivot-pes.js?v=20d2c876';
+import { generator, indexBudov, omez, povrch } from './prostor.js?v=9b8b4e4d';
+import { namesti, ruch } from './zivot-okoli.js?v=9b8b4e4d';
+import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=9b8b4e4d';
+import { riditelnaAuta } from './zivot-ridic.js?v=9b8b4e4d';
+import { lode } from './zivot-lode.js?v=9b8b4e4d';
+import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=9b8b4e4d';
+import { povrchArealu } from './chodniky.js?v=9b8b4e4d';
+import { hloubkaVody } from './spad.js?v=9b8b4e4d';
+import { parkovani, naParkovisti } from './zivot-parkovani.js?v=9b8b4e4d';
+import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=9b8b4e4d';
+import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=9b8b4e4d';
+import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=9b8b4e4d';
+import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=9b8b4e4d';
+import { pohybUlice } from './zivot-chodci.js?v=9b8b4e4d';
+import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=9b8b4e4d';
+import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=9b8b4e4d';
+import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=9b8b4e4d';
+import { kontaktniStiny } from './zivot-stiny.js?v=9b8b4e4d';
+import { modelZivota } from './zivot-modely.js?v=9b8b4e4d';
+import { vetve } from './zivot-vetve.js?v=9b8b4e4d';
+import { venci, prochazka } from './zivot-pes.js?v=9b8b4e4d';
+import { nahrada } from './zivot-nahrada.js?v=9b8b4e4d';
+import { osvetli as svetloUlice } from './zivot-svetlo.js?v=9b8b4e4d';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],
@@ -453,10 +455,62 @@ export function zivot(T, scena, data, lokalita, uspora) {
       o.rychlost=Math.min(o.rychlost,1.08+.28*(o.barva*17%1));
     }
   }
+  // Kreslená auta a lidi po přistání vystřídají skutečné tvary. Trasy, stání, výběr
+  // vozu, barvy, řízení i denní program zůstávají stejné, mění se jen sítě.
+  let vozyZModelu=null, postavy=null, svetla, plocha;
+  const skladVozu=new Map(), stat=data.oblast?.stat;
+  const nove=nahrada(T,scena,{auta:{
+    nacti:()=>import('./zivot-vozy-modely.js?v=9b8b4e4d').then(async m=>{ await m.nactiVozy(); return m; }),
+    tvary:(m,volno)=>m.pripravTvary(vozidla().map(o=>({...o,druh:o.druh||o.typ})),stat,volno),
+    vzory:m=>[m.vuzZModelu(T,{typ:'auto',druh:'sedan',podoba:m.podobaVozu('sedan',0),pocet:1,cas,noc,vlevo,stat,svetla})],
+    vymen:vymenAuta,
+  },lide:{
+    nacti:()=>import('./zivot-lide-modely.js?v=9b8b4e4d').then(async m=>{ await m.nactiLidi(); return m; }),
+    tvary:(m,volno)=>m.pripravLidi(volno),
+    vzory:m=>m.vzoryLidi(T,svetla),
+    nahraj:(m,grafika,volno)=>m.nahraj(grafika,volno,T),
+    vymen:vymenLidi,
+  }});
+  function vozidla() {
+    return ulice.flatMap(({lide})=>lide.filter(o=>o.vuz || o.typ==='dodavka' || o.typ==='terenni' || o.typ==='stani'));
+  }
+  // Vyznačené stání se od místa u chodníku liší jen dlažbou pod koly.
+  function klicVozu(o) {
+    const druh=o.druh||o.typ;
+    return (o.typ==='zaliv' ? 'stani' : o.typ)+':'+druh+':'+vozyZModelu.podobaVozu(druh,o.barva,o.stari);
+  }
+  function vymenAuta(m) {
+    vozyZModelu=m;
+    for(const [klic,sit] of site) {
+      if(!/^(auto|stani|zaliv|dodavka|terenni)\b/.test(klic)) continue;
+      uklid(sit);
+      site.delete(klic);
+    }
+    for(const o of vozidla()) {
+      o.sit=klicVozu(o);
+      if(!site.has(o.sit)) pridejSit(o.sit);
+      if(o.typ==='zaliv' && !plocha) scena.add(plocha=m.stani(T,2*limit));
+    }
+  }
+  // Skutečné postavy sdílejí sítě podle člověka, ne podle činnosti. Skupina činnosti
+  // proto jen počítá a popisuje, kreslení převezme krajina postav.
+  function vymenLidi(m) {
+    postavy=m.postavyKrajiny(T,scena,{uspora,paletaMista:paleta,svetla,popisDruhu:popis('cesta')});
+    for(const [klic,sit] of [...site]) {
+      const typ=klic.split('/')[0];
+      if(!m.cinnosti.has(typ)) continue;
+      uklid(sit);
+      site.delete(klic);
+      if(typ===klic) site.set(typ,{skutecni:true,count:0,userData:{objev:sit.userData.objev},
+        geometry:{attributes:{zivot:{setXYZ(){}}}},setMatrixAt:(i,matice)=>postavy.umisti(matice)});
+    }
+  }
   for (const klic of typy) pridejSit(klic);
   function pridejSit(klic,zdalky=false) {
-    const [typ,druh]=klic.split(':');
-    const sit = modelZivota(T,typ,limit,cas,typ==='stani'||typ==='zaliv' ? {value:0} : noc,vlevo,druh,paleta,data.oblast?.stat,zdalky);
+    const [typ,druh,podoba]=klic.split(':');
+    const nocVozu=typ==='stani'||typ==='zaliv' ? {value:0} : noc;
+    const sit = podoba ? vozyZModelu.vuzZModelu(T,{typ,druh,podoba,pocet:limit,cas,noc:nocVozu,vlevo,stat,daleko:zdalky,svetla,sklad:skladVozu}) :
+      modelZivota(T,typ,limit,cas,nocVozu,vlevo,druh,paleta,stat,zdalky);
     if(druh) sit.userData.karoserie=druh;
     sit.userData.objev = popis(typ, data.oblast?.odhadJizdy ? null : vlevo);
     if(vozy[druh]) {
@@ -479,7 +533,7 @@ export function zivot(T, scena, data, lokalita, uspora) {
       sit.userData.zdalky=true;
       sit.castShadow=false;
     } else {
-      const osobni=!!vozy[druh];
+      const osobni=!!(vozy[druh]||podoba);
       const chodec=!!sit.geometry.attributes.gestoZ && !['plaz','odpocinek','plavec','brodeni','ceka'].includes(typ);
       if(osobni || chodec) sit.userData.detail=osobni ? uspora?28:51 : uspora?18:34;
     }
@@ -492,6 +546,7 @@ export function zivot(T, scena, data, lokalita, uspora) {
   let stiny, x0 = Infinity, z0 = Infinity;
   const odstavena=new WeakMap();
   const auta=riditelnaAuta((o,vuz)=>{
+    if(vozyZModelu) o.sit=klicVozu(o);
     if(!site.has(o.sit)) pridejSit(o.sit);
     const {x,z}=o;
     let misto=odstavena.get(vuz);
@@ -503,7 +558,10 @@ export function zivot(T, scena, data, lokalita, uspora) {
     Object.assign(misto,{x0:x,x1:x,z0:z,z1:z,lide:[o]});
     x0=Infinity;
   });
-  function krok(t, p, hodina = 14.5, pocasi) {
+  function krok(t, p, hodina = 14.5, pocasi, klid=false) {
+    nove.krok(klid);
+    svetloUlice(svetla);
+    if(plocha) plocha.count=0;
     const teplota=teplotaProOdev(data,pocasi,hodina,teren(p.x,p.z));
     cas.value = t;
     pristav?.krok(t,p);
@@ -516,6 +574,7 @@ export function zivot(T, scena, data, lokalita, uspora) {
     noc.value = pocasi?.den == null ? Number(tma) :
       omez(Math.max(.68*pocasi.mlha || 0, .48*pocasi.voda || 0, 1.24-1.42*pocasi.den),0,1);
     for (const sit of site.values()) sit.count = 0;
+    postavy?.zacni(t);
     if (Math.abs(x0 - p.x) > 40 || Math.abs(z0 - p.z) > 40) {
       x0 = p.x; z0 = p.z;
       pobliz.length = 0;
@@ -550,7 +609,8 @@ export function zivot(T, scena, data, lokalita, uspora) {
     // Na přeplněné ulici mají přednost blízké postavy bez ohledu na pořadí stažení mapy.
     viditelni.sort((a,b) => a.dalka-b.dalka);
     let parkuji=0,jedou=0;
-    for (const o of viditelni) {
+    for (let poradi=0; poradi<viditelni.length; poradi++) {
+      const o=viditelni[poradi];
       const klic=o.sit||o.typ,blizko=site.get(klic);
       const mez=blizko.userData.detail;
       const daleko=mez && site.get(klic+'/zdalky');
@@ -609,8 +669,13 @@ export function zivot(T, scena, data, lokalita, uspora) {
       const faze = o.tvor ? o.faze : o.auto ? o.ujeto/polomer+o.barva*6.28 :
         zvire ? o.rychlost*t/(.18*o.velikost)+o.barva*6.28 :
         o.ujeto/((o.typ==='beh' ? 2.08 : 1.364)*o.velikost)+o.barva;
+      if(sit.skutecni) {
+        // Na koho nezbylo místo, po tom nesmí na zemi zůstat ani stín.
+        o.meritko=postavy.postav(o,{t,y,povrch,pocasi,teplota,objev:sit.userData.objev});
+        if(!o.meritko) continue;
+      }
       if(!o.vyskaLetu && !koupel && !o.schudek) stiny?.pridej(o,y,vpredu,vzadu,delka,o.velikost,noc.value);
-      if (!zvire && !o.auto) {
+      if (!zvire && !o.auto && !sit.skutecni) {
         o.fazeKroku=faze;
         // Na schodech, obrubnících a svazích nemusí mít obě nohy
         // stejnou oporu. V modelu míří špičky směrem k zápornému Z.
@@ -630,26 +695,39 @@ export function zivot(T, scena, data, lokalita, uspora) {
       if(o.stoji) parkuji++;
       if(o.typ==='auto') jedou++;
       if(o.vuz) matice.scale.set(.987+.026*((o.barva*7)%1),1,.982+.036*((o.barva*13)%1));
-      else matice.scale.setScalar(o.velikost);
+      else matice.scale.setScalar(sit.skutecni ? o.meritko : o.velikost);
       matice.updateMatrix();
       sit.setMatrixAt(sit.count, matice.matrix);
       const attr=sit.geometry.attributes;
       attr.zivot.setXYZ(sit.count, faze, o.stari??o.krok, o.barva);
       if(attr.provozZ) {
         if(o.tvor?.s.vetev) hrady.pridej(o.tvor.s.vetev);
-        const stani=o.kolo ? omez(1-o.jizda*1.54,0,1) : o.dvere || 0;
+        // U skutečných tvarů aut sem patří rychlost, podle ní se rozmaže disk.
+        const stani=o.kolo ? omez(1-o.jizda*1.54,0,1) : sit.userData.podoba ? o.stoji ? 0 : o.jizda : o.dvere || 0;
         attr.provozZ.setXYZW(sit.count,o.rizeni || 0,o.vyskaLetu && !o.sedi ? 1 : o.blinkr || 0,stani,o.brzdi || 0);
       }
       if(o.auto) auta.pridej(o,sit,sit.count,sklon);
+      if(o.typ==='zaliv' && plocha) plocha.setMatrixAt(plocha.count++,matice.matrix);
       sit.count++;
       if(o.venci) prochazka(o,p,t,site.get('pes'),matice,stiny,naCeste,budova,pohyb.prujezdPsa,zvuky);
-      if(o.vyprava && !o.destnik && hodina>=7 && hodina<19.85 && o.dalka<98**2)
-        doprovod(o,p,t,povrch,budova,pohyb.prujezdPsa,viditelni);
+      if(o.vyprava && !o.destnik && hodina>=7 && hodina<19.85 && o.dalka<98**2) {
+        // Děti a kamarádi jdou na řadu hned po svém vedoucím. Skutečných postav se
+        // kreslí jen určitý počet a na konci pořadí by na ně v davu nezbylo místo.
+        const spolu=[];
+        doprovod(o,p,t,povrch,budova,pohyb.prujezdPsa,spolu);
+        viditelni.splice(poradi+1,0,...spolu);
+      }
     }
+    postavy?.hotovo();
     stiny?.hotovo();
     stopy?.hotovo();
     hrady?.hotovo();
+    if(plocha && (plocha.visible=plocha.count>0)) {
+      plocha.instanceMatrix.needsUpdate=true;
+      plocha.computeBoundingSphere();
+    }
     for (const sit of site.values()) {
+      if(sit.skutecni) continue;
       sit.visible = sit.count > 0;
       if (!sit.visible) continue;
       sit.instanceMatrix.needsUpdate = true;
@@ -662,24 +740,31 @@ export function zivot(T, scena, data, lokalita, uspora) {
       sit.computeBoundingSphere(); // stejný aktuální objem pro kameru i paprsek encyklopedie
     }
   }
+  function uklid(sit) {
+    if(sit.skutecni) return;
+    sit.removeFromParent();
+    sit.dispose();
+    sit.geometry.dispose();
+    sit.material.dispose();
+    sit.customDepthMaterial?.dispose();
+  }
   function zrus() {
+    nove.zrus();
+    postavy?.zrus();
     auta.zrus();
     zvuky.zrus();
     pristav?.zrus();
     stiny?.zrus();
     stopy?.zrus();
     hrady?.zrus();
-    for (const sit of site.values()) {
-      sit.removeFromParent();
-      sit.dispose();
-      sit.geometry.dispose();
-      sit.material.dispose();
-      sit.customDepthMaterial.dispose();
-    }
+    for (const sit of site.values()) uklid(sit);
+    if(plocha) uklid(plocha);
     site.clear();
   }
   function kontakt() {
     if(site.size) stiny ||= kontaktniStiny(T,scena,naCeste,uspora);
   }
-  return { krok, zrus, kontakt, auta:auta.api };
+  // Stejná mapa obrysů, slunce a lampy, které osvětlují domy.
+  function osvetli(uniformy,nocKrajiny) { svetla={...uniformy,noc:nocKrajiny}; }
+  return { krok, zrus, kontakt, osvetli, auta:auta.api, modely:nove.stav };
 }

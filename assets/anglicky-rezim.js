@@ -929,6 +929,10 @@ export const SLOVNIK = {
   'Místa bez barvy = tehdy tam žádný stát nebyl (jen kmeny a národy bez státu) nebo o něm nevíme.': 'Uncoloured places = there was no state there at the time (only tribes and peoples without a state), or we don’t know of one.',
   'Tady tehdy žádný stát nebyl – jen kmeny a národy bez státu, nebo o něm nevíme.': 'There was no state here at the time – only tribes and peoples without a state, or we don’t know of one.',
   'Nastavení a „Pro rodiče“ chránit PINem': 'Protect settings and “For parents” with a PIN', 'Přepnutí na jiné dítě chránit PINem': 'Protect switching to another child with a PIN',
+  'Modely aut ze Sketchfabu · ANDREO12, Antonis_zks, Hyap, itsvipergfx, Karol Miklas, Max, PAndras, RADMATTER12, razor24, SimonStrikesBack, tnnv, vershinin.nvkz, ziedarchi, ziomek.jakub · CC BY 4.0 · zjednodušeno':
+    'Car models from Sketchfab · ANDREO12, Antonis_zks, Hyap, itsvipergfx, Karol Miklas, Max, PAndras, RADMATTER12, razor24, SimonStrikesBack, tnnv, vershinin.nvkz, ziedarchi, ziomek.jakub · CC BY 4.0 · simplified',
+  'Postavy ze Sketchfabu · Egunoff · CC BY 4.0 · Pohyby · ACCAD, The Ohio State University · CC BY 3.0 · 100STYLE, Mason, Starke a Komura (2022) · CC BY 4.0 · upraveno':
+    'People from Sketchfab · Egunoff · CC BY 4.0 · Motion · ACCAD, The Ohio State University · CC BY 3.0 · 100STYLE, Mason, Starke and Komura (2022) · CC BY 4.0 · modified',
 };
 const OBRACENE = Object.fromEntries(Object.entries(SLOVNIK).map(([cs, en]) => [en, cs]));
 const ATRIBUTY = ['aria-label', 'title', 'placeholder'];

@@ -1,7 +1,7 @@
-import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=20d2c876';
-import { autobus, dodavka } from './zivot-autobusy.js?v=20d2c876';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=20d2c876';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=20d2c876';
+import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=9b8b4e4d';
+import { autobus, dodavka } from './zivot-autobusy.js?v=9b8b4e4d';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=9b8b4e4d';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=9b8b4e4d';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
@@ -354,12 +354,12 @@ function uprav(shader, cas, jeClovek, zPrirody) {
 // Okno funguje jako řez kabinou. Podle polohy oka a lokálního paprsku
 // vykreslíme stín opěrky, hlavu a ramena. Stovky dalších průhledných
 // ploch a sedících postav by na telefonu prodražily každý průjezd.
-const parametrySkla=`
+export const parametrySkla=`
 varying vec3 zOko;
 varying vec2 zAuto;
 uniform vec4 zSedadlo;
 `;
-const sedadla=parametrySkla+`
+export const sedadla=parametrySkla+`
 float elipsoid(vec3 p, vec3 smer, vec3 delitel) {
   p*=delitel;
   smer*=delitel;
@@ -399,6 +399,23 @@ vec3 pruhled(vec3 sklo) {
   vec3 silueta=mix(vec3(.009,.014,.019),vec3(.091,.059,.046),tvar);
   return mix(pozadi,silueta+sklo*.075,sedici*.89);
 }`;
+
+// Barva laku podle znaku vozu, vyblednutí a prach podle stáří. Totéž auto má
+// stejný odstín v kreslené i převedené podobě a také po převzetí hráčem.
+export const lakVozu=`if(povrchZ==5.) {
+          float f=fract(zivot.z*17.);
+          vColor.rgb=f<.21 ? vec3(.89,.895,.876) : f<.35 ? vec3(.421,.456,.484) :
+            f<.49 ? vec3(.034,.042,.053) : f<.585 ? vec3(.154,.166,.183) :
+            f<.646 ? vec3(.149,.198,.213) : f<.706 ? vec3(.368,.271,.187) :
+            f<.75 ? vec3(.096,.174,.159) : f<.83 ? vec3(.584,.044,.032) :
+            f<.87 ? vec3(.206,.017,.024) : f<.929 ? vec3(.017,.095,.229) :
+            f<.964 ? vec3(.098,.301,.469) : vec3(.751,.365,.061);
+          vColor.rgb*=.855+.27*fract(zivot.z*97.);
+          // Pomalé blednutí laku a více prachu u prahů.
+          float vek=smoothstep(4.,28.,zivot.y);
+          vColor.rgb=mix(vColor.rgb,vec3(.39,.376,.353),vek*.126);
+          vColor.rgb=mix(vColor.rgb,vec3(.154,.122,.083),(.07+.22*vek)*(1.-smoothstep(.21,.56,position.y)));
+        }`;
 
 // Stejná animace ve stínovém průchodu, aby nohy ani kopyta neodskakovala od stínů.
 export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sedan', paleta=.5, stat, zdalky=false) {
@@ -521,7 +538,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
         if(povrchZ==1. || povrchZ==24. || povrchZ==25. || (povrchZ==48. && plavky)) {
           // Lineární RGB. Část losování zůstává stejná v každém prostředí.
           float t=fract(zivot.z*117.83);
-          if(fract(zivot.z*313.5)>.174) t=pow(t,mix(.53,3.38,zPaleta));
+          if(fract(zivot.z*313.5)>.174) t=pow(t,mix(.24,3.38,zPaleta));
           vec3 a=mix(vec3(.058,.018,.009),vec3(.187,.064,.029),clamp(t*3.,0.,1.));
           vec3 b=mix(vec3(.187,.064,.029),vec3(.467,.194,.097),clamp(t*3.-1.,0.,1.));
           vec3 c=mix(vec3(.467,.194,.097),vec3(.932,.569,.37),clamp(t*3.-2.,0.,1.));
@@ -552,20 +569,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
         }
         if(povrchZ==11.) vColor.rgb=vec3(.88,.82,.77);
         if(povrchZ==12.) vColor.rgb=vec3(.022,.017,.016);
-        if(povrchZ==5.) {
-          float f=fract(zivot.z*17.);
-          vColor.rgb=f<.21 ? vec3(.89,.895,.876) : f<.35 ? vec3(.421,.456,.484) :
-            f<.49 ? vec3(.034,.042,.053) : f<.585 ? vec3(.154,.166,.183) :
-            f<.646 ? vec3(.149,.198,.213) : f<.706 ? vec3(.368,.271,.187) :
-            f<.75 ? vec3(.096,.174,.159) : f<.83 ? vec3(.584,.044,.032) :
-            f<.87 ? vec3(.206,.017,.024) : f<.929 ? vec3(.017,.095,.229) :
-            f<.964 ? vec3(.098,.301,.469) : vec3(.751,.365,.061);
-          vColor.rgb*=.855+.27*fract(zivot.z*97.);
-          // Pomalé blednutí laku a více prachu u prahů.
-          float vek=smoothstep(4.,28.,zivot.y);
-          vColor.rgb=mix(vColor.rgb,vec3(.39,.376,.353),vek*.126);
-          vColor.rgb=mix(vColor.rgb,vec3(.154,.122,.083),(.07+.22*vek)*(1.-smoothstep(.21,.56,position.y)));
-        }
+        ${lakVozu}
         if(povrchZ==53.) vColor.rgb=vec3(.614,.752,.863);
         if(povrchZ==6.) vColor.rgb=vec3(.44,.015,.008);
         if(povrchZ==16.) {
