@@ -175,6 +175,7 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   Běžný provoz sleduje osy cest. [Řízení](../assets/planeta/rizeni.js) kontroluje obrys
   vozu, prostor pod střechou, kola, sousední auta a volné místo pro výstup. Chodci
   i vozidla mohou místy procházet překážkami. Hra nesimuluje všechny dopravní předpisy.
+- [Ulice](planeta-ulice.md) mají povrch, čáry, obrubníky a chodníky podle mapy a zvyklostí země.
 - [Trasy](../assets/planeta/vedeni.js) spojují navazující úseky z vektorové mapy.
   [Tramvaje](../assets/planeta/tramvaj.js) zpomalují u blízkých zastávek.
   [Lanovky](../assets/planeta/lanovka.js) doplňují průvěs, podpěry a kabiny.

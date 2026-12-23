@@ -2,12 +2,12 @@
 // zblízka z větviček (koruny-zblizka.js). Vítr, sezóna, sníh i barva ze snímku jsou
 // pro obojí stejné, proto se strom při přiblížení nepohne ani nezmění odstín.
 import * as T from '../vendor/three-187/three.module.js';
-import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=41551e6b';
-import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=41551e6b';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=41551e6b';
-import { snimekKoruny } from './letecky-kresba.js?v=41551e6b';
-import { lezici } from './snih.js?v=41551e6b';
-import { sOparem } from './opar.js?v=41551e6b';
+import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=569592e4';
+import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=569592e4';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=569592e4';
+import { snimekKoruny } from './letecky-kresba.js?v=569592e4';
+import { lezici } from './snih.js?v=569592e4';
+import { sOparem } from './opar.js?v=569592e4';
 
 const promenne='uniform sampler2D vetvicky; uniform vec3 sezona; uniform vec2 smerVetru; uniform vec4 snih, blizko; varying vec3 mistoListu; varying float snihKoruny, opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';
 const vstupy='attribute vec4 opada, obal; attribute float zblizka; uniform float cas, vitr, prales;\n';
@@ -21,6 +21,9 @@ vec3 barvaKvetu(float q){
 }
 `;
 const rastr='fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))';
+// Podrobná a vzdálená koruna se střídají po kouscích velkých jako list, ukotvených v koruně.
+// Pravidelná mřížka bodů na obrazovce by byla na stromech ve střední vzdálenosti vidět.
+const kousek='fract(sin(dot(floor(mistoListu*9.),vec3(7.87,14.61,18.3)))*987.)';
 
 // Poloha listu ve větru a tvar, kterým se strom liší od sousedů. Stejný výpočet
 // potřebuje i stínová mapa, jinak by koruna házela stín vedle sebe.
@@ -113,7 +116,8 @@ function vrchol(blizke) { return `
     `; }
 
 function kresba(blizke) { return `#include <map_fragment>
-      if(${blizke ? `viditelnost>${rastr}` : `viditelnost<1. && viditelnost<=${rastr}`}) discard;
+      ${blizke ? `if(viditelnost>.0 && viditelnost*1.5-.5>${kousek}) discard;`
+        : `if(viditelnost<1. && min(1.,viditelnost*1.5)<=(length(vViewPosition)<70. ? ${kousek} : ${rastr})) discard;`}
       ${blizke ? `bool kura=${jeKura('vMapUv')}, kvet=${jeKvet('vMapUv')};
       diffuseColor.rgb/=max(.12,sampledDiffuseColor.a);
       // Zmenšená úroveň textury drobné listy rozmaže pod práh a koruna by zdálky prořídla.

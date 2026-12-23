@@ -18,6 +18,7 @@ function povrch(v){
   return Object.hasOwn(povrchy,s) || s==='unpaved'?s:undefined;
 }
 
+export const jeSypky = s => s==='unpaved' || Object.hasOwn(povrchy,s) && povrchy[s][0]<=-79;
 export function barvaUlice(s,c,k) {
   return Object.hasOwn(povrchy,s)?povrchy[s]:[k,c];
 }
@@ -147,7 +148,7 @@ export function priradVozovky(data,zdroje){
     const s=vyber('s'),w=vyber('w'),lanes=vyber('lanes'),servis=vyber('servis'),park=vyber('park'),ped=vyber('ped');
     if(s){
       t.dlazdeni=s;
-      t.povrch=s==='unpaved' || [-79,-80].includes(povrchy[s][0])?'unpaved':'paved';
+      t.povrch=jeSypky(s)?'unpaved':'paved';
       ovlivneno++;
     }
     if(t.trida==='service' && servis)t.podtrida=servis;

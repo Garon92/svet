@@ -1,28 +1,29 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch } from './prostor.js?v=41551e6b';
-import { namesti, ruch } from './zivot-okoli.js?v=41551e6b';
-import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=41551e6b';
-import { riditelnaAuta } from './zivot-ridic.js?v=41551e6b';
-import { lode } from './zivot-lode.js?v=41551e6b';
-import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=41551e6b';
-import { povrchArealu } from './chodniky.js?v=41551e6b';
-import { hloubkaVody } from './spad.js?v=41551e6b';
-import { parkovani, naParkovisti } from './zivot-parkovani.js?v=41551e6b';
-import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=41551e6b';
-import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=41551e6b';
-import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=41551e6b';
-import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=41551e6b';
-import { pohybUlice } from './zivot-chodci.js?v=41551e6b';
-import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=41551e6b';
-import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=41551e6b';
-import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=41551e6b';
-import { kontaktniStiny } from './zivot-stiny.js?v=41551e6b';
-import { modelZivota } from './zivot-modely.js?v=41551e6b';
-import { vetve } from './zivot-vetve.js?v=41551e6b';
-import { venci, prochazka } from './zivot-pes.js?v=41551e6b';
-import { nahrada } from './zivot-nahrada.js?v=41551e6b';
-import { osvetli as svetloUlice } from './zivot-svetlo.js?v=41551e6b';
+import { generator, indexBudov, omez, povrch } from './prostor.js?v=569592e4';
+import { namesti, ruch } from './zivot-okoli.js?v=569592e4';
+import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=569592e4';
+import { riditelnaAuta } from './zivot-ridic.js?v=569592e4';
+import { lode } from './zivot-lode.js?v=569592e4';
+import { motorizace } from './ulice-kraje.js?v=569592e4';
+import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=569592e4';
+import { povrchArealu } from './chodniky.js?v=569592e4';
+import { hloubkaVody } from './spad.js?v=569592e4';
+import { parkovani, naParkovisti } from './zivot-parkovani.js?v=569592e4';
+import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=569592e4';
+import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=569592e4';
+import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=569592e4';
+import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=569592e4';
+import { pohybUlice } from './zivot-chodci.js?v=569592e4';
+import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=569592e4';
+import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=569592e4';
+import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=569592e4';
+import { kontaktniStiny } from './zivot-stiny.js?v=569592e4';
+import { modelZivota } from './zivot-modely.js?v=569592e4';
+import { vetve } from './zivot-vetve.js?v=569592e4';
+import { venci, prochazka } from './zivot-pes.js?v=569592e4';
+import { nahrada } from './zivot-nahrada.js?v=569592e4';
+import { osvetli as svetloUlice } from './zivot-svetlo.js?v=569592e4';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],
@@ -217,14 +218,14 @@ function poloha(o, cas, vlevo) {
 }
 
 function provoz(data, vlevo, budova, teren, areal, hloubka) {
-  const ulice = [], intenzita = ruch(data);
+  const ulice = [], intenzita = ruch(data), motory = motorizace(data.oblast?.stat || data.oblast?.odhadJizdy);
   const dlazba=povrchCesty(data);
   // Kolejový most slouží vlakům. Nezapojujeme ho ani do hledání
   // nejbližší vozovky k zastávce, ani do pokračování cesty přes šev.
   const sit={...data,trasy:spojTrasy((data.trasy||[]).filter(t=>t.trida!=='rail' && !t.koleje))};
   const prujezd=prujezdnost(sit.trasy);
   const stanice = zastavky(sit,vlevo), spoje=new Map();
-  const zaparkuj = parkovani(sit,teren,budova,vlevo,intenzita);
+  const zaparkuj = parkovani(sit,teren,budova,vlevo,intenzita,motory);
   for (const usek of sit.trasy) {
     const { p, w, id, trida, podtrida, zakaz, bezPesich } = usek;
     if (zakaz && !usek.chuzePovolena || trida === 'busway' && !stanice.has(usek)) continue;
@@ -256,8 +257,8 @@ function provoz(data, vlevo, budova, teren, areal, hloubka) {
       // Místa mezi účastníky ubývá v zastavěných ulicích a u zastávek.
       const provoz=auto ? prujezd(usek,trasa) : 1;
       const vzdalenost=trasa.poUzel==null ? l : trasa.poUzel-trasa.odUzlu;
-      const pocet = auto ? provoz*vzdalenost*(.36+1.35*okoli)*omez(w/6,.7,1.65)/74 :
-        pesiTrasa.delka*(.13+2.25*okoli)*(w<3 ? 1.17 : trasa.pesi ? omez(w*.31,1,3.8) : 1)/47;
+      const pocet = auto ? provoz*vzdalenost*(.36+1.35*okoli)*omez(w/6,.7,1.65)/74*(motory+(1-motory)*.7*okoli) :
+        pesiTrasa.delka*(.13+2.25*okoli)*(w<3 ? 1.17 : trasa.pesi ? omez(w*.31,1,3.8) : 1)/47*(1.5-.5*motory);
       const mimoObec=prales && !dalnice && !['primary','secondary'].includes(trida);
       const n = Math.floor(pocet*(mimoObec ? (auto ? .26 : .16) : 1) + nahoda()), faze = nahoda();
       const tempo = auto ? (dalnice ? 18 : provoz<.4 ? 3.8 : w>=8 ? 10 : 6) + 2.5*nahoda() - okoli*1.6 : 1.22;
@@ -345,7 +346,7 @@ function provoz(data, vlevo, budova, teren, areal, hloubka) {
   const plaz=lideNaPlazi(data,teren,budova,areal,cesta,hloubka,intenzita);
   const mola=naMole(data,teren,budova,areal,cesta,hloubka);
   return ulice.concat(plaz,mola,namesti(data,intenzita,budova,teren,cesta),
-    uVyloh(data,cesta,budova,teren,intenzita),naParkovisti(data,teren,budova,intenzita));
+    uVyloh(data,cesta,budova,teren,intenzita),naParkovisti(data,teren,budova,intenzita,motory));
 }
 
 // Malé příběhy poblíž nástupních bodů. Postavy se pohybují i mimo vozovky.
@@ -460,12 +461,12 @@ export function zivot(T, scena, data, lokalita, uspora) {
   let vozyZModelu=null, postavy=null, svetla, plocha;
   const skladVozu=new Map(), stat=data.oblast?.stat;
   const nove=nahrada(T,scena,{auta:{
-    nacti:()=>import('./zivot-vozy-modely.js?v=41551e6b').then(async m=>{ await m.nactiVozy(); return m; }),
+    nacti:()=>import('./zivot-vozy-modely.js?v=569592e4').then(async m=>{ await m.nactiVozy(); return m; }),
     tvary:(m,volno)=>m.pripravTvary(vozidla().map(o=>({...o,druh:o.druh||o.typ})),stat,volno),
     vzory:m=>[m.vuzZModelu(T,{typ:'auto',druh:'sedan',podoba:m.podobaVozu('sedan',0),pocet:1,cas,noc,vlevo,stat,svetla})],
     vymen:vymenAuta,
   },lide:{
-    nacti:()=>import('./zivot-lide-modely.js?v=41551e6b').then(async m=>{ await m.nactiLidi(); return m; }),
+    nacti:()=>import('./zivot-lide-modely.js?v=569592e4').then(async m=>{ await m.nactiLidi(); return m; }),
     tvary:(m,volno)=>m.pripravLidi(volno),
     vzory:m=>m.vzoryLidi(T,svetla),
     nahraj:(m,grafika,volno)=>m.nahraj(grafika,volno,T),

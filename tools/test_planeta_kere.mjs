@@ -47,6 +47,9 @@ test('Bez zeleně na snímku keř nevznikne, snímek bez listí ale nic nezaká�
   assert.ok(jaro.filter(k=>Math.abs(k.z-20)<1.7).length>40);
   const bezSnimku=scena({orto:null}).v;
   assert.ok(bezSnimku.filter(k=>Math.abs(k.z-20)<1.7).length>40);
+  // V poušti listí neopadá: šedohnědé místo na snímku je zídka nebo písek, ne holý keř.
+  assert.equal(scena({orto:()=>0x8a7f70,origin:[-3,16.8]}).v.length,0);
+  assert.ok(scena({origin:[-3,16.8]}).v.length>40);
   // Ani bez snímku nesmí keř na střechu a na obvod vysoké koruny.
   for(const v of [jaro,bezSnimku]) assert.ok(!v.some(k=>dum(k.x,k.z) || strom15(k.x,k.z)<7));
 });

@@ -1,9 +1,9 @@
 // Jednotky větrání, strojovny a komíny jsou stylizované. Je-li v mapě
 // komín, dostane přednost jeho poloha. Výšku střechy pod všemi rohy
 // spočteme ze stejných trojúhelníků jako při chůzi po střeše.
-import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=41551e6b';
-import { typ } from './ctvrt.js?v=41551e6b';
-import { zed } from './ucel.js?v=41551e6b';
+import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=569592e4';
+import { typ } from './ctvrt.js?v=569592e4';
+import { zed } from './ucel.js?v=569592e4';
 
 // Osa podél nejdelší stěny, směr dovnitř a průměrná hloubka domu.
 function osaDomu(p){

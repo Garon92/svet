@@ -1,5 +1,5 @@
-import { pohon } from './pohon.js?v=41551e6b';
-import { MEZ, omez } from './prostor.js?v=41551e6b';
+import { pohon } from './pohon.js?v=569592e4';
+import { MEZ, omez } from './prostor.js?v=569592e4';
 
 // Vše v metrech. Vpravo je (cos, sin), příď míří (sin, −cos).
 // Nástup i výstup kontrolují celou cestu mezi chodcem a autem.

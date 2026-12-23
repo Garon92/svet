@@ -2,8 +2,8 @@
 // i nízkou zeleň. Část jejích nízkých hodnot ale leží na střechách a autech, proto musí
 // souhlasit i letecký snímek a místo nesmí být dům ani okraj vysoké koruny.
 // Kde podrobná mapa není, vysadíme jen záhony u zdí obytných domů. To je odhad.
-import { DIL, generator, omez } from './prostor.js?v=41551e6b';
-import { zelen } from './puda.js?v=41551e6b';
+import { DIL, generator, omez } from './prostor.js?v=569592e4';
+import { zelen } from './puda.js?v=569592e4';
 
 export const STALEZELENY=20, OPADAVY=21;
 const KROK=1.3, DOSAH=2*DIL, NEJVIC=1900;
@@ -40,9 +40,10 @@ export function najdiKere(data,{strecha,teren,klic}) {
     mista.push([x,z,v,g,c,vedle]);
     if(g!=null) zelene.push(g);
   }
-  // Některé snímky vznikly brzy na jaře, bez listí. Ty o zeleni nic neřeknou.
+  // Některé snímky vznikly brzy na jaře, bez listí. Ty o zeleni nic neřeknou. V horkém pásu
+  // listí neopadá: co tam na snímku není zelené, bývá zídka, stan nebo hromada písku.
   zelene.sort((a,b)=>a-b);
-  const plati=zelene.length>40 && zelene[Math.floor(zelene.length*.6)]>.42;
+  const plati=zelene.length>40 && (Math.abs(data.origin[1])<32 || zelene[Math.floor(zelene.length*.6)]>.42);
   const dily=new Map(), rng=generator(['kere',Math.round(data.origin[0]*500),Math.round(data.origin[1]*500)]);
   let pocet=0;
   for(const [x,z,v,g,c,vedle] of mista) {

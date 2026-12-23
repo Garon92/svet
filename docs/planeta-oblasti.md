@@ -125,6 +125,7 @@ a zámkovou dlažbu.
 - Chodník má v celém místě jeden vzor a barvu: betonové desky v Americe, čtvercové
   dlaždice v Německu a Číně, asfalt v Rusku a Francii, světlé kostky v Portugalsku.
   Povrch, který uvádí mapa, má přednost.
+- U [hliněných ulic](planeta-ulice.md) jsou hliněné i dvory a prostranství mezi domy.
 - Barvu dál určuje letecký snímek, kresba mění jen vzor a jemný odstín.
 
 Všechny podíly jsou odhad, ne měření.

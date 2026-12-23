@@ -1,9 +1,9 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=41551e6b';
-import { pokryv } from './meritko.js?v=41551e6b';
+import { generator, omez } from './prostor.js?v=569592e4';
+import { pokryv } from './meritko.js?v=569592e4';
 
-export function parkovani(data, teren, budova, vlevo, intenzita) {
+export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
   const bunky = new Map(), index = x => Math.floor(x/20);
   function uloz(x,z,u,v,r,objekt) {
@@ -68,7 +68,8 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
     // pás 2,16 m u obrubníku a jízdní dráhy posuneme do zbývajícího prostoru.
     const zaliv = Math.max(leva,prava)===2 || (!jednosmerka && w<(trasa.stanice?7.46:6.8));
     const obe = !zaliv && w>=8.85 && leva===prava;
-    const bok = zaliv ? w/2+2.76 : w/2-1.08;
+    // Na hliněné ulici auta stojí prostě na krajnici, bez vyasfaltovaného stání.
+    const krajnice = zaliv && usek.povrch==='unpaved', bok = krajnice ? w/2+.98 : zaliv ? w/2+2.76 : w/2-1.08;
     // U přechodu potřebuje řidič vidět i člověka čekajícího na chodníku.
     // Měříme podél celé osy, pruhy mohou být až na sousedním segmentu.
     const zebry=Object.entries(usek.zebry || {}).flatMap(([i,body])=>body.map(d=>trasa.s[i-1]+d));
@@ -83,7 +84,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
           if (zebry.some(k=>Math.abs(k-trasa.s[i-1]-d)<6.4)) continue;
           const x=u+tx*d-tz*bok*s, z=v+tz*d+tx*bok*s;
           const dolozeno=(s<0?leva:prava)>0;
-          if (rng() > (.13+.65*intenzita(x,z))*(dolozeno ? 1.24 : zaliv ? .68 : 1)) continue;
+          if (rng() > motory*(.13+.65*intenzita(x,z))*(dolozeno ? 1.24 : zaliv ? .68 : 1)) continue;
           if (!vObci(x,z,usek,i,tx,tz) || pokryv(data,x,z)===102) continue;
           if (zaliv && [10,20,40,41,70,80,90,95,101].includes(pokryv(data,x,z))) continue;
           const y=teren(x,z);
@@ -100,7 +101,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
             trasa.posun = obe ? 0 : -s*1.08;
             trasa.prujezd = w - (obe ? 4.32 : 2.16);
           }
-          lide.push({ typ:zaliv ? 'zaliv' : 'stani', stoji:true, auto:true, trasa, x,z,dx,dz,
+          lide.push({ typ:zaliv && !krajnice ? 'zaliv' : 'stani', stoji:true, auto:true, trasa, x,z,dx,dz,
             ujeto:0, krok:0, velikost:1, barva:rng(), pricny:Math.atan(pricny) });
           prekazka(x,z,5.78);
         }
@@ -111,12 +112,12 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
 
 // Polygon parkoviště a polohy průjezdů jsou z mapy. Na dlažbě i v živé
 // scéně používáme stejné osy míst z navrhStani(), aby se kola vešla mezi čáry.
-export function naParkovisti(data,teren,budova,intenzita) {
+export function naParkovisti(data,teren,budova,intenzita,motory=1) {
   const skupiny=new Map();
   for(const {x,z,dx,dz} of data.stani||[]) {
     const nahoda=generator(['stani',data.origin,x,z]);
     const ruch=intenzita(x,z);
-    if(nahoda()>.31+.46*ruch) continue;
+    if(nahoda()>(.3+.7*motory)*(.31+.46*ruch)) continue;
     if(data.spawn && Math.hypot(data.spawn[0]-x,data.spawn[1]-z)<3.15) continue;
     const smer=nahoda()<.31 ? -1 : 1;
     const y=teren(x,z);

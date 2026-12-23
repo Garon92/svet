@@ -48,6 +48,18 @@ násobí výšku buňky činitelem 0,62 × (plocha / 150 m²)^0,24, nejméně 0,
 - **Meze:** v mapě mívají patra spíš vyšší a novější domy. Skutečné poměry se proto
   mohou lišit a výška jednotlivého domu zůstává odhadem.
 
+### Povrch ulic
+
+[Tabulka zemí](../assets/planeta/ulice-zeme.js) vychází ze značek `surface` a `sidewalk` u obytných
+ulic v OpenStreetMap, © přispěvatelé, ODbL. Součty za jednotlivé země poskytuje
+[taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 23. 12. 2026. Přesnost popisují
+[Ulice světa](planeta-ulice.md#jak-přesné-to-je). HDP na obyvatele v paritě kupní síly je ze
+[Světové banky](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD) (CC BY 4.0), pro 21 území
+bez údaje je to hrubý odhad.
+
+Počty registrovaných vozidel ze [Světové zdravotnické organizace](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions)
+hra nepoužívá. Podmínky je dovolují jen pro účely veřejného zdraví a bez úprav.
+
 ### Snímky zobrazené přímo v krajině
 
 Hra ukazuje [skutečné snímky na povrchu země](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny).

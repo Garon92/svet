@@ -1,25 +1,25 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=41551e6b';
+import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=569592e4';
 
-import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=41551e6b';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=569592e4';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=41551e6b';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=41551e6b';
-import { slepSvy } from './svy-dlazdic.js?v=41551e6b';
-import { doplnTela } from './tela.js?v=41551e6b';
-import { typZony } from './provoz.js?v=41551e6b';
-import { uvnitr } from './prostor.js?v=41551e6b';
-import { zaznamenejBreh } from './brehy.js?v=41551e6b';
-import { rozlisHladiny } from './vodni-plochy.js?v=41551e6b';
-import { vyuziti } from './puda.js?v=41551e6b';
-import { cestaZMapy } from './ulice.js?v=41551e6b';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=569592e4';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=569592e4';
+import { slepSvy } from './svy-dlazdic.js?v=569592e4';
+import { doplnTela } from './tela.js?v=569592e4';
+import { typZony } from './provoz.js?v=569592e4';
+import { uvnitr } from './prostor.js?v=569592e4';
+import { zaznamenejBreh } from './brehy.js?v=569592e4';
+import { rozlisHladiny } from './vodni-plochy.js?v=569592e4';
+import { vyuziti } from './puda.js?v=569592e4';
+import { cestaZMapy } from './ulice.js?v=569592e4';
 
-import { zDlazdice } from './arealy-data.js?v=41551e6b';
-import { vedeni } from './vedeni.js?v=41551e6b';
-import { lhuta, prislo } from './sit.js?v=41551e6b';
-import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=41551e6b';
-import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=41551e6b';
+import { zDlazdice } from './arealy-data.js?v=569592e4';
+import { vedeni } from './vedeni.js?v=569592e4';
+import { lhuta, prislo } from './sit.js?v=569592e4';
+import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=569592e4';
+import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=569592e4';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const R = 1280, STEP = 8, N = 2 * R / STEP + 1;
@@ -376,6 +376,7 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
         const nadVodou=Number(t['bridge:clearance']);
         if (cesta.most && nadVodou>=.6 && nadVodou<=95) cesta.nadVodou=nadVodou;
         if(t.surface==='unpaved') cesta.povrch=t.surface;
+        else if(t.surface==='paved') cesta.zpevneno=true;
         if(t.lit==='yes' || t.lit==='no') cesta.lit=t.lit;
         if(t.service==='parking_aisle' && trida!=='path') {
           cesta.podtrida='parking_aisle';
@@ -384,7 +385,9 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
         if(trida==='service' && ['driveway','alley'].includes(t.service)) cesta.podtrida=t.service;
         if(t.width>.5 && t.width<=30) cesta.sirkaZMapy=true;
         for (const linie of f.loadGeometry()) {
-          for (const p of clipPolyline(linie.map(bod), box)) if (p.length > 1) data.roads.push({ id, ...cesta, p });
+          // Začátek celé čáry v síti dlaždic. Prvním bodem ulice bývá okraj výřezu, ten se mění.
+          const kotva = [x + linie[0].x / vrstva.extent, j + linie[0].y / vrstva.extent];
+          for (const p of clipPolyline(linie.map(bod), box)) if (p.length > 1) data.roads.push({ id, ...cesta, kotva, p });
         }
         continue;
       }
@@ -596,9 +599,9 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=41551e6b';
-import { usadMore } from './geoid.js?v=41551e6b';
-import { srovnejMore } from './okolni-more.js?v=41551e6b';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=569592e4';
+import { usadMore } from './geoid.js?v=569592e4';
+import { srovnejMore } from './okolni-more.js?v=569592e4';
 export { srovnejMore };
 
 export async function online(origin, internet = true) {

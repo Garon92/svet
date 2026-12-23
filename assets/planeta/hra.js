@@ -1,34 +1,34 @@
-import { napoveda } from './ovladani.js?v=41551e6b';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=41551e6b';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=41551e6b';
+import { napoveda } from './ovladani.js?v=569592e4';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=569592e4';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=569592e4';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=41551e6b';
-import { nastup, pobliz } from './rizeni.js?v=41551e6b';
-import { interier } from './kabina.js?v=41551e6b';
-import { modelRidice } from './zivot-ridic.js?v=41551e6b';
-import { zaZady } from './zivot-modely.js?v=41551e6b';
-import { zdrojeModelu } from './zivot-nahrada.js?v=41551e6b';
-import { panel } from './panel.js?v=41551e6b';
-import { mapaPuvodu } from './puvod.js?v=41551e6b';
-import { srazky } from './srazky.js?v=41551e6b';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=41551e6b';
-import { muzeSnezit } from './snih.js?v=41551e6b';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=41551e6b';
-import { ozvuceni } from './zvuky.js?v=41551e6b';
-import { zacatek } from './cesta.js?v=41551e6b';
-import { proud } from './proud.js?v=41551e6b';
-import { letecky } from './letecky.js?v=41551e6b';
-import { ORTOFOTA } from './ortofota.js?v=41551e6b';
-import { mekkaSvetla, okrajStinu } from './opar.js?v=41551e6b';
-import { sestup, DOBA } from './sestup.js?v=41551e6b';
-import { presnaHloubka } from './presna-hloubka.js?v=41551e6b';
-import { rozliseni, JEMNE } from './rozliseni.js?v=41551e6b';
-import { vytvorCestovatele } from './cestovatel.js?v=41551e6b';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=41551e6b';
-import { polarniNazev } from './ulice.js?v=41551e6b';
-import { evidence } from './evidence.js?v=41551e6b';
+import { tipNaZvire } from './zivot.js?v=569592e4';
+import { nastup, pobliz } from './rizeni.js?v=569592e4';
+import { interier } from './kabina.js?v=569592e4';
+import { modelRidice } from './zivot-ridic.js?v=569592e4';
+import { zaZady } from './zivot-modely.js?v=569592e4';
+import { zdrojeModelu } from './zivot-nahrada.js?v=569592e4';
+import { panel } from './panel.js?v=569592e4';
+import { mapaPuvodu } from './puvod.js?v=569592e4';
+import { srazky } from './srazky.js?v=569592e4';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=569592e4';
+import { muzeSnezit } from './snih.js?v=569592e4';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=569592e4';
+import { ozvuceni } from './zvuky.js?v=569592e4';
+import { zacatek } from './cesta.js?v=569592e4';
+import { proud } from './proud.js?v=569592e4';
+import { letecky } from './letecky.js?v=569592e4';
+import { ORTOFOTA } from './ortofota.js?v=569592e4';
+import { mekkaSvetla, okrajStinu } from './opar.js?v=569592e4';
+import { sestup, DOBA } from './sestup.js?v=569592e4';
+import { presnaHloubka } from './presna-hloubka.js?v=569592e4';
+import { rozliseni, JEMNE } from './rozliseni.js?v=569592e4';
+import { vytvorCestovatele } from './cestovatel.js?v=569592e4';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=569592e4';
+import { polarniNazev } from './ulice.js?v=569592e4';
+import { evidence } from './evidence.js?v=569592e4';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=41551e6b';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=569592e4';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -273,7 +273,7 @@ export function otevri(api) {
       fotoploty:snimky.fotovegetace?.ploty||0, fotomerene:snimky.fotovegetace?.merene||0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
       ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','sloupyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
-        'mistaMapa','mistaOdhad','povrchyCest','sirkyCest','parkovaniUlice','obchodniDomy','odhadZony'].map(k=>[k,data.meta?.[k]||0])),
+        'mistaMapa','mistaOdhad','povrchyCest','odhadPovrchu','sirkyCest','parkovaniUlice','obchodniDomy','odhadZony'].map(k=>[k,data.meta?.[k]||0])),
       mista:data.meta?.mista||{},
       zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
       koleje: data.meta?.koleje || 0, zavesy: data.meta?.zavesy || 0,
@@ -518,6 +518,8 @@ export function otevri(api) {
         (v.povrchyCest ? 'Druh povrchu jsme doplnili u ' + v.povrchyCest + ' cest. ' : '') +
         (v.sirkyCest ? 'Šířku jsme zpřesnili u ' + v.sirkyCest + ' cest. ' : '') +
         'Barvy a kresbu povrchů odhaduje hra.');
+      if(v.odhadPovrchu) radek('Asfalt, nebo hlína', 'U ' + v.odhadPovrchu.neznamych + ' ulic mapa neříká, z čeho jsou. Podle okolních ulic, hustoty domů a zvyku v zemi hra ' +
+        (v.odhadPovrchu.nezpevnenych ? 'jako nezpevněné odhadla ' + v.odhadPovrchu.nezpevnenych + ' z nich.' : 'odhadla, že jsou zpevněné.') + ' Čáry na silnici a nátěr obrubníků jsou také odhad podle země.');
       if(v.lampyMapa || v.lampyOdhad) radek('Pouliční světla', 'Z mapy máme '+v.lampyMapa+' lamp. V zastavěných ulicích hra odhadla dalších '+v.lampyOdhad+'. Dosvit a vzhled jsou herní.');
       if(v.sloupyOdhad) radek('Sloupy a dráty', 'V této zemi často vede proud nad ulicí. Mapa sloupy u ulic nezná, hra jich '+v.sloupyOdhad+' rozmístila odhadem.');
       if(zmerenySnih()) radek('Sníh', 'Open-Meteo tu teď v okolí odhaduje '+Math.max(2,Math.round(merit.sneh*100))+' cm sněhu. Kolik ho zbylo na silnicích, střechách a v kopcích, domýšlí hra.');
@@ -558,7 +560,7 @@ export function otevri(api) {
       if (v.chm) radek('Koruny stromů', 'V okolí jsme využili podrobnější mapu výšek korun CHMv2. Výšku odhaduje z družicových snímků. Jednotlivé druhy a polohu kmenů odhaduje hra.');
       if (v.openBuildings) radek('Výška ze snímků', 'U ' + v.openBuildings + ' částí staveb vycházíme z modelu Open Buildings Temporal pro rok 2023.');
       if (sn.odhady) radek('Výška okolních domů', 'U ' + sn.odhady + ' staveb jsme využili průměr z okolí podle družicové mapy GHSL z roku 2018. Na výšku konkrétního domu je taková mapa příliš hrubá.');
-      if (sn.populace) radek('Ruch v ulicích', 'Počet lidí a vozidel hra odhaduje podle místních cest, domů, zastávek, denní doby a hustoty obyvatel z roku 2020.');
+      if (sn.populace) radek('Ruch v ulicích', 'Počet lidí a vozidel hra odhaduje podle místních cest, domů, zastávek, denní doby a hustoty obyvatel z roku 2020. V chudších zemích, kde má auto málokdo, je vozidel méně.');
       if (sn.druzice) radek('Pohled z družice', 'Barvy země a některých střech vycházejí ze snímků Sentinel-2 z ' + (sn.letni ? 'let 2016 a 2017' : 'roku 2021') + '. Jeden bod zachycuje asi 10 × 10 m. Ze všech dostupných snímků máme odhad pro ' + sn.strechy + ' střešních ploch.');
       if (snimkyZeme.vidim('ortofoto')) radek('Letecký snímek', 'Povrch země, střechy a odstín stromů kolem tebe ukazují skutečný snímek z letadla. Vidíš na něm i auta a stíny ze dne, kdy vznikl. Ulice a trávu pod nohama a stěny domů kreslí hra.');
       if (snimkyZeme.vidim('druzice')) radek('Krajina z družice', 'Barvy krajiny na obzoru pocházejí z družice Sentinel-2. Snímek je složený z celého roku 2021 a jeden bod zachycuje asi 10 × 10 m.');
@@ -614,7 +616,7 @@ export function otevri(api) {
       radek('Hra doplnila', 'Chybějící barvy, okna a tvary střech, polohu kmenů, druhy rostlin, plodiny, přechody, vlny a oblohu. Lodě, slunečníky, rybářské sítě a ptáci jsou herní kulisy. Chybějící výšky budov a šířky cest odhadujeme.' +
         (lokalita.id === 'rio' ? ' Lanovka má skutečnou trasu, pohyb kabin je vymyšlený.' : ''));
       if (online && !data.meta.zaloha) radek('Živý výřez', 'Načteno ' + data.meta.vectorLoaded + ' z ' + data.meta.vectorTiles + ' mapových dlaždic. ' + (data.meta.limited ? stav.duvod : ''));
-      obsah.append(prvek('small', 'Ecoregions 2017 © RESOLVE (CC BY 4.0) · Natural Earth · Wikidata' + (data.oblast?.podnebi ? ' · University of Delaware V5.01, NOAA PSL' : '')));
+      obsah.append(prvek('small', 'Ecoregions 2017 © RESOLVE (CC BY 4.0) · Natural Earth · Wikidata · Světová banka (CC BY 4.0)' + (data.oblast?.podnebi ? ' · University of Delaware V5.01, NOAA PSL' : '')));
       if (data.meta?.maska) radek('Mezery v mapě', 'V chybějících částech jsme odhadli břeh podle světového přehledu.');
       if (data.meta?.zaloha || data.meta?.maska) obsah.append(prvek('small', 'NOAA NCEI ETOPO 2022 (CC0)'));
       if (data.meta?.mapterhorn) {

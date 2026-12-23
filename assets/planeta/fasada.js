@@ -1,9 +1,10 @@
-import { povrchStrechy } from './krytina.js?v=41551e6b';
-import { okno } from './okna.js?v=41551e6b';
-import { rozmery } from './ctvrt.js?v=41551e6b';
-import { zdivo } from './ornament.js?v=41551e6b';
-import { kresbaChodniku } from './dlazba.js?v=41551e6b';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=41551e6b';
+import { kresbaObrubniku } from './znaceni.js?v=569592e4';
+import { povrchStrechy } from './krytina.js?v=569592e4';
+import { okno } from './okna.js?v=569592e4';
+import { rozmery } from './ctvrt.js?v=569592e4';
+import { zdivo } from './ornament.js?v=569592e4';
+import { kresbaChodniku } from './dlazba.js?v=569592e4';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=569592e4';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -636,8 +637,14 @@ if (patro.x>=0. && dal<1640.) {
   float zrnko=(noise2(misto.xz*45.)-.5)*(1.-smoothstep(7.,32.,dal));
   float vada=noise2(misto.xz*1.3)-.5;
   if(typPovrchu>=79.) {
+    // Prašná cesta nemá rovný okraj ani obrubník. Příčná poloha je −1 až 1 a vyjeté koleje
+    // jsou o něco tmavší a hladší než krajnice.
+    float napric=(patro.x+typPovrchu)*2.381, okraj=abs(napric)+.24*(noise2(misto.xz*.7)-.5)+.13*(noise2(misto.xz*3.1)-.5);
+    if(okraj>.93) discard;
+    float koleje=(1.-smoothstep(.05,.2,abs(abs(napric)-.42)))*(1.-smoothstep(60.,150.,dal));
+    diffuseColor.rgb*=1.-.1*koleje+.07*smoothstep(.7,.95,okraj);
     float sterk=step(79.5,typPovrchu);
-    vec2 sut=osa*vec2(16.,23.);
+    vec2 sut=misto.xz*vec2(16.,17.);
     float kaminek=hash2(floor(sut+noise2(sut)))-.5;
     diffuseColor.rgb*=.98+.27*vada+.25*zrnko+.52*kaminek*(1.-.73*sterk)*(1.-smoothstep(6.,29.,dal));
   }else{
@@ -863,4 +870,5 @@ ${kresbaChodniku}  } else {
     zmena += .093*smoothstep(.91,.95,bok);
   }
   diffuseColor.rgb *= 1. + zmena * (1. - smoothstep(52.,140.,dal));
+} else if (patro.x > -2.5 && patro.x < -1.5) {${kresbaObrubniku}
 }`;

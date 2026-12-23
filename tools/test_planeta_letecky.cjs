@@ -383,10 +383,11 @@ const zkousky = {
     await pristan(druhy.p, HODONIN);
     const vyska = await postav(druhy.p);
     await druhy.p.waitForTimeout(900);
-    const [cesko, slovensko] = await cti(druhy.p, await kolmo(druhy.p, 400, Math.max(250, vyska.strop - vyska.y + 60)), 400, [[mez - 20, 0], [mez + 20, 0]], 6);
+    // Měří se na poli severně od lužního lesa, v lese by barvu snímku zakryly koruny.
+    const [cesko, slovensko] = await cti(druhy.p, await kolmo(druhy.p, 400, Math.max(250, vyska.strop - vyska.y + 60)), 400, [[mez - 20, -120], [mez + 20, -120]], 6);
     const oba = await druhy.p.evaluate(() => document.querySelector('.zp-zdroje').textContent);
     console.log('hranice · dva úřady', JSON.stringify(zdroje), '·', cesko.map(Math.round).join(','), '·', slovensko.map(Math.round).join(','), '·', oba);
-    assert.ok(cesko[0] > cesko[2] + 20 && slovensko[2] > slovensko[0] + 20, 'Soused chybějící část nedoplnil');
+    assert.ok(cesko[0] > cesko[2] + 60 && slovensko[2] > slovensko[0] + 60, 'Soused chybějící část nedoplnil');
     assert.ok(oba.includes('ČÚZK') && oba.includes('GKÚ'), 'Chybí uvedení obou zdrojů');
     assert.deepEqual(druhy.p.chyby, []);
     await druhy.kontext.close();

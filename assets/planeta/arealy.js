@@ -1,13 +1,14 @@
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { klic, meze, vBudove, omez } from './prostor.js?v=41551e6b';
-import { rozdelPruh } from './domy.js?v=41551e6b';
-import { lajny, drahy, schodyTribuny } from './sport.js?v=41551e6b';
-import { rozmisteniPlotu } from './oploceni.js?v=41551e6b';
-import { plocha } from './zastavba.js?v=41551e6b';
-import { cilePruchodu } from './pruchody.js?v=41551e6b';
-import { rozmisteniMist } from './mista.js?v=41551e6b';
-import { postavMisto } from './modely-mist.js?v=41551e6b';
-import { vyskaMola } from './nalodeni.js?v=41551e6b';
+import { klic, meze, vBudove, omez } from './prostor.js?v=569592e4';
+import { rozdelPruh } from './domy.js?v=569592e4';
+import { lajny, drahy, schodyTribuny } from './sport.js?v=569592e4';
+import { rozmisteniPlotu } from './oploceni.js?v=569592e4';
+import { plocha } from './zastavba.js?v=569592e4';
+import { cilePruchodu } from './pruchody.js?v=569592e4';
+import { rozmisteniMist } from './mista.js?v=569592e4';
+import { postavMisto } from './modely-mist.js?v=569592e4';
+import { vyskaMola } from './nalodeni.js?v=569592e4';
+import { barvaUlice, jeSypky } from './ulice-data.js?v=569592e4';
 
 const barvy={asphalt:0x646569,concrete:0x9d998e,sand:0xd9c38b,clay:0xb26442,artificial_turf:0x427b4c,
   grass:0x588f46,gravel:0xaaa18e,ground:0xa68b68,ice:0xd0e0e5,rubber:0xa94e3d,paving_stones:0xa8a295};
@@ -263,7 +264,8 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
       const asfalt=b.typ==='parking',draha=b.typ==='track';
       const trava=!asfalt && !draha && (['grass','artificial_turf'].includes(b.povrch)||
         ['soccer','football','cricket','rugby','baseball','american_football'].includes(s));
-      const c=barvy[b.povrch]??(asfalt?0x636468:draha?0xa75340:trava?0x528845:
+      const [sypky,puda]=asfalt && jeSypky(b.povrch) ? barvaUlice(b.povrch,0xae9e87,-79) : [];
+      const c=puda??barvy[b.povrch]??(asfalt?0x636468:draha?0xa75340:trava?0x528845:
         b.typ==='playground'?0xb69a72:s==='athletics'?0xb85d44:s==='skateboard'?0xa09d91:s==='basketball'?0x966451:s==='tennis'?0x458481:0x708d6c);
       const h=terasa!=null?.056:asfalt?.025:draha?.036:b.typ==='playground'?.029:s==='athletics'?.044:s==='multi'?.05:.056;
       if(terasa!=null) {
@@ -277,7 +279,7 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
         }
       }
       const zacatek=pozice()*3;
-      trojuhelniky(b,p=>povrch(p,h,c,trava&&a?-73:asfalt?-90:-1,a));
+      trojuhelniky(b,p=>povrch(p,h,c,trava&&a?-73:sypky??(asfalt?-90:-1),a));
       vrstvy.push([zacatek,pozice()*3,b.vrstva||1]);
       const znacky=pozice()*3;
       if(b.typ==='pitch')lajny(b,detail,{cara,tyc,sit});
@@ -296,7 +298,9 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
     if(pozice()>od)predmety.push({druh:'misto',typ:a.druh,odhad:a.odhad,h:a.h,pohyb,od,do:pozice()});
   }
   const cary=pozice()*3;
-  if(detail)for(const {x,z,dx,dz} of stani) {
+  // Na hlíně ani na štěrku se stání nemalují.
+  if(detail)for(const {x,z,dx,dz,sypke} of stani) {
+    if(sypke) continue;
     const m=(u,v)=>[x+dx*u-dz*v,z+dz*u+dx*v];
     for(const i of [-1.285,1.285])cara(m(-2.48,i),m(2.5,i),.078,0xe2dfcc,.054);
     cara(m(2.45,-1.28),m(2.45,1.28),.09,0xe2dfcc,.054);

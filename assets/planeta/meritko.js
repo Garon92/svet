@@ -1,8 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=41551e6b';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=569592e4';
 
-import { stupne, nastup } from './mosty.js?v=41551e6b';
-import { vyskaLoze } from './koleje.js?v=41551e6b';
-import { obruba } from './krizovatka.js?v=41551e6b';
+import { stupne, nastup } from './mosty.js?v=569592e4';
+import { vyskaLoze } from './koleje.js?v=569592e4';
+import { obruba } from './krizovatka.js?v=569592e4';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -91,7 +91,7 @@ export function povrchCesty(data) {
     if (delka2 < .0025) continue;
     if (!niveleta && !chodnik && podtrida!=='steps' && w < 3 && pokryv(data, x+dx/2,z+dz/2) === 102) continue;
     const r = w/2, kraj = w >= 5 && trida!=='path' && trida!=='track' && povrch!=='unpaved' ? r+1.53 : r;
-    const usek = { x, z, dx, dz, delka2, r, kraj, sypky:povrch==='unpaved'||trida==='track', chodnik:chodnik && povrch!=='unpaved', kraje:kraje?.[i], prechody:zebry?.[i] };
+    const usek = { x, z, dx, dz, delka2, r, kraj, sypky:povrch==='unpaved'||trida==='track'&&povrch!=='paved', chodnik:chodnik && povrch!=='unpaved', kraje:kraje?.[i], prechody:zebry?.[i] };
     if(loze?.[i]) usek.loze=loze[i];
     if(podtrida==='steps' && !niveleta) usek.schody=stupne(teren(x,z),teren(xx,zz),Math.sqrt(delka2));
     if(niveleta){

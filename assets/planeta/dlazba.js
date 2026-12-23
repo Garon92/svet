@@ -1,12 +1,14 @@
 // Povrch zpevněné země mezi domy. Každý pozemek má jeden druh podle nejbližšího
 // domu, hranice tak vedou středem mezi sousedy. Poměr druhů určuje kraj světa.
-import { omez, generator } from './prostor.js?v=41551e6b';
-import { typ } from './ctvrt.js?v=41551e6b';
+import { omez, generator } from './prostor.js?v=569592e4';
+import { typ } from './ctvrt.js?v=569592e4';
 
 export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7;
 const N = 512, DOSAH = 9;
 
-export function druhDvora(d, { dvory }) {
+export function druhDvora(d, { dvory }, hlina = 0) {
+  // U hliněné ulice není vydlážděný ani dvůr, občas je vysypaný štěrkem.
+  if (hlina > .5) return d.styl * 613.7 % 1 < .9 ? HLINA : STERK;
   // Haly a obchodní domy obklopuje asfalt nebo beton, k chatám vede štěrk a hlína.
   const provoz = [typ.hala, typ.obchod, typ.tovarna, typ.kancelare].includes(d.arch);
   const vahy = provoz ? dvory.map((v, i) => i === ASFALT || i === DESKY ? 2.4 * v : i === STERK || i === CIHLY ? .5 * v : .7 * v) : dvory;
@@ -19,8 +21,8 @@ export function druhDvora(d, { dvory }) {
 
 // Druhy po dvou metrech, stejná mřížka jako u masky zahrad. Volné plochy daleko
 // od domů mají druh obvyklý v kraji, náměstí jeden společný pro celé okolí.
-export function mapaDlazby(domy, zpevneni, namesti) {
-  const druhy = new Uint8Array(N * N).fill(zpevneni.volno), dal = new Uint8Array(N * N).fill(255);
+export function mapaDlazby(domy, zpevneni, namesti, hlina) {
+  const druhy = new Uint8Array(N * N).fill(hlina?.celkem > .5 ? HLINA : zpevneni.volno), dal = new Uint8Array(N * N).fill(255);
   let fronta = [];
   const zasad = (x, z, druh) => {
     const i = Math.round((x + 511) / 2), j = Math.round((z + 511) / 2), k = i + N * j;
@@ -29,7 +31,7 @@ export function mapaDlazby(domy, zpevneni, namesti) {
   };
   for (const d of domy) {
     if (d.x1 < -520 || d.x0 > 520 || d.z1 < -520 || d.z0 > 520 || d.podchod && !d.pruchod) continue;
-    const druh = druhDvora(d, zpevneni), { p } = d;
+    const druh = druhDvora(d, zpevneni, hlina?.((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2)), { p } = d;
     for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
       const [x, z] = p[j], [u, v] = p[i], n = Math.max(1, Math.ceil(Math.hypot(u - x, v - z) / 2));
       for (let k = 0; k < n; k++) zasad(x + (u - x) * k / n, z + (v - z) * k / n, druh);

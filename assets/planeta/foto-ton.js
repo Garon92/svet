@@ -1,7 +1,7 @@
 // Odhad místního kontrastu z pásu kolem horizontu. Vzorkujeme jen
 // neprůhledné nepřesvětlené plochy bez listí a modré oblohy.
 // Nepřenášíme absolutní expozici snímku do herního osvětlení.
-import { omez } from './prostor.js?v=41551e6b';
+import { omez } from './prostor.js?v=569592e4';
 
 const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
 function rozpeti(k){
