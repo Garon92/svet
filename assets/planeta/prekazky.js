@@ -1,7 +1,7 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
-import { druhStromu } from './skladba.js?v=1d1dc64e';
-import { kolizePlotu } from './oploceni.js?v=1d1dc64e';
+import { druhStromu } from './skladba.js?v=781c5158';
+import { kolizePlotu } from './oploceni.js?v=781c5158';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 

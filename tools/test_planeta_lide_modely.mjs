@@ -9,6 +9,7 @@ import * as T from '../assets/vendor/three-187/three.module.js';
 import { otevriBalik } from '../assets/planeta/zivot-balik.js';
 import * as K from '../assets/planeta/zivot-kostra.js';
 import { cinnosti, otepleni, postava, postavy, postavyKrajiny, pohybyLidi, tonPleti, vlozLidi, vyberPostavu } from '../assets/planeta/zivot-lide-modely.js';
+import { rekvizity } from '../assets/planeta/zivot-rekvizity.js';
 import { zivot } from '../assets/planeta/zivot.js';
 import { meze } from '../assets/planeta/prostor.js';
 
@@ -377,6 +378,26 @@ test('Na přeplněném náměstí nezmizí po výměně děti ani kamarádi, jdo
   for(const [x,z] of po.deti) assert.ok(po.dospeli.some(([a,b])=>Math.hypot(a-x,b-z)<1.4),'dítě jde samo');
 });
 
+test('Předmět v ruce se u kamery ztratí zároveň se svým majitelem',()=>{
+  const veci=rekvizity(T,new T.Scene(),{pocet:3,svetla:{}}), prvni=new T.Matrix4().makeTranslation(-4,0,9);
+  const druhy=new T.Matrix4().compose(new T.Vector3(3,1,-2),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.7),new T.Vector3(1.04,1.04,1.04));
+  const oci=new T.Matrix4().makeTranslation(.1,1.6,-.35);
+  veci.zacni(); for(const m of [prvni,druhy]) veci.pridej('foto',m,oci,[1,1,1]); veci.hotovo();
+  const {foto}=veci.site, majitel=foto.geometry.attributes.zMajitel, poloha=new T.Matrix4();
+  [prvni,druhy].forEach((m,i)=>{
+    assert.deepEqual([...majitel.array.slice(16*i,16*i+16)],[...new Float32Array(m.elements)],'grafika zná majitele předmětu '+i);
+    foto.getMatrixAt(i,poloha);
+    blizko(poloha.elements[13],m.elements[13]+1.6*m.elements[5],1e-5,'foťák je dál ve výšce očí');
+  });
+  assert.equal(majitel.meshPerAttribute,1);
+  const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <color_fragment>\n#include <aomap_fragment>'};
+  foto.material.onBeforeCompile(shader);
+  assert.match(shader.vertexShader,/attribute mat4 zMajitel;/);
+  assert.match(shader.vertexShader,/zViditelnost=min\(zmizeniOsoby\(modelViewMatrix\*zMajitel,zZady\),/);
+  // Člověk i jeho předmět používají stejný výpočet, jinak by jeden z nich zůstal.
+  assert.match(readFileSync(new URL('../assets/planeta/zivot-lide-modely.js',import.meta.url),'utf8'),/,zmizeniOsoby\(vztah,zZady\)\);/);
+  veci.zrus();
+});
 test('Kdo se do textury póz nevejde, zmizí celý a místo po odešlém se uvolní',()=>{
   const scena=new T.Group(), postavyZde=postavyKrajiny(T,scena,{uspora:true,popisDruhu:{id:'cesta'}});
   // Úsporný režim má 72 řádků, lidí je sto.

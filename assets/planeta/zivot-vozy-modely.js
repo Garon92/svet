@@ -1,10 +1,10 @@
 // Auta se skutečnými tvary z balíku data/planeta/vozy.bin. Rozměry, kola, světla,
 // lak i řízení zůstávají podle tabulky v zivot-vozy.js, mění se jen síť a materiál.
 // Autory modelů uvádí docs/planeta-zivot.md. Značky a nápisy odstranil už převod.
-import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=1d1dc64e';
-import { vozy, tabulka } from './zivot-vozy.js?v=1d1dc64e';
-import { sedadla, parametrySkla, lakVozu } from './zivot-modely.js?v=1d1dc64e';
-import { svetlaUlice, svetlaRidice, pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=1d1dc64e';
+import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=781c5158';
+import { vozy, tabulka } from './zivot-vozy.js?v=781c5158';
+import { sedadla, parametrySkla, lakVozu } from './zivot-modely.js?v=781c5158';
+import { svetlaUlice, svetlaRidice, pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=781c5158';
 
 // [tvar v balíku, nejnižší a nejvyšší stáří]. Starší auta tak vypadají starší.
 const podoby={

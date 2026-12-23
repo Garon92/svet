@@ -2,14 +2,14 @@
 // co nese a jaké je počasí, určuje dál hra v zivot.js. Tady se k člověku vybere postava
 // a oblečení, spočítá se jeho póza ze zachyceného pohybu a nakreslí se i s věcmi v rukou.
 // Autory postav a pohybů uvádí docs/planeta-zivot.md.
-import { omez } from './prostor.js?v=1d1dc64e';
-import { snezi } from './zivot-teplota.js?v=1d1dc64e';
-import { destniky } from './zivot-lide.js?v=1d1dc64e';
-import { zaZady } from './zivot-modely.js?v=1d1dc64e';
-import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=1d1dc64e';
-import * as K from './zivot-kostra.js?v=1d1dc64e';
-import { rekvizity, DESTNIK, KUFR } from './zivot-rekvizity.js?v=1d1dc64e';
-import { svetlaUlice, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu, pridejSvetla } from './zivot-svetlo.js?v=1d1dc64e';
+import { omez } from './prostor.js?v=781c5158';
+import { snezi } from './zivot-teplota.js?v=781c5158';
+import { destniky } from './zivot-lide.js?v=781c5158';
+import { zaZady } from './zivot-modely.js?v=781c5158';
+import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=781c5158';
+import * as K from './zivot-kostra.js?v=781c5158';
+import { rekvizity, zmizeniOsoby, DESTNIK, KUFR } from './zivot-rekvizity.js?v=781c5158';
+import { svetlaUlice, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu, pridejSvetla } from './zivot-svetlo.js?v=781c5158';
 
 // Oblasti povrchu z převodu, poslední dvě se doplní až tady.
 const HLAVA=0, RUCE=1, PAZE=2, NOHY=3, VLAS=4, VRCH=5, SPODEK=6, BOTA=7, CEPICE=10, BATOH=11, KULICH=12;
@@ -355,7 +355,7 @@ function material(T,a,svetla,kosti) {
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{zPostavy:kosti,zLebka,zZaklady:zaklady,zZady:zaZady});
     pridejSvetla(T,shader,svetla);
-    shader.vertexShader='uniform vec4 zZaklady[5];\nuniform float zZady;\n'+kostraZ+spolecne+uliceVrcholu+shader.vertexShader
+    shader.vertexShader='uniform vec4 zZaklady[5];\nuniform float zZady;\n'+zmizeniOsoby+kostraZ+spolecne+uliceVrcholu+shader.vertexShader
       .replace('#include <beginnormal_vertex>',`postavZ(normal);
         vec3 objectNormal=zKolmo;`)
       .replace('#include <begin_vertex>',`vec3 transformed=zPozice;
@@ -370,12 +370,7 @@ function material(T,a,svetla,kosti) {
         else if(oblast==${BATOH}) { zCil=zText(${BARVY+8}); zPuvod.w=99.; }
         else if(oblast==${KULICH}) { zCil=zText(${BARVY+5}); zPuvod.w=199.; }
         mat4 vztah=modelViewMatrix*instanceMatrix;
-        vec3 meritko=vec3(length(vztah[0].xyz),length(vztah[1].xyz),length(vztah[2].xyz));
-        vec3 okraj=abs(-vztah[3].xyz*mat3(vztah)/(meritko*meritko)-vec3(0.,.887,0.))-vec3(.24,.887,.226);
-        zStav=vec2((kloubyZ.w-32.*float(oblast))/31.,
-          smoothstep(mix(.062,1.45,zZady),mix(.48,1.95,zZady),max(max(okraj.x,okraj.z),okraj.y)));
-        // Řídké tečky z člověka těsně u kamery by vypadaly jako vada obrazu.
-        if(zZady>.5 && zStav.y<.3) zStav.y=0.;
+        zStav=vec2((kloubyZ.w-32.*float(oblast))/31.,zmizeniOsoby(vztah,zZady));
         mat4 umisteni=modelMatrix*instanceMatrix;
         zMisto=vec4((umisteni*vec4(transformed,1.)).xyz+zPocatek,length(vztah[3].xyz));
         zVenek=normalize(mat3(umisteni)*zKolmo);

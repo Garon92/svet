@@ -1,8 +1,8 @@
 // Věci v rukou skutečných postav: deštník, taška, telefon, kufr a fotoaparát.
 // Počátek každého tvaru je v místě, kde ho drží prsty. Osy jsou stejné jako
 // u postavy: vpravo +X, nahoru +Y, dopředu −Z. Jednotkou je metr.
-import { zaZady } from './zivot-modely.js?v=1d1dc64e';
-import { srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, pridejSvetla } from './zivot-svetlo.js?v=1d1dc64e';
+import { zaZady } from './zivot-modely.js?v=781c5158';
+import { srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, pridejSvetla } from './zivot-svetlo.js?v=781c5158';
 
 // Jeden tvar z několika jednoduchých těles, barva je v každém vrcholu.
 function skladacka(T) {
@@ -105,6 +105,18 @@ const tvary={
   },
 };
 
+// Kdo stojí těsně u kamery, by zakryl výhled, a proto se ztratí. Měří se od kvádru
+// kolem celé postavy, aby zmizela najednou i s tím, co drží. Foťák zvednutý k očím
+// je od kamery dál než jeho majitel a dřív po něm zůstával viset ve vzduchu.
+export const zmizeniOsoby=`float zmizeniOsoby(mat4 vztah,float zady) {
+  vec3 meritko=vec3(length(vztah[0].xyz),length(vztah[1].xyz),length(vztah[2].xyz));
+  vec3 okraj=abs(-vztah[3].xyz*mat3(vztah)/(meritko*meritko)-vec3(0.,.887,0.))-vec3(.24,.887,.226);
+  float videt=smoothstep(mix(.062,1.45,zady),mix(.48,1.95,zady),max(max(okraj.x,okraj.z),okraj.y));
+  // Řídké tečky z člověka těsně u kamery by vypadaly jako vada obrazu.
+  return zady>.5 && videt<.3 ? 0. : videt;
+}
+`;
+
 export function rekvizity(T,scena,{pocet,svetla}) {
   const site={}, barva=new T.Color(), vysledek=new T.Matrix4();
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -112,10 +124,11 @@ export function rekvizity(T,scena,{pocet,svetla}) {
   mat.onBeforeCompile=shader=>{
     shader.uniforms.zZady=zaZady;
     pridejSvetla(T,shader,svetla);
-    shader.vertexShader='uniform float zZady;\nvarying float zViditelnost;\n'+ulice+uliceVrcholu+shader.vertexShader
+    shader.vertexShader='uniform float zZady;\nattribute mat4 zMajitel;\nvarying float zViditelnost;\n'+zmizeniOsoby+ulice+uliceVrcholu+shader.vertexShader
       .replace('#include <project_vertex>',`#include <project_vertex>
         mat4 umisteni=modelMatrix*instanceMatrix;
-        zViditelnost=smoothstep(mix(.25,1.6,zZady),mix(.6,2.1,zZady),length(mvPosition.xyz));
+        zViditelnost=min(zmizeniOsoby(modelViewMatrix*zMajitel,zZady),
+          smoothstep(mix(.25,1.6,zZady),mix(.6,2.1,zZady),length(mvPosition.xyz)));
         zMisto=vec4((umisteni*vec4(position,1.)).xyz+zPocatek,length(mvPosition.xyz));
         zVenek=normalize(mat3(umisteni)*normal);
         zUlice=svetloUlice();`);
@@ -131,6 +144,7 @@ export function rekvizity(T,scena,{pocet,svetla}) {
     m.instanceMatrix.setUsage(T.DynamicDrawUsage);
     m.setColorAt(0,barva);
     m.instanceColor.setUsage(T.DynamicDrawUsage);
+    m.geometry.setAttribute('zMajitel',new T.InstancedBufferAttribute(new Float32Array(16*pocet),16).setUsage(T.DynamicDrawUsage));
     m.count=0;
     m.name=druh;
     m.castShadow=druh!=='telefon';
@@ -147,12 +161,13 @@ export function rekvizity(T,scena,{pocet,svetla}) {
       const m=site[druh]||sit(druh);
       if(m.count>=pocet) return;
       m.setMatrixAt(m.count,vysledek.multiplyMatrices(postava,mistni));
+      postava.toArray(m.geometry.attributes.zMajitel.array,16*m.count);
       m.setColorAt(m.count++,barva.setRGB(odstin[0],odstin[1],odstin[2]));
     },
     hotovo() {
       for(const m of Object.values(site)) {
         if(!(m.visible=m.count>0)) continue;
-        m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
+        m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.geometry.attributes.zMajitel.needsUpdate=true;
         m.computeBoundingSphere();
       }
     },

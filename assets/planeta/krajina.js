@@ -1,24 +1,24 @@
-import { prekazky } from './prekazky.js?v=1d1dc64e';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=1d1dc64e';
-import { detaily } from './podrost.js?v=1d1dc64e';
-import { atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=1d1dc64e';
-import { obzor } from './obzor.js?v=1d1dc64e';
-import { zivot } from './zivot.js?v=1d1dc64e';
-import { pobrezi } from './pobrezi.js?v=1d1dc64e';
-import { zareLamp } from './osvetleni.js?v=1d1dc64e';
-import { atrakce } from './atrakce.js?v=1d1dc64e';
-import { tramvaje } from './tramvaj.js?v=1d1dc64e';
-import { lanovka } from './lanovka.js?v=1d1dc64e';
+import { prekazky } from './prekazky.js?v=781c5158';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=781c5158';
+import { detaily } from './podrost.js?v=781c5158';
+import { atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=781c5158';
+import { obzor } from './obzor.js?v=781c5158';
+import { zivot } from './zivot.js?v=781c5158';
+import { pobrezi } from './pobrezi.js?v=781c5158';
+import { zareLamp } from './osvetleni.js?v=781c5158';
+import { atrakce } from './atrakce.js?v=781c5158';
+import { tramvaje } from './tramvaj.js?v=781c5158';
+import { lanovka } from './lanovka.js?v=781c5158';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=1d1dc64e';
-import { sOparem } from './opar.js?v=1d1dc64e';
-import { snimekKoruny } from './letecky-kresba.js?v=1d1dc64e';
-import { postavPamatky } from './pamatky.js?v=1d1dc64e';
-import { postavModel } from './pamatky-modely.js?v=1d1dc64e';
-import { DIL, klic } from './prostor.js?v=1d1dc64e';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=781c5158';
+import { sOparem } from './opar.js?v=781c5158';
+import { snimekKoruny } from './letecky-kresba.js?v=781c5158';
+import { postavPamatky } from './pamatky.js?v=781c5158';
+import { postavModel } from './pamatky-modely.js?v=781c5158';
+import { DIL, klic } from './prostor.js?v=781c5158';
 
-import { ovzdusi } from './ovzdusi.js?v=1d1dc64e';
-import { vodopady } from './vodopady-kresba.js?v=1d1dc64e';
+import { ovzdusi } from './ovzdusi.js?v=781c5158';
+import { vodopady } from './vodopady-kresba.js?v=781c5158';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
