@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=e3bd05bd';
+import { omez } from './prostor.js?v=e7b9c999';
 
 // Průměrná teplota ledna a července a roční srážky po jednom stupni (University of
 // Delaware V5.01, 1981–2010, NOAA PSL). Teploty jsou přepočtené na hladinu moře,
@@ -23,7 +23,24 @@ export function klima(mrizka, [lon, lat], nadMorem = 0) {
   const leden = vzorek(mrizka.leden, sever, lon, lat) - 85 - dolu;
   const cervenec = vzorek(mrizka.cervenec, sever, lon, lat) - 85 - dolu;
   const srazky = (1.6 * (vzorek(mrizka.srazky, sever, lon, lat) - 35)) ** 2;
-  return { leden, cervenec, zima: Math.min(leden, cervenec), leto: Math.max(leden, cervenec), srazky, vyska: Math.max(0, nadMorem) };
+  const zimni = mrizka.zimni ? ((vzorek(mrizka.zimni, sever, lon, lat) - 35) / 2.5) ** 2 : srazky / 12;
+  return { leden, cervenec, zima: Math.min(leden, cervenec), leto: Math.max(leden, cervenec), srazky, zimni, vyska: Math.max(0, nadMorem) };
+}
+
+// Průměr mezi lednem a červencem podle toho, jak vysoko právě stojí slunce.
+export const teplotaMesice = ({ leden, cervenec }, rok) => (leden + cervenec) / 2 + (cervenec - leden) / 2 * omez(rok.deklinace / .406, -1, 1);
+
+// Od jaké nadmořské výšky leží v daném období sníh. Rozhoduje teplota měsíce, kolik
+// toho v zimě napadne a jak vysoko svítí zimní slunce. Čísla vycházejí z výšky sněhu
+// ve 53 městech mimo hory během pěti let mezi 2015 a 2023 (ERA5-Land). Odhad, jestli
+// tam sníh spíš leží, nebo ne, souhlasil v devíti případech z deseti. Na jaře sníh z hor
+// ustupuje pomaleji, než se otepluje.
+export function caraSnehu(podnebi, rok, lat) {
+  if (!podnebi || !rok) return Infinity;
+  const { zima, zimni, vyska } = podnebi, teplota = teplotaMesice(podnebi, rok);
+  const slunce = omez((55 - Math.abs(lat)) / 10, 0, 3);
+  const zbytek = rok.jmeno === 'jaro' ? 450 * omez((2 - zima) / 8, 0, 1) : 0;
+  return vyska + (teplota + 3.3 + 1.53 * slunce - 2.29 * Math.log(omez(zimni, .4, 100) / 10)) / .0058 - zbytek;
 }
 
 // Jaký díl listnáčů v zimě opadá. Kolem pěti stupňů v nejchladnějším měsíci jsou

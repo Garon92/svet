@@ -1,9 +1,10 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=e3bd05bd';
-import { zaklad, obloha } from './obloha.js?v=e3bd05bd';
-import { sitToku } from './spad.js?v=e3bd05bd';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=e3bd05bd';
-import { podilKod, HUSTOTA } from './opar.js?v=e3bd05bd';
+import { generator } from './prostor.js?v=e7b9c999';
+import { zaklad, obloha } from './obloha.js?v=e7b9c999';
+import { sitToku } from './spad.js?v=e7b9c999';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=e7b9c999';
+import { podilKod, HUSTOTA } from './opar.js?v=e7b9c999';
+import { lezi } from './snih.js?v=e7b9c999';
 
 function sum() {
   const gen = generator('obloha');
@@ -78,6 +79,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
     vyska: { value: 0 }, vitr: { value: .4 }, pocatek: { value: new T.Vector3() },
     sun: { value: sun }, opar: { value: opar }, hloubka: { value: textura }, poleSumu: { value: mracna },
     sirka: { value: data.size * data.step }, jezero: { value: jezero },
+    zamrz: { value: new T.Vector4() }, svitLedu: { value: new T.Vector3() },
     zrcadlit: { value: 0 }, zrcadlo: { value: null }, promitni: { value: new T.Matrix4() },
     // Pole výšek dodá až osvětlení, viz krajina.js.
     siluety: { value: null }, datumVysky: { value: 0 }, odrazBrehu: { value: 0 },
@@ -106,13 +108,14 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
   const zrusOdrazy = rovina && hloubka.some(h => h > 128) ? odrazy(more, nebe, uniformy) : null;
   const okolni = new T.HemisphereLight(0xfffaff, 0x9f907c, 1.73);
   // Barvy na snímcích jsou vyvážené na bílou. Žlutší slunce by je v poledne posunulo.
+  const hlina = new T.Color(0x9f907c), snezna = new T.Color(0xd9e2ec);
   const zlata = new T.Color(0xff9951), mesic = new T.Color(0x9bc7ff);
   const denni = new T.Color(0xfff6e6).multiplyScalar(.937);
   const rano = new T.Color(0xff995d), nocni = new T.Color(0x182b48), denniOpar = new T.Color(0xccdfea);
   const prach = new T.Color(0xe3d2bb);
   let sucho = 0;
   const vysoko = new T.Color(0x7fa2ca), soumrak = new T.Color(0xe4abc6), podMrakem = new T.Color(0x9caab5);
-  const sede = new T.Color(0x9aaab6), barva = new T.Color();
+  const sede = new T.Color(0x9aaab6), barva = new T.Color(), vysokeNebe = new T.Color();
   const [offsetX,offsetZ]=data.oblast?.posun||[0,0];
   const osaX=new T.Vector3(),osaY=new T.Vector3(),osaZ=new T.Vector3();
   const svetlo = new T.DirectionalLight(0xffebc8, 2.12);
@@ -173,6 +176,13 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
       svetlo.intensity = (.44 + 2.96 * den) * (1 - zakryti * .88) * expozice;
       okolni.intensity = (.28 + den * .53 + teplo * (.42 + .35 * den) + zakryti * den * 1.56) * expozice;
       okolni.color.lerp(svitListi,prales*.21);
+      // Sníh vrací světlo zpátky na zdi a pod římsy.
+      okolni.groundColor.copy(hlina).lerp(snezna,.85*(stav.lezi||0));
+      // Led na vodě má vlastní materiál. Dostane stejné světlo jako sníh na břehu.
+      const { jezera=0, more:slana=0, mraz=0 } = stav.led || {};
+      uniformy.zamrz.value.set(jezera,slana,Math.max(lezi(stav.pokryvka),stav.snih ? stav.voda : 0),mraz);
+      uniformy.svitLedu.value.setFromColor(barva.copy(svetlo.color).multiplyScalar(Math.abs(sun.y)*svetlo.intensity/Math.PI)
+        .add(vysokeNebe.copy(okolni.color).multiplyScalar(okolni.intensity/Math.PI)));
       svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
       // Z výšky by se stíny z malého čtverce kolem hráče objevovaly a mizely.
       svetlo.shadow.intensity = 1-T.MathUtils.smoothstep(nadZemi,55,120);

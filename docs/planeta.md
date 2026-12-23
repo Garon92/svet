@@ -186,10 +186,12 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   a herní čas. Čas lze zastavit. Proměnlivá obloha vybírá po 80 s další stav podle místa
   a teploty u země i za letu. Sníh i déšť lze zapnout ručně kdekoli. Poloha hvězd je ilustrativní.
   [Roční období](../assets/planeta/obdobi.js) se řídí datem a polokoulí nebo ruční volbou.
-  Pouze tlačítko **Načíst zdejší počasí a vítr** pošle prohlížený bod zaokrouhlený na
-  setiny stupně do [Open-Meteo](https://open-meteo.com/en/docs) (CC BY 4.0).
-  Údaje jsou odhadem pro okolí při načtení. Hra je v paměti znovu použije nejvýš deset minut.
-  Při omezení internetu se tlačítko neukazuje. [Místní zvuky](../assets/planeta/zvuky.js) syntetizuje Web Audio
+  Do [Open-Meteo](https://open-meteo.com/en/docs) (CC BY 4.0) hra posílá jen dvě věci:
+  po přistání se v chladné části roku sama zeptá na [výšku sněhu](planeta-oblasti.md#sníh-a-led)
+  a pošle bod zaokrouhlený na desetiny stupně, tlačítko **Načíst zdejší počasí a vítr**
+  ho pošle zaokrouhlený na setiny. Údaje jsou odhadem pro okolí při načtení.
+  Hra je v paměti znovu použije nejvýš deset minut.
+  Při omezení internetu se tlačítko neukazuje a na sníh se hra neptá. [Místní zvuky](../assets/planeta/zvuky.js) syntetizuje Web Audio
   po zapnutí ve hře. Poloha vody vůči kameře ovlivňuje směr a hlasitost příboje.
 - [Srážky](../assets/planeta/srazky.js) na podporovaných zařízeních vykresluje WebGPU
   v samostatné průhledné vrstvě. Při nedostupnosti adaptéru nebo ztrátě zařízení

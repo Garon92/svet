@@ -88,9 +88,26 @@ směrodatná odchylka je 1,8 °C. O víc než 5 °C se liší tři města v hor�
 - **Palmy ve městech** rostou i dál od moře, pokud je v nejchladnějším měsíci
   v průměru aspoň 8 °C. Podíl podle země je odhad: v Los Angeles asi 30 %, v Římě
   mimo pobřeží žádné. Vysoko v horách se ztrácejí.
-- **Sníh na horách** zůstává podle zeměpisné šířky. Nad Los Angeles leží v zimě sníh,
-  i když je ve městě zeleno.
 - **Teplota bez předpovědi** (oblečení lidí, déšť nebo sníh) vychází ze stejné mřížky.
+
+### Sníh a led
+
+Ležící sníh popisují [dvě čísla](../assets/planeta/snih.js): výška, od které leží, a jak
+souvislá vrstva je. V údolí proto může být zeleno a na kopci nad ním bílo.
+
+- **Skutečná výška sněhu:** při zobrazení „Podle data“ se hra po přistání zeptá Open-Meteo.
+  Od 1,5 cm město zbělá, při nule zůstane bez sněhu a bílé jsou jen kopce, kde sníh
+  čeká podnebí. Na sníh se neptá v létě a mezi 27. rovnoběžkami.
+- **Odhad bez internetu a pro zvolené roční období:** rozhoduje teplota měsíce, zimní
+  srážky a výška slunce. Přesnost popisuje [původ dat](planeta-zdroje.md#podnebí).
+- **Město:** na střechách, trávě a jehličnanech leží sníh souvisle. Z vozovky je odhrnutý
+  ke kraji, na části ulic zůstává ujetý a chodníky jsou prošlapané. Při měsíčním průměru
+  pod −7 °C zůstává sníh uježděný i na silnicích, pod −15 °C všude. Rozložení je smyšlené.
+- **Led:** jezera zamrzají od břehu, plně asi při −5 °C, řeky při −9 °C a moře při −17 °C,
+  v severním Baltu dřív. V prosinci je ledu méně než v únoru. Murmansk a Nuuk proto
+  zůstávají bez ledu. Prahy jsou odhad, hloubku jezer a teplé proudy hra nezná.
+- **Chůze po ledu:** unese jen úplně zamrzlá hladina. Při prvním kroku hra připomene, že
+  doma se na led smí jen s dospělým.
 
 ### Země mezi domy a chodníky
 

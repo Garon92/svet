@@ -32,7 +32,7 @@ const assert=require('node:assert/strict');
       const obraz=new T.DataTexture(body,m,m);
       obraz.magFilter=T.LinearFilter; obraz.minFilter=T.LinearMipmapLinearFilter; obraz.generateMipmaps=obraz.needsUpdate=true;
 
-      function svet(hloubky,{meta={more:true},waterLevel=0,vyskyDal=()=>-40,posun=0,snimky=true}={}) {
+      function svet(hloubky,{meta={more:true},waterLevel=0,vyskyDal=()=>-40,posun=0,snimky=true,mraz=false}={}) {
         const heights=Float32Array.from({length:n*n},(_,k)=>-hloubky((k%n-160)*krok,(Math.floor(k/n)-160)*krok));
         const teren={body:new Float32Array(n*n*3),barvy:new Float32Array(n*n*3).fill(.2)};
         for(let k=0;k<n*n;k++) teren.body.set([(k%n-160)*krok,heights[k],(Math.floor(k/n)-160)*krok],k*3);
@@ -53,7 +53,10 @@ const assert=require('node:assert/strict');
         vzduch.uniformy.sun.value.set(.9,.35,.2).normalize();
         const zrno=new T.DataTexture(new Uint8Array(4).fill(128),1,1);
         zrno.needsUpdate=true;
-        const dal=obzor(T,data,teren,false,{sezona:{value:new T.Vector3()},zrno:{value:zrno}},snimek,vzduch.uniformy);
+        // Mráz: moře je zamrzlé a od hladiny výš leží souvislý sníh.
+        const pocasiZeme={value:new T.Vector4(0,0,mraz?-500:99999,mraz?1:0)};
+        if(mraz) { vzduch.uniformy.zamrz.value.set(1,1,1,1); vzduch.uniformy.svitLedu.value.set(1,1,1); }
+        const dal=obzor(T,data,teren,false,{sezona:{value:new T.Vector3()},zrno:{value:zrno},pocasiZeme,zamrz:vzduch.uniformy.zamrz},snimek,vzduch.uniformy);
         scena.add(dal);
         scena.traverse(o=>{if(o.userData.druh==='nebe')o.visible=false;});
         const voda=scena.children.find(o=>o.userData.druh==='voda');
@@ -80,6 +83,11 @@ const assert=require('node:assert/strict');
       vysledek.obzor=Object.fromEntries(nazvy.map((j,i)=>[j,obzorMore.foto(-6400+2560*i,2600,900).barva]));
       vysledek.mimo=obzorMore.foto(20000,0,900).barva;
       vysledek.hrb=Object.fromEntries(['zelenava','modra','les'].map(j=>[j,obzorMore.foto(-6400+2560*nazvy.indexOf(j),-7000,900).barva]));
+      // Táž místa v tuhém mrazu: blízká hladina, moře na obzoru, les a holá pláň na hrbu.
+      const zima=svet(()=>14,{vyskyDal:hrb,mraz:true}); zima.dal.visible=false;
+      vysledek.led={blizko:zima.foto(0,0).barva};
+      zima.dal.visible=true; zima.voda.visible=false;
+      Object.assign(vysledek.led,{more:zima.foto(-6400+2560*2,2600,900).barva,les:zima.foto(-6400+2560*5,-7000,900).barva,plan:zima.foto(-6400+2560*4,-7000,900).barva});
       // Pěna: vlevo laguna s rovným dnem, vpravo dno klesá o tři metry na sto metrů.
       vysledek.pena=[];
       const breh=svet(x=>x<0 ? 1.4 : .6+.03*(x%100)); breh.dal.visible=false;
@@ -143,6 +151,9 @@ const assert=require('node:assert/strict');
     assert.ok(v.obzor.kal[0]>v.obzor.kal[2]+15,`kalné ústí ${v.obzor.kal}`);
     // Hrb výškopisu v moři je voda, jen když je na snímku modrý.
     assert.ok(v.hrb.modra[2]>v.hrb.modra[1]+8 && v.hrb.les[1]>v.hrb.les[2]+5,`hrb ${JSON.stringify(v.hrb)}`);
+    // Led je na dohled i na obzoru světlý a skoro bez modré, sníh na pláni zakryje víc než v lese.
+    for(const j of ['blizko','more']) assert.ok(v.led[j][0]>200 && v.led[j][0]>.8*v.led[j][2],`led ${j}: ${v.led[j]}`);
+    assert.ok(v.led.plan[2]>v.led.les[2]+25 && v.led.plan[0]>v.led.les[0]+25,`sníh na pláni ${v.led.plan}, v lese ${v.led.les}`);
     for(const j of ['more','vyprava']) assert.ok(blizko(v.odpojene[j],v.mimo,14),`${j} bez snímků ${v.odpojene[j]}, otevřené moře ${v.mimo}`);
     for(const j of ['sous','jezero']) assert.ok(v.odpojene[j][1]>v.odpojene[j][2]+5,`${j} bez snímků ${v.odpojene[j]}`);
     // Laguna s rovným dnem nezbělá v žádné chvíli, u svahu pěna je.

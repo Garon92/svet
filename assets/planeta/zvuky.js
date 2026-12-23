@@ -1,10 +1,10 @@
 // Posluchač se otáčí s hráčem. Kontext otevírá ovládání výpravy.
-import { generator, omez } from './prostor.js?v=e3bd05bd';
-import { delkaKroku } from './kroky.js?v=e3bd05bd';
-import { pokryv, povrchCesty } from './meritko.js?v=e3bd05bd';
-import { banka } from './zvuk-vlny.js?v=e3bd05bd';
-import { amazonie } from './zivot-zvirata.js?v=e3bd05bd';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=e3bd05bd';
+import { generator, omez } from './prostor.js?v=e7b9c999';
+import { delkaKroku } from './kroky.js?v=e7b9c999';
+import { pokryv, povrchCesty } from './meritko.js?v=e7b9c999';
+import { banka } from './zvuk-vlny.js?v=e7b9c999';
+import { amazonie } from './zivot-zvirata.js?v=e7b9c999';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=e7b9c999';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);
@@ -214,7 +214,7 @@ function krajina(ctx) {
         const k=Math.floor(o.fazeKroku*2);
         if(doslap.has(o) && doslap.get(o)!==k) {
           const a=.87+.26*o.barva;
-          const druh=stav.snih && stav.voda>.25 ? 'snih' : o.trasa?.pisek ? 'pisek' : 'kamen';
+          const druh=stav.snih && stav.voda>.25 ? 'snih' : o.trasa?.pisek ? (stav.lezi>.45 ? 'snih' : 'pisek') : 'kamen';
           zvuk(t,a,a*.87,.31,(.121+.025*o.rychlost)*s.hlas,s.pan,vzorky.krok[druh],s.mez);
         }
         doslap.set(o,k);
@@ -273,7 +273,7 @@ function krajina(ctx) {
         stoji=!stoji;
         const typ=pokryv(data,p.x,p.z);
         const cesta=podklad(p.x,p.z) || Number.isFinite(podklad.most(p.x,p.z,p.y));
-        const druh=stav.snih&&stav.voda>.25 ? 'snih' : cesta||typ===102||typ===50 ? 'kamen' :
+        const druh=stav.snih&&stav.voda>.25 || stav.lezi>.45&&!cesta&&typ!==102 ? 'snih' : cesta||typ===102||typ===50 ? 'kamen' :
           [10,20,30,40,41,95].includes(typ) ? 'trava' : 'pisek';
         const vyska=.92+.15*nahoda(), hlas=n*(.27+.055*p.rychlost);
         zvuk(t,vyska,vyska*.85,.35,hlas,strana,vzorky.krok[druh]);
@@ -310,7 +310,7 @@ function krajina(ctx) {
     const scen=poslouchej(data);
     const vysoko=1/(1+p.vyska/24), hladina=1/(1+Math.max(0,p.y)/26);
     const vlneni=.5+.24*Math.cos(1.194*t)+.18*Math.cos(1.359*t)+.07*Math.sin(2.11*t);
-    const more=sat(kraj.voda.vaha*.135)*hladina, slabsi=data.waterLevel>3;
+    const more=sat(kraj.voda.vaha*.135)*hladina*(1-(stav.led?.[data.meta?.more ? 'more' : 'jezera'] || 0)), slabsi=data.waterLevel>3;
     const zelen=sat(kraj.les.vaha*.174), mesto=sat(kraj.mesto.vaha*.069);
     const prsi=stav.voda*(stav.snih ? .08 : 1);
     const vitrV=.46+.23*Math.sin(.51*t)+.2*Math.sin(.724*t)+.09*Math.sin(1.93*t);

@@ -1,10 +1,10 @@
 // Poloha mola nebo kotviště pochází z mapy. Jednotlivé lodě, jejich
 // rozměry, obsazení stání i pohyb na hladině jsou odhady hry.
-import { generator, indexBudov, meze, omez, povrch, uvnitr } from './prostor.js?v=e3bd05bd';
-import { hloubkaVody } from './spad.js?v=e3bd05bd';
-import { vlnky } from './zivot-plaz.js?v=e3bd05bd';
-import { naTrase, vodniLinky, blizkoVody, doplnKotviste, naMori } from './zivot-plavba.js?v=e3bd05bd';
-import { stavebnice } from './zivot-modely.js?v=e3bd05bd';
+import { generator, indexBudov, meze, omez, povrch, uvnitr } from './prostor.js?v=e7b9c999';
+import { hloubkaVody } from './spad.js?v=e7b9c999';
+import { vlnky } from './zivot-plaz.js?v=e7b9c999';
+import { naTrase, vodniLinky, blizkoVody, doplnKotviste, naMori } from './zivot-plavba.js?v=e7b9c999';
+import { stavebnice } from './zivot-modely.js?v=e7b9c999';
 
 // Délka, šířka, výška boku nad hladinou a barva trupu.
 const typy={
@@ -444,12 +444,14 @@ export function lode(T,scena,data,uspora) {
     scena.add(sit);
     site.set(detail?typ:typ+'Dalka',sit);
   }
-  function krok(t,p) {
+  function krok(t,p,led=0) {
     cas.value=t;stopy?.zacni();
     for(const sit of site.values()) sit.count=0;
     okoli.length=0;
     const dosah=uspora?584:1060;
     for(const o of lode) {
+      // Zamrzlou vodou se nepluje. V přístavu zůstanou jen velké lodě sevřené ledem.
+      if(led>.3 && (o.draha || o.meritko*typy[o.typ][0]<30)) continue;
       if(o.draha) {
         naTrase(o,t);
         if(voda) o.y=teren(o.x,o.z)+voda(o.x,o.z);
@@ -464,10 +466,11 @@ export function lode(T,scena,data,uspora) {
       if(sit.count>=sit.instanceMatrix.count) continue;
       if(o.draha) stopy.pridejLod(o,t);
       const s=o.faze+t*(1.15+.36*o.odstin);
-      m.position.set(o.x,o.y+.044*Math.sin(s),o.z);
+      const houpe=1-led;
+      m.position.set(o.x,o.y+.044*houpe*Math.sin(s),o.z);
       const lehke=o.typ==='plavba', tezke=o.typ==='nakladni'||o.typ==='trajekt';
-      m.rotation.set((tezke?.002:.009)*Math.cos(s),Math.atan2(-o.dx,-o.dz)+.004*Math.cos(s*.71),
-        (tezke?.004:.019)*Math.sin(s*1.17)+(lehke?.087:0),'YXZ');
+      m.rotation.set((tezke?.002:.009)*houpe*Math.cos(s),Math.atan2(-o.dx,-o.dz)+.004*houpe*Math.cos(s*.71),
+        (tezke?.004:.019)*houpe*Math.sin(s*1.17)+(lehke?.087:0),'YXZ');
       m.scale.setScalar(o.meritko);
       m.updateMatrix();
       sit.setMatrixAt(sit.count,m.matrix);

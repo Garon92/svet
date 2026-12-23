@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=e3bd05bd';
+import { omez } from './prostor.js?v=e7b9c999';
 
 // Při překryvu odlišně výškově usazených rastrů nesmí přechod přes
 // masku přesnějšího zdroje vytvořit nový kopec. Měříme pouze na souši.
@@ -115,6 +115,10 @@ export function rozlisHladiny(data) {
     return;
   }
   srovnejObzor(data);
+  // Proudící voda zamrzá mnohem později než stojatá, viz snih.js.
+  let sladka=0,tekouci=0;
+  for(const c of cover) if(voda(c) && c!==81) { sladka++; if(c===83) tekouci++; }
+  if(tekouci) meta.reka=tekouci/sladka;
   if(!cover.includes(80) && !cover.includes(82) && !cover.includes(83)) return;
   let more=cover.includes(81);
   const pristav=!more && zaliv(cover,h,n);

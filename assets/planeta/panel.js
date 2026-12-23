@@ -1,7 +1,7 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu, zdrojVysek } from './podklady.js?v=e3bd05bd';
-import { ORTOFOTA } from './ortofota.js?v=e3bd05bd';
-import { evidence } from './evidence.js?v=e3bd05bd';
+import { stavPodkladu, zdrojVysek } from './podklady.js?v=e7b9c999';
+import { ORTOFOTA } from './ortofota.js?v=e7b9c999';
+import { evidence } from './evidence.js?v=e7b9c999';
 const JEMNOST = 3; // bodů minimapy na jedno políčko terénu (8 m)
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
@@ -227,9 +227,9 @@ export function panel(d, akce, misto, hrat, signal) {
       if (zdroje) $('zdroje').textContent = zdroje;
     },
     // Uvedení zdroje u snímků, které jsou právě v krajině vidět.
-    snimky(ortofota, druzice, leto) {
+    snimky(ortofota, druzice, leto, pocasi) {
       const text = zdrojeMapy + ortofota.filter((z) => !zdrojeMapy.includes(z.kredit)).map((z) => ' · ' + z.kredit).join('') +
-        (druzice && !/ESA/.test(zdrojeMapy) ? ' · ESA' : '') + (leto && !/EOx/.test(zdrojeMapy) ? ' · EOxCloudless' : '');
+        (druzice && !/ESA/.test(zdrojeMapy) ? ' · ESA' : '') + (leto && !/EOx/.test(zdrojeMapy) ? ' · EOxCloudless' : '') + (pocasi ? ' · Open-Meteo' : '');
       if ($('zdroje').textContent !== text) $('zdroje').textContent = text;
     },
     // První snímek hry je hotový. Obraz glóbu se podle potřeby přiblíží na

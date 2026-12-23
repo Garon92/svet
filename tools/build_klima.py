@@ -11,8 +11,9 @@ Potřebuje numpy, scipy, Pillow a rasterio s ovladačem netCDF. Co ve složce ch
     výšky AWS Open Data (Terrain Tiles), zoom 4
 
 Teploty se přepočtou na hladinu moře (5,8 °C na kilometr), nad mořem se doplní nejbližší
-pevninou. Výstup má jeden znak na stupeň: kód znaku je teplota + 85, u srážek
-35 + odmocnina z milimetrů / 1,6. Zpětné lomítko (92) nahrazuje vykřičník.
+pevninou. Výstup má jeden znak na stupeň: kód znaku je teplota + 85, u ročních srážek
+35 + odmocnina z milimetrů / 1,6 a u měsíčních srážek v zimě 35 + 2,5násobek odmocniny.
+Zpětné lomítko (92) nahrazuje vykřičník.
 """
 import json
 import sys
@@ -92,14 +93,17 @@ def main():
                    [(x, y) for x in range(16) for y in range(16)]))
     t = mesice(slozka, soubory[0], 'air') + NA_METR * vyska_souse(dlazdice)[None]
     p = mesice(slozka, soubory[1], 'precip')
-    vrstvy = dopln(t[0]), dopln(t[6]), dopln(np.where(np.isnan(p).any(0), np.nan, p.sum(0) * 10))
+    # Průměrný měsíc chladné čtvrtiny roku, tedy prosinec až únor, nebo červen až srpen.
+    zimni = np.where(dopln(t[0]) < dopln(t[6]), dopln(p[[11, 0, 1]].mean(0)), dopln(p[5:8].mean(0))) * 10
+    vrstvy = dopln(t[0]), dopln(t[6]), dopln(np.where(np.isnan(p).any(0), np.nan, p.sum(0) * 10)), zimni
     # Po stupních od 84° s. š. k 60° j. š., dál jsou jen ledovce.
-    leden, cervenec, srazky = (a.reshape(180, 2, 360, 2).mean((1, 3))[6:150] for a in vrstvy)
+    leden, cervenec, srazky, zimni = (a.reshape(180, 2, 360, 2).mean((1, 3))[6:150] for a in vrstvy)
 
     def radky(a):
         return [''.join('!' if c == 92 else chr(c) for c in np.clip(np.rint(r), 34, 126).astype(int)) for r in a]
     json.dump({'zdroj': 'University of Delaware V5.01, 1981–2010, NOAA PSL', 'sever': 84,
-               'leden': radky(leden + 85), 'cervenec': radky(cervenec + 85), 'srazky': radky(35 + np.sqrt(srazky) / 1.6)},
+               'leden': radky(leden + 85), 'cervenec': radky(cervenec + 85), 'srazky': radky(35 + np.sqrt(srazky) / 1.6),
+               'zimni': radky(35 + 2.5 * np.sqrt(zimni))},
               open(KOREN / 'data/klima.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 

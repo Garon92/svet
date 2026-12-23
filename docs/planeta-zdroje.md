@@ -28,6 +28,12 @@ UDel_AirT_Precip data provided by the NOAA PSL, Boulder, Colorado, USA, from the
 website at https://psl.noaa.gov. Přepočet na hladinu moře používá výšky z Terrain Tiles.
 Celý postup je v [generátoru](../tools/build_klima.py), staženo 23. 12. 2026.
 
+Pravidlo, kde v zimě leží sníh, jsme nastavili podle výšky sněhu z ERA5-Land
+([Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api), CC BY 4.0) ve 53 městech
+mimo hory, vždy ve čtyřech měsících pěti let mezi 2015 a 2023. Při zkoušce, která
+testované město vždy vynechala, odhad „leží, nebo neleží“ souhlasil ve 192 z 212
+případů. Sníh spíš nadhodnocuje v listopadu a na severovýchodě USA.
+
 ### Výšky domů bez údaje
 
 Rastr GHSL udává průměrnou výšku zástavby ve stometrové buňce. V prosinci 2026 jsme ho

@@ -1,12 +1,14 @@
 // Mikroreliéf a povětrnostní vrstva jsou společné pro povrch terénu,
 // průčelí, střešní krytinu i pruhy vozovek. Vše v metrech.
 export const povetrnost = `
-float horni=max(.0,normalize(vNormal*mat3(viewMatrix)).y);
+// Plocha viděná shora je vršek i tehdy, když má síť otočené pořadí vrcholů.
+float svisle=normalize(vNormal*mat3(viewMatrix)).y;
+float horni=(vViewPosition*mat3(viewMatrix)).y>0. ? abs(svisle) : max(0.,svisle);
 float blizkost=1.-smoothstep(21.,86.,dal);
 float nerovnost=0.;
 // Natřený rám okna (lesk .06, viz okna.js) nemá zrno omítky.
 float drsne=smoothstep(0.,.012,abs(mapaLesku-.06));
-float ledNaZemi=pocasiZeme.y;
+float ledNaZemi=pocasiZeme.y, bila=0.;
 float zvlhceni=pocasiZeme.x;
 vec2 plochaSveta=misto.xz+posun;
 vec2 sour=plochaSveta + vec2(.63,.91)*misto.y;
@@ -65,8 +67,27 @@ float lesk=0.;
   diffuseColor.rgb*=1.-zvlhceni*(horni*.18+.08);
   float nahore=smoothstep(.47,.86,horni+.34*(makroDetail.b-.5));
   float stopy=silnice ? .73-.55*smoothstep(.07,.22,abs(abs((patro.x+3.)*4.)-.62)) : 0.;
-  float napadlo=smoothstep(.08,.84,ledNaZemi*(.71+.29*makroDetail.g)-stopy*.53);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.824,.917)*(.73+.41*makroDetail.r),nahore*napadlo);
+  // Ležící sníh. Z vozovky ho odhrnuli ke kraji, na vedlejších ulicích zůstal ujetý
+  // mezi kolejemi. Chodník je prošlapaný, na střeše leží souvisle.
+  float lezici=leziSneh(misto.y);
+  if(lezici>.004){
+    float pres=abs((patro.x+(silnice?3.:4.))*4.), misty=texture2D(zrno,plochaSveta/460.,3.6).g;
+    float kraj=smoothstep(.7,.97,pres+.3*(makroDetail.r-.5));
+    if(silnice){
+      // Zbytky se táhnou ve směru jízdy.
+      float zbytky=mix(texture2D(zrno,vec2(pres*.31+.17*step(-3.,patro.x),patro.y*.009)).g,.54,smoothstep(40.,190.,dal));
+      kraj=smoothstep(.74,.96,pres+.24*(zbytky-.5));
+      float ujety=smoothstep(.5,.58,misty)*(.78-stopy*.6);
+      // V krutém mrazu sůl nepůsobí a vozovka zůstane pod uježděným sněhem.
+      ujety=max(ujety,zamrz.w*(.8-.42*stopy+.3*(zbytky-.5)));
+      diffuseColor.rgb*=1.-.22*lezici;
+      lezici*=max(ujety,max(.84*kraj,.46*smoothstep(.45,.78,zbytky)-stopy*.12));
+    }else if(chodnik) lezici*=mix(max(.24+.5*smoothstep(.4,.66,misty),.7*zamrz.w),.95,kraj);
+    else if(parkoviste || dlazbaCesty) lezici*=max(.34+.6*smoothstep(.36,.62,misty+.3*(makroDetail.g-.5)),.78*zamrz.w);
+  }
+  float napadlo=smoothstep(.08,.84,max(ledNaZemi*(.71+.29*makroDetail.g)-stopy*.53,lezici*(.8+.2*makroDetail.g)));
+  bila=nahore*napadlo;
+  diffuseColor.rgb=mix(diffuseColor.rgb,barvaSnehu(makroDetail.r),bila);
 #else
   // Spáry dlažby naruší pravidelnost při pohledu ze strany.
   nerovnost-=.006*sparaZeme*dlazba;
@@ -76,9 +97,11 @@ float lesk=0.;
   float zelen=step(diffuseColor.r*1.1,diffuseColor.g)*step(diffuseColor.b*1.3,diffuseColor.g);
   diffuseColor.rgb=mix(diffuseColor.rgb,listi*.56,zelen*(sezona.y*.26+sezona.z*.23)*(1.-poprasek));
   diffuseColor.rgb*=mix(vec3(1.),vec3(.85,1.14,.91),zelen*sezona.x);
+  bila=poprasek;
 #endif
 // Tabule skla je hladká. Zrno omítky by na ní rozházelo odlesky do teček.
-nerovnost=(nerovnost+.0027*detailKamene)*(1.-smoothstep(.2,.45,mapaLesku))*(.12+.88*drsne);
+// Sníh zasype vlny plechu, tašky i spáry.
+nerovnost=(nerovnost+.0027*detailKamene)*(1.-smoothstep(.2,.45,mapaLesku))*(.12+.88*drsne)*(1.-.82*bila);
 if(zvlhceni>.035 && horni>.84 && dal<140.){
   float tvar=makroDetail.b+.26*(mikroDetail.r-.5)+.23*(makroDetail.r-.5);
   float kaluze=smoothstep(.54,.635,tvar)*smoothstep(.9,.99,horni)*zvlhceni;
@@ -92,7 +115,7 @@ if(zvlhceni>.035 && horni>.84 && dal<140.){
   diffuseColor.rgb*=1.-.33*kaluze;
   lesk=mix(lesk,.96,kaluze);
 }
-mapaLesku=clamp(max(mapaLesku,lesk)*(1.-.72*ledNaZemi),0.,1.);
+mapaLesku=clamp(max(mapaLesku,lesk)*(1.-.72*max(ledNaZemi,bila)),0.,1.);
 `;
 
 // Gradient pole výšek v tečné rovině bez dalšího atributu pro tangenty.

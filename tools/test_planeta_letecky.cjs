@@ -510,7 +510,7 @@ const zkousky = {
     const bezStromu = async r => {
       const o = await r.fetch();
       let s = await o.text();
-      for (const [co, cim] of [["m.userData.druh = 'strom';", "{ m.userData.druh = 'strom'; m.layers.set(7); }"], ['skupina.add(dal);', 'dal.layers.set(7); skupina.add(dal);'], ['podStromy(zaklad.data,noc,dosah,sezona);', '$&\n  podrost.pridej = () => {};']]) {
+      for (const [co, cim] of [["m.userData.druh = 'strom';", "{ m.userData.druh = 'strom'; m.layers.set(7); }"], ['skupina.add(dal);', 'dal.layers.set(7); skupina.add(dal);'], ['podStromy(zaklad.data,noc,dosah,sezona,snih);', '$&\n  podrost.pridej = () => {};']]) {
         assert.equal(s.split(co).length, 2, 'Test neodpovídá krajina.js.');
         s = s.replace(co, cim);
       }

@@ -1,5 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=e3bd05bd';
+import { barvaVody } from './letecky-kresba.js?v=e7b9c999';
+import { barvaSnehu } from './snih.js?v=e7b9c999';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -16,7 +17,7 @@ vec3 vlna(vec2 p,float h){
   p+=(texture2D(poleSumu,(p*.117+cas*.047)/256.).gb-.5)*3.2;
   vec3 faze=vec3(dot(p,vec2(.31,.73)),dot(p,vec2(-1.04,.91)),dot(p,vec2(1.86,.34)))-
     cas*vec3(2.79,3.68,4.31);
-  vec3 amplituda=vec3(.116,.059,.034)*(jezero?.29:1.)*(.44+.66*vitr)*smoothstep(-.03,1.3,h);
+  vec3 amplituda=vec3(.116,.059,.034)*(jezero?.29:1.)*(.44+.66*vitr)*smoothstep(-.03,1.3,h)*(1.-(jezero?zamrz.x:zamrz.y));
   vec3 derivace=amplituda*cos(faze);
   return vec3(dot(derivace,vec3(.31,-1.04,1.86)),dot(derivace,vec3(.73,.91,.34)),
     dot(amplituda,sin(faze)));
@@ -25,7 +26,30 @@ vec3 vlna(vec2 p,float h){
 // Barvu hloubky, mělčiny i dna určí skutečný snímek místa, rybník proto není
 // tyrkysový a nemá pěnu. Bez snímku zůstanou barvy odhadnuté podle hloubky.
 // Scéna se posouvá s hráčem, snímek proto čteme v souřadnicích výřezu p.
-export const voda = barvaVody+`
+export const voda = barvaVody+barvaSnehu+`
+uniform vec3 svitLedu;
+// Led zarůstá od břehu, uprostřed zůstává volná voda nejdéle.
+float pokryvLedu(vec2 p, float h, float sila){
+  if(sila<=0.) return 0.;
+  if(sila>=1.) return 1.;
+  float n=.6*texture2D(poleSumu,p*.041/256.).g+.4*texture2D(poleSumu,(vec2(p.y,-p.x)*.17+9.)/256.).b;
+  float prah=mix(1.1,.06,sila)-.5*smoothstep(0.,.3,sila)*exp(-.8*h);
+  return smoothstep(prah-.03,prah+.03,n);
+}
+// Holý led je tmavý, průhledný a popraskaný, sníh na něm vítr místy sfouká.
+vec3 barvaLedu(vec2 p, vec3 dir, vec3 nebe){
+  float krok=max(length(dFdx(p)),length(dFdy(p)));
+  float velke=texture2D(poleSumu,p*.047/256.).r, stredni=texture2D(poleSumu,(vec2(p.x-p.y,p.x+p.y)*.16+31.)/256.).b;
+  float drobne=texture2D(poleSumu,p*1.7/256.).g;
+  float navate=smoothstep(.66,.8,zamrz.z*.78+.42*velke+.3*stredni-.04*drobne);
+  vec3 holy=mix(vec3(.05,.088,.1),vec3(.26,.33,.36),smoothstep(.3,.75,.6*velke+.4*stredni))*(.9+.2*drobne);
+  float a=texture2D(poleSumu,(p*.13+1.6*velke)/256.).r, b=texture2D(poleSumu,(vec2(p.y,-p.x)*.11+1.3*stredni+70.)/256.).b;
+  float trhlina=(1.-smoothstep(.004,.016+.16*krok,abs(a-b)))*(1.-smoothstep(.25,1.4,krok));
+  holy+=trhlina*vec3(.24,.27,.28);
+  float sklon=pow(1.-clamp(-dir.y,0.,1.),5.);
+  vec3 povrch=mix(holy,barvaSnehu(.25+.4*stredni+.25*drobne),navate)*svitLedu;
+  return mix(povrch,nebe,(1.-navate)*(.05+.5*sklon));
+}
 uniform sampler2D zrcadlo;
 uniform mat4 promitni;
 uniform float zrcadlit;
@@ -41,8 +65,9 @@ vec3 odrazBezZrcadla(vec3 od, vec3 r, vec3 nebe){
     vec3 q=od+r*t;
     vec3 b=texture2D(siluety,q.xz/1602.50+.5).rgb;
     float nad=dot(b.rg,vec2(8160.,31.875))+datumVysky-q.y;
-    zed=max(zed,smoothstep(-.4,1.2+.07*t,nad)*smoothstep(1.,3.,b.b*63.75));
-    strom=max(strom,smoothstep(-.6,.9,nad));
+    // Vlnky zdálky rozmažou hranu odrazu, ostrá by se rozpadla do teček.
+    zed=max(zed,smoothstep(-.4-.11*t,1.2+.16*t,nad)*smoothstep(1.,3.,b.b*63.75));
+    strom=max(strom,smoothstep(-.6-.05*t,.9+.05*t,nad));
     t=t*1.42+2.;
   }
   float slunecni=smoothstep(-.25,.55,-dot(normalize(r.xz+1.e-4),normalize(sun.xz+1.e-4)))*(1.-mraky*mraky);
@@ -63,6 +88,12 @@ vec3 vykresli(vec3 dir){
   // Za čtvercem se textura opakuje posledním texelem. Ten může
   // ležet na pevnině, jeho barva se nesmí vytáhnout až k obzoru.
   if(!jezero)h=mix(h,15.,smoothstep(sirka*.5-70.,sirka*.5+128.,max(abs(p.x),abs(p.y))));
+  float led=pokryvLedu(p,h,jezero?zamrz.x:zamrz.y);
+  vec3 zmrzla=vec3(0.);
+  if(led>0.) {
+    zmrzla=barvaLedu(p,dir,vzduch(normalize(vec3(dir.x,abs(dir.y)+.02,dir.z))));
+    if(led>=1.) return mix(zmrzla,vzduch(normalize(vec3(dir.x,max(0.,dir.y),dir.z))),podilOparu(cameraPosition,bod));
+  }
   float melko=1.-smoothstep(.0,3.3,h);
   float dal=1.-smoothstep(70.,640.,d);
   float detail=1.-smoothstep(.7,4.6,max(length(dFdx(p)),length(dFdy(p))));
@@ -164,6 +195,7 @@ vec3 vykresli(vec3 dir){
   float trhani=smoothstep(.11,.58,sum(p*4.9+proud)+.44*stredni.x);
   float bubliny=mix(.53,1.1,trhani);
   rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,clamp((bile*bubliny+hrebinek)*(jezero?mix(.25,.04,foto.a):1.),.0,1.));
+  rgb=mix(rgb,zmrzla,led);
   // Opar je společný se zemí.
   return mix(rgb,vzduch(normalize(vec3(dir.x,max(0.,dir.y),dir.z))),podilOparu(cameraPosition,bod));
 }`;
@@ -185,7 +217,8 @@ export function odrazy(voda, nebe, uniformy) {
     const uspora = !grafika.shadowMap.enabled;
     if (ted > minuly) interval += .06 * (Math.min(.08, ted - minuly) - interval);
     minuly = ted;
-    if (y > 235 || y < .1 || kamera.getWorldDirection(smer).y > .71) {
+    const { x: jezera, y: slana } = uniformy.zamrz.value;
+    if ((uniformy.jezero.value ? jezera : slana) >= 1 || y > 235 || y < .1 || kamera.getWorldDirection(smer).y > .71) {
       uniformy.zrcadlit.value = 0;
       return;
     }

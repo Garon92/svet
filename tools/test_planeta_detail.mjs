@@ -64,8 +64,11 @@ test('Na jižní polokouli je obrácené roční období, tropy v lednu neopadaj
 test('Převod počasí a směru větru nepoužije neplatné údaje',()=>{
   const c={temperature_2m:2,wind_direction_10m:300,wind_speed_10m:12.2,cloud_cover:66};
   for(const [kod,pocasi] of [[0,'jasno'],[2,'oblacno'],[45,'mlha'],[63,'dest'],[85,'snih']]){
-    assert.deepEqual(rozlisPocasi({...c,weather_code:kod}),{teplota:2,smer:300,vitr:12.2,pocasi,obloha:.66});
+    assert.deepEqual(rozlisPocasi({...c,weather_code:kod}),{teplota:2,smer:300,vitr:12.2,pocasi,obloha:.66,sneh:undefined});
   }
+  // Výška sněhu je navíc. Chybějící nebo nesmyslná hodnota nezahodí zbytek počasí.
+  for(const [mereno,sneh] of [[.07,.07],[0,0],[61,5],[-.1,undefined],[null,undefined],['x',undefined]])
+    assert.equal(rozlisPocasi({...c,weather_code:0,snow_depth:mereno}).sneh,sneh);
   assert.equal(rozlisPocasi(c),undefined);
   assert.equal(rozlisPocasi({...c,weather_code:71,wind_speed_10m:null}),undefined);
 });

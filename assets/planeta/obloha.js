@@ -34,6 +34,8 @@ uniform float kapky;
 uniform vec2 smerVetru, unos, polohaMraku;
 uniform sampler2D poleSumu, hloubka;
 uniform bool jezero;
+// Led na jezerech a řekách, na moři, sníh na něm a uježděné silnice, viz snih.js.
+uniform vec4 zamrz;
 
 float hloubkaVody(vec2 p){
   return (texture2D(hloubka, p/sirka + .5).r * 255. - 128.) * .125;

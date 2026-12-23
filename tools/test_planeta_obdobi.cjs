@@ -38,13 +38,13 @@ const path = require('node:path');
     await klik('.zp-den');
     await foto('hodiny');
     assert(await p.locator('.zp-obsah').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    assert.equal(urls.length,0);
+    // V chladné části roku se hra sama zeptá na sníh, ale jen s bodem na desetiny stupně.
+    const body=()=>urls.map(u=>{const q=new URL(u).searchParams;return q.get('latitude')+','+q.get('longitude');});
+    assert(body().length<=1 && body().every(q=>q==='50.1,14.4'),`dotazy před stisknutím: ${body()}`);
+    const samo=urls.length;
     await klik('.zp-meteo');
     await p.waitForFunction(()=>document.querySelector('.zp-meteo')?.disabled===false);
-    assert.equal(urls.length,1);
-    const url=new URL(urls[0]);
-    assert.equal(url.searchParams.get('latitude'),'50.09');
-    assert.equal(url.searchParams.get('longitude'),'14.42');
+    assert.deepEqual(body().slice(samo),['50.09,14.42']);
     const meteo=await p.innerText('.zp-meteo');
     console.log(meteo);
     if(!process.env.METEO) assert.match(meteo,/7.6 m.s/);

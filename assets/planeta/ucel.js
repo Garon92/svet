@@ -1,4 +1,4 @@
-import { staraTovarna, stara, nova, zdena } from './sloh.js?v=e3bd05bd';
+import { staraTovarna, stara, nova, zdena } from './sloh.js?v=e7b9c999';
 export { zdena };
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.

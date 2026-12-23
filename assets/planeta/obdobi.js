@@ -1,6 +1,6 @@
-import { omez } from './prostor.js?v=e3bd05bd';
-import { nacti } from './snimky.js?v=e3bd05bd';
-import { podilOpadu } from './klima.js?v=e3bd05bd';
+import { omez } from './prostor.js?v=e7b9c999';
+import { nacti } from './snimky.js?v=e7b9c999';
+import { podilOpadu } from './klima.js?v=e7b9c999';
 
 export const obdobi = { ted:'Podle data', jaro:'Jaro', leto:'Léto', podzim:'Podzim', zima:'Zima' };
 const cyklus = ['zima','jaro','leto','podzim'];
@@ -32,20 +32,21 @@ export function smerSlunce(stav, lat) {
 
 export function rozlisPocasi(c) {
   const {temperature_2m:teplota, wind_direction_10m:smer, wind_speed_10m:vitr,
-    weather_code:kod,cloud_cover:obloha}=c || {};
+    weather_code:kod,cloud_cover:obloha,snow_depth:sneh}=c || {};
   if (![teplota,smer,vitr,kod,obloha].every(Number.isFinite) || !(vitr>=0 && vitr<=140) ||
       Math.abs(teplota)>95 || smer<0 || smer>360 || obloha<0 || obloha>100 || !Number.isInteger(kod) || kod<0 || kod>99) return;
   const pocasi=kod===45 || kod===48 ? 'mlha' : (kod>=71 && kod<=77) || kod===85 || kod===86 ? 'snih' :
     kod>=51 ? 'dest' : kod>=2 ? 'oblacno' : 'jasno';
-  return {teplota,smer,vitr,pocasi,obloha:obloha/100};
+  // Ve vnitrozemí Antarktidy nebo Grónska udává model i desítky metrů ledu.
+  return {teplota,smer,vitr,pocasi,obloha:obloha/100,sneh:Number.isFinite(sneh) && sneh>=0 ? Math.min(sneh,5) : undefined};
 }
 const pamet=new Map();
-export async function pocasiVMiste([lon,lat], signal) {
-  const misto=lat.toFixed(2)+'&longitude='+lon.toFixed(2);
+export async function pocasiVMiste([lon,lat], signal, mist=2) {
+  const misto=lat.toFixed(mist)+'&longitude='+lon.toFixed(mist);
   const hit=pamet.get(misto);
   if(hit && hit.do>Date.now()) return hit.udaje;
   const url='https://api.open-meteo.com/v1/forecast?latitude='+misto+
-    '&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover&wind_speed_unit=ms';
+    '&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover,snow_depth&wind_speed_unit=ms';
   const blob=await nacti(url,signal,24000,'application/json');
   const udaje=rozlisPocasi(JSON.parse(await blob.text()).current);
   if(!udaje) throw new Error('Chybí údaje počasí');

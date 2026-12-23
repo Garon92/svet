@@ -1,14 +1,15 @@
-import { N, prameny, osvetli } from './horizont.js?v=e3bd05bd';
-import { povetrnost, jemnyRelief } from './materialy.js?v=e3bd05bd';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=e3bd05bd';
-import { texturaTerenu } from './podlozi.js?v=e3bd05bd';
-import { fasada } from './fasada.js?v=e3bd05bd';
-import { sOparem } from './opar.js?v=e3bd05bd';
-import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=e3bd05bd';
-import { prazdneSnimky } from './letecky.js?v=e3bd05bd';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=e3bd05bd';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=e3bd05bd';
-import { kresbaDlazby } from './dlazba.js?v=e3bd05bd';
+import { N, prameny, osvetli } from './horizont.js?v=e7b9c999';
+import { povetrnost, jemnyRelief } from './materialy.js?v=e7b9c999';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=e7b9c999';
+import { texturaTerenu } from './podlozi.js?v=e7b9c999';
+import { fasada } from './fasada.js?v=e7b9c999';
+import { sOparem } from './opar.js?v=e7b9c999';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=e7b9c999';
+import { prazdneSnimky } from './letecky.js?v=e7b9c999';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=e7b9c999';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=e7b9c999';
+import { kresbaDlazby } from './dlazba.js?v=e7b9c999';
+import { lezici } from './snih.js?v=e7b9c999';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -133,8 +134,13 @@ if (mokro > .001) {
   float kaluz = smoothstep(.54,.65,stred.b-.15*(zrnka.r-.5)) * max(dlazba,pisek*.34);
   totalEmissiveRadiance += vec3(.056,.076,.094) * mokro * kaluz * (1.-noc);
 }
-float poprasek = smoothstep(.18,.79,pocasiZeme.y-.28*svah+.41*(stred.r-.5));
-diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.73,.82,.93)*(.72+.4*stred.r),poprasek*.86);
+// Na strmé skále se sníh neudrží. Náměstí a dvory se odklízejí a zbude na nich
+// jen tenká ušlapaná vrstva, z výšky bez drobných skvrn. V krutém mrazu zůstane všude.
+float lezici = leziSneh(misto.y);
+float skvrny = (stred.r-.5)*(1.-.7*smoothstep(50.,240.,dal));
+float poprasek = smoothstep(.18,.79,max(pocasiZeme.y,lezici-.4*svah-.8*strme)-.28*svah+.41*skvrny);
+poprasek = mix(poprasek,max(smoothstep(.18,.79,pocasiZeme.y+.41*skvrny),lezici*mix(.5-.3*smoothstep(.3,.62,makro.g)+.35*skvrny,.84+.2*skvrny,zamrz.w)),smoothstep(.3,.8,dlazba));
+diffuseColor.rgb = mix(diffuseColor.rgb,barvaSnehu(stred.r),poprasek*.92);
 `;
 
 export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
@@ -159,7 +165,7 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
     zrno:{value:zrno}, siluety:{value:siluety}, datumVysky:{value:horizont.zaklad},
     slunce:{value:vzduch.sun}, oparOblohy:{value:vzduch.opar}, casPovrchu:cas,
     svetlomety:{value:new T.Vector4(0,0,0,0)},osaVozu:{value:new T.Vector4()},
-    pocasiZeme:{value:new T.Vector2()}, sezona:{value:new T.Vector3()},
+    pocasiZeme:{value:new T.Vector4(0,0,99999,0)}, zamrz:vzduch.uniformy?.zamrz || {value:new T.Vector4()}, sezona:{value:new T.Vector3()},
     zakryti:{value:0}, detailSvetla:{value:uspora ? 0 : 1}, ...snimek
   };
   return {
@@ -170,7 +176,7 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
         svetla.set(hrac.x,hrac.y+.69,hrac.z,hrac.delkaVozu*.48);
         uniformy.osaVozu.value.set(Math.sin(hrac.smer),-Math.cos(hrac.smer),Math.tan(hrac.svahVozu||0),hrac.brzdi||0);
       } else svetla.w=0;
-      uniformy.pocasiZeme.value.set(stav.snih ? 0 : stav.voda, stav.snih ? stav.voda : 0);
+      uniformy.pocasiZeme.value.set(stav.snih ? 0 : stav.voda, stav.snih ? stav.voda : 0, stav.pokryvka.cara, stav.pokryvka.mira);
       uniformy.zakryti.value=stav.mraky*stav.mraky;
       uniformy.sezona.value.set(stav.rok.jaro,stav.rok.podzim,stav.rok.zima);
       uniformy.snihZimy.value=stav.rok.snih||0;
@@ -246,7 +252,9 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       uniform float zapniSkeny;
       uniform float sucho;
       uniform vec3 tonPisku;
-      uniform vec2 posun, pocasiZeme;
+      uniform vec2 posun;
+      uniform vec4 pocasiZeme, zamrz;
+      ${lezici('pocasiZeme')}
       uniform bool okenice, evropa;
       uniform float krida, vzorChodniku;
       ${sum}
@@ -283,4 +291,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=e3bd05bd';
+export { strom } from './vegetace.js?v=e7b9c999';

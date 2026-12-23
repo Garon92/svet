@@ -1,8 +1,8 @@
 // Všechny rozměry jsou v metrech. Za plánovanou polohou kmene může
 // být další řada stromů. Souhlas směrů proto ještě není měření hloubky.
-import { omez } from './prostor.js?v=e3bd05bd';
-import { zelen } from './puda.js?v=e3bd05bd';
-import { zeleny } from './foto-textura.js?v=e3bd05bd';
+import { omez } from './prostor.js?v=e7b9c999';
+import { zelen } from './puda.js?v=e7b9c999';
+import { zeleny } from './foto-textura.js?v=e7b9c999';
 
 const zaokr=x=>Math.round(x*1000)/1000;
 const obrat=(a,b)=>Math.abs(a.dx*b.dz-a.dz*b.dx);

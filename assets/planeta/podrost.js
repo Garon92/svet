@@ -1,6 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=e3bd05bd';
-import { generator } from './prostor.js?v=e3bd05bd';
+import { tropickeRostliny } from './dzungle.js?v=e7b9c999';
+import { generator } from './prostor.js?v=e7b9c999';
+import { lezici } from './snih.js?v=e7b9c999';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -173,8 +174,10 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       uniform vec3 chodec;
       varying float zilnatina, viditelnost;
       uniform float cas, vitr, dosah;
-      uniform vec2 posunVetru, snih;
+      uniform vec2 posunVetru;
+      uniform vec4 snih;
       uniform vec3 sezona;
+      ${lezici('snih')}
     `+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       zilnatina=zila;
@@ -211,7 +214,10 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
         vColor.rgb=mix(vColor.rgb,vec3(.135,.115,.061),sezona.z*.85);
         if(rust>.9 && color.r>color.g) vColor.rgb=mix(vColor.rgb,vec3(.165,.228,.039),sezona.x*.68+sezona.y*.41);
       }
-      vColor.rgb=mix(vColor.rgb,vec3(.75,.82,.92),snih.y*max(.0,normal.y));
+      // Pod sněhem zmizí tráva skoro celá, kameny dostanou čepici.
+      float podSnehem=leziSneh(stred.y);
+      if(rust>.0) transformed.y*=1.-.74*podSnehem;
+      vColor.rgb=mix(vColor.rgb,barvaSnehu(.6),max(snih.y*max(.0,normal.y),podSnehem*(rust>.0 ? .5 : smoothstep(.25,.75,normal.y))));
     `);
     shader.fragmentShader='varying float zilnatina, viditelnost;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>

@@ -1,33 +1,34 @@
-import { napoveda } from './ovladani.js?v=e3bd05bd';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=e3bd05bd';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=e3bd05bd';
+import { napoveda } from './ovladani.js?v=e7b9c999';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=e7b9c999';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=e7b9c999';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=e3bd05bd';
-import { nastup, pobliz } from './rizeni.js?v=e3bd05bd';
-import { interier } from './kabina.js?v=e3bd05bd';
-import { modelRidice } from './zivot-ridic.js?v=e3bd05bd';
-import { zaZady } from './zivot-modely.js?v=e3bd05bd';
-import { zdrojeModelu } from './zivot-nahrada.js?v=e3bd05bd';
-import { panel } from './panel.js?v=e3bd05bd';
-import { mapaPuvodu } from './puvod.js?v=e3bd05bd';
-import { srazky } from './srazky.js?v=e3bd05bd';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=e3bd05bd';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=e3bd05bd';
-import { ozvuceni } from './zvuky.js?v=e3bd05bd';
-import { zacatek } from './cesta.js?v=e3bd05bd';
-import { proud } from './proud.js?v=e3bd05bd';
-import { letecky } from './letecky.js?v=e3bd05bd';
-import { ORTOFOTA } from './ortofota.js?v=e3bd05bd';
-import { mekkaSvetla, okrajStinu } from './opar.js?v=e3bd05bd';
-import { sestup, DOBA } from './sestup.js?v=e3bd05bd';
-import { presnaHloubka } from './presna-hloubka.js?v=e3bd05bd';
-import { rozliseni, JEMNE } from './rozliseni.js?v=e3bd05bd';
-import { vytvorCestovatele } from './cestovatel.js?v=e3bd05bd';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=e3bd05bd';
-import { polarniNazev } from './ulice.js?v=e3bd05bd';
-import { evidence } from './evidence.js?v=e3bd05bd';
+import { tipNaZvire } from './zivot.js?v=e7b9c999';
+import { nastup, pobliz } from './rizeni.js?v=e7b9c999';
+import { interier } from './kabina.js?v=e7b9c999';
+import { modelRidice } from './zivot-ridic.js?v=e7b9c999';
+import { zaZady } from './zivot-modely.js?v=e7b9c999';
+import { zdrojeModelu } from './zivot-nahrada.js?v=e7b9c999';
+import { panel } from './panel.js?v=e7b9c999';
+import { mapaPuvodu } from './puvod.js?v=e7b9c999';
+import { srazky } from './srazky.js?v=e7b9c999';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=e7b9c999';
+import { muzeSnezit } from './snih.js?v=e7b9c999';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=e7b9c999';
+import { ozvuceni } from './zvuky.js?v=e7b9c999';
+import { zacatek } from './cesta.js?v=e7b9c999';
+import { proud } from './proud.js?v=e7b9c999';
+import { letecky } from './letecky.js?v=e7b9c999';
+import { ORTOFOTA } from './ortofota.js?v=e7b9c999';
+import { mekkaSvetla, okrajStinu } from './opar.js?v=e7b9c999';
+import { sestup, DOBA } from './sestup.js?v=e7b9c999';
+import { presnaHloubka } from './presna-hloubka.js?v=e7b9c999';
+import { rozliseni, JEMNE } from './rozliseni.js?v=e7b9c999';
+import { vytvorCestovatele } from './cestovatel.js?v=e7b9c999';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=e7b9c999';
+import { polarniNazev } from './ulice.js?v=e7b9c999';
+import { evidence } from './evidence.js?v=e7b9c999';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=e3bd05bd';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=e7b9c999';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -122,7 +123,7 @@ export function otevri(api) {
   // Skutečné snímky krajiny z letadel a družic.
   const snimkyZeme = letecky({ uspora, internet: api.internet,
     zima: lat => sezona(lat, stav.obdobi, new Date().getUTCMonth()).zima > .4 });
-  const cesta = proud({ uspora, internet: api.internet, letecky: snimkyZeme, oznam: ui.rekni, zmena, chyba });
+  const cesta = proud({ uspora, internet: api.internet, letecky: snimkyZeme, pocasi: den.stav, oznam: ui.rekni, zmena, chyba });
   // Základní měření je dostupné i bez vývojářských nástrojů v panelu Data.
   d.mereni = merit;
   merit.letecky = snimkyZeme.stav;
@@ -139,9 +140,23 @@ export function otevri(api) {
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
   }
-  let meteo, dlouho;
+  let meteo, dlouho, snehove;
+  // Skutečná výška sněhu v okolí. Ptáme se jen tam a tehdy, kde může ležet, a posíláme
+  // bod zaokrouhlený na desetiny stupně. Bez odpovědi rozhodne podnebí.
+  function zjistiSneh(bod) {
+    snehove?.abort();
+    stav.mereni = null;
+    if (!bod || stav.obdobi !== 'ted' || !api.internet() || navigator.onLine === false) return;
+    if (!muzeSnezit(bod[1], sezona(bod[1], 'ted', new Date().getUTCMonth()).jmeno)) return;
+    const akce = snehove = new AbortController(), konec = setTimeout(() => akce.abort(), 9000);
+    pocasiVMiste(bod, akce.signal, 1).then((u) => {
+      if (!akce.signal.aborted && api.internet() && u.sneh != null) stav.mereni = { sneh: u.sneh };
+    }).catch(() => {}).finally(() => clearTimeout(konec));
+  }
+  const zmerenySnih = () => stav.obdobi === 'ted' && stav.mereni?.sneh >= .015 && stav.lezi > .05;
   function zrusVypravu() {
     meteo?.abort();
+    snehove?.abort();
     clearTimeout(dlouho);
     stav.zdroj=null;
     cancelAnimationFrame(snimek);
@@ -203,6 +218,7 @@ export function otevri(api) {
     kvalita=uspora ? 1 : 2;
     velikost();
     start = performance.now();
+    zjistiSneh(m.origin);
     Object.assign(merit, { misto: m.id, fps: 0, dlouhe: 0, hotovo: 0, celkem: 0, startMs: 0 });
     pocet = snimky = 0;
     if (!upravenyCas && m.hodina != null) stav.hodina = m.hodina;
@@ -504,6 +520,8 @@ export function otevri(api) {
         'Barvy a kresbu povrchů odhaduje hra.');
       if(v.lampyMapa || v.lampyOdhad) radek('Pouliční světla', 'Z mapy máme '+v.lampyMapa+' lamp. V zastavěných ulicích hra odhadla dalších '+v.lampyOdhad+'. Dosvit a vzhled jsou herní.');
       if(v.sloupyOdhad) radek('Sloupy a dráty', 'V této zemi často vede proud nad ulicí. Mapa sloupy u ulic nezná, hra jich '+v.sloupyOdhad+' rozmístila odhadem.');
+      if(zmerenySnih()) radek('Sníh', 'Open-Meteo tu teď v okolí odhaduje '+Math.max(2,Math.round(merit.sneh*100))+' cm sněhu. Kolik ho zbylo na silnicích, střechách a v kopcích, domýšlí hra.');
+      else if(merit.lezi>.05) radek('Sníh', 'Jestli tu v tomhle období leží sníh, hra odhaduje z dlouhodobých teplot a srážek.');
       if(v.tunely) radek('Horské tunely','Počet průjezdů podle mapy je '+v.tunely+'. Výšku, tvar portálů a světla odhaduje hra. Krátké mezery ve skále může spojit do jediného tunelu.');
       if(v.tramMetry) radek('Tramvaje', 'V okolí je zakresleno '+(v.tramMetry/1000).toLocaleString('cs',{maximumFractionDigits:1})+' km kolejí. Počet rozpoznaných zastávek je '+v.tramZastavky+'. Pohyb vozů, troleje a barvy doplňuje hra bez jízdních řádů.');
       if(v.lanovky) radek('Lanovky','Trasy najdeme na mapě, podobu kabin, výšku lan i rozestupy sloupů odhadujeme.');
@@ -745,6 +763,7 @@ export function otevri(api) {
           const hodnoty=await pocasiVMiste(doMapy(data.origin,fyzika.p.x,fyzika.p.z),akce.signal);
           if(signal.aborted || akce.signal.aborted || !api.internet() || data!==puvodni) return;
           stav.zdroj=hodnoty;
+          if(hodnoty.sneh!=null) stav.mereni={sneh:hodnoty.sneh};
           for(const el of obsah.querySelectorAll('[data-pocasi]')) el.setAttribute('aria-pressed',false);
           vypis();
         } catch {
@@ -754,7 +773,10 @@ export function otevri(api) {
       obsah.append(mistni,prvek('small','Odhad pro okolí při načtení · Open-Meteo, CC BY 4.0. Ruční volbou počasí ho vypneš.'));
     }
     obsah.append(prvek('strong','Roční období'));
-    vyber(obdobi,stav.obdobi,k=>{stav.obdobi=k;},'obdobi');
+    vyber(obdobi,stav.obdobi,k=>{
+      stav.obdobi=k;
+      if(k==='ted' && !stav.mereni && data) zjistiSneh(doMapy(data.origin,fyzika.p.x,fyzika.p.z));
+    },'obdobi');
     const b = prvek('button', '');
     b.className = 'zp-zvuk';
     const napis = () => {
@@ -828,7 +850,7 @@ export function otevri(api) {
       if (data.meta?.gem15) radky.push('GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno');
       if (sn.chm) radky.push('CHMv2 © Meta / WRI a Taylor Geospatial Engine Labs · převzorkováno · CC BY 4.0');
       if (data.meta?.openBuildings) radky.push('Google Open Buildings Temporal 2023 · upravená data Copernicus Sentinel · ODbL 1.0');
-      if (stav.zdroj) radky.push('Předpověď pro okolí · Open-Meteo · CC BY 4.0');
+      if (stav.zdroj || zmerenySnih()) radky.push('Počasí a výška sněhu v okolí · Open-Meteo · CC BY 4.0');
       if (zdrojeModelu(merit.modely).length) radky.push('Modely aut a lidí · Sketchfab, ACCAD, 100STYLE · CC BY · autoři v Data');
       if (sn.prameny) radky.push('Panoramax · odvozené údaje · ' + [...new Set(sn.prameny.map(p=>p.autor + ' ' + p.licence))].join(' · '));
       radky.unshift('Herní model · ' + stavPodkladu(data).text);
@@ -963,8 +985,8 @@ export function otevri(api) {
       Object.assign(merit,{ridi:!!ridic,autoPobliz:p.autoPobliz,kmh:Math.round((ridic?.rychlost||0)*3.6),smer:p.smer});
       ui.ukaz(p, prvni, dalekohled, casNaHodinach(stav.hodina),cil);
       Object.assign(merit,{cil:cil?.typ,otacky:p.otacky,stupen:p.stupen,motor:p.motor});
-      if (pripraveno) ui.snimky(snimkyZeme.ortofota(), snimkyZeme.vidim('druzice'), snimkyZeme.vidim('leto'));
-      Object.assign(merit, { srazky: kapky.zdroj(), hodina: stav.hodina, pocasi: stav.pocasi, obdobi: stav.rok?.jmeno, meteo: !!stav.zdroj, zvuk: zvuk.zapnuto(), x: p.x, z: p.z, vyska: p.vyska, rychlost: p.rychlost, vyskaKamery: kamera.position.y-y, leti: p.leti, stoji: p.stoji, uvod, sirka: ui.platno.width, vyskaPlatna: ui.platno.height });
+      if (pripraveno) ui.snimky(snimkyZeme.ortofota(), snimkyZeme.vidim('druzice'), snimkyZeme.vidim('leto'), stav.zdroj || zmerenySnih());
+      Object.assign(merit, { srazky: kapky.zdroj(), hodina: stav.hodina, pocasi: stav.pocasi, obdobi: stav.rok?.jmeno, meteo: !!stav.zdroj, lezi: stav.lezi, sneh: stav.mereni?.sneh, zvuk: zvuk.zapnuto(), x: p.x, z: p.z, vyska: p.vyska, rychlost: p.rychlost, vyskaKamery: kamera.position.y-y, leti: p.leti, stoji: p.stoji, uvod, sirka: ui.platno.width, vyskaPlatna: ui.platno.height });
     }
     if (!merit.startMs) {
       merit.startMs = Math.round(performance.now() - start);

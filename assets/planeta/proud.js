@@ -1,11 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=e3bd05bd';
-import { krajina } from './krajina.js?v=e3bd05bd';
-import { pohyb } from './pohyb.js?v=e3bd05bd';
-import { vBudove } from './prostor.js?v=e3bd05bd';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=e3bd05bd';
+import { pametFotografii } from './foto-pamet.js?v=e7b9c999';
+import { krajina } from './krajina.js?v=e7b9c999';
+import { pohyb } from './pohyb.js?v=e7b9c999';
+import { vBudove } from './prostor.js?v=e7b9c999';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=e7b9c999';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
@@ -19,7 +19,7 @@ async function mapaOdpovida() {
   } catch { return false; }
 }
 
-export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
+export function proud({ uspora, internet, letecky, pocasi, oznam, zmena, chyba }) {
   let aktivni, dalsi, nahrada, odklad = 0, kandidat, od = 0;
 
   function zahod(a) {
@@ -64,7 +64,7 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
         a.svet = krajina(a.scena, w, z, m.id, uspora, letecky);
         const bod = navazat ? mistniBod(aktivni.m, aktivni.fyzika.p, m) : m.start || z.data.spawn;
         a.bod = bod;
-        a.fyzika = pohyb(z.data, bod, m.smer, oznam);
+        a.fyzika = pohyb(z.data, bod, m.smer, oznam, pocasi);
         if (!navazat) zmena(a, false);
         else a.svet.okoli(...bod);
       };
@@ -144,7 +144,7 @@ export function proud({ uspora, internet, letecky, oznam, zmena, chyba }) {
     // zůstanou, kde jsou, jen když by stáli uvnitř domu, vyjdou před něj.
     const nehnul = !a.m.start && Math.hypot(p.x - a.bod[0], p.z - a.bod[1]) < 2.5;
     prenes(a.m, p, b.m, b.fyzika, a.data.waterLevel - b.data.waterLevel);
-    if (nehnul || !p.leti && b.data.domy.some(d => vBudove(d, p.x, p.z))) b.fyzika = pohyb(b.data, b.data.spawn, p.smer, oznam);
+    if (nehnul || !p.leti && b.data.domy.some(d => vBudove(d, p.x, p.z))) b.fyzika = pohyb(b.data, b.data.spawn, p.smer, oznam, pocasi);
     aktivni = b;
     nahrada = null;
     zmena(b, true, nehnul);

@@ -1,7 +1,8 @@
-import { omez } from './prostor.js?v=e3bd05bd';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=e3bd05bd';
-import { sOparem } from './opar.js?v=e3bd05bd';
-import { zvysObzor } from './vrcholy.js?v=e3bd05bd';
+import { omez } from './prostor.js?v=e7b9c999';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=e7b9c999';
+import { sOparem } from './opar.js?v=e7b9c999';
+import { zvysObzor } from './vrcholy.js?v=e7b9c999';
+import { lezici, uMore as zasahujeMore } from './snih.js?v=e7b9c999';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -24,9 +25,6 @@ function odstup(dosah, uspora) {
   return pasy;
 }
 
-// Připravené výpravy u moře nemají meta, poznáme je podle nulové hladiny.
-const zasahujeMore = ({meta,waterLevel}) => meta ? !!meta.more : waterLevel===0;
-
 // Přízemní opar pohlcuje sídla u paty hor. Nad ním záleží na celé
 // dráze paprsku, výšce a počasí. V mlze zůstane i hřeben skrytý.
 function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, sul) {
@@ -36,6 +34,8 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, su
     // Výška místní hladiny nad mořem a jestli moře zasahuje do výřezu.
     Object.assign(shader.uniforms,snimek,{more:{value:[data.waterLevel,uMore ? 1 : 0]}});
     shader.uniforms.skalaHor = osvetleni.zrno;
+    shader.uniforms.pocasiZeme = osvetleni.pocasiZeme;
+    shader.uniforms.zamrz = osvetleni.zamrz;
     shader.uniforms.hraniceSnehu = {value: (data.oblast?.snih ?? 4500)-data.waterLevel};
     shader.vertexShader = 'varying vec3 hora; varying float sklonHor;\n' + snimekObzoru.vrchol +
       shader.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
@@ -47,6 +47,8 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, su
       uniform sampler2D skalaHor;
       uniform float hraniceSnehu;
       varying vec3 ziskDruzice; uniform vec2 more;
+      uniform vec4 pocasiZeme, zamrz;
+      ${lezici('pocasiZeme')}
       ${cteniZeme}
       ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         ${snimekObzoru.barva}
@@ -70,6 +72,18 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, su
         vec3 zima = vec3(.84,.9,.98)*(.97+usek.b*.23+ryhy.r*.29);
         float mira = smoothstep(1280.,1900.,max(abs(hora.x),abs(hora.z)));
         ${hory ? 'diffuseColor.rgb = mix(diffuseColor.rgb,mix(svah,zima,led),mira);' : ''}
+        // Zasněžená krajina do dálky. Pole jsou bílá, les zůstane tmavý a sníh
+        // mezi stromy jen prosvítá, na prudké skále se neudrží.
+        // Zamrzlá hladina v dálce je bílá jako pole kolem ní.
+        float nadVodou = hora.y+dot(hora.xz,hora.xz)/12742000., slana = more.y*(1.-smoothstep(-.1,.6,nadVodou+more.x));
+        float zamrzla = smoothstep(.5,1.,mix(zamrz.x,zamrz.y,slana)), ledova = hladina*zamrzla;
+        hladina -= ledova;
+        float bily = max(.85*pocasiZeme.y,leziSneh(nadVodou))*(1.-hladina)*max(smoothstep(-.4,.3,hora.y),zamrzla);
+        if(bily>.004){
+          // Tmavá je na snímku i voda, pod ledem ale les není.
+          float les = (1.-smoothstep(.028,.1,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))))*(1.-ledova);
+          diffuseColor.rgb = mix(diffuseColor.rgb,barvaSnehu(.5+usek.r+.5*ryhy.b),bily*(1.-.66*les)*mix(.35,.94,smoothstep(.62,.86,sklonHor)));
+        }
       `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       // Světlo na svazích už je na snímku, vlastní výpočet ho jen doplní.
       normal = normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.6*zeSnimku));`);

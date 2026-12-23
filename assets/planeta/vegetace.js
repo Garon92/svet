@@ -1,10 +1,11 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { dosahPatra } from './patro-lesa.js?v=e3bd05bd';
-import { druhStromu } from './skladba.js?v=e3bd05bd';
-import { mlhaStinu, silaVMlze } from './opar.js?v=e3bd05bd';
-import { generator, povrch } from './prostor.js?v=e3bd05bd';
+import { dosahPatra } from './patro-lesa.js?v=e7b9c999';
+import { druhStromu } from './skladba.js?v=e7b9c999';
+import { mlhaStinu, silaVMlze } from './opar.js?v=e7b9c999';
+import { generator, povrch } from './prostor.js?v=e7b9c999';
+import { lezici } from './snih.js?v=e7b9c999';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -617,19 +618,22 @@ export function strom(druhyTyp, detail, oblast) {
 // síť sleduje sklon svahu. Všechny stromy jednoho dílu sdílí jeden objekt.
 // Keře v dálce mizí podle úrovně detailu. Záhon pod nimi se přitom změní v jejich
 // zelený obrys, jinak by shora zbyly jen tmavé skvrny hlíny.
-export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezona={value:new T.Vector3()}) {
+export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezona={value:new T.Vector3()}, snih={value:new T.Vector4(0,0,99999,0)}) {
   const teren = povrch(data), mlha=mlhaStinu(T);
   const material = new T.ShaderMaterial({
-    ...mlha, uniforms:{...mlha.uniforms,noc,dosah,sezona,sucho:{value:['sucho','step'].includes(data.oblast?.pas)?1:0}}, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
+    ...mlha, uniforms:{...mlha.uniforms,noc,dosah,sezona,snih,sucho:{value:['sucho','step'].includes(data.oblast?.pas)?1:0}}, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`
       #include <common>
       #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
       varying vec2 misto;
-      varying float daleko;
+      varying float daleko, bila;
       uniform float dosah;
+      uniform vec4 snih;
+      ${lezici('snih')}
       void main(){
         misto=uv;
+        bila=max(snih.y,leziSneh(position.y));
         daleko=smoothstep(.64*dosah,dosah,distance(cameraPosition,(modelMatrix*vec4(position,1.)).xyz));
         vec4 mvPosition=modelViewMatrix*vec4(position,1.);
         gl_Position=projectionMatrix*mvPosition;
@@ -640,7 +644,7 @@ export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezo
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       varying vec2 misto;
-      varying float daleko;
+      varying float daleko, bila;
       uniform float noc, sucho;
       uniform vec3 sezona;
       void main(){
@@ -660,7 +664,8 @@ export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezo
           listi=mix(listi,mix(vec3(.22,.23,.13),vec3(.43,.43,.26),trs),.7*sucho);
           listi=mix(listi,mix(vec3(.3,.17,.07),vec3(.55,.36,.12),trs),.8*sezona.y);
           listi=mix(listi,mix(vec3(.2,.17,.14),vec3(.36,.31,.26),trs),smoothstep(.2,.7,sezona.z));
-          gl_FragColor=vec4(mix(hlina,listi,daleko)*(1.-.96*noc),.9*(1.-smoothstep(.62-.12*daleko,.95-.12*daleko,okraj)));
+          vec3 zeme=mix(mix(hlina,listi,daleko),vec3(.74,.78,.84),bila*(.62+.3*trs));
+          gl_FragColor=vec4(zeme*(1.-.96*noc),.9*(1.-smoothstep(.62-.12*daleko,.95-.12*daleko,okraj)));
         }
         ${silaVMlze}
       }`

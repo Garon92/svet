@@ -1,24 +1,29 @@
-import { uvnitrTunelu } from './tunely.js?v=e3bd05bd';
-import { hloubkaVody } from './spad.js?v=e3bd05bd';
-import { povrchArealu } from './chodniky.js?v=e3bd05bd';
-import { prekazky } from './prekazky.js?v=e3bd05bd';
-import { kolizePamatek } from './pamatky.js?v=e3bd05bd';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=e3bd05bd';
-import { POSTAVA, povrchCesty } from './meritko.js?v=e3bd05bd';
+import { uvnitrTunelu } from './tunely.js?v=e7b9c999';
+import { hloubkaVody } from './spad.js?v=e7b9c999';
+import { povrchArealu } from './chodniky.js?v=e7b9c999';
+import { prekazky } from './prekazky.js?v=e7b9c999';
+import { kolizePamatek } from './pamatky.js?v=e7b9c999';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=e7b9c999';
+import { uMore } from './snih.js?v=e7b9c999';
+import { POSTAVA, povrchCesty } from './meritko.js?v=e7b9c999';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
-export function pohyb(data, start, smer, zprava) {
+// Silný led na ní unese chodce i auto, tenký ne.
+export function pohyb(data, start, smer, zprava, pocasi) {
   const teren = povrch(data), budova = indexBudov(data.domy);
   const areal=povrchArealu(data);
   const stavby = kolizePamatek(data.pamatky);
   const cesta = povrchCesty(data), hloubka = hloubkaVody(data);
-  const nadVodou = (x,z,h) => {
+  const slana = uMore(data);
+  const naHladine = (x,z,h) => {
     if (h<=0) return true;
     if (!hloubka) return false;
     const d=hloubka(x,z);
     return d>0 && h<=teren(x,z)+d+.001;
   };
+  const drzi = h => (h<=0 && slana ? pocasi?.led?.more : pocasi?.led?.jezera)>=1;
+  const nadVodou = (x,z,h) => naHladine(x,z,h) && !drzi(h);
   const tunel=uvnitrTunelu(data.silnicniTunely);
   const nadHlavou=(x,z,y)=>{
     const t=tunel?.(x,z,y);
@@ -45,7 +50,7 @@ export function pohyb(data, start, smer, zprava) {
   const vyskaStartu=Math.max(teren(...start),cesta.most(...start),data.start?.y ?? -Infinity);
   const p = { x: start[0], z: start[1], y: zem(...start, vyskaStartu), vy: 0, rychlost: 0,
     smer: smer * Math.PI / 180, sklon: -.075, leti: false, stoji: true, pristava: false, vyska: 0 };
-  let vzlet = 0, predHranou = false;
+  let vzlet = 0, predHranou = false, poucen = false;
   function zapni() {
     p.leti = true;
     p.stoji = p.pristava = false;
@@ -91,6 +96,8 @@ export function pohyb(data, start, smer, zprava) {
       }
       const h = zem(p.x, p.z, p.y);
       const voda = nadVodou(p.x,p.z,h);
+      // Led pod nohama může zmizet, třeba když hráč přepne zimu na léto.
+      if (voda && !p.leti) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }
       const strop = nadHlavou(p.x, p.z, p.y);
       if (p.leti) {
         if (p.pristava && voda) { p.pristava = false; zprava('K přistání potřebuješ souš.'); }
@@ -112,6 +119,10 @@ export function pohyb(data, start, smer, zprava) {
       p.stoji = !voda && p.y <= h + (p.stoji ? .13 : 0);
       if (p.stoji) {
         p.y = h; p.vy = 0; p.leti = false; p.pristava = false;
+        if (!poucen && naHladine(p.x,p.z,h)) {
+          poucen = true;
+          zprava('Voda je tu zamrzlá. Doma vstupuj na led jen s dospělým, který ví, že unese.');
+        }
       }
       p.vyska = p.y - h;
     }

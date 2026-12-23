@@ -1,25 +1,26 @@
-import { prekazky } from './prekazky.js?v=e3bd05bd';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=e3bd05bd';
-import { detaily } from './podrost.js?v=e3bd05bd';
-import { opadKoruny, atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=e3bd05bd';
-import { obzor } from './obzor.js?v=e3bd05bd';
-import { zivot } from './zivot.js?v=e3bd05bd';
-import { pobrezi } from './pobrezi.js?v=e3bd05bd';
-import { zareLamp } from './osvetleni.js?v=e3bd05bd';
-import { dratyNadUlici } from './dratovi.js?v=e3bd05bd';
-import { atrakce } from './atrakce.js?v=e3bd05bd';
-import { tramvaje } from './tramvaj.js?v=e3bd05bd';
-import { lanovka } from './lanovka.js?v=e3bd05bd';
+import { prekazky } from './prekazky.js?v=e7b9c999';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=e7b9c999';
+import { detaily } from './podrost.js?v=e7b9c999';
+import { opadKoruny, atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=e7b9c999';
+import { obzor } from './obzor.js?v=e7b9c999';
+import { zivot } from './zivot.js?v=e7b9c999';
+import { pobrezi } from './pobrezi.js?v=e7b9c999';
+import { zareLamp } from './osvetleni.js?v=e7b9c999';
+import { dratyNadUlici } from './dratovi.js?v=e7b9c999';
+import { atrakce } from './atrakce.js?v=e7b9c999';
+import { tramvaje } from './tramvaj.js?v=e7b9c999';
+import { lanovka } from './lanovka.js?v=e7b9c999';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=e3bd05bd';
-import { sOparem } from './opar.js?v=e3bd05bd';
-import { snimekKoruny } from './letecky-kresba.js?v=e3bd05bd';
-import { postavPamatky } from './pamatky.js?v=e3bd05bd';
-import { postavModel } from './pamatky-modely.js?v=e3bd05bd';
-import { DIL, klic } from './prostor.js?v=e3bd05bd';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=e7b9c999';
+import { sOparem } from './opar.js?v=e7b9c999';
+import { snimekKoruny } from './letecky-kresba.js?v=e7b9c999';
+import { postavPamatky } from './pamatky.js?v=e7b9c999';
+import { postavModel } from './pamatky-modely.js?v=e7b9c999';
+import { DIL, klic } from './prostor.js?v=e7b9c999';
+import { lezici } from './snih.js?v=e7b9c999';
 
-import { ovzdusi } from './ovzdusi.js?v=e3bd05bd';
-import { vodopady } from './vodopady-kresba.js?v=e3bd05bd';
+import { ovzdusi } from './ovzdusi.js?v=e7b9c999';
+import { vodopady } from './vodopady-kresba.js?v=e7b9c999';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -63,7 +64,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
   scena.add(relief, obzor(T, zaklad.data, zaklad.teren, uspora, osvetleni.uniformy, snimek.uniformy, vzduch.uniformy));
-  postavPamatky(T, scena, zaklad.data.pamatky, postavModel);
+  postavPamatky(T, scena, zaklad.data.pamatky, (t, m) => postavModel(t, m, osvetleni.uniformy.pocasiZeme));
   const druhy = [false, true].flatMap((detail) => [false, true].map((p) => strom(p, detail, zaklad.data.oblast)));
   druhy.push(trava(zaklad.data.oblast));
   const sad=zaklad.data.oblast.sady && zaklad.data.oblast.pas==='mirne';
@@ -87,7 +88,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const okoliBot=detaily(scena, zaklad.data.oblast, cas, sezona, vitr, snih, smerVetru);
   let uroven=uspora ? 1 : 2;
   const kmeny=prekazky(zaklad.data);
-  const podrost = podStromy(zaklad.data,noc,dosah,sezona);
+  const podrost = podStromy(zaklad.data,noc,dosah,sezona,snih);
   const listi = new T.MeshLambertMaterial({ map: atlasListi(), alphaTest: .31, vertexColors: true, side: T.DoubleSide });
   // Běžné stromy a tráva nepotřebují další atribut pro každý vrchol.
   listi.defaultAttributeValues={obal:[0,0,0,0]};
@@ -96,7 +97,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
     shader.uniforms.cas = cas;
     shader.uniforms.vitr = vitr;
     Object.assign(shader.uniforms,{dosah,sezona,snih,smerVetru,vetvicky:vetve,prales:{value:zaklad.data.oblast.prales?1:0}},snimek.uniformy);
-    const promenne='uniform sampler2D vetvicky; uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';
+    const promenne='uniform sampler2D vetvicky; uniform vec3 sezona; uniform vec2 smerVetru; uniform vec4 snih; varying vec3 mistoListu; varying float snihKoruny, opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n'+lezici('snih');
     shader.vertexShader = promenne+snimekKoruny.vrchol+opadKoruny+'attribute vec4 opada, obal; uniform float cas, vitr, prales;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vec3 kmen=instanceMatrix[3].xyz;
@@ -116,6 +117,8 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
       // Malá část stromů, hlavně duby a buky, drží hnědé listí do jara.
       if(los<.07 && opada.x>=0.) opadavost*=.5;
       opadavost*=opadStromu(los,sezona);
+      // Z holých větví sníh brzy opadá, na jehličí a v hustém keři se udrží.
+      snihKoruny=max(snih.y,leziSneh(kmen.y)*mix(.62,.14,clamp(opadavost,0.,1.)));
       prusvit=clamp(dot(opada.yz,sezona.xy),0.,1.);
       mezera=obal.z;
       viditelnost=1.;
@@ -199,7 +202,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.117,.075),.74*prusvit);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.172,.112,.066)*(.7+.6*sampledDiffuseColor.g),bezListi ? 0. : min(1.,zima*1.8));
         if(bezListi) diffuseColor.rgb=mix(vec3(.112,.09,.074)*(.82+.4*sampledDiffuseColor.g),vec3(.2,.172,.15)*(.7+.6*sampledDiffuseColor.g),smoothstep(30.,110.,vzdListu));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.82,.91),snih.y*abs(vNormal.y)*.86);
+        diffuseColor.rgb=mix(diffuseColor.rgb,barvaSnehu(sampledDiffuseColor.g),snihKoruny*abs(vNormal.y)*.86);
       }
     `).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
       if(vMapUv.y>.5 || vMapUv.x<.5 || vMapUv.x>.585) normal*=faceDirection;

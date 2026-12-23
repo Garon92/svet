@@ -1,10 +1,11 @@
 // Trojrozměrné modely slavných staveb. Rozměry a zdroje jsou v docs/planeta-pamatky.md,
 // polohu a srážky řeší pamatky.js. Tvary jsou zjednodušené, poměry skutečné.
-import { stavebnice } from './stavebnice.js?v=e3bd05bd';
-import { campanile, bigben, sikmaVez, tokyoTower, taipei101 } from './pamatky-veze.js?v=e3bd05bd';
-import { rozhledna, mosteckaVez, prasnaBrana, tanciciDum } from './pamatky-cesko.js?v=e3bd05bd';
-import { srazkyModelu } from './pamatky-srazky.js?v=e3bd05bd';
-import { generator, omez } from './prostor.js?v=e3bd05bd';
+import { stavebnice } from './stavebnice.js?v=e7b9c999';
+import { campanile, bigben, sikmaVez, tokyoTower, taipei101 } from './pamatky-veze.js?v=e7b9c999';
+import { rozhledna, mosteckaVez, prasnaBrana, tanciciDum } from './pamatky-cesko.js?v=e7b9c999';
+import { srazkyModelu } from './pamatky-srazky.js?v=e7b9c999';
+import { generator, omez } from './prostor.js?v=e7b9c999';
+import { lezici } from './snih.js?v=e7b9c999';
 
 const PI = Math.PI, zn = [-1, 1];
 const plynule = (a, b, x) => { const t = omez((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -877,14 +878,17 @@ export const modely = { pokladnice, velkaZed, tadzMahal, koloseum, svoboda, oper
   campanile, bigben, sikmaVez, tokyoTower, taipei101, rozhledna, mosteckaVez, prasnaBrana, tanciciDum };
 
 // Barvu nesou vrcholy. Zblízka se přidá zrno, spáry kvádrů nebo dlaždice.
-export function postavModel(T, m) {
+export function postavModel(T, m, pocasiZeme = { value: new T.Vector4(0, 0, 99999, 0) }) {
   const s = stavebnice(T);
   modely[m.model](s, m);
   const material = new T.MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, { pocasiZeme, mPata: { value: mesh.position.y } });
     shader.vertexShader = 'varying vec3 mKde, mSmer; varying float mKamen; attribute float kamen;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n mKde=position; mSmer=normal; mKamen=kamen;');
     shader.fragmentShader = `varying vec3 mKde, mSmer; varying float mKamen;
+      uniform vec4 pocasiZeme; uniform float mPata;
+      ${lezici('pocasiZeme')}
       float mNahoda(vec2 p) { return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
       float mSum(vec2 p) { vec2 i=floor(p), f=fract(p); f*=f*(3.-2.*f);
         return mix(mix(mNahoda(i),mNahoda(i+vec2(1.,0.)),f.x),mix(mNahoda(i+vec2(0.,1.)),mNahoda(i+1.),f.x),f.y); }
@@ -906,7 +910,8 @@ export function postavModel(T, m) {
       } else if(mKamen>1.5) {
         vec2 d=mat2(.7071,-.7071,.7071,.7071)*vec2(mKde.z,mKde.y*1.25), k=abs(fract(d/1.25)-.5);
         diffuseColor.rgb*=1.-.1*(1.-smoothstep(.05,.45,mBod))*max(smoothstep(.45,.49,k.x),smoothstep(.45,.49,k.y));
-      }`);
+      }
+      diffuseColor.rgb=mix(diffuseColor.rgb,barvaSnehu(mZrno),max(pocasiZeme.y,leziSneh(mPata+mKde.y))*smoothstep(.42,.8,normalize(mSmer).y));`);
   };
   material.customProgramCacheKey = () => 'pamatka';
   const mesh = new T.Mesh(s.hotovo(), material);

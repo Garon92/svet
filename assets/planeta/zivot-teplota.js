@@ -1,4 +1,5 @@
-import { omez } from './prostor.js?v=e3bd05bd';
+import { omez } from './prostor.js?v=e7b9c999';
+import { teplotaMesice } from './klima.js?v=e7b9c999';
 
 // Herní odhad teploty pro konkrétní místo a denní dobu. Vstupem je
 // teplota vzduchu z počasí, pokud je k dispozici. Jinak používáme pásmo,
@@ -13,9 +14,7 @@ export function teplotaOkoli(data,stav,hodina=stav?.hodina??14.5,y) {
   const nadMorem=(data.waterLevel||0)+(y??stred);
   const kolisani=pas==='sucho'?6.5:pas==='tropy'?2.9:3.8;
   if(podnebi && rok) {
-    // Dlouhodobý průměr místa mezi lednem a červencem podle výšky slunce v roce.
-    const prumer=(podnebi.leden+podnebi.cervenec)/2+(podnebi.cervenec-podnebi.leden)/2*omez(rok.deklinace/.406,-1,1);
-    return prumer-.0059*(nadMorem-podnebi.vyska)+kolisani*Math.cos((hodina-14.5)*Math.PI/12)-2.7*(stav?.voda||0);
+    return teplotaMesice(podnebi,rok)-.0059*(nadMorem-podnebi.vyska)+kolisani*Math.cos((hodina-14.5)*Math.PI/12)-2.7*(stav?.voda||0);
   }
   // U rovníku zasahuje prales i do hor a zjednodušená hranice atlasu
   // někdy mine obydlené pobřeží. V nížinách proto držíme teplý základ.
@@ -34,5 +33,5 @@ export const snezi=stav=>stav?.pocasi==='snih' || !!stav?.snih && (stav.voda==nu
 
 export function teplotaProOdev(data,stav,hodina,y) {
   const t=teplotaOkoli(data,stav,hodina,y);
-  return snezi(stav) ? Math.min(t,1):t;
+  return snezi(stav) ? Math.min(t,1) : stav?.lezi>.3 ? Math.min(t,3) : t;
 }
