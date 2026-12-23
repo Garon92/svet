@@ -20,6 +20,14 @@ nepotřebuje posílat dotazy do databází poskytovatelů.
 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
 [Zanaga et al. (2022)](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+### Podnebí
+
+[data/klima.json](../data/klima.json) vychází z měsíčních průměrů 1981–2010
+[University of Delaware V5.01](https://psl.noaa.gov/data/gridded/data.UDel_AirT_Precip.html).
+UDel_AirT_Precip data provided by the NOAA PSL, Boulder, Colorado, USA, from their
+website at https://psl.noaa.gov. Přepočet na hladinu moře používá výšky z Terrain Tiles.
+Celý postup je v [generátoru](../tools/build_klima.py), staženo 23. 12. 2026.
+
 ### Snímky zobrazené přímo v krajině
 
 Hra ukazuje [skutečné snímky na povrchu země](planeta-snimky.md#skutečné-snímky-na-povrchu-krajiny).

@@ -1,4 +1,4 @@
-import { taskaZeSnimku } from './krytina.js?v=c689c52b';
+import { taskaZeSnimku } from './krytina.js?v=4abd8395';
 
 // Shader skutečných snímků. Souřadnice jsou metry od středu výřezu, stejné
 // jako u půdorysů. Barva je v lineárním prostoru a před osvětlením.
@@ -96,6 +96,7 @@ vec4 druziceMista(sampler2D obraz, vec4 m, float sila, vec2 b){
 // ho mimo zimu nahradí barva okolní země. Spodní mez závisí na zeměpisné
 // šířce, solná pláň v Bolívii proto zůstane bílá. Ledové kry na moři také.
 uniform vec3 mezeSnehu;
+uniform float snihZimy;
 uniform vec4 podSnehem;
 uniform float jasPovrchu;
 uniform vec3 slunceSnimku;
@@ -195,7 +196,7 @@ if(foto.vaha<.99 && silaDruzice.x>.004){
   }
   // Pod sněhem zůstane mapa povrchů. Jas a z půlky i odstín dostane podle
   // okolní země, louka je tak světlejší než les a nesvítí víc než okolí.
-  float sneh=zasnezeno(z.rgb,misto.y,sezona.z,0.);
+  float sneh=zasnezeno(z.rgb,misto.y,snihZimy,0.);
   vec3 podnim=odrazivost(podSnehem)*jasMista;
   float vuciMape=1./max(.01,jasPovrchu);
   podnim=mix(podnim*clamp(dot(diffuseColor.rgb,jasnost)*vuciMape,.4,2.2),diffuseColor.rgb*min(2.,dot(podnim,jasnost)*vuciMape),.45);
@@ -409,7 +410,7 @@ float hladina=0., bezSnehu=0.;
   // Mapa pokryvu pozná i kalnou řeku. Prudký svah je chyba výškopisu.
   zMapy*=max(smoothstep(.93,.985,sklonHor),podMorem);
   hladina=krajina.a*max(max(max(voda*max(rovne,podMorem),hluboka),melcina*rovne),zMapy);
-  bezSnehu=zasnezeno(krajina.rgb,hora.y,sezonaHor.z,max(rovne,1.-smoothstep(40.,90.,hora.y-mezeSnehu.z)));
+  bezSnehu=zasnezeno(krajina.rgb,hora.y,snihZimy,max(rovne,1.-smoothstep(40.,90.,hora.y-mezeSnehu.z)));
   krajina.rgb=mix(krajina.rgb,odrazivost(podSnehem)*jasMista,bezSnehu*podSnehem.a);
   krajina.a*=1.-bezSnehu*(1.-podSnehem.a);
   krajina.rgb*=ziskDruzice;

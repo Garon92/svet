@@ -45,6 +45,8 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
   [přehled a licence](docs/planeta-pruceli.md).
 - Průchody domy a městské hradby v Živé planetě: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) –
   `data/planeta/zdi/` z `tools/build_planeta_zdi.py`, [postup](docs/planeta-zdi.md).
+- Podnebí pro Živou planetu: University of Delaware V5.01, data provided by the NOAA PSL, Boulder, Colorado, USA,
+  from their website at [psl.noaa.gov](https://psl.noaa.gov) – `data/klima.json`
 - Známé stavby světa pro Živou planetu (rok, sloh, účel): © přispěvatelé OpenStreetMap (ODbL 1.0) a Wikidata (CC0), složka
   `data/planeta/stavby/` z `tools/build_planeta_stavby.py`, [postup](docs/planeta-stavby.md).
 - Okresy Česka: RÚIAN © [ČÚZK](https://cuzk.gov.cz/) (CC BY 4.0) – `data/cesko_okresy.json` z `tools/build_okresy.py`;

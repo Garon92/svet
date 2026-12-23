@@ -74,6 +74,42 @@ domě nebo stromu. Přednost má barva a materiál z mapy a barva střechy ze sn
 Hranice mezi styly jsou zjednodušené: jih a sever země mohou vypadat jinak,
 než jak je hra kreslí.
 
+### Podnebí, listí a palmy
+
+Šířka a hrubý krajinný pás nepoznají, že v Los Angeles nebo Havaně stromy v zimě
+neopadají, kdežto v Soulu ano. [Mřížka podnebí](../data/klima.json) proto drží
+průměrnou teplotu ledna a července a roční srážky po jednom stupni. Teploty jsou
+přepočtené na hladinu moře a [hra](../assets/planeta/klima.js) odečte výšku místa.
+Proti měření ve 218 městech atlasu se nejchladnější měsíc liší v průměru o 0,3 °C,
+směrodatná odchylka je 1,8 °C. O víc než 5 °C se liší tři města v horách.
+
+- **Listí:** podle nejchladnějšího měsíce opadá celá koruna jen u části stromů.
+  Pod 5 °C u všech, nad 13,5 °C u žádného. Meze jsou odhad.
+- **Palmy ve městech** rostou i dál od moře, pokud je v nejchladnějším měsíci
+  v průměru aspoň 8 °C. Podíl podle země je odhad: v Los Angeles asi 30 %, v Římě
+  mimo pobřeží žádné. Vysoko v horách se ztrácejí.
+- **Sníh na horách** zůstává podle zeměpisné šířky. Nad Los Angeles leží v zimě sníh,
+  i když je ve městě zeleno.
+- **Teplota bez předpovědi** (oblečení lidí, déšť nebo sníh) vychází ze stejné mřížky.
+
+### Země mezi domy a chodníky
+
+Mapa zná povrch jen u části cest a o dvorech nemluví vůbec. Dřív je proto všude
+pokrývaly evropské žulové kostky. [Dlažba](../assets/planeta/dlazba.js) teď rozlišuje
+kostky, betonové desky, asfalt, udusanou hlínu, cihly, štěrk, čtvercové dlaždice
+a zámkovou dlažbu.
+
+- Každý pozemek má jeden druh, hranice vede středem mezi sousedními domy. Poměr druhů
+  určuje [tabulka zemí](../assets/planeta/kraje.js): v Mali převládá hlína, v USA beton
+  a asfalt, v Nizozemsku cihly. Kolem hal a obchodů je častěji asfalt a beton.
+- Náměstí má v celém okolí jeden povrch.
+- Chodník má v celém místě jeden vzor a barvu: betonové desky v Americe, čtvercové
+  dlaždice v Německu a Číně, asfalt v Rusku a Francii, světlé kostky v Portugalsku.
+  Povrch, který uvádí mapa, má přednost.
+- Barvu dál určuje letecký snímek, kresba mění jen vzor a jemný odstín.
+
+Všechny podíly jsou odhad, ne měření.
+
 ### Sady a oáza Síwa
 
 Vektorové dlaždice [OpenFreeMap](https://openfreemap.org/) využívají údaje

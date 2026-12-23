@@ -1,7 +1,7 @@
-import { omez } from './prostor.js?v=c689c52b';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=c689c52b';
-import { sOparem } from './opar.js?v=c689c52b';
-import { zvysObzor } from './vrcholy.js?v=c689c52b';
+import { omez } from './prostor.js?v=4abd8395';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=4abd8395';
+import { sOparem } from './opar.js?v=4abd8395';
+import { zvysObzor } from './vrcholy.js?v=4abd8395';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
@@ -35,7 +35,6 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, su
   material.onBeforeCompile = shader => {
     // Výška místní hladiny nad mořem a jestli moře zasahuje do výřezu.
     Object.assign(shader.uniforms,snimek,{more:{value:[data.waterLevel,uMore ? 1 : 0]}});
-    shader.uniforms.sezonaHor = osvetleni.sezona;
     shader.uniforms.skalaHor = osvetleni.zrno;
     shader.uniforms.hraniceSnehu = {value: (data.oblast?.snih ?? 4500)-data.waterLevel};
     shader.vertexShader = 'varying vec3 hora; varying float sklonHor;\n' + snimekObzoru.vrchol +
@@ -45,7 +44,6 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, su
         ${snimekObzoru.zapis}`);
     shader.fragmentShader = `varying vec3 hora;
       varying float sklonHor;
-      uniform vec3 sezonaHor;
       uniform sampler2D skalaHor;
       uniform float hraniceSnehu;
       varying vec3 ziskDruzice; uniform vec2 more;
@@ -57,9 +55,9 @@ function vzdusnaPerspektiva(material, data, osvetleni, snimek, vzduch, dosah, su
         vec3 usek = texture2D(skalaHor,masiv/8200.).rgb-.5;
         vec3 ryhy = texture2D(skalaHor,masiv/2800.+.012*usek.rb).rgb-.5;
         float kamen = ${sul ? '1.-smoothstep(.68,.985,sklonHor)' : 'max(1.-smoothstep(.68,.985,sklonHor),smoothstep(-1320.,-650.,hora.y-hraniceSnehu))'};
-        float zavete = hora.y-hraniceSnehu+sezonaHor.z*880.+(sklonHor-.89)*1350.+240.*usek.r+380.*ryhy.b;
+        float zavete = hora.y-hraniceSnehu+snihZimy*880.+(sklonHor-.89)*1350.+240.*usek.r+380.*ryhy.b;
         // Trvalý sníh ukazuje snímek sám. V létě by druhá čára ležela jinde.
-        zavete -= 420.*zeSnimku*(1.-sezonaHor.z);
+        zavete -= 420.*zeSnimku*(1.-snihZimy);
         float led = smoothstep(-100.,70.,zavete)*smoothstep(.47,.89,sklonHor+usek.b*.4+ryhy.r*.33);
         vec3 skala = vec3(.19,.178,.175)*(.79+.16*sklonHor);
         vec3 svah = mix(diffuseColor.rgb,skala,kamen);

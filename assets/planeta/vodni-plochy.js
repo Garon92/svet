@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=c689c52b';
+import { omez } from './prostor.js?v=4abd8395';
 
 // Při překryvu odlišně výškově usazených rastrů nesmí přechod přes
 // masku přesnějšího zdroje vytvořit nový kopec. Měříme pouze na souši.

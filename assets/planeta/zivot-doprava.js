@@ -1,6 +1,6 @@
 // Jednotky jsou metry a sekundy. Každý vůz dostane vlastní omezení
 // rychlosti. Pořadí vyhodnocení sousedů ani pořadí vykreslení nerozhoduje.
-import { omez } from './prostor.js?v=c689c52b';
+import { omez } from './prostor.js?v=4abd8395';
 
 const tridy = {motorway:6,trunk:5,primary:4,secondary:3,busway:3,tertiary:2,minor:1};
 const rozmer = {

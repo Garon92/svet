@@ -1,7 +1,7 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu, zdrojVysek } from './podklady.js?v=c689c52b';
-import { ORTOFOTA } from './ortofota.js?v=c689c52b';
-import { evidence } from './evidence.js?v=c689c52b';
+import { stavPodkladu, zdrojVysek } from './podklady.js?v=4abd8395';
+import { ORTOFOTA } from './ortofota.js?v=4abd8395';
+import { evidence } from './evidence.js?v=4abd8395';
 const JEMNOST = 3; // bodů minimapy na jedno políčko terénu (8 m)
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',

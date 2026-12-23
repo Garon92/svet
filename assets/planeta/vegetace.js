@@ -1,9 +1,9 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { druhStromu } from './skladba.js?v=c689c52b';
-import { mlhaStinu, silaVMlze } from './opar.js?v=c689c52b';
-import { generator, povrch } from './prostor.js?v=c689c52b';
+import { druhStromu } from './skladba.js?v=4abd8395';
+import { mlhaStinu, silaVMlze } from './opar.js?v=4abd8395';
+import { generator, povrch } from './prostor.js?v=4abd8395';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -188,6 +188,14 @@ export function vetvicky() {
 // Holý strom: zblízka větvičky, od čtyřiceti do osmdesáti metrů přejdou do řídkých
 // šedohnědých trsů. Tenké čárky by tam jen zrnily. Přechod drží jednotlivé trsy
 // pohromadě podle místa v koruně, obrazovkový rastr by v dálce tvořil tečky.
+// V mírné zimě opadá jen část druhů, ostatní zůstanou zelené. Sezóna nese podíl
+// opadavých, vybraný strom proto projde celým podzimem i zimou.
+export const opadKoruny=`
+float opadStromu(float los, vec3 sezona){
+  float podil=max(sezona.x,max(sezona.y,sezona.z));
+  return podil<.001 ? 1. : fract(los*7.13+.31)<podil ? 1./podil : 0.;
+}
+`;
 export const zimniKoruna=`
 bool bezListi=opadavost*sezona.z>.58 && vMapUv.y>.5;
 float shluk=fract(sin(dot(floor(mistoListu*1.9),vec3(12.99,78.23,37.72)))*4375.5);

@@ -5,9 +5,9 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=c689c52b';
-import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=c689c52b';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=c689c52b';
+import { doMapy } from './prostor.js?v=4abd8395';
+import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=4abd8395';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=4abd8395';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -53,7 +53,7 @@ export function prazdneSnimky(prazdna = new T.DataTexture(new Uint8Array(4),1,1)
     snimekDetailu:textura(), platnostDetailu:textura(), snimekVnitrni:textura(), snimekVnejsi:textura(),
     mistoVyrezu:vektor(), mistoOkoli:vektor(), mistoDetailu:vektor(), mistoVnitrni:vektor(), mistoVnejsi:vektor(),
     oknoVyrezu:vektor(), oknoOkoli:vektor(), oknoDetailu:vektor(),
-    mezeSnehu:{value:new T.Vector3()}, podSnehem:vektor(), jasPovrchu:{value:.3}, slunceSnimku:{value:new T.Vector3(0,1,0)},
+    mezeSnehu:{value:new T.Vector3()}, snihZimy:{value:0}, podSnehem:vektor(), jasPovrchu:{value:.3}, slunceSnimku:{value:new T.Vector3(0,1,0)},
   };
 }
 

@@ -1,8 +1,9 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=c689c52b';
-import { lhuta } from './sit.js?v=c689c52b';
-import { staveni, barvaMesta, cihlyKraje, dreviny, podilBaobabu, podilHrazdeni } from './kraje.js?v=c689c52b';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=4abd8395';
+import { lhuta } from './sit.js?v=4abd8395';
+import { klima, palmyMesta } from './klima.js?v=4abd8395';
+import { staveni, barvaMesta, cihlyKraje, dreviny, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=4abd8395';
 
 let cteni;
 export function atlas() {
@@ -19,8 +20,8 @@ export function atlas() {
       } finally { cas.konec(); }
       return null;
     };
-    cteni = Promise.all([nacti('biomy'), nacti('staty_hruby'), nacti('jizda')])
-      .then(([biomy, staty, jizda]) => ({ biomy, staty, jizda }));
+    cteni = Promise.all([nacti('biomy'), nacti('staty_hruby'), nacti('jizda'), nacti('klima')])
+      .then(([biomy, staty, jizda, teploty]) => ({ biomy, staty, jizda, teploty }));
   }
   return cteni;
 }
@@ -236,8 +237,10 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [valba, fasady, strechy] = palety[styl].map((v, i) => [podil, omitky, krytiny][i] ?? mistni[i] ?? v);
   const [zaklad, louka, les, skala, hlina] = krajiny[pas];
   const [prvni, druhy, podilDruhe] = dreviny(zaklad, pas, Number(biom), styl, bod, nadMorem);
+  const podnebi = klima(vrstvy.teploty, bod, nadMorem);
   return { stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && prvni === 'prales', region: styl, valba, fasady, strechy, cihly, hrazdene: podilHrazdeni(bod), vyskovyPas: !!vyskovyPas,
-    stromy: [prvni, druhy], podilDruhe, baobaby: podilBaobabu(pas, bod, nadMorem), louka, les, skala, hlina, hranice, snih };
+    stromy: [prvni, druhy], podilDruhe, baobaby: podilBaobabu(pas, bod, nadMorem), podnebi,
+    palmyMesta: palmyMesta(podnebi, stat || odhadJizdy, styl, nadMorem), zpevneni: zpevneni(stat || odhadJizdy, styl), louka, les, skala, hlina, hranice, snih };
 }
 
 // Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo severu Norska.

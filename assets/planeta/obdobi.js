@@ -1,19 +1,23 @@
-import { omez } from './prostor.js?v=c689c52b';
-import { nacti } from './snimky.js?v=c689c52b';
+import { omez } from './prostor.js?v=4abd8395';
+import { nacti } from './snimky.js?v=4abd8395';
+import { podilOpadu } from './klima.js?v=4abd8395';
 
 export const obdobi = { ted:'Podle data', jaro:'Jaro', leto:'Léto', podzim:'Podzim', zima:'Zima' };
 const cyklus = ['zima','jaro','leto','podzim'];
 
 // Vegetační cyklus má opačnou fázi za rovníkem. Vždyzelené porosty a
 // tropické nížiny nejsou v prosinci pod sněhem kvůli měsíci v kalendáři.
-export function sezona(lat, volba, mesic, pas) {
+// Kde známe teplotu nejchladnějšího měsíce, rozhodne ona, jinak šířka a pás.
+export function sezona(lat, volba, mesic, pas, podnebi) {
   const posun=lat<0 ? 6 : 0;
   const n=volba==='ted' ? Math.floor(((mesic+posun+1)%12)/3) : cyklus.indexOf(volba);
   const rocni=Math.max(0,n);
-  const mira=pas==='sucho' || pas==='tropy' || pas==='savana' ? 0 : omez((Math.abs(lat)-22)/21,0,1);
+  const mira=podnebi ? podilOpadu(podnebi.zima) : pas==='sucho' || pas==='tropy' || pas==='savana' ? 0 : omez((Math.abs(lat)-22)/21,0,1);
   const sklon=volba==='ted' ? Math.cos((mesic-.1)*Math.PI/6) : Math.cos((rocni+(lat<0?2:0))*Math.PI/2);
   return { jmeno:cyklus[rocni], jaro:Number(rocni===1)*mira, podzim:Number(rocni===3)*mira,
-    zima:Number(rocni===0)*mira, leto:Number(rocni===2)*mira, deklinace:-.406*sklon };
+    zima:Number(rocni===0)*mira, leto:Number(rocni===2)*mira, deklinace:-.406*sklon,
+    // Na horách v zimě leží sníh i nad městem, kde palmy zůstávají zelené.
+    snih:Number(rocni===0)*omez((Math.abs(lat)-22)/21,0,1) };
 }
 
 // Herní hodiny jsou místní sluneční čas. Zachováme možnost přepnout

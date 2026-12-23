@@ -1,9 +1,9 @@
 // Google Open Buildings Temporal v1, 2023, obsahuje upravená data
 // Copernicus Sentinel-2. ODbL 1.0, viz docs/planeta-podrobnosti.md.
 // Manifesty i dlaždice čteme po částech přímo z Google Cloud Storage.
-import { rozbalBlok } from './komprese.js?v=c689c52b';
-import { metry } from './prostor.js?v=c689c52b';
-import { vyrezSouboru } from './vyrezy.js?v=c689c52b';
+import { rozbalBlok } from './komprese.js?v=4abd8395';
+import { metry } from './prostor.js?v=4abd8395';
+import { vyrezSouboru } from './vyrezy.js?v=4abd8395';
 
 const GCS='https://storage.googleapis.com/download/storage/v1/b/open-buildings-temporal-data/o/';
 const adresa = klic=>GCS+encodeURIComponent('v1/'+klic)+'?alt=media';

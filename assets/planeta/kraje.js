@@ -213,3 +213,48 @@ export function dreviny(zaklad, pas, biom, styl, [lon, lat], nadMorem = 0) {
   if (pas === 'more' && (jih || amerika)) return ['oliva', 'listnac'];
   return zaklad;
 }
+
+// Čím bývá zpevněná zem mezi domy. Pořadí: žulové kostky, betonové desky, asfalt,
+// udusaná hlína, cihly, štěrk, čtvercové dlaždice a šedá zámková dlažba. Podíly
+// jsou odhad, mapa zná povrch jen u části cest.
+const zem = {
+  stred: [.28, .1, .28, .02, .05, .06, .05, .16],
+  sever: [.14, .1, .38, .02, .04, .14, .04, .14],
+  zapad: [.14, .16, .38, .02, .08, .1, .06, .06],
+  britanie: [.08, .26, .34, 0, .16, .08, .04, .04],
+  nizozemi: [.1, .06, .12, 0, .5, .04, .1, .08],
+  amerika: [0, .46, .4, .02, .05, .05, .02, 0],
+  stredomori: [.2, .16, .26, .06, .04, .06, .16, .06],
+  kolonie: [.07, .42, .1, .17, .05, .03, .13, .03],
+  indie: [.01, .26, .08, .38, .13, .04, .06, .04],
+  monzun: [0, .48, .1, .13, .05, .03, .16, .05],
+  japonsko: [.01, .3, .44, .03, .02, .1, .06, .04],
+  vychod: [.02, .3, .14, .06, .08, .02, .24, .14],
+  tropy: [0, .18, .07, .55, .04, .1, .02, .04],
+  suche: [.03, .18, .12, .4, .05, .03, .13, .06],
+  sahel: [0, .05, .01, .9, 0, .02, .01, .01],
+  zaliv: [0, .14, .14, .2, .11, .02, .13, .26],
+  step: [.01, .22, .3, .3, .02, .05, .04, .06],
+  jih: [0, .2, .15, .41, .1, .06, .02, .06],
+  vychodni: [.02, .12, .43, .18, .01, .06, .04, .14],
+};
+// Chodníky mají v celém místě jeden druh a barvu, opět odhad podle země.
+const chodniky = {
+  stred: [0, 0xc3bdb0], sever: [6, 0xb8b4ab], zapad: [6, 0xbbb5a9], britanie: [1, 0xb5b0a5], nizozemi: [6, 0xb3aea4], amerika: [1, 0xbcb7ab],
+  stredomori: [6, 0xbdb19f], kolonie: [1, 0xb4ada0], indie: [7, 0xb08d79], monzun: [6, 0xb39c8b], japonsko: [7, 0xaca79e], vychod: [6, 0xaca69b],
+  tropy: [1, 0xaaa090], suche: [6, 0xbfad93], sahel: [1, 0xb7a283], zaliv: [7, 0xb89e87], step: [2, 0x85817a], jih: [1, 0xb0a899], vychodni: [2, 0x84817c],
+};
+const zemStatu = {};
+for (const [druh, staty] of Object.entries({
+  britanie: 'GBR IRL IMN JEY GGY', nizozemi: 'NLD BEL', amerika: 'USA CAN AUS NZL', indie: 'IND BGD NPL PAK LKA', japonsko: 'JPN',
+  sahel: 'MLI NER TCD BFA MRT SDN SSD SOM', zaliv: 'ARE QAT KWT BHR SAU OMN', step: 'KAZ KGZ MNG TKM UZB TJK', vychodni: 'RUS UKR BLR MDA', jih: 'ZAF NAM BWA LSO SWZ ZWE',
+})) for (const s of staty.split(' ')) zemStatu[s] = druh;
+export function zpevneni(stat, styl) {
+  const druh = zemStatu[stat] || (zem[styl] ? styl : styl === 'atlantik' ? 'kolonie' : styl === 'vysocina' ? 'tropy' : 'zapad');
+  const dvory = zem[druh];
+  // Veřejná prostranství jsou v celé čtvrti stejná: v Evropě kostky, jinde dlaždice.
+  const namesti = { stred: 0, sever: 0, zapad: 0, stredomori: 0, nizozemi: 4, britanie: 1, amerika: 1, japonsko: 6, sahel: 3, indie: 6, zaliv: 7, step: 7, vychodni: 7 }[druh] ?? 6;
+  // Portugalská calçada je z drobných světlých vápencových kostek, v Paříži se chodí po asfaltu.
+  const [chodnik, chodnikBarva] = { PRT: [0, 0xd8d2c4], FRA: [2, 0x8f8b85] }[stat] || chodniky[druh];
+  return { dvory, namesti, volno: dvory.indexOf(Math.max(...dvory)), chodnik, chodnikBarva };
+}

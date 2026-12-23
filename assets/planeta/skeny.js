@@ -69,12 +69,15 @@ float bezOdstinu=0.;
   }else if(patro.x> -3.4 && patro.x< -2.6){
     vrstvaSkenu=6.; metrySkenu=2.5;
   }else if(patro.x> -4.4 && patro.x< -3.6){
-    vrstvaSkenu=7.; metrySkenu=2.65;
-    vahaSkenu*=.58;
+    // Kostky mají vlastní sken, betonu stačí zrno omítky a asfaltu vozovka.
+    vrstvaSkenu=vzorChodniku==1. ? 4. : vzorChodniku==2. ? 6. : 7.; metrySkenu=vzorChodniku==1. ? 3.4 : 2.65;
+    vahaSkenu*=vzorChodniku<.5 ? .58 : vrstvaSkenu==7. ? .2 : .62;
   }else vahaSkenu=0.;
 #else
   float druhPudy=kryt.x+.25*(stred.r-.5);
-  vrstvaSkenu=svah>.52 ? 3. : dlazba>.46 ? 7. : pisek>.48 ? 2. : druhPudy<-.41 ? 1. : 0.;
+  // Beton má zrno omítky, asfalt vozovky, hlína a štěrk písku. Kostky a dlaždice mají vlastní sken.
+  float zpevnena=druhZeme==1. ? 4. : druhZeme==2. ? 6. : druhZeme==3. || druhZeme==5. ? 2. : 7.;
+  vrstvaSkenu=svah>.52 ? 3. : dlazba>.46 ? zpevnena : pisek>.48 ? 2. : druhPudy<-.41 ? 1. : 0.;
   // Skálu promítneme ze strany, ke které je nejvíc obrácená. Pevná rovina by
   // na některých svazích natáhla sken do šikmých čar.
   vec3 vProstoru=vec3(sourSkenu.x,misto.y,sourSkenu.y), poX=dFdx(vProstoru), poY=dFdy(vProstoru);
@@ -84,7 +87,9 @@ float bezOdstinu=0.;
     sourSkenu=osaSkaly==1 ? vProstoru.xz : osaSkaly==0 ? vProstoru.zy : vProstoru.xy;
     metrySkenu=3.7;
   }else if(vrstvaSkenu==7.){
-    metrySkenu=2.65; vahaSkenu*=.58;
+    metrySkenu=2.65; vahaSkenu*=druhZeme<.5 ? .58 : .2;
+  }else if(vrstvaSkenu==4. || vrstvaSkenu==6.){
+    metrySkenu=vrstvaSkenu==4. ? 3.4 : 2.5; vahaSkenu*=.62;
   }else{
     // Pozvolná odchylka na půdě potlačí nápadné opakování vzoru do mřížky.
     sourSkenu+=1.38*stred.rb+.26*texture2D(zrno,sourSkenu/9.3).rb;

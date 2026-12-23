@@ -1,11 +1,12 @@
-import { N, prameny, osvetli } from './horizont.js?v=c689c52b';
-import { povetrnost, jemnyRelief } from './materialy.js?v=c689c52b';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=c689c52b';
-import { texturaTerenu } from './podlozi.js?v=c689c52b';
-import { fasada } from './fasada.js?v=c689c52b';
-import { sOparem } from './opar.js?v=c689c52b';
-import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=c689c52b';
-import { prazdneSnimky } from './letecky.js?v=c689c52b';
+import { N, prameny, osvetli } from './horizont.js?v=4abd8395';
+import { povetrnost, jemnyRelief } from './materialy.js?v=4abd8395';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=4abd8395';
+import { texturaTerenu } from './podlozi.js?v=4abd8395';
+import { fasada } from './fasada.js?v=4abd8395';
+import { sOparem } from './opar.js?v=4abd8395';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=4abd8395';
+import { prazdneSnimky } from './letecky.js?v=4abd8395';
+import { kresbaDlazby } from './dlazba.js?v=4abd8395';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -18,6 +19,18 @@ float noise2(vec2 p){
   vec2 i=floor(p),u=fract(p);
   u=u*u*(3.-2.*u);
   return mix(mix(hash2(i),hash2(i+vec2(1,0)),u.x),mix(hash2(i+vec2(0,1)),hash2(i+1.),u.x),u.y);
+}
+// Praskliny jsou krátké lomené úseky. Vrstevnice šumu sama by kreslila uzavřené
+// křivky jako na mapě, proto ji rozlámeme a místy přerušíme. Šířka je v metrech.
+float praskliny(vec2 p, float sirka){
+  float kde=smoothstep(.47,.62,noise2(p*.83+17.3))*smoothstep(.42,.6,noise2(p*.19+5.9));
+  if(kde<.004) return 0.;
+  vec2 q=p*.71+.62*vec2(noise2(p*1.7+3.1),noise2(p*1.7+41.7))+.17*vec2(noise2(p*6.3),noise2(p*6.3+9.7));
+  const vec2 h=vec2(.09,0.);
+  float v=noise2(q)-.5;
+  vec2 sklon=vec2(noise2(q+h.xy)-.5-v,noise2(q+h.yx)-.5-v)/h.x;
+  float vzd=abs(v)/max(.35,length(sklon))/.71;
+  return (1.-smoothstep(sirka*.5,sirka*1.5,vzd))*kde;
 }`;
 
 // Nepravidelná kamenná dlažba, skalní zlomy, písečné čeřiny a změny vlhkosti.
@@ -97,18 +110,7 @@ if (pole>.01) {
   plodina *= porost * (1.-.24*stopa*(1.-smoothstep(60.,285.,dal)));
   diffuseColor.rgb *= mix(vec3(1.),plodina,pole*.8);
 }
-if (dlazba>.01 && dal<115.) {
-  vec2 m = mat2(.949,-.316,.316,.949)*plan*vec2(4.25,5.25);
-  m.x += .5*mod(floor(m.y),2.);
-  vec2 mez = .5-abs(fract(m)-.5);
-  float hrana = min(mez.x,mez.y);
-  float kamen = hash2(floor(m));
-  float spolecny = smoothstep(.02,.07,hrana+zrnka.r*.03);
-  float dlazdice = .82+.35*kamen -.44*(1.-spolecny) + .29*(zrnka.g-.5);
-  float pruh = min(abs(fract(m.x/24.)-.5),abs(fract(m.y/24.)-.5));
-  dlazdice *= .74 + .26*smoothstep(.017,.024,pruh);
-  diffuseColor.rgb *= mix(1.,dlazdice,dlazba*(1.-smoothstep(18.,68.,dal)));
-} else if (pisek>.01) {
+${kresbaDlazby} else if (pisek>.01) {
   float vlnka = sin(q.y*15.+3.*stred.r+.47*zrnka.b+12.*makro.r);
   float vlny = (.053*vlnka+.31*(zrnka.g-.5)) * (1.-smoothstep(6.,46.,dal));
   float mokry = (1.-smoothstep(.14,1.16,misto.y+.18*stred.r))*plaz;
@@ -135,7 +137,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.73,.82,.93)*(.72+.4*stred.r),popra
 
 export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
   const n=zahrady?512:1;
-  const mapa=new T.DataTexture(zahrady || new Uint8Array([128]),n,n,T.RedFormat);
+  // Červený kanál drží zahrady, zelený druh zpevněné země.
+  const mapa=new T.DataTexture(zahrady || new Uint8Array([128,0,0,0]),n,n,T.RGFormat);
+  mapa.unpackAlignment=2;
   mapa.magFilter=T.LinearFilter;
   mapa.minFilter=T.LinearMipmapLinearFilter;
   mapa.generateMipmaps=mapa.needsUpdate=true;
@@ -167,6 +171,7 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
       uniformy.pocasiZeme.value.set(stav.snih ? 0 : stav.voda, stav.snih ? stav.voda : 0);
       uniformy.zakryti.value=stav.mraky*stav.mraky;
       uniformy.sezona.value.set(stav.rok.jaro,stav.rok.podzim,stav.rok.zima);
+      uniformy.snihZimy.value=stav.rok.snih||0;
       uniformy.detailSvetla.value=detail ? 1 : 0;
     },
     zrus(){mapa.dispose();sken.zrus();zrno.dispose();siluety.dispose();}
@@ -203,6 +208,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     shader.uniforms.noc = noc;
     shader.uniforms.tonUlice = { value:new T.Vector4(...(oblast.snimky?.barevnost || [0,0,0,0])) };
     shader.uniforms.krida = { value: oblast?.krida ? 1 : 0 };
+    shader.uniforms.vzorChodniku = { value: oblast?.zpevneni?.chodnik ?? 0 };
     shader.uniforms.snih = { value: oblast?.snihNadHladinou ?? 4800 };
     shader.uniforms.evropa = { value: ['stred','sever'].includes(oblast?.region) };
     shader.uniforms.okenice = { value: ['monzun', 'stredomori', 'atlantik'].includes(oblast?.region) };
@@ -234,7 +240,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       uniform vec3 tonPisku;
       uniform vec2 posun, pocasiZeme;
       uniform bool okenice, evropa;
-      uniform float krida;
+      uniform float krida, vzorChodniku;
       ${sum}
       ${prameny}
       ${domy ? snimky : cteniZeme+kresbaSkal}
@@ -269,4 +275,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=c689c52b';
+export { strom } from './vegetace.js?v=4abd8395';

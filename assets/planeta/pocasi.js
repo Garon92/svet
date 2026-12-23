@@ -1,6 +1,6 @@
-import { teplotaOkoli } from './zivot-teplota.js?v=c689c52b';
-import { generator, omez } from './prostor.js?v=c689c52b';
-import { sezona, smerSlunce } from './obdobi.js?v=c689c52b';
+import { teplotaOkoli } from './zivot-teplota.js?v=4abd8395';
+import { generator, omez } from './prostor.js?v=4abd8395';
+import { sezona, smerSlunce } from './obdobi.js?v=4abd8395';
 export const podoby = { auto: 'Proměnlivo', jasno: 'Slunce', oblacno: 'Oblačno', dest: 'Déšť', snih: 'Sníh', mlha: 'Mlha' };
 export const casNaHodinach = (hodina) => [Math.floor(hodina), Math.floor(hodina * 60) % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const hladce = (a, b, x) => {
@@ -24,7 +24,7 @@ export function ovzdusi() {
     const zmena=stav.volene!==stav.obdobi || stav.poloha!==data.origin;
     if(zmena) {
       stav.volene=stav.obdobi; stav.poloha=data.origin;
-      stav.rok=sezona(lat,stav.obdobi,mesic,data.oblast?.pas);
+      stav.rok=sezona(lat,stav.obdobi,mesic,data.oblast?.pas,data.oblast?.podnebi);
     }
     smerSlunce(stav,lat);
     const obdobi = Math.floor(stav.cas / 80);

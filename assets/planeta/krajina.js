@@ -1,24 +1,24 @@
-import { prekazky } from './prekazky.js?v=c689c52b';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=c689c52b';
-import { detaily } from './podrost.js?v=c689c52b';
-import { atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=c689c52b';
-import { obzor } from './obzor.js?v=c689c52b';
-import { zivot } from './zivot.js?v=c689c52b';
-import { pobrezi } from './pobrezi.js?v=c689c52b';
-import { zareLamp } from './osvetleni.js?v=c689c52b';
-import { atrakce } from './atrakce.js?v=c689c52b';
-import { tramvaje } from './tramvaj.js?v=c689c52b';
-import { lanovka } from './lanovka.js?v=c689c52b';
+import { prekazky } from './prekazky.js?v=4abd8395';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=4abd8395';
+import { detaily } from './podrost.js?v=4abd8395';
+import { opadKoruny, atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=4abd8395';
+import { obzor } from './obzor.js?v=4abd8395';
+import { zivot } from './zivot.js?v=4abd8395';
+import { pobrezi } from './pobrezi.js?v=4abd8395';
+import { zareLamp } from './osvetleni.js?v=4abd8395';
+import { atrakce } from './atrakce.js?v=4abd8395';
+import { tramvaje } from './tramvaj.js?v=4abd8395';
+import { lanovka } from './lanovka.js?v=4abd8395';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=c689c52b';
-import { sOparem } from './opar.js?v=c689c52b';
-import { snimekKoruny } from './letecky-kresba.js?v=c689c52b';
-import { postavPamatky } from './pamatky.js?v=c689c52b';
-import { postavModel } from './pamatky-modely.js?v=c689c52b';
-import { DIL, klic } from './prostor.js?v=c689c52b';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=4abd8395';
+import { sOparem } from './opar.js?v=4abd8395';
+import { snimekKoruny } from './letecky-kresba.js?v=4abd8395';
+import { postavPamatky } from './pamatky.js?v=4abd8395';
+import { postavModel } from './pamatky-modely.js?v=4abd8395';
+import { DIL, klic } from './prostor.js?v=4abd8395';
 
-import { ovzdusi } from './ovzdusi.js?v=c689c52b';
-import { vodopady } from './vodopady-kresba.js?v=c689c52b';
+import { ovzdusi } from './ovzdusi.js?v=4abd8395';
+import { vodopady } from './vodopady-kresba.js?v=4abd8395';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -95,7 +95,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
     shader.uniforms.vitr = vitr;
     Object.assign(shader.uniforms,{dosah,sezona,snih,smerVetru,vetvicky:vetve,prales:{value:zaklad.data.oblast.prales?1:0}},snimek.uniformy);
     const promenne='uniform sampler2D vetvicky; uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';
-    shader.vertexShader = promenne+snimekKoruny.vrchol+'attribute vec4 opada, obal; uniform float cas, vitr, prales;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+    shader.vertexShader = promenne+snimekKoruny.vrchol+opadKoruny+'attribute vec4 opada, obal; uniform float cas, vitr, prales;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vec3 kmen=instanceMatrix[3].xyz;
       ${snimekKoruny.zapis}
@@ -113,6 +113,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
       opadavost=opada.x==-1.?1.:max(0.,opada.x);
       // Malá část stromů, hlavně duby a buky, drží hnědé listí do jara.
       if(los<.07 && opada.x>=0.) opadavost*=.5;
+      opadavost*=opadStromu(los,sezona);
       prusvit=clamp(dot(opada.yz,sezona.xy),0.,1.);
       mezera=obal.z;
       viditelnost=1.;
@@ -207,8 +208,11 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const stinKorun=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:listi.map,alphaTest:.31,side:T.DoubleSide});
   stinKorun.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{sezona,vetvicky:vetve});
-    shader.vertexShader='attribute vec4 opada; varying float opadavost;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n opadavost=opada.x==-1.?1.:max(0.,opada.x);');
+    shader.vertexShader='uniform vec3 sezona; attribute vec4 opada; varying float opadavost;\n'+opadKoruny+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      opadavost=opada.x==-1.?1.:max(0.,opada.x);
+      #ifdef USE_INSTANCING_COLOR
+        opadavost*=opadStromu(fract(103.7*instanceColor.r+29.7*instanceColor.g),sezona);
+      #endif`);
     shader.fragmentShader='uniform sampler2D vetvicky; uniform vec3 sezona; varying float opadavost;\n'+shader.fragmentShader.replace('#include <map_fragment>',
       '#include <map_fragment>\n if(opadavost*sezona.z>.58 && vMapUv.y>.5) diffuseColor.a=min(1.,1.6*texture2D(vetvicky,vMapUv*2.).a);');
   };

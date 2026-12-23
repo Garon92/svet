@@ -31,8 +31,7 @@ float lesk=0.;
       float y=mod(z+3.,23.)-11.5;
       float sirka=abs(abs(napric)-.853);
       vec2 m=plochaSveta+vec2(.21)*makroDetail.r+.048*mikroDetail.rr;
-      float lom=abs(noise2(m*.97)-.53);
-      float spina=(1.-smoothstep(.002,.021,lom))*smoothstep(.46,.79,makroDetail.b);
+      float spina=dal<86. ? praskliny(m,.013+.0013*dal) : 0.;
       vec2 oprava=abs(fract(vec2(napric*1.6,z*.105)+.026*mikroDetail.rb)-.5);
       float zasah=smoothstep(.20,.224,oprava.x)*(1.-smoothstep(.29,.32,oprava.y));
       float tmave=zasah*step(.77,hash2(floor(vec2(napric*1.6,z*.105))));
@@ -47,12 +46,8 @@ float lesk=0.;
       nerovnost-=.0058*spina+.002*tmave;
       lesk=.083+zvlhceni*(.24+.52*obruba);
     } else {
-      vec2 mriz=vec2((patro.x+4.)*12.,patro.y*2.2);
-      mriz.x+=.5*mod(floor(mriz.y),2.);
-      vec2 spary=abs(fract(mriz)-.5);
-      float spoj=smoothstep(.412,.486,max(spary.x,spary.y));
-      nerovnost-=.0061*spoj;
-      diffuseColor.rgb*=1.+blizkost*(.21*detailKamene-.15*spoj);
+      nerovnost-=.0061*sparaChodniku;
+      diffuseColor.rgb*=1.+blizkost*(.21*detailKamene-.15*sparaChodniku);
       lesk=.044+zvlhceni*.36;
     }
   } else if (parkoviste) {
@@ -73,14 +68,10 @@ float lesk=0.;
   float napadlo=smoothstep(.08,.84,ledNaZemi*(.71+.29*makroDetail.g)-stopy*.53);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.824,.917)*(.73+.41*makroDetail.r),nahore*napadlo);
 #else
-  // Kamenné spáry naruší pravidelnost při pohledu ze strany.
-  vec2 rez=mat2(.949,-.316,.316,.949)*plochaSveta*vec2(4.25,5.25);
-  rez.x+=.5*mod(floor(rez.y),2.);
-  vec2 spary=abs(fract(rez)-.5);
-  float ryha=smoothstep(.416,.487,max(spary.x,spary.y));
-  nerovnost-=.006*ryha*dlazba;
+  // Spáry dlažby naruší pravidelnost při pohledu ze strany.
+  nerovnost-=.006*sparaZeme*dlazba;
   nerovnost+=.018*(makroDetail.b-.5)+.0075*(mikroDetail.r-.5);
-  lesk=.012+.067*dlazba+.11*zvlhceni;
+  lesk=.012+(druhZeme==3. || druhZeme==5. ? 0. : .067)*dlazba+.11*zvlhceni;
   vec3 listi=mix(vec3(.33,.22,.11),vec3(.67,.295,.052),makroDetail.b);
   float zelen=step(diffuseColor.r*1.1,diffuseColor.g)*step(diffuseColor.b*1.3,diffuseColor.g);
   diffuseColor.rgb=mix(diffuseColor.rgb,listi*.56,zelen*(sezona.y*.26+sezona.z*.23)*(1.-poprasek));

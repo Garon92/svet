@@ -1,7 +1,8 @@
-import { povrchStrechy } from './krytina.js?v=c689c52b';
-import { okno } from './okna.js?v=c689c52b';
-import { rozmery } from './ctvrt.js?v=c689c52b';
-import { zdivo } from './ornament.js?v=c689c52b';
+import { povrchStrechy } from './krytina.js?v=4abd8395';
+import { okno } from './okna.js?v=4abd8395';
+import { rozmery } from './ctvrt.js?v=4abd8395';
+import { zdivo } from './ornament.js?v=4abd8395';
+import { kresbaChodniku } from './dlazba.js?v=4abd8395';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -9,6 +10,7 @@ import { zdivo } from './ornament.js?v=c689c52b';
 // -1 doplněk, -5 čára, -6 kámen, -7 dveře, -8 zábradlí, -9 markýza, -10 lucerna.
 // Hodnoty pod -17 se používají pro podrobnosti přízemí a zahrad.
 export const fasada=`
+  float sparaChodniku=0.;
 if (patro.x>=0. && dal<1640.) {
   float poleX=naStene.x, kodTypu=floor(naStene.z+.5);
   float druh=floor(mod(kodTypu,64.)*.5);
@@ -716,11 +718,7 @@ if (patro.x>=0. && dal<1640.) {
   float zmena = 0.;
   float zrno = (noise2(misto.xz * 35.) - .5) * (1.-smoothstep(8.,34.,dal));
   if (patro.x < -3.5) {
-    vec2 m = vec2((patro.x+4.)*12.,patro.y*2.2);
-    m.x += .5 * mod(floor(m.y), 2.);
-    vec2 okraj = abs(fract(m)-.5);
-    zmena = hash2(floor(m))*.18 - .09 - .26 * smoothstep(.425,.49,max(okraj.x,okraj.y)) + .29*zrno;
-  } else {
+${kresbaChodniku}  } else {
     float bok = abs(patro.x+3.)*4.;
     float kola = smoothstep(.0,.11,min(abs(bok-.28),abs(bok-.71)));
     zmena = zrno*.51 + .23*(noise2(misto.xz*.78)-.5) + .085*kola - .06;
