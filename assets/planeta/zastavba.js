@@ -6,6 +6,7 @@ import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=9bd
 import { sikmyPrurez } from './strechy.js?v=9bdad19e';
 import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=9bdad19e';
 import { barvyCelku, jadraVezaku } from './odskoky.js?v=9bdad19e';
+import { znakyPruceli } from './sloh.js?v=9bdad19e';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -279,6 +280,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   else if(b.zvoniceVez || b.zvoniceLod || b.hradVyska) zdroj='odhad';
   else if (b.greenhouse && !primo && !b.fotoVyska && (!v || v===5)) { v = 3; zdroj = 'odhad'; }
   else if (b.fotoVyska) zdroj='snimky';
+  else if (b.okap && !primo) { v = b.okap; zdroj = 'registr'; }
   else if (b.levels && !primo && (!v || v===5)) {
     v = b.levels*vyskaPatra;
     zdroj = 'patra';
@@ -388,7 +390,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
       for (let i=0,j=r.length-1;i<r.length;j=i++) obvod+=Math.hypot(r[i][0]-r[j][0],r[i][1]-r[j][1]);
     }
     const sirka=Math.min(rozpeti,Math.max(1.8,3.35*zastaveno/obvod));
-    const zeZdi=zdroj==='ghsl' || zdroj==='patra' || zdroj==='okoli' || zdroj==='podobne' && shoda.zeZdi ||
+    const zeZdi=zdroj==='ghsl' || zdroj==='registr' || zdroj==='patra' || zdroj==='okoli' || zdroj==='podobne' && shoda.zeZdi ||
       (zdroj==='odhad' && !spodek && !b.zvoniceVez && !b.zvoniceLod && !odhadLodi);
     const statek=arch===typ.statek;
     const odhad=Math.min(zeZdi ? v*(statek ? .99 : .61) : (v-spodek)*(statek ? .445 : .35),
@@ -436,6 +438,9 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (celek?.pavilon && d.stit && ['CHN','TWN','KOR','PRK','JPN','VNM','MNG'].includes(profil.stat)) d.glazura=true;
   if (b.rso) d.rso=true;
   if (b.rsoPatra) d.rsoPatra=true;
+  if (b.evidencePatra) d.evidencePatra=true;
+  if (b.typ==='garage' || b.typ==='garages') d.garaz=true;
+  if (b.rok) d.rok=b.rok;
   if (interval) d.rozsahPater=rozsah;
   if (spodek) d.podchod = true;
   if (b.diry?.length) d.diry = b.diry;
@@ -451,6 +456,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (b.levels > 0 && !spodek && (b.dmp && !b.hrad || d.vyska/b.levels >= 2.2 && d.vyska/b.levels <= 5.8)) d.patra = Math.max(1,Math.round(b.levels));
   if (interval) d.patra=omez(Math.round(d.vyska/vyskaPatra),...rozsah);
   vlastnostiPruceli(d,b,arch,mistni);
+  d.znaky=d.zed ? 0 : znakyPruceli(typ,d,vzor.b,profil);
   if(b.vchody?.length && !spodek) d.vchody=b.vchody;
   if(!spodek && !povrch && !d.hospodarska && !d.sklenik && d.vyska>=2.6){
     if(b.obchodniDum && !d.pruceli?.presne && d.vyska<40){

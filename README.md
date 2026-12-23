@@ -40,6 +40,9 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
   `tools/build_mesta_osn.py`; města bez jistého páru mají čísla z Natural Earth.
 - Lesnatost států (tematická mapa Lesy): [Světová banka](https://data.worldbank.org/indicator/AG.LND.FRST.ZS) podle FAO
   (CC BY 4.0) – `data/lesnatost.json` z `tools/build_lesnatost.py`; rozhledny Česka: Wikidata (CC0) – `tools/build_rozhledny.py`.
+- Rok stavby, stavivo a účel domů v Živé planetě: úřední evidence osmi zemí a měst (RÚIAN © ČÚZK, BD TOPO © IGN, BAG © Kadaster,
+  GWR © BFS, Stadt Wien, NYC PLUTO, DataSF, City of Melbourne) a World Settlement Footprint Evolution © DLR 2024 (CC BY 4.0) –
+  [přehled a licence](docs/planeta-pruceli.md).
 - Okresy Česka: RÚIAN © [ČÚZK](https://cuzk.gov.cz/) (CC BY 4.0) – `data/cesko_okresy.json` z `tools/build_okresy.py`;
   kódy starých SPZ z Wikidat (CC0).
 - Čechy, Morava a Slezsko: hranice obcí z RÚIAN © ČÚZK (CC BY 4.0) a jejich historická země z Wikidat (CC0) –

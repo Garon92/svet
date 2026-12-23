@@ -1,7 +1,7 @@
 import { prekazky } from './prekazky.js?v=9bdad19e';
 import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=9bdad19e';
 import { detaily } from './podrost.js?v=9bdad19e';
-import { atlasListi, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=9bdad19e';
+import { atlasListi, vetvicky, zimniKoruna, podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=9bdad19e';
 import { obzor } from './obzor.js?v=9bdad19e';
 import { zivot } from './zivot.js?v=9bdad19e';
 import { pobrezi } from './pobrezi.js?v=9bdad19e';
@@ -53,6 +53,9 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const noc = { value: 0 };
   const svetla=zareLamp(T,scena,zaklad.data.lampy,noc);
   const osvetleni=osvit(zaklad.horizont,vzduch,cas,uspora,zaklad.zahrady,snimek.uniformy);
+  Object.assign(vzduch.uniformy.siluety,osvetleni.uniformy.siluety);
+  Object.assign(vzduch.uniformy.datumVysky,osvetleni.uniformy.datumVysky);
+  vzduch.uniformy.odrazBrehu.value=1;
   const zeme = materialPovrchu(false, zaklad.data.oblast, noc, osvetleni), domy = materialPovrchu(true, zaklad.data.oblast, noc, osvetleni);
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
@@ -85,11 +88,12 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   const listi = new T.MeshLambertMaterial({ map: atlasListi(), alphaTest: .31, vertexColors: true, side: T.DoubleSide });
   // Běžné stromy a tráva nepotřebují další atribut pro každý vrchol.
   listi.defaultAttributeValues={obal:[0,0,0,0]};
+  const vetve={value:vetvicky()};
   listi.onBeforeCompile = (shader) => {
     shader.uniforms.cas = cas;
     shader.uniforms.vitr = vitr;
-    Object.assign(shader.uniforms,{dosah,sezona,snih,smerVetru,prales:{value:zaklad.data.oblast.prales?1:0}},snimek.uniformy);
-    const promenne='uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';
+    Object.assign(shader.uniforms,{dosah,sezona,snih,smerVetru,vetvicky:vetve,prales:{value:zaklad.data.oblast.prales?1:0}},snimek.uniformy);
+    const promenne='uniform sampler2D vetvicky; uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';
     shader.vertexShader = promenne+snimekKoruny.vrchol+'attribute vec4 opada, obal; uniform float cas, vitr, prales;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vec3 kmen=instanceMatrix[3].xyz;
@@ -101,6 +105,8 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
       float tvar=position.y*.29+6.283*los;
       mistoListu=position;
       opadavost=opada.x==-1.?1.:max(0.,opada.x);
+      // Malá část stromů, hlavně duby a buky, drží hnědé listí do jara.
+      if(los<.07) opadavost*=.5;
       prusvit=clamp(dot(opada.yz,sezona.xy),0.,1.);
       mezera=obal.z;
       viditelnost=1.;
@@ -158,7 +164,8 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
         diffuseColor.rgb*=mix(kresba,1.,smoothstep(15.,52.,length(vViewPosition)));
       }
       float zima=kura ? 0. : opadavost*sezona.z;
-      if(!kura){
+      ${zimniKoruna}
+      if(!kura && !holaKoruna){
         ${snimekKoruny.listi}
         float odchylka=.5+.5*sin(mistoListu.y*2.+mistoListu.z*1.17);
         float podzim=opadavost*sezona.y;
@@ -170,22 +177,34 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
           // Plynulá změna podél větví rozbije opakování téhož trsu.
           float trs=(sampledDiffuseColor.g-.28)*1.74
             +.14*sin(dot(mistoListu,vec3(3.71,1.53,5.49))+.8*cos(mistoListu.y*3.1));
-          float ubytek=max(max(mezera*.35,.62*zima),.992*(1.-pow(1.-prusvit,1.51)));
+          float ubytek=max(max(mezera*.35,min(.62,1.1*zima)),.992*(1.-pow(1.-prusvit,1.51)));
           if(trs<ubytek || diffuseColor.a<.31+max(.37*mezera,.52*prusvit)) discard;
         }
-        if(zima>.01 && diffuseColor.a < .31+.64*zima+.045*odchylka) discard;
+        if(zima>.01 && !bezListi && diffuseColor.a < .31+.4*zima+.045*odchylka) discard;
+        // V dálce zbude z holé koruny řídký závoj, mezi trsy prosvítá obloha.
+        if(bezListi && shluk<.3+.16*odchylka) discard;
       }
     `).replace('#include <color_fragment>', `#include <color_fragment>
       // Až po vlastní zeleni stromu, jinak by větvičky i sníh zůstaly zelené.
       if(!kura){
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.117,.075),.74*prusvit);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.105,.075),zima*.9);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.125,.062)*(.7+.6*sampledDiffuseColor.g),bezListi ? 0. : min(1.,zima*1.8));
+        if(bezListi) diffuseColor.rgb=mix(vec3(.112,.09,.074)*(.82+.4*sampledDiffuseColor.g),vec3(.2,.172,.15)*(.7+.6*sampledDiffuseColor.g),smoothstep(30.,110.,vzdListu));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.82,.91),snih.y*abs(vNormal.y)*.86);
       }
     `).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
       if(vMapUv.y>.5 || vMapUv.x<.5 || vMapUv.x>.585) normal*=faceDirection;
     `);
     sOparem(shader,vzduch.uniformy);
+  };
+  // Ve stínu holého stromu jsou vidět jen větve.
+  const stinKorun=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:listi.map,alphaTest:.31,side:T.DoubleSide});
+  stinKorun.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{sezona,vetvicky:vetve});
+    shader.vertexShader='attribute vec4 opada; varying float opadavost;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n opadavost=opada.x==-1.?1.:max(0.,opada.x);');
+    shader.fragmentShader='uniform sampler2D vetvicky; uniform vec3 sezona; varying float opadavost;\n'+shader.fragmentShader.replace('#include <map_fragment>',
+      '#include <map_fragment>\n if(opadavost*sezona.z>.58 && vMapUv.y>.5) diffuseColor.a=min(1.,1.6*texture2D(vetvicky,vMapUv*2.).a);');
   };
   // Kontaktní stín pomáhá při dosedání i na zařízení bez dynamických stínů.
   const stin = new T.Mesh(new T.PlaneGeometry(1.75, 1.35).rotateX(-Math.PI / 2), new T.ShaderMaterial({
@@ -279,6 +298,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
           m.setColorAt(n++, c.setRGB(.66 + f * .61, .73 + f * .38, 1.1 - f * .45).multiplyScalar(stin));
         }
         m.castShadow = d.detail && !male;
+        m.customDepthMaterial = stinKorun;
         if(male)nizke.push({m,x,z});
         if (typ === 2 || typ === 7) m.raycast = () => {};
         else m.userData.druh = 'strom';
@@ -354,6 +374,8 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
       for (const g of druhy) g.dispose();
       scena.traverse((m) => { if (m.isInstancedMesh) m.dispose(); m.geometry?.dispose(); m.material?.dispose(); });
       listi.map.dispose();
+      vetve.value.dispose();
+      stinKorun.dispose();
       listi.dispose();
       podrost.zrus();
       domy.dispose();

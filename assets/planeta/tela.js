@@ -125,6 +125,7 @@ export function sladTela(domy) {
     d.omitka??=t.omitka;
     if(d.zed || t.zed) continue;
     d.arch=t.arch;
+    d.znaky=t.znaky;
     if(t.povrch) d.povrch=t.povrch; else delete d.povrch;
   }
 }

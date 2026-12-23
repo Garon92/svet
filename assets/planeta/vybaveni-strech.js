@@ -18,9 +18,9 @@ export function pripravStrechy(domy,profil,strecha,meta){
        d.clanek || d.podchod && !d.pruchod || d.sklenik || d.kamen || d.hospodarska || d.stadion ||
        d.arch===typ.chram || d.p.length>62 || d.diry?.length>6 || d.vyska<3.6 && !d.komin ||
        Math.min(d.x1-d.x0,d.z1-d.z0)<4 || ['jehlan','pagoda','dome','onion','valena'].includes(d.modelStrechy))continue;
-    const komin=d.komin || d.stit && mirne && d.arch!==typ.hala && d.arch!==typ.dvorec &&
+    const komin=d.komin || d.stit && mirne && d.arch!==typ.hala && d.arch!==typ.dvorec && d.arch!==typ.novy &&
       d.styl<(chladno || d.arch===typ.radovy?.83:.44);
-    const vytah=!d.stit && d.vyska>=13 && (d.bytovy || d.arch===typ.bytovy || d.rada || d.arch===typ.letovisko);
+    const vytah=!d.stit && d.vyska>=13 && (d.bytovy || [typ.bytovy,typ.novy,typ.letovisko].includes(d.arch) || d.rada);
     const vzduch=!d.stit && !vytah && (d.vyska>=19 || d.obchodniDum || d.arch===typ.hala ||
       [typ.kancelare,typ.sklo,typ.obchod,typ.skola].includes(d.arch) && d.vyska>=6);
     if(!komin && !vytah && !vzduch)continue;

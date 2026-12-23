@@ -6,9 +6,10 @@ import { omez } from './prostor.js?v=9bdad19e';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
+  if (d.garaz) return zed.omitka;
   if (d.hospodarska || d.arch===typ.drevo) return zed.drevo;
   if (d.arch===typ.hala) return zed.plech;
-  if (d.arch===typ.cihla || d.arch===typ.radovy || d.arch===typ.dvorec) return zed.cihla;
+  if ([typ.cihla,typ.radovy,typ.dvorec,typ.tovarna].includes(d.arch)) return zed.cihla;
   if (d.arch===typ.bytovy || d.arch===typ.sklo || d.arch===typ.kancelare) return zed.beton;
   return zed.omitka;
 }
@@ -74,17 +75,25 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
           osazeni.patra>=8 && n<=Math.min(4,osazeni.patra*.34) && L>=4.8;
         // Dům o pár pater vyšší ukazuje sousedovi holou požární zeď. Věžák má výhled
         // do všech stran, okna mu začnou hned nad sousední střechou nebo ústupkem.
-        const nadStrechou=vezak && L>=4.8;
+        // Štít činžáku mívá do 17 metrů. Delší stěna je průčelí a nad přízemní přístavbou
+        // má okna. Nad vyšším sousedem je to do 28 metrů spíš požární zeď dvorního křídla.
+        const nadStrechou=vezak && L>=4.8 || (L>=18 && n<=2 || L>=28) && L>.6*nej && osazeni.patra>=n+2 && !d.rada;
         // Loubí, vstupní síň nebo terasa před průčelím není soused, o kus dál je zase volno.
         // Vídeňská radnice by kvůli podloubí měla místo hlavního průčelí holou zeď.
         const predsin=!vezak && L>=8 && n<=.5*osazeni.patra &&
           [.25,.5,.75].filter(t=>!(strecha(x+(xx-x)*t+nx*11,z+(zz-z)*t+nz*11,spodek,.95)>minimum)).length>1;
-        if(!prosklena && !nadSoklem && !nadStrechou && !predsin || n>=osazeni.patra-(d.naTele || vezak ? 0 : 1) || d.pruchod){f.kod=plna;return;}
+        if(!prosklena && !nadSoklem && !nadStrechou && !predsin || n>=osazeni.patra-(d.naTele || vezak ? 0 : 1) || d.pruchod){
+          f.kod=plna;
+          f.pozarni=plna===zed.omitka || plna===zed.beton;
+          return;
+        }
         f.min=Math.max(f.min,spodek+n*osazeni.krok);
       }
     }
   }
   if (!hlavni && !foto) {
+    // Prodejna má výlohy jen do ulice a sklad okna jen na některých stěnách.
+    if (a===typ.obchod && !dvur || a===typ.hala && (d.styl*97+i*.381)%1<.58) { f.kod=plna; return; }
     const stit=d.sedlo!=null && !dvur && (i+d.sedlo)%2===1;
     const kratka=L<nej*(dvur ? .21 : .52);
     const bocni=kratka && !dvur && L<15.5 && !vezak;

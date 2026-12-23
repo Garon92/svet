@@ -2,6 +2,7 @@
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
 import { typ, krajOkna, stredOkna } from './ctvrt.js?v=9bdad19e';
+import { znak } from './sloh.js?v=9bdad19e';
 import { vstupProdejny } from './obchodni-dum.js?v=9bdad19e';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
@@ -59,7 +60,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   const sport=d.sportovniHala;
   const kostel=a===typ.chram, historicky=a===typ.mestsky || a===typ.radovy || a===typ.palac || kostel;
   const letni=a===typ.veranda || a===typ.letovisko || a===typ.okenice || a===typ.bungalov;
-  const vchodSklo=sport || d.moderni || a===typ.sklo || prodej || a===typ.bytovy || a===typ.kancelare || a===typ.skola;
+  const vchodSklo=sport || d.moderni || a===typ.sklo || prodej || a===typ.bytovy || a===typ.novy || a===typ.kancelare || a===typ.skola;
   const teple=a===typ.hlineny || profil.pas==='sucho';
   const rimsa=barva(kostel ? 0xf3dbba : teple ? 0xd1a073 : 0xf6ebd0);
   const kov=barva(historicky ? 0x2c3634 : 0x3c474a);
@@ -315,10 +316,32 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   // lodžií pokračuje parapet podél několika oken, u městských domů jen
   // před střední osou. Ve svahu musí zůstat průchozí prostor nad chodníkem.
   const francouzsky=a===typ.mestsky || a===typ.okenice || a===typ.palac;
-  const panel=a===typ.bytovy || a===typ.letovisko;
+  const panel=[typ.bytovy,typ.letovisko,typ.novy,typ.prosty].includes(a);
   const zFotky=i=>d.fotosteny?.some(v=>v.hrana===i && v.prvky?.some(p=>p.typ==='balkon' && p.jistota>=.47));
-  if(celo.lodzie && !zFotky(celo.lodzie.i) && (d.rada || a===typ.bytovy || !d.obchody)){
+  if(celo.lodzie && !zFotky(celo.lodzie.i) && (d.rada || a===typ.bytovy || a===typ.novy || !d.obchody)){
     lodzieBytu(d,celo.lodzie,bod,teren,okoli,rozpocet,omitka,kov,rimsa);
+  }
+  // Pařížské domy mají průběžný balkon ve druhém a v předposledním patře,
+  // španělské a argentinské malý balkon s mříží u každého okna.
+  if((d.znaky&znak.zabradli) && francouzsky && patra>2 && L>3.9 && !zFotky(celo.i)){
+    const R=Math.min(.68,bezpecnaHloubka);
+    const balkonek=(l,r,y)=>{
+      deska(rimsa,l,r,y-.15,y-.15,0,R,.5);
+      deska(rimsa,l,r,y-.15,y,R,R,.92);
+      deska(rimsa,l,r,y,y,0,R);
+      deska(kov,l,r,y,y+.94,R,R,.8,-8);
+      deska(kov,l,r,y+.93,y+.99,R,R,.75);
+      for(const t of [l,r]){ bok(rimsa,t,y-.15,y,0,R,.8); bok(kov,t,y,y+.94,0,R,.75,-8); }
+    };
+    const prah=j=>h+(j-1)*krok+krok*(.96-osazeni.vyska)*.56-.07;
+    if(['FRA','MCO','BEL'].includes(profil.stat)){
+      for(const j of new Set([2,patra>5 ? patra-2 : patra-1])) if(j<patra && prah(j)>2.7 && rozpocet.vyzdoba>30) balkonek(.21,L-.21,prah(j));
+    } else for(let j=1;j<Math.min(patra,7);j++) for(let i=0;i<Math.min(osy.n,12);i++){
+      if(rozpocet.vyzdoba<30 || prah(j)<2.7) break;
+      const t=stredOkna(osy,i), w=Math.min(t-krajOkna(osy,i),krajOkna(osy,i+1)-t)*osazeni.sirka+.22;
+      balkonek(Math.max(.05,t-w),Math.min(L-.05,t+w),prah(j));
+    }
+    return;
   }
   const balkon=!panel && (veranda || a===typ.okenice || a===typ.palac || (a===typ.mestsky && styl>.32) ||
     (a===typ.omitka && styl>.72));

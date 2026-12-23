@@ -52,7 +52,7 @@ if (dal<93.) {
   if (vyloha) {
     // Směr a poloha celé stěny vyberou provozovnu. Obsah výkladů
     // se mění po polích, ale svítidla a příčky patří k sobě.
-    float provoz=druh==25. ? .15 : druh==26. ? .56 : druh==27. ? .88 :
+    float provoz=provozovna==25. ? .15 : provozovna==26. ? .56 : provozovna==27. ? .88 :
       hash2(vec2(floor(dot(misto.xz,normalZdi.xz)*.43+.5),druh));
     vec2 pult=pozice+smer*.236;
     if(provoz<.37) {
@@ -191,10 +191,25 @@ if(druh==7. || druh==15.) {
 if(druh==10.) pric=min(dx,min(abs(h-.81)*.44,abs(dx-pul*.48)));
 if(druh==17.) pric=min(abs(dx-.064),abs(h-.5)*.51);
 if(druh==9.) pric=min(dx,abs(h-.47)*.33);
+if(druh==25.) pric=losDomu<.5 ? dx : abs((uvOkna.x-.5)-pul*.24);
+// Trojdílné okno s větracím křídlem, u menších domů dvoudílné.
+if(druh==26.) pric=losDomu<.62 ? min(abs(dx-pul*.36),max(abs(h-.7)*.5,(dx-pul*.36)*4.)) : min(dx,abs(h-.72)*.6);
+if(druh==27.) pric=min(abs(fract(.5+sx*3.)-.5)*.115,abs(fract(h*5.)-.5)*.115);
 if(vyloha) pric=min(abs(dx-.157),abs(h-.805)*.66);
-float deleni=(1.-smoothstep(.006,.014,pric))*(1.-smoothstep(70.,170.,dal));
+// Dřevěný sloupek s oběma křídly měří asi deset centimetrů.
+float tloustka=druh==1. || druh==4. || druh==19. || druh==21. || vyloha ? .01 : druh==27. ? .009 : .016;
+float deleni=(1.-smoothstep(tloustka-.004,tloustka+.004,pric))*(1.-smoothstep(90.,210.,dal));
 zed=mix(sklo,ram,deleni);
-mapaLesku=.84*(1.-deleni);
+// Natřený rám je hladký. Slabý lesk zároveň vypne sken omítky a cihel.
+mapaLesku=mix(.84,.06,deleni);
+if(zabradliOken && !parter && h<.37){
+  // Kované zábradlí francouzského okna. Zdálka splyne do jedné plochy.
+  float tyc=uvOkna.x*26., hustota=fwidth(tyc);
+  float mriz=mix(step(.35,abs(fract(tyc)-.5)),.3,smoothstep(.25,.8,hustota));
+  if(h>.345 || h<.035 || abs(h-.29)<.008) mriz=mix(1.,.4,smoothstep(120.,260.,dal));
+  zed=mix(zed,vec3(.017,.019,.021),mriz);
+  mapaLesku*=1.-mriz;
+}
 float sviti=noc*rozsviceno*(1.-dalkove);
 totalEmissiveRadiance+=teplotaSvetla
   *sviti*svetlo*(1.-deleni)*(.53+.33*h);

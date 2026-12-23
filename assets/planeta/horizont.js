@@ -93,11 +93,12 @@ if(vDosahu>.01){
   }
 }
 reflectedLight.directDiffuse*=1.-mix(.97,.85,noc)*temno;
-reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.67,.75,.91),.47*temno);
+// Do stinné ulice svítí obloha a sluncem ozářená protější strana. Oko se jí přizpůsobí.
+reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.14,1.2,1.32),temno);
 reflectedLight.indirectDiffuse*=1.-zaclona;
 // Světlo odražené od chodníku, teplejší na svislých plochách.
 reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.074,.05,.028)*
-   (1.-abs(ven.y))*(1.-noc)*(1.-temno*.75);
+   (1.-abs(ven.y))*(1.-noc)*(1.-temno*.2);
 if(noc>.03 && vDosahu>.01 && ven.y>-.1) {
   vec4 vzorek=texture2D(siluety,misto.xz/1602.50+.5);
   float zem=dot(vzorek.rg,vec2(8160.,31.875))+datumVysky-vzorek.b*63.75;

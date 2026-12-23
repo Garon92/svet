@@ -2,11 +2,13 @@
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
 import { omez, generator } from './prostor.js?v=9bdad19e';
 import { zed, trida, zdena, honosna } from './ucel.js?v=9bdad19e';
+import { bytovyDum, verejnyDum, doba, znak } from './sloh.js?v=9bdad19e';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
   veranda:8, hlineny:9, posuvne:10, radovy:11, vila:12, okenice:13, obchod:14, letovisko:15, statek:16, zdeny:17,
   skola:18, kancelare:19, ustav:20, dvorec:21, pavlac:22, palac:23, bungalov:24,
+  novy:25, prosty:26, tovarna:27,
 });
 
 const prumysl = new Set(['warehouse','hangar','manufacture','industrial','garage','garages','shed','barn','stable']);
@@ -63,7 +65,9 @@ function vezak(b,profil,c,m2,v) {
     const o=b.omitka ?? b.barva, r=o>>16, g=o>>8&255;
     if (r>g*1.28 && r<205) return typ.cihla;
   }
-  return b.typ==='office' ? typ.kancelare : typ.bytovy;
+  // Americké věže z první poloviny století jsou z cihel, panelové spáry nemají.
+  if (['USA','CAN'].includes(profil.stat) && !zdivo && los<podil*.72) return typ.cihla;
+  return b.typ==='office' ? typ.kancelare : doba(b)>=1992 ? typ.novy : typ.bytovy;
 }
 
 // Známá funkce a stavební materiál mají přednost před typem čtvrti.
@@ -79,20 +83,29 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (ucel!=null) return typ.omitka;
   if (b.hrad) return b.hrad!=='hrad' ? v>=7 && m2>110 ? typ.palac : typ.mestsky :
     b.material==='brick' ? typ.cihla : b.material==='stone' ? typ.zdeny : typ.omitka;
-  if (prumysl.has(b.typ) || b.material==='metal') return typ.hala;
+  if (prumysl.has(b.typ) || b.material==='metal' || b.loft)
+    return !holy.has(b.typ) && b.material!=='metal' && verejnyDum(typ,b,'vyroba',m2,v) || typ.hala;
   if ((b.sloh==='klasicismus' || b.sloh==='palac') && v>=7 && m2>110)return typ.palac;
   if (honosna(b,profil,m2,v,c)) return typ.palac;
   if (b.sloh==='moderni' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
-  if (b.material==='wood' || b.material==='timber') return typ.drevo;
+  if (b.material==='wood' || b.material==='timber' || b.zdivo==='drevo' && v<11) return typ.drevo;
   if (b.material==='brick' || b.material==='bricks') return typ.cihla;
   if (b.material==='glass') return typ.sklo;
+  if (druh==='office' || druh==='commercial' && v>=10 && b.rok) {
+    const sloh=verejnyDum(typ,b,'kancelar',m2,v);
+    if (sloh) return sloh;
+  }
   if (!b.material && b.typ==='office' && (v>17 || r!=='stred')) return vezak(b,profil,c,m2,v);
-  if (vyuka.has(druh) || vyuka.has(b.subtype)) return typ.skola;
+  if (vyuka.has(druh) || vyuka.has(b.subtype)) return verejnyDum(typ,b,'skola',m2,v) || typ.skola;
   if (verejne.has(druh) && m2>90) return typ.ustav;
   if (druh==='office' || (druh==='commercial' && v>=10)) return typ.kancelare;
   const rodinny=rodinne.has(druh), sluzba=sluzby.has(druh);
   if (!rodinny && !sluzba && c?.haly && m2>510 && v<13) return typ.hala;
   if (sluzba && v<=9 && m2>60 && !['hotel','restaurant'].includes(b.typ)) return typ.obchod;
+  if (!rodinny && v>8.6 && (!druh || obytne.has(druh) || druh==='hotel')) {
+    const sloh=bytovyDum(typ,b,profil,c,m2,v);
+    if (sloh!==undefined) return sloh;
+  }
   // Čtyři až šest vysokých pater v souvislém bloku se dvory odpovídají
   // zpravidla městskému domu. Celková výška sama nerozlišuje panelový dům.
   if ((r==='stred' || stat==='FRA' || stat==='BEL') && !rodinny && b.tvar!=='flat' &&
@@ -149,6 +162,8 @@ export function sklonStrechy(arch, lokalni, profil, v) {
   if (arch===typ.dvorec) return .85;
   if (arch===typ.kancelare || arch===typ.skola || arch===typ.pavlac) s*=.31;
   if (arch===typ.bytovy || arch===typ.letovisko || arch===typ.obchod) s*=.18;
+  if (arch===typ.novy) s*=.12;
+  if (arch===typ.tovarna) s*=.45;
   if (arch===typ.vila) s=Math.max(.86,s);
   if (arch===typ.radovy || arch===typ.mestsky && profil.region!=='kolonie' || arch===typ.drevo) s=Math.max(.82,s);
   if (arch===typ.posuvne && v>8) s*=.51;
@@ -235,6 +250,7 @@ export const rozmery=[
   [3.62,.76,.55,3.64], [2.28,.88,.62,3.67], [3.83,.41,.61,4.42],
   [3.27,.53,.44,3.41], [3.43,.58,.67,3.18],
   [3.62,.39,.66,4.18], [3.92,.47,.42,3.29],
+  [3.34,.61,.71,3.02], [3.06,.53,.5,3.12], [4.24,.69,.6,4.35],
 ];
 
 // Převod odstínu na malou paletu odrazů udržuje dvě původní UV složky.
@@ -254,7 +270,9 @@ function sklo(rgb) {
 
 export function osazeni(d, p=d.pruceli) {
   const arch=d.arch ?? d.povrch ?? 0;
-  const [m,s,v,patro]=rozmery[arch];
+  const [m,s,v0,patro]=rozmery[arch];
+  // Francouzské okno se zábradlím sahá skoro k podlaze.
+  const v=d.znaky&znak.zabradli ? Math.max(v0,.75) : v0;
   const w=p?.presne ? 1 : p?.okoli ? .45 : .78;
   const smes=(a,b)=> b==null ? a : a+(b-a)*w;
   const k=d.styl-.5;

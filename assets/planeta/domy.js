@@ -3,6 +3,7 @@ import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=9bdad19e';
 import { prizemi, prvkySteny } from './parter.js?v=9bdad19e';
 import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=9bdad19e';
 import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=9bdad19e';
+import { cihlyKraje } from './kraje.js?v=9bdad19e';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
 import { bodySedla, svahySedla } from './prostor.js?v=9bdad19e';
@@ -75,9 +76,11 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
   }
   const pisek = barva(0xffefd7),bila=barva(0xf0f0e9);
   const omitkyBloku=[0xe7e6df,0xe2e1db,0xd4d8d6,0xe8e5da,0xe2d6c1,0xddd9cb,0xe0e3de,0xe4e2db];
-  // Od Persie po Střední Asii se staví z béžové pálené cihly, ne z červené.
-  const plotyCihel=profil.region==='suche' ? [0xcfae80,0xc29f70,0xd9bc90,0xbd9565,0xe0c69c,0xc9a677] :
-    [0x8f4f3a,0xac6749,0x884530,0xb98562,0x9f4b39,0xbc7056];
+  const plotyCihel=profil.cihly ?? cihlyKraje(profil.stat,profil.region);
+  // Hladká bílá, šedá a béžová novostaveb, škrábaný břízolit domů z let 1921 až 1960.
+  const slohove=profil.region==='suche' || profil.region==='kolonie' ? {} : {
+    [typ.novy]:[0xf0efea,0xe6e4dd,0xd9d6cf,0xc9c8c4,0xeee6d6,0xb9b7b2,0xf4f3ef,0x8d8f90],
+    [typ.prosty]:[0xd9cdb4,0xcfc4ae,0xc9c3b6,0xd8c6a0,0xc7b59a,...profil.fasady]};
   const cesta=domy.length ? ulice(cesty) : null;
   const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880,krovy:118};
   let zbyva=domy.length;
@@ -86,8 +89,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     zbyva--;
     const { min, y, p, styl } = d;
     const panel=d.arch===typ.bytovy && (d.rada || d.bytovy || d.material==='panels') && !d.stit;
-    const rimsa=panel || d.arch===typ.sklo || d.arch===typ.kancelare ? bila : pisek;
-    const odstiny = d.kamen ? kamen : panel ? omitkyBloku : profil.fasady;
+    const rimsa=panel || [typ.sklo,typ.kancelare,typ.novy].includes(d.arch) ? bila : pisek;
+    const odstiny = d.kamen ? kamen : panel ? omitkyBloku : !d.zed && slohove[d.arch] || profil.fasady;
     const zaklad = odstiny[Math.floor((d.odstin ?? styl) * odstiny.length)];
     const vezicka=d.clanek && d.stit && d.arch===typ.chram;
     const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 :
@@ -97,7 +100,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       d.obchodniDum ? (styl<.32?0xb7b9b9:styl<.72?0x8c979b:0xc2b7a3) :
       d.arch===typ.dvorec ? (styl<.56 ? 0x9a9287 : 0xb8b8b0) :
       d.arch===typ.kancelare ? (styl<.5 ? 0x868b8f : 0xb4bbb9) :
-      d.arch===typ.radovy || d.povrch===2 ? plotyCihel[Math.floor(styl*plotyCihel.length)] :
+      d.arch===typ.radovy || d.arch===typ.cihla || d.arch===typ.tovarna || d.povrch===2 ? plotyCihel[Math.floor(styl*plotyCihel.length)] :
       d.material==='stone' ? (styl<.51?0xae9e87:0xbdb6a9) :
       d.material==='concrete' && !panel ? (styl<.45?0xb7b8b2:0xc2bdb2) :
       d.arch===typ.zdeny ? (styl<.48 ? 0xa68263 : 0xd1ae85) :
@@ -139,6 +142,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       if (l>nej) { nej=l; sx=dx/l; sz=dz/l; }
     }
     const clenity=jeClenity(d,nej);
+    // Zeď k sousedovi bývá jen nahozená, nátěr průčelí na ni nedošel.
+    let nahoz;
     okoli?.dum?.(d,sx,sz);
     const otevrene=d.pruchod?.oblouk===0 ? new Set() : null;
     const vedlejsi=celo?.vedlejsi?.slice(0,vchod ? Math.max(0,Math.min(rozpocet.vchody-1,
@@ -168,7 +173,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         return false;
       }
       rozvrzeniSteny(d,f,osy,teren,okoli?.strecha);
-      if (f.kod || f.min>d.min) celaStena(d,f,odstin,bod,barva,detail && rozpocet);
+      if (f.pozarni) nahoz ||= c.clone().lerp(barva(0xa8a199),.5);
+      if (f.kod || f.min>d.min) celaStena(d,f,f.pozarni ? nahoz : odstin,bod,barva,detail && rozpocet);
       if (f.kod) return false;
       const vstup=f.hlavni && f.min===d.min ? (vchod?.i===f.i ? vchod : vedlejsi.find(q=>q.i===f.i)) : null;
       if(detail && snimek?.prvky && !d.pruchod && !d.zed && f.min===d.min)

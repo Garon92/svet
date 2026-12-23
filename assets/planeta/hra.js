@@ -24,6 +24,7 @@ import { rozliseni, JEMNE } from './rozliseni.js?v=9bdad19e';
 import { vytvorCestovatele } from './cestovatel.js?v=9bdad19e';
 import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=9bdad19e';
 import { polarniNazev } from './ulice.js?v=9bdad19e';
+import { evidence } from './evidence.js?v=9bdad19e';
 
 import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=9bdad19e';
 
@@ -264,6 +265,7 @@ export function otevri(api) {
       osmBudovy: data.meta?.osmBudovy || 0, vida: data.meta?.vida || 0, mosty: data.meta?.mosty || 0, pruchody: data.meta?.pruchody || 0,
       ortofoto: !!data.meta?.ortofoto, zdrojOrtofota: data.meta?.zdrojOrtofota, travniky: data.meta?.travniky || 0, sady: data.meta?.sady || 0,
       rso: data.meta?.rso || 0, rsoPatra: data.meta?.rsoPatra || 0, rsoRozsah: data.meta?.rsoRozsah || 0,
+      evidence: data.meta?.evidence, zastaveno: !!data.meta?.zastaveno,
       prales: data.oblast.prales,
       openBuildings: data.meta?.openBuildings || 0,
     };
@@ -469,6 +471,7 @@ export function otevri(api) {
       else if (povrch[data.kod[i]]) radek('Přímo pod tebou', 'Nejbližší bod mapy má označení „' + povrch[data.kod[i]] + '“. Poloha se může o několik metrů lišit.');
       if (data.oblast?.nazev) radek('Krajina', data.oblast.nazev + '. Podle této oblasti hra vybírá podobu domů a rostlin.');
       const sn = data.oblast.snimky, v = merit.vrstvy;
+      const zdrojEvidence = evidence.find((z) => z.id === v.evidence?.zdroj);
       if (v.osmBudovy) radek('Podrobnosti z mapy', 'K ' + v.osmBudovy + ' půdorysům jsme doplnili údaje o stavbě z další vrstvy OpenStreetMap.');
       if (v.vida) radek('Další půdorysy', 'Z mapy VIDA pochází ' + v.vida + ' půdorysů. Některé vznikly automaticky ze snímků.');
       if (v.parkoviste || v.parkovaniUlice) radek('Parkoviště', 'V mapě hledáme obrysy parkovišť a omezení stání na ulicích. Značky jednotlivých míst, počet aut a jejich rozmístění odhaduje hra.');
@@ -518,6 +521,10 @@ export function otevri(api) {
       }
       if (v.ortofoto) radek('Letecký snímek', 'Podle leteckého snímku odhadujeme trávníky a odstíny střech. Snímky mohou pocházet z jiného roku než mapa.');
       if (v.rso) radek('České budovy', 'S půdorysy jsme spojili údaje ČSÚ. Počet nadzemních podlaží známe u ' + v.rsoPatra + ' budov' + (v.rsoRozsah ? ', u dalších ' + v.rsoRozsah + ' známe rozpětí' : '') + '. Přiřazení i výška v metrech jsou odhady.');
+      if (v.evidence) radek('Úřední evidence budov', 'S registrem ' + zdrojEvidence.nazev + ' jsme spojili ' + v.evidence.domy + ' domů. ' + [
+        v.evidence.roky && 'Rok stavby známe u ' + v.evidence.roky, v.evidence.patra && 'počet podlaží u ' + v.evidence.patra].filter(Boolean).join(', ').replace(/^p/, 'P') +
+        '. Podle těchto údajů hra vybírá okna, omítku a balkony. Přesnou podobu průčelí registr neuvádí, tu hra odhaduje.');
+      if (v.zastaveno) radek('Stáří zástavby', 'Kde rok stavby neznáme, pomáhá družicová mapa. Ukazuje, od kterého roku mezi lety 1985 a 2015 je místo zastavěné. Novější čtvrti proto mají novější domy.');
       if (v.dmr5g || v.dmp) radek('Český výškopis', (v.dmr5g ? 'Terén v okolí vychází z DMR 5G. ' : '') +
         (v.dmp ? 'Srovnáním povrchu se zemí jsme zpřesnili odhad výšky ' + v.dmpDomy + ' staveb nebo jejich částí. Stromy mohou zakrývat střechy.' : ''));
       if (v.spad) radek('Voda ve svahu', 'Mapa ukazuje obrysy vody. Výšku hladiny a spád řeky hra odhaduje z okolního terénu.');
@@ -611,6 +618,12 @@ export function otevri(api) {
         }
         obsah.append(a);
       }
+      if (zdrojEvidence) {
+        const a = prvek(api.odkazy() ? 'a' : 'small', [zdrojEvidence.kredit, zdrojEvidence.nazev, 'odvozené údaje', zdrojEvidence.licence].join(' · '));
+        if (api.odkazy()) { a.href = zdrojEvidence.odkaz; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        obsah.append(a);
+      }
+      if (v.zastaveno) obsah.append(prvek('small', '© DLR 2024 · World Settlement Footprint Evolution · CC BY 4.0'));
       if (v.dmr5g || v.dmp) obsah.append(prvek('small','© ČÚZK · ' + [v.dmr5g && 'DMR 5G', v.dmp && 'DMP OK'].filter(Boolean).join(' a ') + ' · upravená výšková data · CC BY 4.0 · ags.cuzk.gov.cz/opendata/'));
       if (v.usgs3dep) obsah.append(prvek('small','USGS · NED / 3DEP · The National Map přes Mapzen'));
       if (v.gem15) obsah.append(prvek('small','GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno'));
@@ -799,6 +812,8 @@ export function otevri(api) {
       if (zBarev && !naZemi.includes(zBarev)) radky.push([zBarev.kredit, zBarev.nazev, 'odvozené barvy a pokryv', zBarev.licence].join(' · '));
       if (data.meta?.mapterhorn) radky.push('Výšky · národní výškopisy a Copernicus DEM GLO-30 · mapterhorn.com/attribution');
       if (data.meta?.dmr5g || data.meta?.dmp) radky.push('© ČÚZK · odvozený výškopis · CC BY 4.0');
+      const kEvidenci = evidence.find((z) => z.id === data.meta?.evidence?.zdroj);
+      if (kEvidenci) radky.push([kEvidenci.kredit, 'odvozené údaje o domech', kEvidenci.licence].join(' · '));
       if (data.meta?.usgs3dep) radky.push('USGS · NED / 3DEP · The National Map přes Mapzen');
       if (data.meta?.gem15) radky.push('GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno');
       if (sn.chm) radky.push('CHMv2 © Meta / WRI a Taylor Geospatial Engine Labs · převzorkováno · CC BY 4.0');

@@ -59,8 +59,8 @@ float bezOdstinu=0.;
 #ifdef STAVBY
   if(patro.x>=0. || patro.x== -6.){
     vec3 nPlochy=normalize(vNormal*mat3(viewMatrix));
-    float materialZdi=floor(mod(patro.x,32768.)/1024.);
-    bool cihly=materialZdi==2. || materialZdi==11.;
+    float materialZdi=floor(mod(floor(naStene.z+.5),64.)*.5);
+    bool cihly=materialZdi==2. || materialZdi==11. || materialZdi==27.;
     sourSkenu=vec2(dot(sourSkenu,vec2(nPlochy.z,-nPlochy.x)), -misto.y);
     vrstvaSkenu=patro.x== -6. ? 3. : cihly ? 5. : 4.;
     metrySkenu=cihly ? 2.4 : 2.;

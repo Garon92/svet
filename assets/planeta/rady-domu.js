@@ -3,16 +3,19 @@
 // opakované sekce se společnou stěnou, nikoli libovolné blízké domy.
 import { typ } from './ctvrt.js?v=9bdad19e';
 import { plocha } from './zastavba.js?v=9bdad19e';
+import { znakyPanelu } from './sloh.js?v=9bdad19e';
 
 const stred=a=>a.sort((x,y)=>x-y)[a.length>>1];
 const soucasne=new Set(['apartments','residential','dormitory']);
+// Bytový dům může být i řadový činžák, ten si své průčelí nechá.
+const panelove=new Set([typ.bytovy,typ.omitka,typ.letovisko]);
 const odhad=new Set(['odhad','ghsl','okoli','podobne','patra','dmp','openBuildings']);
 // Oba konce skutečně společné hrany musejí sedět na stejných bodech.
 // Při zaokrouhlení by tenká spára po odebrání obou zdí prosvítala.
 const bod=([x,z])=>x+','+z;
 
 function sekce(d,b) {
-  if(d.zed || d.podchod || d.diry || d.clanek || d.kamen || d.sklenik || d.hospodarska ||
+  if(!panelove.has(d.arch) || d.zed || d.podchod || d.diry || d.clanek || d.kamen || d.sklenik || d.hospodarska ||
     d.stit && !odhad.has(d.zdroj) ||
     d.vyska+d.hreben<10.5 || d.vyska>80 || d.p.length>18 || d.p.length<4 ||
     b.tvar && b.tvar!=='flat' || b.sklonDmp>=1.65 && b.tvar!=='flat' ||
@@ -92,6 +95,7 @@ function pruh(spoj) {
     // Původní náhodnost zůstane pro obyvatele, světla, rolety i květiny.
     d.stylSekce=d.styl;
     d.styl=zaklad;
+    d.znaky=znakyPanelu(zaklad);
     if(!d.obchody?.length) delete d.prodejna;
     if(d.stit && !b.tvar && odhad.has(d.zdroj)) {
       // U počtu podlaží byla střecha k výšce přičtena navíc.

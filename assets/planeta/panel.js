@@ -1,6 +1,7 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
 import { stavPodkladu, zdrojVysek } from './podklady.js?v=9bdad19e';
 import { ORTOFOTA } from './ortofota.js?v=9bdad19e';
+import { evidence } from './evidence.js?v=9bdad19e';
 const JEMNOST = 3; // bodů minimapy na jedno políčko terénu (8 m)
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
@@ -267,7 +268,9 @@ export function panel(d, akce, misto, hrat, signal) {
       if (meta?.vida) $('zdroje').textContent += ' · © VIDA';
       if (meta?.osmBudovy) $('zdroje').textContent += ' · Esri';
       if (meta?.rso) $('zdroje').textContent += ' · © ČSÚ';
-      if (meta?.dmr5g || meta?.dmp) $('zdroje').textContent += ' · © ČÚZK';
+      if (meta?.dmr5g || meta?.dmp || meta?.evidence?.zdroj === 'ruian') $('zdroje').textContent += ' · © ČÚZK';
+      else if (meta?.evidence) $('zdroje').textContent += ' · ' + evidence.find(z => z.id === meta.evidence.zdroj).kredit;
+      if (meta?.zastaveno) $('zdroje').textContent += ' · © DLR';
       const zeVzduchu = ORTOFOTA[meta?.zdrojOrtofota]?.kredit;
       if (zeVzduchu && !$('zdroje').textContent.includes(zeVzduchu)) $('zdroje').textContent += ' · ' + zeVzduchu;
       if (meta?.openBuildings) $('zdroje').textContent += ' · Google Open Buildings';

@@ -79,6 +79,8 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
     sun: { value: sun }, opar: { value: opar }, hloubka: { value: textura }, poleSumu: { value: mracna },
     sirka: { value: data.size * data.step }, jezero: { value: jezero },
     zrcadlit: { value: 0 }, zrcadlo: { value: null }, promitni: { value: new T.Matrix4() },
+    // Pole výšek dodá až osvětlení, viz krajina.js.
+    siluety: { value: null }, datumVysky: { value: 0 }, odrazBrehu: { value: 0 },
     // Do výšky města se opar nepočítá celý, horský vzduch je čistší.
     o_vzduch: { value: new T.Vector3(HUSTOTA.jasno,.7*Math.max(0,data.heights?.[(data.size**2-1)/2]||0),0) },
     o_les: { value: new T.Vector4(svitListi.r,svitListi.g,svitListi.b,0) }, ...snimek,

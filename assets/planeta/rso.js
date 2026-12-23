@@ -90,7 +90,7 @@ const index=(x,z)=>x+z*256;
 
 // U vchodů se mohou čísla lišit. Ponecháme jen společný výsledek nebo
 // jasnou většinu. Jeden bod nikdy nesmí určit výšky dvou různých objektů.
-function shoda(polozky,hodnota) {
+export function shoda(polozky,hodnota) {
   if (polozky.length===1) return hodnota(polozky[0]);
   const vysledky=new Map();
   let celkem=0;
@@ -104,7 +104,8 @@ function shoda(polozky,hodnota) {
   for(const {v,pocet} of vysledky.values()) if (pocet>=.66*celkem) return v;
 }
 
-export function priradRSO(domy,body) {
+// Všechny body, které leží na obrysu domu. Slouží i dalším evidencím.
+export function bodyDomu(domy,body) {
   const mrizka=new Map(), prirazeni=new Map();
   for (const p of body) {
     const i=index(bunka(p.x),bunka(p.z));
@@ -133,8 +134,12 @@ export function priradRSO(domy,body) {
     if (!skupiny.has(b)) skupiny.set(b,[]);
     skupiny.get(b).push(p);
   }
+  return skupiny;
+}
+
+export function priradRSO(domy,body) {
   const vysledek=new Map();
-  for(const [b,zaznamy] of skupiny) vysledek.set(b,{
+  for(const [b,zaznamy] of bodyDomu(domy,body)) vysledek.set(b,{
     typ:shoda(zaznamy,p=>p.typ), rozsah:shoda(zaznamy,p=>p.rozsah),
   });
   return vysledek;

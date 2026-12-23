@@ -141,6 +141,63 @@ export function atlasListi() {
   return textura;
 }
 
+// Holé větvičky opadaného stromu. Úseky spočteme jednou a každou úroveň textury
+// nakreslíme zvlášť. Tenká čárka tak v dálce jen zesvětlá, nezmizí celá koruna.
+export function vetveni() {
+  const los=generator('zimni-vetvicky'), useky=[];
+  const roste=(x,y,uhel,delka,sirka,rad)=>{
+    for(let i=0;i<4;i++) {
+      uhel+=(los()-.5)*.42-Math.sin(uhel)*.05;
+      const a=x+Math.sin(uhel)*delka/4, b=y+Math.cos(uhel)*delka/4;
+      if(a<.02 || a>.98 || b>.98 || b<.01) return;
+      useky.push([x,y,a,b,sirka*(1-.1*i)]);
+      x=a; y=b;
+      if(rad<3 && (i || rad)) roste(x,y,uhel+(((i+rad)%2 ? 1 : -1))*(.45+los()*.5),delka*(.42+los()*.24),sirka*.55,rad+1);
+    }
+  };
+  for(const [x,u,d] of [[.5,-.1,.94],[.47,-.6,.8],[.53,.55,.82],[.45,-1.1,.56],[.55,1.12,.56]]) roste(x,.015,u,d,.0085,0);
+  return useky;
+}
+export function vetvicky() {
+  const useky=vetveni(), urovne=[];
+  for(let n=512;n>=1;n>>=1) {
+    const c=document.createElement('canvas');
+    c.width=c.height=n;
+    const g=c.getContext('2d');
+    g.lineCap='round';
+    // V nejmenších úrovních už větvičky nejsou znát, zbude rovnoměrný závoj.
+    if(n<=16) { g.globalAlpha=.17; g.fillStyle='#fff'; g.fillRect(0,0,n,n); }
+    else for(const [x,y,a,b,s] of useky) {
+      const w=s*n;
+      // Čára tenčí než pixel zprůhlední pomaleji, než by odpovídalo ploše.
+      g.globalAlpha=Math.min(1,w**.7);
+      g.lineWidth=Math.max(1,w);
+      g.strokeStyle='#fff';
+      g.beginPath(); g.moveTo(x*n,(1-y)*n); g.lineTo(a*n,(1-b)*n); g.stroke();
+    }
+    urovne.push(c);
+  }
+  const t=new T.CanvasTexture(urovne[0]);
+  t.name='Zimní větvičky';
+  t.mipmaps=urovne;
+  t.generateMipmaps=false;
+  t.minFilter=T.LinearMipmapLinearFilter;
+  t.wrapS=t.wrapT=T.RepeatWrapping;
+  return t;
+}
+// Holý strom: zblízka větvičky, od čtyřiceti do osmdesáti metrů přejdou do řídkých
+// šedohnědých trsů. Tenké čárky by tam jen zrnily. Přechod drží jednotlivé trsy
+// pohromadě podle místa v koruně, obrazovkový rastr by v dálce tvořil tečky.
+export const zimniKoruna=`
+bool bezListi=opadavost*sezona.z>.58 && vMapUv.y>.5;
+float shluk=fract(sin(dot(floor(mistoListu*1.9),vec3(12.99,78.23,37.72)))*4375.5);
+bool holaKoruna=bezListi && smoothstep(38.,82.,vzdListu)<=shluk*.98+.01;
+if(holaKoruna){
+  diffuseColor.a=texture2D(vetvicky,vMapUv*2.).a;
+  if(diffuseColor.a<.3) discard;
+  diffuseColor.a=1.;
+}`;
+
 // Bezindexové opakování vrcholů by výrazně zdražilo zejména palmové listy.
 // Kmeny i listy proto sdílejí indexovanou síť, materiál a stínový průchod.
 // Výška je normalizovaná na modelovou hodnotu 12 m a poloměr na

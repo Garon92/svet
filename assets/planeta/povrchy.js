@@ -177,6 +177,13 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
 // rozhoduje o světle jen zpola, jinak by se stíny počítaly dvakrát.
 const stinyFota = `normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.5*vahaFota*(1.-strme)*smoothstep(15.,60.,dal)));`;
 
+// Číslo typu a parametry oken jsou v tisících a při prolínání přes trojúhelník by
+// ukrojily přesnost poloze na zdi, hrany oken by byly zubaté. Rozložíme je už ve
+// vrcholu: pole a patro s plnou přesností, kód typu a kód okna zvlášť.
+const rozklad = `
+ float kodTypu=floor(uv.x/512.), kodOkna=uv.y>=512. ? floor((uv.y-512.)/64.) : -1.;
+ naStene=uv.x<0. ? vec4(0.) : vec4(uv.x-kodTypu*512.,kodOkna<0. ? uv.y : uv.y-520.-kodOkna*64.,kodTypu,kodOkna);`;
+
 export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: domy ? T.DoubleSide : T.FrontSide });
   // Samotný materiál bez výřezu (izolované náhledy) vlastní své textury.
@@ -213,10 +220,10 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
           gl_Position.z*=1.-projectionMatrix[2][3]*.000032*poradi;
         #endif
       `);
-    shader.vertexShader=(domy ? 'attribute vec2 naklon; varying vec2 posunFoto;\n' : 'attribute float stena; varying float uVodopadu;\n')+
-      shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n ${domy ? 'posunFoto=naklon*.01;' : 'uVodopadu=stena;'}`);
+    shader.vertexShader=(domy ? 'attribute vec2 naklon; varying vec2 posunFoto; varying vec4 naStene;\n' : 'attribute float stena; varying float uVodopadu;\n')+
+      shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n ${domy ? 'posunFoto=naklon*.01;'+rozklad : 'uVodopadu=stena;'}`);
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
-      ${domy ? 'varying vec2 posunFoto;' : 'varying float uVodopadu;'}
+      ${domy ? 'varying vec2 posunFoto; varying vec4 naStene;' : 'varying float uVodopadu;'}
       uniform float noc;
       uniform vec4 tonUlice;
       uniform float snih;

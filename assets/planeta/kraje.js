@@ -7,6 +7,9 @@ const kamenna = [0xe9dcc0, 0xdfcda8, 0xf1e8d4, 0xd8c297, 0xe6d6b5];
 const pestra = [0xf0c06a, 0xd98568, 0xf6e7cb, 0xc97560, 0x9cc3bb, 0xefcf9c];
 const vapno = [0xf7f1e3, 0xf2e6cd, 0xe8cfa6, 0xf5ead6, 0xdcb68a];
 const hlinena = [0xc99a6b, 0xb98658, 0xd7ad7e, 0xc08a5c, 0xe0bd92];
+// Vápenec a světlá omítka francouzských měst, na střechách břidlice, taška a zinek.
+const vapenec = [0xe8dcc0, 0xe2d3b3, 0xeee3cb, 0xd8c9a8, 0xe9dfca];
+const bridlicne = [0x5f636b, 0x7d8087, 0x9a5f49, 0x6b6e75];
 
 // Kód státu -> [styl, podíl šikmých střech, omítky, krytiny]. Co chybí, doplní paleta.
 const zeme = {};
@@ -24,6 +27,7 @@ skupina('CZE SVK POL AUT DEU CHE HUN SVN ROU', 'stred');
 skupina('UKR BLR LTU LVA EST MDA RUS SRB BIH MKD BGR KOS MNE ALB LUX LIE', 'stred');
 skupina('ISL NOR SWE FIN ALD', 'sever');
 skupina('GBR IRL NLD BEL DNK FRO IMN JEY GGY', 'zapad', .8);
+skupina('FRA', 'zapad', .88, vapenec, bridlicne);
 skupina('KAZ KGZ KAB MNG', 'zapad', .62, [0xf2eee2, 0xe8dcc0, 0xd8e0dc, 0xe2d0ae, 0xf5f2ea]);
 skupina('JPN KOR TWN PRK CHN', 'vychod');
 skupina('LKA IDN MYS THA VNM PHL KHM LAO MMR BRN TLS SGP', 'monzun');
@@ -33,7 +37,8 @@ skupina('KEN UGA TZA RWA ETH BDI', 'vysocina');
 skupina('BTN', 'vysocina', .9, bila);
 skupina('AUS NZL NAM BWA LSO SWZ', 'zapad');
 
-// Místa slavná svou barvou: poloha, dosah v km, podíl šikmých střech, omítky.
+// Místa slavná svou barvou: poloha, dosah v km, podíl šikmých střech, omítky,
+// případně krytiny a režné cihly.
 const barevna = [
   [73.022, 26.298, 2.2, .03, [0x7fa9d8, 0x9cc0e4, 0x6c98cc, 0xb9d3ea, 0xe3ecf2]],          // Džódhpur
   [75.825, 26.923, 3, .04, [0xd98f76, 0xe2a48a, 0xcf8269, 0xe8b69c]],                      // Džajpur
@@ -44,6 +49,30 @@ const barevna = [
   [-68.933, 12.106, 1.4, .9, [0xf2b63c, 0xe4745a, 0x6db3cf, 0xf3e3c1, 0x9ccf9a]],          // Willemstad
   [-89.017, 20.932, 1.5, .05, [0xf0b73a, 0xf4c65a, 0xeaa92c]],                             // Izamal
   [25.2, 37, 105, .05, [0xfcfbf6, 0xf7f4ec, 0xffffff, 0xf1ece0]],                          // Kyklady
+  [2.345, 48.859, 9, .9, [0xe8dcc0, 0xe2d3b3, 0xeee3cb, 0xd8c9a8, 0xddd0b4], [0x7d858b, 0x8b9298, 0x6d7479, 0x5c6168]], // Paříž
+  [1.444, 43.603, 5, .85, [0xd99a7c, 0xcf8a6a, 0xe5b394, 0xc97f60, 0xecd3b4]],             // Toulouse
+  [7.27, 43.702, 5, .6, [0xe9a879, 0xf0c48c, 0xe58f6e, 0xf3d9a8, 0xf3ead6]],               // Nice
+  [12.484, 41.897, 8, .5, [0xd9a066, 0xe0b27c, 0xcf8a5a, 0xe8c79a, 0xc97b52, 0xead9bd]],   // Řím
+  [11.343, 44.494, 4, .85, [0xd08a58, 0xc97548, 0xe0a870, 0xb9623f, 0xe6c08c]],            // Bologna
+  [11.254, 43.77, 5, .9, [0xe9d3a0, 0xe3c58c, 0xf0e2bf, 0xdcb87c, 0xeadcc0]],              // Florencie
+  [12.334, 45.437, 3, .92, [0xc9705a, 0xe0a27c, 0xe8c99a, 0xb95f4c, 0xefdfc2]],            // Benátky
+  [9.19, 45.465, 7, .6, [0xe3cf9f, 0xdcc089, 0xcfc3a8, 0xe9dcc0, 0xd2a878]],               // Milán
+  [-9.137, 38.714, 6, .85, [0xf2e3c2, 0xe9b7a0, 0xf4e9d2, 0xa9c0c6, 0xf0cf8c, 0xeef0ea]],  // Lisabon
+  [-8.613, 41.145, 4, .85, [0xe9dfca, 0xa7bcc6, 0xd9b36b, 0xc9705a, 0xf2ead6, 0xb7c7b0]],  // Porto
+  [16.37, 48.209, 8, .85, [0xefe3c6, 0xe8dcc0, 0xf2ead6, 0xdfd0ae, 0xe9d7a8, 0xd9d3c4]],   // Vídeň
+  [4.895, 52.372, 5, .85, [0xe9e4d6, 0x55504a, 0x8a5a45, 0xd9cdb4], [0x5a4640, 0x6d5a50, 0x8a4a38, 0x4a4b50], [0x6e4a3a, 0x7d5443, 0x5c4137, 0x8b5e49, 0x4e3a33]], // Amsterdam
+  [-.125, 51.507, 17, .75, [0xf1eee4, 0xe9e3d2, 0xf5f2ea, 0xdcd3bf], [0x5b5f66, 0x6e6a68, 0x8a5a48], [0xa58a63, 0x94785a, 0xb39a74, 0x86694f, 0x8f4f3a, 0x7d6650]], // Londýn
+  [-3.19, 55.95, 6, .85, [0xa39a88, 0x958b79, 0xb3a995, 0x8b8272, 0xc2b8a4], [0x5b5f66, 0x6a6c72], [0xa39a88, 0x958b79, 0xb3a995, 0x8b8272]], // Edinburgh
+  [-2.36, 51.382, 4, .85, [0xe0cb9d, 0xd8bf8c, 0xe8d7b0], [0x5b5f66, 0x6e6a68], [0xe0cb9d, 0xd8bf8c, 0xe8d7b0]], // Bath
+  [9.99, 53.55, 9, .75, [0xeee9dc, 0xe3dccb, 0xf2efe6], [0x8a4a38, 0x5a5d63, 0x74514a], [0x7a4335, 0x8b4b3a, 0x6b3c32, 0x9a5a45]], // Hamburk
+  [12.58, 55.68, 6, .85, [0xc9563c, 0xe0a83e, 0x7c98a3, 0xe8dcc4, 0xb5694a, 0xefe9da]],    // Kodaň
+  [18.07, 59.327, 5, .85, [0xd99a4e, 0xe3b464, 0xc97547, 0xe8cf9b, 0xcf8d5b, 0xeadfc6]],   // Stockholm
+  [30.32, 59.935, 8, .75, [0xe8cf8f, 0xd9c7a3, 0xbfcdb8, 0xe6b7a0, 0xf0e6cf, 0xb9c6cf]],   // Petrohrad
+  [35.22, 31.777, 8, .1, [0xe4d3ab, 0xdcc798, 0xece0c2, 0xe0cfa6]],                        // Jeruzalém
+  [-73.965, 40.745, 14, .06, [0xd8cdb6, 0xc9bda5, 0xb8a78c, 0xe2dac8, 0x8a6552], [0x5f6063, 0x74716d], [0x7d4636, 0x93543f, 0x6b3d31, 0xb08d6a, 0xc2a57e, 0x8a6a55]], // New York
+  [-71.065, 42.356, 5, .2, [0xd8cdb6, 0xe5dccb, 0xc2b49b], [0x5f6063, 0x74716d], [0x8a4a38, 0x9c5a44, 0x7a4032, 0xa8674e]], // Boston
+  [-122.437, 37.765, 8, .3, [0xe9dcc8, 0xb8c7cf, 0xd9c4a5, 0xcdb9b0, 0xa9b8a3, 0xf1ece0, 0xd7a68c]], // San Francisco
+  [-58.39, -34.605, 9, .08, [0xe6ddc9, 0xd9ccb2, 0xf0e8d7, 0xcfc6b5, 0xd8c7a0]],           // Buenos Aires
 ];
 
 // Styl stavění na daném místě. Bez známého státu rozhodne podnebí.
@@ -53,6 +82,11 @@ export function staveni(stat, pas, [lon, lat], nadMorem = 0) {
   if (lat > 27.4 && lat < 37 && lon > 75.5 && lon < 103 && nadMorem > 2500)
     return stat === 'NPL' && lat < 28.4 ? ['vysocina', .85, null, [0x4a7391, 0x5b8767, 0x93492e, 0xaebabb]] : ['suche', .04, bila];
   switch (stat) {
+    // Na jihu Francie je oranžová taška, u Středozemního moře i ploché střechy.
+    case 'FRA':
+      if (pas === 'more') return ['stredomori'];
+      if (lat < 45.4) return ['zapad', .9, vapenec, [0xc9744f, 0xb8653f, 0xd38a62]];
+      break;
     // Adobe patří k Novému Mexiku a teplým nížinám, ne k celému suchému západu.
     case 'USA':
       if (sucho) return [lat < 37 && lon > -109.1 || lat < 36.5 && nadMorem < 1200 ? 'suche' : 'zapad'];
@@ -97,6 +131,13 @@ export function staveni(stat, pas, [lon, lat], nadMorem = 0) {
 export function barvaMesta([lon, lat]) {
   const s = Math.cos(lat * Math.PI / 180) * 111.32;
   return barevna.find(([x, y, r]) => Math.hypot((lon - x) * s, (lat - y) * 110.57) < r)?.slice(3);
+}
+
+// Odstíny režných cihel. Od Persie po Střední Asii se pálí béžové, v Nizozemsku tmavé.
+export function cihlyKraje(stat, styl) {
+  if (styl === 'suche') return [0xcfae80, 0xc29f70, 0xd9bc90, 0xbd9565, 0xe0c69c, 0xc9a677];
+  if (stat === 'NLD' || stat === 'BEL') return [0x7d4f3e, 0x8e5a45, 0x6d4538, 0x9c6a50, 0x74503f, 0xa87b5c];
+  return [0x8f4f3a, 0xac6749, 0x884530, 0xb98562, 0x9f4b39, 0xbc7056];
 }
 
 // Podíl baobabů mezi vyššími stromy: západ Madagaskaru, africká savana

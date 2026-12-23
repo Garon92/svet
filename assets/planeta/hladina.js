@@ -29,6 +29,29 @@ export const voda = barvaVody+`
 uniform sampler2D zrcadlo;
 uniform mat4 promitni;
 uniform float zrcadlit;
+uniform sampler2D siluety;
+uniform float datumVysky, odrazBrehu;
+// Řeky a kanály leží v různých výškách a společné zrcadlo pro ně nemáme.
+// Protější domy a svahy najde odražený paprsek v poli výšek, kterým hra počítá
+// stíny. Bez nich by se u obzoru zrcadlila jen světlá obloha a voda by zbělala.
+vec3 odrazBezZrcadla(vec3 od, vec3 r, vec3 nebe){
+  r=normalize(vec3(r.x,max(.012,r.y),r.z));
+  float t=3., zed=0., strom=0.;
+  for(int j=0;j<10;j++){
+    vec3 q=od+r*t;
+    vec3 b=texture2D(siluety,q.xz/1602.50+.5).rgb;
+    float nad=dot(b.rg,vec2(8160.,31.875))+datumVysky-q.y;
+    zed=max(zed,smoothstep(-.4,1.2+.07*t,nad)*smoothstep(1.,3.,b.b*63.75));
+    strom=max(strom,smoothstep(-.6,.9,nad));
+    t=t*1.42+2.;
+  }
+  float slunecni=smoothstep(-.25,.55,-dot(normalize(r.xz+1.e-4),normalize(sun.xz+1.e-4)))*(1.-mraky*mraky);
+  vec3 svit=mix(vec3(.05,.06,.1),vec3(1.),den);
+  vec3 porost=vec3(.07,.078,.05)*svit, fasada=mix(vec3(.12,.108,.098),vec3(.27,.235,.19),slunecni)*svit;
+  // Stromy ve výškovém poli nejsou. Nízko nad břehem je předpokládáme skoro vždy.
+  vec3 obraz=mix(nebe,porost,.62*(1.-smoothstep(.03,.21,r.y)));
+  return mix(mix(obraz,porost,strom*.8),fasada,zed);
+}
 vec3 vykresli(vec3 dir){
   vec3 svet=bod+pocatek;
   vec2 p=svet.xz;
@@ -101,6 +124,8 @@ vec3 vykresli(vec3 dir){
   svetlo*=mix(vec3(1.),vec3(1.,.68,.54),teplo)*(1.-mraky*.36);
   barva*=svetlo;
   vec3 obraz=vzduch(normalize(vec3(odraz.x,abs(odraz.y),odraz.z)));
+  if(jezero && odrazBrehu>.5 && zrcadlit<.5 && d<900.)
+    obraz=mix(odrazBezZrcadla(svet,vec3(odraz.x,abs(odraz.y),odraz.z),obraz),obraz,smoothstep(600.,900.,d));
   if(zrcadlit>.001){
     vec4 q=promitni*vec4(svet,1.);
     vec2 uv=q.xy/max(.01,q.w)*.5+.5;
@@ -131,6 +156,9 @@ vec3 vykresli(vec3 dir){
   float spadDna=length(vec2(hloubkaVody(p+vec2(24.,0.)),hloubkaVody(p+vec2(0.,24.)))-hloubkaVody(p));
   float pena=smoothstep(.64,.99,sin(vzor)+.27*drobne.x)*melko*smoothstep(.13,.36,spadDna);
   float breh=1.-smoothstep(.04,.44,h+.1*stredni.y);
+  // Příboj dorazí jen tam, kde se dno brzy svažuje do hloubky. V kanálu ne.
+  if(!jezero && breh>.01) breh*=smoothstep(.7,1.5,max(max(hloubkaVody(p+vec2(90.,0.)),hloubkaVody(p-vec2(90.,0.))),
+    max(hloubkaVody(p+vec2(0.,90.)),hloubkaVody(p-vec2(0.,90.)))));
   float bile=clamp(breh+.94*pena,.0,1.)*(.75+.42*stredni.y);
   float hrebinek=smoothstep(.57,.84,abs(sklon.x)+abs(sklon.y)+drobne.x*.48)*smoothstep(.72,1.81,vitr);
   float trhani=smoothstep(.11,.58,sum(p*4.9+proud)+.44*stredni.x);

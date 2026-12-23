@@ -10,16 +10,21 @@ import { zdivo } from './ornament.js?v=9bdad19e';
 // Hodnoty pod -17 se používají pro podrobnosti přízemí a zahrad.
 export const fasada=`
 if (patro.x>=0. && dal<1640.) {
-  float druh=floor(mod(patro.x,32768.)/1024.);
+  float poleX=naStene.x, kodTypu=floor(naStene.z+.5);
+  float druh=floor(mod(kodTypu,64.)*.5);
   float struktura=druh>=28. ? druh-27. : 0.;
   if(struktura>0.)druh=0.;
-  float cisloPatra=patro.y;
+  // Příznaky slohu z modelu domu (sloh.js) a náhodné číslo společné celému domu.
+  float znaky=floor(posunFoto.x*100.+.5), losDomu=clamp(posunFoto.y*.1,0.,.999);
+  bool zabradliOken=mod(znaky,2.)>.5, okeniceDomu=mod(floor(znaky*.5),2.)>.5, oblouky=mod(floor(znaky*.25),2.)>.5;
+  bool hladky=mod(floor(znaky*.125),2.)>.5, pruhy=mod(floor(znaky*.0625),2.)>.5;
+  float losOken=fract(losDomu*7.3), losBarev=fract(losDomu*23.7);
+  float cisloPatra=naStene.y;
   float indexSkla=0.;
   float sirka, vyska;
-  if (cisloPatra>=512.) {
-    // Tentýž kód jako v osazeni() včetně rezervy záporných souřadnic soklu.
-    float kod=floor((cisloPatra-512.)/64.);
-    cisloPatra-=520.+kod*64.;
+  if (naStene.w>-.5) {
+    // Tentýž kód jako v osazeni(), rozložený už ve vrcholu.
+    float kod=floor(naStene.w+.5);
     sirka=.21+.1*mod(kod,8.);
     vyska=.21+mod(floor(kod/8.),8.)/11.;
     indexSkla=clamp(floor(kod/64.),0.,11.);
@@ -29,29 +34,33 @@ if (patro.x>=0. && dal<1640.) {
     sirka=zaklad.x;
     vyska=zaklad.y;
   }
-  vec2 modul=vec2(mod(patro.x,32768.),cisloPatra);
+  vec2 modul=vec2(poleX,cisloPatra);
   vec2 klic=floor(modul), uvOkna=fract(modul);
   vec3 dxMisto=dFdx(misto), dyMisto=dFdy(misto);
-  float dxU=dFdx(patro.x), dyU=dFdy(patro.x);
+  float dxU=dFdx(poleX), dyU=dFdy(poleX);
   float nahoda=hash2(klic);
   float sloupec=hash2(vec2(klic.x,11.));
   float dx=abs(uvOkna.x-.5), y=uvOkna.y;
   bool parter=klic.y==0.;
-  bool zaber=mod(patro.x,512.)>468.;
-  bool vstup=parter && patro.x>=32768.;
-  bool vyloha=parter && !vstup && mod(floor(patro.x/512.),2.)>.5;
+  bool zaber=poleX>468.;
+  bool vstup=parter && kodTypu>63.5;
+  bool pasObchodu=parter && mod(kodTypu,2.)>.5;
+  bool vyloha=pasObchodu && !vstup;
+  // V pásu výloh nesou čísla 25 až 27 druh provozovny.
+  float provozovna=pasObchodu ? druh : 0.;
+  if(pasObchodu && druh>24.5)druh=0.;
   bool moderni=druh==20. && sirka>.62;
   bool zdobena=!zaber && (druh==6. || druh==11. || druh==20. && !moderni || druh==23.);
-  bool rolety=!zaber && !vyloha && (druh==16. && sloupec>.41 || druh==8. || druh==13. || druh==24. || (okenice && druh==0. && sloupec>.21));
+  // Okenice i rámy mají v celém domě stejnou barvu.
+  bool rolety=!zaber && !vyloha && okeniceDomu;
   float pul=vyloha ? .409 : sirka*.5;
   float spodek=vyloha ? .105 : druh==4. ? .59 : (.96-vyska)*.56;
   float vrsek=spodek+(vyloha ? .685 : vyska);
-  bool oblouk=(druh==6. && parter && !vyloha) || druh==9. || (druh==20. && parter && !moderni) ||
-    (druh==23. && (parter || klic.y==1.));
-  if (oblouk && !zaber) {
+  bool oblouk=oblouky && !vyloha && (druh==9. || parter && (druh==6. || druh==23. || druh==20. && !moderni));
+  if ((oblouk || druh==27. && !vyloha) && !zaber) {
     float delka=max(.01,pul);
     float oblost=sqrt(max(0.,1.-dx*dx/(delka*delka)));
-    vrsek-=min(vyska*.36,pul*.74)*(1.-oblost);
+    vrsek-=(druh==27. ? .055 : min(vyska*.36,pul*.74))*(1.-oblost);
   }
   // Na dálku je rám menší než pixel. Stejná okna zůstávají rozsvícená
   // a jas se rozloží podle plochy okna v pixelu, i při otáčení kamery.
@@ -95,7 +104,7 @@ if (patro.x>=0. && dal<1640.) {
       zed*=1.+zrno*(.05*cos(pruh*6.283185)-.21*smoothstep(.86,.99,fract(pruh)));
     }
   }
-  zed*=1.-blizko*.12*smoothstep(.56,.84,noise2(zdivo*vec2(17.,.86)));
+  zed*=1.-blizko*.05*smoothstep(.56,.84,noise2(zdivo*vec2(17.,.86)));
   if (cisloPatra<.14) {
     float znecisteni=.55+.19*noise2(misto.xz*1.41);
     zed*=znecisteni*.85+.21*smoothstep(.05,.13,cisloPatra);
@@ -103,12 +112,24 @@ if (patro.x>=0. && dal<1640.) {
   if (moderni) {
     if(dx>.415) zed*=dx>.444?1.08:.59;
     if(y<.08 || y>.931)zed*=y>.931?.46:1.04;
-    if(parter && dx<.365 && y<.086)zed*=.18+.36*step(.291,fract(patro.x*11.));
+    if(parter && dx<.365 && y<.086)zed*=.18+.36*step(.291,fract(poleX*11.));
   } else if (druh==23.) {
     if(dx>.428) zed*=dx>.455 ? 1.16 : .67;
     if(y<.103) zed*=y<.042 ? 1.21 : .54;
     if(klic.y==1. && y>.86) zed*=y>.914 ? .582 : 1.18;
     if(dx<pul+.061 && y>vrsek+.057 && y<vrsek+.128-.159*dx) zed=mix(zed,vec3(.864,.78,.681),.75);
+  } else if (druh==25.) {
+    // Novostavba: hladká omítka, spára u stropu a u části domů tmavá pole mezi okny.
+    if(y<.018) zed*=.74;
+    if(pruhy && dx>pul && y>spodek && y<vrsek && mod(klic.x+step(.5,uvOkna.x),2.)<.5)
+      zed=mix(zed,losBarev<.5 ? vec3(.052,.056,.06) : losBarev<.8 ? vec3(.21,.115,.055) : vec3(.36,.35,.33),.86);
+    if(parter && losBarev>.4) zed*=.7;
+  } else if (druh==26.) {
+    // Činžák z let 1921 až 1960: škrábaná omítka, sokl a jedna římsa nad přízemím.
+    zed*=.95+zrno*.22*(noise2(zdivo*vec2(61.,73.))-.5);
+    if(cisloPatra<.31) zed*=.74;
+    if(parter && y>.94) zed*=y>.965 ? 1.1 : .62;
+    if(pruhy && dx<pul+.03 && y>vrsek+.02 && !parter) zed*=.94;
   } else if (druh==24.) {
     if(y>.86 || y<.066) zed*=.643;
     if(dx>.462) zed=mix(zed,vec3(.594,.526,.419),.48);
@@ -129,7 +150,7 @@ if (patro.x>=0. && dal<1640.) {
     if (dx>.405) zed*=dx>.446 ? 1.2 : .67;
     if (y<.108) zed*=y<.052 ? 1.24 : .54;
   } else if (druh==21.) {
-    vec2 cihly=vec2(patro.x*11.,misto.y*9.);
+    vec2 cihly=vec2(poleX*11.,misto.y*9.);
     cihly.x+=.5*mod(floor(cihly.y),2.);
     vec2 spary=abs(fract(cihly)-.5);
     zed*=.86+zrno*(.28*hash2(floor(cihly))-.27*smoothstep(.417,.478,max(spary.x,spary.y)));
@@ -141,40 +162,47 @@ if (patro.x>=0. && dal<1640.) {
   } else if (druh==1.) {
     zed=mix(zed,vec3(.112,.147,.175),.8);
     if (y<.03 || y>.965) zed*=.46;
-  } else if (druh==2. || druh==11.) {
-    vec2 cihly=vec2(patro.x*11.,misto.y*12.);
+  } else if (druh==2. || druh==11. || druh==27.) {
+    if(druh==27.){
+      // Pilíře mezi velkými okny a cihelný vlys pod stropem.
+      if(dx>.415) zed*=dx>.43 ? 1.08 : .62;
+      if(y>.9) zed*=y>.93 ? 1.05-.22*step(.5,fract(uvOkna.x*15.)) : .7;
+    }
+    vec2 cihly=vec2(poleX*11.,misto.y*12.);
     cihly.x+=.5*mod(floor(cihly.y),2.);
     vec2 spara=abs(fract(cihly)-.5);
     vec3 ci=zed*(.77+.44*hash2(floor(cihly)));
-    ci=mix(ci,vec3(.39,.34,.29),smoothstep(.413,.49,max(spara.y,spara.x*.946)));
-    zed=mix(zed,ci,1.-smoothstep(11.,47.,dal));
+    ci=mix(ci,mix(vec3(.3,.265,.23),zed*1.35,.35),smoothstep(.425,.49,max(spara.y,spara.x*.946))*.85);
+    // Jakmile je cihla menší než dva pixely, zůstane jen její průměrná barva.
+    float jemnost=max(length(fwidth(vec2(poleX*11.,misto.y*12.))),.001);
+    zed=mix(zed,ci,(1.-smoothstep(.28,.62,jemnost))*(1.-smoothstep(30.,75.,dal)));
     if (dx<pul+.052 && y>vrsek+.01 && y<vrsek+.082) {
-      zed*=.61+.28*step(.14,fract(patro.x*29.));
+      zed*=.61+.28*step(.14,fract(poleX*29.));
     }
   } else if (druh==3.) {
     float tramy=misto.y*6.2;
-    zed*=.84+.32*noise2(vec2(patro.x*1.6,tramy*5.))-.27*smoothstep(.8,.98,fract(tramy));
+    zed*=.84+.32*noise2(vec2(poleX*1.6,tramy*5.))-.27*smoothstep(.8,.98,fract(tramy));
     if (dx>.466) zed=mix(zed,vec3(.84,.788,.645),.65);
   } else if (druh==4.) {
-    zed*=1.+.117*cos(patro.x*163.)*blizko;
+    zed*=1.+.117*cos(poleX*163.)*blizko;
     if (cisloPatra<.29 || y>.94) zed*=.55;
   } else if (druh==7. || druh==15. || druh==10.) {
     if (y<.086) zed*=.61+.48*step(.027,y);
-    if (dx>.491 || y>.985) zed*=.69;
+    if ((dx>.491 || y>.985) && !(druh==7. && hladky)) zed*=.69;
     if (druh==7. && !zaber) {
-      // Barevný styk sekcí prochází přes všechna podlaží. Stejné
-      // parapety a rámy sdílí celý sloupec, rolety se liší po bytech.
-      float dil=mod(klic.x,6.);
-      if(dil==0. || dil==1.)zed=mix(zed,vec3(.294,.339,.349),dil==1.?.19:.42);
-      else if(sloupec>.82)zed=mix(zed,vec3(.55,.394,.229),.42);
-      if(dx<pul+.062 && (y<spodek-.045 || y>vrsek+.04) && y>.09)
-        zed*=.9+.08*sloupec;
+      // Barevné pruhy procházejí přes všechna podlaží a mají v celém domě jednu barvu.
+      float dil=mod(klic.x+floor(losBarev*5.),5.);
+      if(pruhy && dil<2.){
+        vec3 nater=losBarev<.22 ? vec3(.63,.25,.11) : losBarev<.46 ? vec3(.68,.45,.13) : losBarev<.64 ? vec3(.25,.36,.19) :
+          losBarev<.82 ? vec3(.2,.31,.41) : vec3(.33,.34,.34);
+        zed=mix(zed,nater,hladky ? .7 : .4);
+      }
       if(dx<pul+.044 && y>vrsek+.011 && y<vrsek+.059)zed*=.73;
       if(cisloPatra<.22 && dx<.169 && y>.067 && y<.148)
         zed*=.13+.39*step(.7,fract(uvOkna.x*19.));
     }
     if (druh==10.) {
-      vec2 keramika=abs(fract(vec2(patro.x*18.,misto.y*15.))-.5);
+      vec2 keramika=abs(fract(vec2(poleX*18.,misto.y*15.))-.5);
       zed*=1.-.23*zrno*smoothstep(.419,.489,max(keramika.x,keramika.y));
     }
   } else if (druh==9.) {
@@ -190,7 +218,7 @@ if (patro.x>=0. && dal<1640.) {
   }
   if (zdobena) {
     if (parter) {
-      vec2 bloky=vec2(patro.x*2.61,y*7.);
+      vec2 bloky=vec2(poleX*2.61,y*7.);
       bloky.x+=.5*mod(floor(bloky.y),2.);
       float sparovani=smoothstep(.91,.993,max(fract(bloky.x),fract(bloky.y)));
       zed=mix(zed,vec3(.36,.291,.221),.36)*(.928-.37*sparovani*blizko);
@@ -212,26 +240,27 @@ if (patro.x>=0. && dal<1640.) {
     zed*=.83+.24*hash2(floor(radky))-.34*malta*blizko+barvaKamene;
   }
   if (cisloPatra>0. && !vstup) {
-    float lem=zdobena ? .046 : druh==1. || druh==7. ? .019 : .033;
+    bool bezLemu=druh==1. || druh==7. || druh==25. || druh==26. || druh==27.;
+    float lem=zdobena ? .046 : bezLemu ? .019 : .033;
     if (dx<pul+lem+.023 && y<spodek && y>spodek-.067) zed*=y<spodek-.044 ? .51 : 1.21;
     if (dx<pul+lem && y>spodek-lem && y<vrsek+lem) {
+      float bile=druh==25. ? .42 : druh==27. ? .35 : druh==7. || druh==3. || druh==11. ? .95 : druh==9. || druh==21. ? .25 : .74;
       vec3 ram=vyloha || moderni || druh==1. || druh==10. || druh==19. ? vec3(.067,.08,.088) :
-        druh==7. && sloupec>.92 ? vec3(.139,.099,.063) :
-        druh==7. || druh==3. || druh==11. ? vec3(.75,.727,.653) :
-        druh==9. || druh==21. || rolety ? vec3(.129,.066,.032) :
-        mix(vec3(.159,.113,.067),vec3(.67,.618,.486),smoothstep(.2,.52,sloupec));
-      zed=druh==1. ? vec3(.057,.074,.091) :
-          druh==9. ? vec3(.49,.295,.171) : mix(zed,vec3(.823,.741,.593),zdobena ? .88 : .43);
+        losOken<bile ? vec3(.74,.725,.68) : druh==25. || druh==27. || losOken>.93 ? vec3(.052,.057,.061) : vec3(.159,.083,.04);
+      zed=druh==1. ? vec3(.057,.074,.091) : druh==9. ? vec3(.49,.295,.171) :
+          bezLemu ? zed*.93 : mix(zed,vec3(.823,.741,.593),zdobena ? .88 : .43);
       if (dx<pul+.019 && y>spodek-.019 && y<vrsek+.019) {
         zed=ram*.93;
+        mapaLesku=.06;
         if (dx<pul && y>spodek && y<vrsek) {
           ${okno}
         }
       }
     } else if (rolety && dx<pul+.196 && dx>pul+.033 && y>spodek && y<vrsek) {
-      float lamely=.71+.31*smoothstep(0.,.29,fract(y*31.));
-      zed=mix(vec3(.02,.117,.082),vec3(.045,.083,.136),sloupec)*lamely;
-      if (dx<pul+.049 || dx>pul+.18 || y<spodek+.023 || y>vrsek-.023) zed*=.49;
+      // Lamely užší než dva pixely by v dálce zrnily, zůstane jejich průměr.
+      float lamely=mix(.71+.31*smoothstep(0.,.29,fract(y*31.)),.97,smoothstep(.22,.55,velikostPixelu.y*31.));
+      zed=(losBarev<.34 ? vec3(.024,.115,.075) : losBarev<.56 ? vec3(.15,.068,.031) : losBarev<.78 ? vec3(.19,.275,.31) : vec3(.6,.59,.55))*lamely;
+      if (dx<pul+.049 || dx>pul+.18 || y<spodek+.023 || y>vrsek-.023) zed*=mix(.62,.88,smoothstep(.012,.04,max(velikostPixelu.x,velikostPixelu.y)));
     }
   }
   diffuseColor.rgb=mix(zed,diffuseColor.rgb,smoothstep(360.,630.,dal));

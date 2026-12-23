@@ -13,6 +13,7 @@ import { zvysVrcholy, spojVrcholy } from './vrcholy.js?v=9bdad19e';
 import { vychozisteSidla, mimoKoleje, naHore, odZdi } from './vychoziste.js?v=9bdad19e';
 import { jmenoStavby } from './ulice.js?v=9bdad19e';
 import { modelDomu, okoliDomu } from './zastavba.js?v=9bdad19e';
+import { oznacBloky } from './bloky.js?v=9bdad19e';
 import { oddelZvonice } from './zvonice.js?v=9bdad19e';
 import { doplnVrsky, uhladOblouky } from './vrsky.js?v=9bdad19e';
 import { strechyLodi } from './lode.js?v=9bdad19e';
@@ -268,6 +269,7 @@ function priprav() {
   doplnVrsky(buildings,profil,data.meta);
   strechyLodi(buildings,profil,data.meta);
   vymalujVasila(buildings,data.origin);
+  oznacBloky(buildings);
   const domy = [], okoli = okoliDomu(buildings);
   for (const b of buildings) {
     if (b.p.length < 3) continue;
@@ -471,19 +473,19 @@ function vytvorDil(a, b, detail, px=0, pz=0) {
   const orezBreh=orezNabrezi(data);
   const { domy, cesty, vybaveni, brehy } = dil(x0, z0);
   const body = [], odstiny = [], uv = [], stromy = [], mladiny = [], byliny = [];
-  const naklon = data.letecky ? [] : null, oble = [];
+  const naklon = [], oble = [];
   let dum;
   function bod(x, y, z, c, u = -1, v = -1, jas = 1) {
-    if(naklon) {
-      // Kam se na snímku promítl tento bod střechy, v centimetrech. Okraj
-      // bereme o kousek dovnitř, aby se na střechu nedostala ulice.
-      if(dum && u < -100) {
-        const {d,cx,cz,zem} = dum, h = Math.max(0,y-zem), [a,b] = d.naklon || [0,0];
-        const uz = x-cx, vz = z-cz, dovnitr = s => -Math.sign(s)*Math.min(.7,.14*Math.abs(s));
-        const p = uz*dum.sx+vz*dum.sz, q = vz*dum.sx-uz*dum.sz, dp = dovnitr(p), dq = dovnitr(q);
-        naklon.push(100*(a*h+dp*dum.sx-dq*dum.sz),100*(b*h+dp*dum.sz+dq*dum.sx));
-      } else naklon.push(0,0);
-    }
+    // Vedlejší údaj vrcholu. U střechy říká, kam se tento bod promítl na snímku,
+    // v centimetrech. Okraj bereme o kousek dovnitř, aby se na střechu nedostala
+    // ulice. Stěna místo toho nese příznaky průčelí a náhodné číslo domu.
+    if(dum && u >= 0) naklon.push(dum.d.znaky || 0,dum.los);
+    else if(dum && u < -100 && data.letecky) {
+      const {d,cx,cz,zem} = dum, h = Math.max(0,y-zem), [a,b] = d.naklon || [0,0];
+      const uz = x-cx, vz = z-cz, dovnitr = s => -Math.sign(s)*Math.min(.7,.14*Math.abs(s));
+      const p = uz*dum.sx+vz*dum.sz, q = vz*dum.sx-uz*dum.sz, dp = dovnitr(p), dq = dovnitr(q);
+      naklon.push(100*(a*h+dp*dum.sx-dq*dum.sz),100*(b*h+dp*dum.sz+dq*dum.sx));
+    } else naklon.push(0,0);
     body.push(x, y, z);
     odstiny.push(c.r * jas, c.g * jas, c.b * jas);
     uv.push(u, v);
@@ -503,10 +505,10 @@ function vytvorDil(a, b, detail, px=0, pz=0) {
       bod(p[0],vrch?p[1]+.014:-.48,p[2],barva(0x958877),-6,0,vrch?.96:.44);
   }
   postavDomy(domy, cesty, profil, detail, bod, barva, teren, { strecha, uCesty, typ, px, pz,
-    dum:naklon && ((d,sx,sz) => {
+    dum:(d,sx,sz) => {
       const cx=(d.x0+d.x1)/2, cz=(d.z0+d.z1)/2;
-      dum=d && {d,cx,cz,sx,sz,zem:teren(cx,cz)};
-    }), hladce: ano => { if(ano) oble.push([body.length/3,0]); else oble.at(-1)[1]=body.length/3; } });
+      dum={d,cx,cz,sx,sz,zem:teren(cx,cz),los:Math.floor(((d.stylSekce ?? d.styl)*7919)%1*1000)};
+    }, hladce: ano => { if(ano) oble.push([body.length/3,0]); else oble.at(-1)[1]=body.length/3; } });
   // Sloučená geometrie zůstane jedinou sítí. Karta předmětu se váže
   // jen na jeho trojúhelníky, aby se pod ním dalo také kliknout na zem.
   const predmety = [], voda = hloubkaVody(data);
@@ -932,7 +934,7 @@ function vytvorDil(a, b, detail, px=0, pz=0) {
   const les = new Float32Array(stromy), detailZeme=new Float32Array(byliny);
   const poradi=new Uint8Array(pozice.length/3);
   for(const [od,do_,vrstva] of vrstvy)poradi.fill(vrstva,od,do_);
-  postMessage({ druh: 'dil', poradi, naklon: naklon && Int16Array.from(naklon), id: klic(a, b), detail, body: pozice, barvy, normaly, uv: souradnice, les, fotoStromy, detailZeme, predmety },
+  postMessage({ druh: 'dil', poradi, naklon: Int16Array.from(naklon), id: klic(a, b), detail, body: pozice, barvy, normaly, uv: souradnice, les, fotoStromy, detailZeme, predmety },
     [poradi.buffer, pozice.buffer, barvy.buffer, normaly.buffer, souradnice.buffer, les.buffer, detailZeme.buffer]);
 }
 

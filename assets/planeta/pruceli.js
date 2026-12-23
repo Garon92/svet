@@ -165,7 +165,7 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     const priorita=vybrane ? vybrane.typ==='main' ? 27000 : vybrane.typ==='cesta' ? 7200 : 17000 : 0;
     const blizkost=druh ? Math.min(1400,cena*cena*2) : 0;
     const vaha=nej+blizkost-Math.min(delka,24)*1.8-(foto ? 3600 : 0)+(odvraceny ? 1680 : 0)-priorita;
-    if(vaha>=minimum && !vybrane && !d.obchody && d.arch!==typ.bytovy && d.arch!==typ.letovisko) continue;
+    if(vaha>=minimum && !vybrane && !d.obchody && ![typ.bytovy,typ.letovisko,typ.novy,typ.prosty].includes(d.arch)) continue;
     if (okoli?.strecha?.(x0+nx*.65,z0+nz*.65)>zem+.41) continue;
     if (Math.abs(teren(x0+ux,z0+uz)-teren(x0-ux,z0-uz))>.51) continue;
     const q={i,x,z,nx,nz,ux,uz,x0,z0,zem,s,sloupec,osy,odstup,delka,osazeni,dalsi,
@@ -179,7 +179,7 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     vyloha.prodej=true;
   } else celo.prodej=d.prodejna;
   celo.vedlejsi=moznosti.filter(q=>q!==celo && (q.vstup || q.prodej)).slice(0,4);
-  if((d.arch===typ.bytovy || d.arch===typ.letovisko) && !d.sportovniHala){
+  if(([typ.bytovy,typ.letovisko,typ.novy].includes(d.arch) || d.arch===typ.prosty && d.styl<.38) && !d.sportovniHala){
     // U bytových bloků hledejme otevřenou dlouhou stěnu. Přednost má
     // strana mimo vstupní schodiště a bez stěny souseda hned za zábradlím.
     let nej=-Infinity;
@@ -328,7 +328,8 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   // Tři volné kódy jsou vyhrazeny výlohám v jediném spodním pásu.
   // Ponecháme přesnost UV i materiál oken bytů v dalších patrech.
   const druhProvozu=druh=>druh==='jidlo' ? 25 : druh==='knihy' ? 27 : 26;
-  const obchodArch=obchod && cast?.druh ? druhProvozu(cast.druh) : arch;
+  // V přízemí s výlohou znamenají tatáž čísla provozovnu, ne druh domu.
+  const obchodArch=obchod && cast?.druh ? druhProvozu(cast.druh) : obchod && arch>=typ.novy ? 26 : arch;
   const v0=patra-(y-min)/krok;
   const vstup=hrana?.sloupec;
   const ux=(a-x)/delka, uz=(b-z)/delka;
@@ -363,7 +364,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
     }
   }
   const zavreno=j=>j===vstup || hrana?.dalsi?.some(v=>v.sloupec===j) || !!skryte?.[j];
-  const hloubka=arch===typ.sklo ? .066 : arch===typ.mestsky || arch===typ.cihla ? .185 : .118;
+  const hloubka=arch===typ.sklo ? .066 : [typ.mestsky,typ.cihla,typ.palac,typ.tovarna].includes(arch) ? .185 : arch===typ.novy ? .145 : .118;
   function vrchol(t,h,u,v,jas,hl,odstin) {
     const souX=hl ? x+ux*t-hrana.nx*hl : x+ux*t;
     const souZ=hl ? z+uz*t-hrana.nz*hl : z+uz*t;

@@ -362,6 +362,8 @@ Sekce sdílejí základní vzhled, orientaci krytiny, směr vchodů podle přís
 
 ## Ráz čtvrti a členění oken
 
+Rok stavby, stavivo a účel z úřední evidence popisuje [samostatný dokument](planeta-pruceli.md).
+
 [Čtvrť](../assets/planeta/ctvrt.js) vyhodnocujeme nad devíti sousedními buňkami po 128 m. Sledujeme přibližnou zastavěnou plochu, podíl malých domů, výškových budov, dvorů, hal a provozoven. Nejméně šest známých tvarů střech umožní přimíchat místní podíl šikmých střech do odhadu pro další domy. Funkce budovy, známé materiály a rozměry pomáhají rozlišit například nízkou usedlost, řadový dům, obchod, prosklenou kancelář, dům s verandou a městský blok s lodžiemi. Výsledný typ je výtvarný odhad. Hra z něj neurčuje adresu, stáří stavby ani název podniku.
 
 Při dostupnosti pouličních fotografií dostane [průčelí](../assets/planeta/pruceli.js) vybrané hodnoty z obrazové analýzy. Ze dvou souhlasných pohledů využijeme rozteč a skutečné polohy potvrzených os na příslušné stěně. Mezery, které mohly zakrýt stromy nebo auta, doplníme podle rytmu. U jediného průkazného snímku mícháme pozorování s typickou podobou domu v poměru 78 ku 22. U přenosu ze sousedních staveb má pozorování váhu 45 %. Neplatné hodnoty zahazujeme. Žádné pixely fotografií se nepřenášejí na průčelí.

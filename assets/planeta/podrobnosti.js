@@ -4,6 +4,8 @@ import { ceskeBudovy } from './rso.js?v=9bdad19e';
 import { ceskeDomy, chranenaCast } from './domy-cz.js?v=9bdad19e';
 import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=9bdad19e';
 import { openBuildings } from './open-buildings.js?v=9bdad19e';
+import { evidenceBudov, evidenceMista, pouzijEvidenci } from './evidence.js?v=9bdad19e';
+import { stariMesta } from './stari-mesta.js?v=9bdad19e';
 import { chm } from './chm.js?v=9bdad19e';
 import { gem15 } from './gem.js?v=9bdad19e';
 import { atlas, najdi } from './oblasti.js?v=9bdad19e';
@@ -40,6 +42,19 @@ async function svetovyTeren(origin,signal,uspora,mereni) {
   if (!uspora && !signal.aborted) return gem15(origin,signal);
 }
 
+// Rok stavby, účel a stavivo mění vzhled domů, ne jejich polohu. Na pomalém
+// připojení proto obojí vynecháme a rozhodne tvar zástavby.
+async function udajeODomech(origin,signal,cesko) {
+  const {staty}=await atlas(), stat=cesko ? 'CZE' : najdi(staty,origin)?.id;
+  if (evidenceMista(origin,stat)) return evidenceBudov(origin,signal,stat);
+}
+// Na širém moři se na stáří zástavby neptáme. Hrubé obrysy států mívají pobřeží o kus vedle.
+async function stariZastavby(origin,signal) {
+  const {staty}=await atlas(), [x,y]=origin;
+  const poblizku=!staty || [-.3,0,.3].some(a=>[-.3,0,.3].some(b=>najdi(staty,[x+a,y+b])));
+  if (poblizku) return stariMesta(origin,signal);
+}
+
 export async function podrobnosti(origin, uspora=false, jenKoruny=false, mereni=false) {
   const nav=globalThis.navigator;
   if (nav?.onLine===false || nav?.connection?.saveData) return;
@@ -54,6 +69,8 @@ export async function podrobnosti(origin, uspora=false, jenKoruny=false, mereni=
       !jenKoruny && cesko && ceskeBudovy(origin,cas.signal),
       !jenKoruny && !cesko && svetovyTeren(origin,cas.signal,uspora,mereni),
       chm(origin,cas.signal,uspora),
+      !jenKoruny && !uspora && udajeODomech(origin,cas.signal,cesko),
+      !jenKoruny && !uspora && stariZastavby(origin,cas.signal),
     ]);
     const aktivni=vysledky.map(v=>v.value).filter(Boolean);
     if (!aktivni.length) return;
@@ -252,6 +269,14 @@ export function dokonciPodrobnosti(data) {
     if (pocet) data.meta.openBuildings=pocet;
   }
   if (jemne.nadZemi || jemne.rso) ceskeDomy(data,jemne);
+  if (jemne.evidence) pouzijEvidenci(data,jemne);
+  if (jemne.zastaveno) {
+    data.meta.zastaveno=true;
+    for (const b of data.buildings) {
+      const {x0,x1,z0,z1}=meze(b.p), rok=jemne.zastaveno((x0+x1)/2,(z0+z1)/2);
+      if (rok) b.zastavenoOd=rok;
+    }
+  }
   if (data.meta.dmp) data.koruna=korunyCZ(data,jemne.nadZemi);
   dokonciVypravu(data,data.meta,jemne);
 }

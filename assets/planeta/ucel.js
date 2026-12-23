@@ -1,3 +1,4 @@
+import { staraTovarna } from './sloh.js?v=9bdad19e';
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
 // Stěna se volí nejprve pro celou stavbu, pak případně pro jednotlivé boky.
@@ -174,7 +175,7 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   } else if (hranol || vysokaVez || tvrz) povrch=hranol || vysoka ? zed.vez : zed.hradba;
   else if (uzky || (spodek && !bydleni && (hv<3 || !pruh && m2<38))) povrch=kamen ? zed.kamen : zed.omitka;
   else if (typ==='transformer_tower' || typ==='substation' || typ==='utility' || typ==='technical') povrch=zed.vetrani;
-  else if (hala.has(typ) && !patra) povrch=zed.svetlik;
+  else if (hala.has(typ) && !patra && !staraTovarna(b,m2,v)) povrch=zed.svetlik;
   // Muzeum v hradu má hradní okna, ne slepou stěnu výstavního sálu.
   else if (honosna(vzor.b,profil,vzor.m2,vzor.v,vzor.c)) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {

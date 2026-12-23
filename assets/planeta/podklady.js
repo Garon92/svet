@@ -19,7 +19,7 @@ export function zdrojVysek(meta) {
 
 export function puvodVysky(d) {
   if (d.vyskaOSM > 0 && (!d.zdroj || d.zdroj === 'vyska')) return 'zapis';
-  if (['patra', 'dmp', 'openBuildings', 'snimky'].includes(d.zdroj)) return 'odvozeno';
+  if (['patra', 'dmp', 'openBuildings', 'snimky', 'registr'].includes(d.zdroj)) return 'odvozeno';
   return 'odhad';
 }
 
@@ -36,10 +36,13 @@ export function popisDomu(d) {
     d.zdroj === 'podobne' ? 'Výšku jsme odhadli podle podobných staveb v okolí.' + (d.vzorky ? ' Počet porovnaných staveb je ' + d.vzorky + '.' : '') :
     d.zdroj === 'patra' && d.rsoPatra ? 'Výška je odhad podle počtu nadzemních podlaží z registru ČSÚ.' :
     d.zdroj === 'patra' && d.rozsahPater ? 'ČSÚ uvádí rozpětí počtu podlaží. Hra odhadla výšku budovy.' :
+    d.zdroj === 'patra' && d.evidencePatra ? 'Výška je odhad podle počtu podlaží z úřední evidence budov.' :
     d.zdroj === 'patra' ? 'Hra odhadla výšku podle počtu podlaží v mapě.' :
+    d.zdroj === 'registr' ? 'Výšku až po okap uvádí úřední evidence budov.' :
     d.zdroj === 'okoli' ? 'Hra odhadla výšku podle okolních domů.' :
     d.zdroj === 'ghsl' ? 'Hra odhadla výšku podle průměru okolní zástavby v mapě GHS-BUILT-H.' :
-    d.zdroj === 'model' ? 'Výška je odhad z modelu v mapové dlaždici.' : 'Výšku odhadla hra.');
+    d.zdroj === 'model' ? 'Výška je odhad z modelu v mapové dlaždici.' : 'Výšku odhadla hra.') +
+    (d.rok && !d.hrad ? ' Podle evidence pochází z roku ' + d.rok + '.' : '');
 }
 
 // Zahrneme i část dlouhého domu u hráče, i když je střed budovy daleko.

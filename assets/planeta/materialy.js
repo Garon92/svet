@@ -4,6 +4,8 @@ export const povetrnost = `
 float horni=max(.0,normalize(vNormal*mat3(viewMatrix)).y);
 float blizkost=1.-smoothstep(21.,86.,dal);
 float nerovnost=0.;
+// Natřený rám okna (lesk .06, viz okna.js) nemá zrno omítky.
+float drsne=smoothstep(0.,.012,abs(mapaLesku-.06));
 float ledNaZemi=pocasiZeme.y;
 float zvlhceni=pocasiZeme.x;
 vec2 plochaSveta=misto.xz+posun;
@@ -62,7 +64,7 @@ float lesk=0.;
     lesk=.086+zvlhceni*.21;
   } else {
     nerovnost+=.0023*detailKamene*(1.-mapaLesku);
-    diffuseColor.rgb*=1.+blizkost*(1.-mapaLesku)*(.138*detailKamene+.147*(makroDetail.r-.5));
+    diffuseColor.rgb*=1.+blizkost*(1.-mapaLesku)*(.15+.85*drsne)*(.138*detailKamene+.147*(makroDetail.r-.5));
     lesk=.018;
   }
   diffuseColor.rgb*=1.-zvlhceni*(horni*.18+.08);
@@ -84,7 +86,8 @@ float lesk=0.;
   diffuseColor.rgb=mix(diffuseColor.rgb,listi*.56,zelen*(sezona.y*.26+sezona.z*.23)*(1.-poprasek));
   diffuseColor.rgb*=mix(vec3(1.),vec3(.85,1.14,.91),zelen*sezona.x);
 #endif
-nerovnost+=.0027*detailKamene;
+// Tabule skla je hladká. Zrno omítky by na ní rozházelo odlesky do teček.
+nerovnost=(nerovnost+.0027*detailKamene)*(1.-smoothstep(.2,.45,mapaLesku))*(.12+.88*drsne);
 if(zvlhceni>.035 && horni>.84 && dal<140.){
   float tvar=makroDetail.b+.26*(mikroDetail.r-.5)+.23*(makroDetail.r-.5);
   float kaluze=smoothstep(.54,.635,tvar)*smoothstep(.9,.99,horni)*zvlhceni;
