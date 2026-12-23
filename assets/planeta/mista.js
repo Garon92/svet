@@ -1,6 +1,6 @@
-import { meze, vBudove, omez } from './prostor.js?v=e7b9c999';
-import { hracky, dotykHracek, doplnHriste } from './detska-hriste.js?v=e7b9c999';
-import { misto, osy } from './sport.js?v=e7b9c999';
+import { meze, vBudove, omez } from './prostor.js?v=6f74fcf0';
+import { hracky, dotykHracek, doplnHriste } from './detska-hriste.js?v=6f74fcf0';
+import { misto, osy } from './sport.js?v=6f74fcf0';
 
 const velikosti={...hracky,stanek:[3.1,2.35],stolky:[2.3,2.3],zavora:[4.2,.6],zabrana:[1.85,.56],zahony:[2.4,1.45],
   metro:[4.8,2.94],majak:[5,5],benzin:[16,9],odpad:[2.9,1.14],kolotoc:[9,9],volnyPad:[4.2,4.2],pout:[7,1.1]};

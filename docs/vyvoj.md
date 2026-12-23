@@ -36,9 +36,9 @@ export NODE_PATH="$pw_dir/node_modules"
 
 | Co spustit | Příkaz |
 | --- | --- |
-| Jednu část v Chromiu, například část 12 | `CAST=12/18 PORT=8772 node tools/test_casti.cjs` |
+| Jednu část v Chromiu, například část 12 | `CAST=12/19 PORT=8772 node tools/test_casti.cjs` |
 | Vybrané části | `bash tools/test_vse.sh 1 5 12` |
-| Všech 18 částí ve vlnách | `bash tools/test_vse.sh` (souběžnost omezíš pomocí `PARALEL=2`) |
+| Všech 19 částí ve vlnách | `bash tools/test_vse.sh` (souběžnost omezíš pomocí `PARALEL=2`) |
 | Celý test v jediném běhu | `node tools/test_web.cjs` |
 
 Část 1 zapisuje do logu i plynulost otáčení glóbu ve snímcích za sekundu.
@@ -83,7 +83,7 @@ před jejím koncem (délka z katalogu iTunes), u rádia bez názvů písní a n
 
 Statický web tvoří `index.html`, `assets/`, `data/` a `mapy/`. Před zveřejněním na GitHub Pages běží souběžně tyto kroky. [Workflow nasazení](../.github/workflows/nasazeni.yml)
 
-- **Chromium** projde [test webu](../tools/test_web.cjs) v 18 částech. Každá si otevře glóbus a provede svou skupinu kroků. Dlouhý test všech dlaždic nabídky je rozdělen na čtvrtiny (`DLAZDICE=1/4` až `4/4`). Rozdělení určuje `CASTI` v [testovacím skriptu](../tools/test_casti.cjs).
+- **Chromium** projde [test webu](../tools/test_web.cjs) v 19 částech. Každá si otevře glóbus a provede svou skupinu kroků. Dlouhý test všech dlaždic nabídky je rozdělen na čtvrtiny (`DLAZDICE=1/4` až `4/4`). Rozdělení určuje `CASTI` v [testovacím skriptu](../tools/test_casti.cjs).
 - **WebKit**, který používá i Safari na iPadu, spustí [kratší test](../tools/test_webkit.cjs). Při chybě ho jednou zopakuje.
 - **Příprava balíčku** ověří dokumentaci, emoji a bodové vrstvy. Skript `tools/verze.py` přidá k odkazům verzi podle obsahu a aktualizuje soubory pro offline režim v `sw.js`. Prohlížeč tak použije soubory ze stejné verze webu.
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Celý test lokálně (A081): všech 18 částí ve vlnách po PARALEL souběžně (výchozí podle počtu jader, 1 až 4),
+# Celý test lokálně (A081): všech 19 částí ve vlnách po PARALEL souběžně (výchozí podle počtu jader, 1 až 4),
 # každá část ve vlně na vlastním portu od 8772. Logy jsou v dočasné složce, na konci souhrn a první chyby.
 #   bash tools/test_vse.sh             … všechny části
 #   bash tools/test_vse.sh 1 5 12      … jen vybrané části
@@ -12,7 +12,7 @@ VYCHOZI=$(( JADER / 3 ))
 [ "$VYCHOZI" -lt 1 ] && VYCHOZI=1
 [ "$VYCHOZI" -gt 4 ] && VYCHOZI=4
 PARALEL=${PARALEL:-$VYCHOZI}
-if [ $# -gt 0 ]; then CASTI=("$@"); else CASTI=($(seq 1 18)); fi
+if [ $# -gt 0 ]; then CASTI=("$@"); else CASTI=($(seq 1 19)); fi
 LOGY=$(mktemp -d "${TMPDIR:-/tmp}/globus-test.XXXXXX")
 echo "Části: ${CASTI[*]} · souběžně ${PARALEL} · logy: ${LOGY}"
 i=0
@@ -20,7 +20,7 @@ while [ "$i" -lt "${#CASTI[@]}" ]; do
   pidy=()
   for ((s = 0; s < PARALEL && i < ${#CASTI[@]}; s++, i++)); do
     c=${CASTI[$i]}
-    CAST="$c/18" PORT=$((8772 + s)) node tools/test_casti.cjs > "$LOGY/cast_$c.log" 2>&1 &
+    CAST="$c/19" PORT=$((8772 + s)) node tools/test_casti.cjs > "$LOGY/cast_$c.log" 2>&1 &
     pidy+=($!)
   done
   wait "${pidy[@]}"

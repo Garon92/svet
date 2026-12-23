@@ -150,7 +150,14 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   Odhad ovlivňuje vykreslení, hloubku vody pro pohyb hráče nemění.
 - [Vegetace](../assets/planeta/vegetace.js) používá vlastní textury kůry, listů, palmových
   větví a jehličí vytvořené v zařízení. Kolem blízkých stromů se přidávají kontaktní
-  stíny a trsy trávy. Zblízka je místy vidět křížení ploch s listy.
+  stíny a trsy trávy.
+- [Koruny zblízka](../assets/planeta/koruny-zblizka.js) nahradí velké trsy stovkami
+  [větviček s listy](../assets/planeta/vetve-atlas.js). Dostane je nejvýš 54 nejbližších stromů
+  do 44 m a 130 keřů do 32 m, při úspornějším obrazu méně. Větvičky stojí na místech, kde
+  má trsy vzdálený model, a oba se na posledních metrech prolnou. V hustém lese se dosah
+  zkrátí, aby žádný strom nezůstal bez koruny. V telefonu a u stromů bez listí zůstává
+  vzdálený model. [Materiál listí](../assets/planeta/listi.js) je pro obě podoby společný.
+  Na jihu kvete asi 40 % okrasných a volných keřů, v mírném pásu 30 %. Podíl i barvy jsou odhad.
 - [Osvětlení](../assets/planeta/ovzdusi.js), [obloha](../assets/planeta/obloha.js)
   a [voda](../assets/planeta/hladina.js) sdílejí směr slunce, čas a stav počasí.
   Odraz krajiny využívá další kameru a menší obraz o delší straně nejvýše 384 px,

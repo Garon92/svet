@@ -1,4 +1,4 @@
-// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/18 … 18/18 node tools/test_casti.cjs
+// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/19 … 19/19 node tools/test_casti.cjs
 // Každá část = úvod testu z tools/test_web.cjs (server, prohlížeč, načtení glóbu, klidný start, podvržené
 // přehrávání zvuku) + svůj souvislý úsek kroků + závěr (žádné chyby v konzoli). Celý test zůstává jeden
 // soubor (CAST=1/1 nebo node tools/test_web.cjs spustí celý); tady se z něj jen vyříznou kroky.
@@ -21,7 +21,8 @@ const CASTI = [
   ['glóbus a mapa 2:', 'vesmír 2:'],
   ['vesmír 2:', 'třetí stovka E+F'],
   ['třetí stovka E+F', 'třetí stovka C+D'],
-  ['třetí stovka C+D', 'třetí stovka A+B'],
+  ['třetí stovka C+D:', 'třetí stovka C+D 2'],
+  ['třetí stovka C+D 2', 'třetí stovka A+B'],
   ['třetí stovka A+B', 'technika: každá dlaždice'],
   ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '1/4' }],
   ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '2/4' }],

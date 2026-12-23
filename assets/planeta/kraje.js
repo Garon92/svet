@@ -214,6 +214,13 @@ export function dreviny(zaklad, pas, biom, styl, [lon, lat], nadMorem = 0) {
   return zaklad;
 }
 
+// Vějířové palmy dávají ráz Kalifornii a rýžovým polím Kambodže, datlovníky suchým
+// krajům a nábřežím Středozemí. Jinde je nejběžnější palma kokosová.
+export function druhPalmy(pas, [lon, lat]) {
+  if (lon > -125 && lon < -108.5 && lat > 22 && lat < 42 || lon > 101.5 && lon < 107.7 && lat > 10 && lat < 15.5) return 'vejir';
+  return pas === 'sucho' || pas === 'more' ? 'datle' : 'kokos';
+}
+
 // Čím bývá zpevněná zem mezi domy. Pořadí: žulové kostky, betonové desky, asfalt,
 // udusaná hlína, cihly, štěrk, čtvercové dlaždice a šedá zámková dlažba. Podíly
 // jsou odhad, mapa zná povrch jen u části cest.

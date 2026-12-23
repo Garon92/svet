@@ -88,6 +88,8 @@ směrodatná odchylka je 1,8 °C. O víc než 5 °C se liší tři města v hor�
 - **Palmy ve městech** rostou i dál od moře, pokud je v nejchladnějším měsíci
   v průměru aspoň 8 °C. Podíl podle země je odhad: v Los Angeles asi 30 %, v Římě
   mimo pobřeží žádné. Vysoko v horách se ztrácejí.
+- **Druh palmy** určuje kraj: v Kalifornii, Arizoně a Kambodži vějířové, v suchých krajích
+  a u Středozemního moře datlovníky, jinde kokosové. Je to odhad převládajícího druhu.
 - **Teplota bez předpovědi** (oblečení lidí, déšť nebo sníh) vychází ze stejné mřížky.
 
 ### Sníh a led

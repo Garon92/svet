@@ -1,10 +1,10 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=e7b9c999';
-import { lhuta } from './sit.js?v=e7b9c999';
-import { klima, palmyMesta } from './klima.js?v=e7b9c999';
-import { mistniRaz } from './mistni-raz.js?v=e7b9c999';
-import { staveni, barvaMesta, cihlyKraje, dreviny, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=e7b9c999';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=6f74fcf0';
+import { lhuta } from './sit.js?v=6f74fcf0';
+import { klima, palmyMesta } from './klima.js?v=6f74fcf0';
+import { mistniRaz } from './mistni-raz.js?v=6f74fcf0';
+import { staveni, barvaMesta, cihlyKraje, dreviny, druhPalmy, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=6f74fcf0';
 
 let cteni;
 export function atlas() {
@@ -241,7 +241,7 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const podnebi = klima(vrstvy.teploty, bod, nadMorem);
   return { bod: [lon, lat], stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && prvni === 'prales', region: styl, valba, fasady, strechy, cihly, hrazdene: podilHrazdeni(bod), vyskovyPas: !!vyskovyPas,
     stromy: [prvni, druhy], podilDruhe, baobaby: podilBaobabu(pas, bod, nadMorem), podnebi,
-    palmyMesta: palmyMesta(podnebi, stat || odhadJizdy, styl, nadMorem), zpevneni: zpevneni(stat || odhadJizdy, styl), raz: mistniRaz(stat || odhadJizdy, styl, podnebi, bod), louka, les, skala, hlina, hranice, snih };
+    palmyMesta: palmyMesta(podnebi, stat || odhadJizdy, styl, nadMorem), palma: druhPalmy(pas, bod), zpevneni: zpevneni(stat || odhadJizdy, styl), raz: mistniRaz(stat || odhadJizdy, styl, podnebi, bod), louka, les, skala, hlina, hranice, snih };
 }
 
 // Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo severu Norska.

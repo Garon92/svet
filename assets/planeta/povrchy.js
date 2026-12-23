@@ -1,15 +1,15 @@
-import { N, prameny, osvetli } from './horizont.js?v=e7b9c999';
-import { povetrnost, jemnyRelief } from './materialy.js?v=e7b9c999';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=e7b9c999';
-import { texturaTerenu } from './podlozi.js?v=e7b9c999';
-import { fasada } from './fasada.js?v=e7b9c999';
-import { sOparem } from './opar.js?v=e7b9c999';
-import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=e7b9c999';
-import { prazdneSnimky } from './letecky.js?v=e7b9c999';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=e7b9c999';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=e7b9c999';
-import { kresbaDlazby } from './dlazba.js?v=e7b9c999';
-import { lezici } from './snih.js?v=e7b9c999';
+import { N, prameny, osvetli } from './horizont.js?v=6f74fcf0';
+import { povetrnost, jemnyRelief } from './materialy.js?v=6f74fcf0';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=6f74fcf0';
+import { texturaTerenu } from './podlozi.js?v=6f74fcf0';
+import { fasada } from './fasada.js?v=6f74fcf0';
+import { sOparem } from './opar.js?v=6f74fcf0';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=6f74fcf0';
+import { prazdneSnimky } from './letecky.js?v=6f74fcf0';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=6f74fcf0';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=6f74fcf0';
+import { kresbaDlazby } from './dlazba.js?v=6f74fcf0';
+import { lezici } from './snih.js?v=6f74fcf0';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -291,4 +291,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=e7b9c999';
+export { strom } from './vegetace.js?v=6f74fcf0';

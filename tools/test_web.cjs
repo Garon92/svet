@@ -9444,7 +9444,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       `listy k tisku: obsah a okno (${JSON.stringify(obsah540)})`);
     }
 
-    krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');
+    krok('třetí stovka C+D: vrstvy s kartou – meteority, kosmodromy, hvězdárny, jeskyně, ledovce, majáky, trojmezí…');
     {
       // Nové vrstvy s kartou.
       for (const [dlazdice, sada, nadtitul, legenda, pocet] of [['Meteority a krátery', 'meteority', 'Meteorit', 'Meteority', 9], ['Kosmodromy', 'kosmodromy', 'Kosmodrom', 'Kosmodromy', 9],
@@ -9478,6 +9478,10 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         ocekavej(klik === 'ok' && karta === nadtitul, `vrstva ${dlazdice}: karta (${klik}, ${karta})`);
         await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
       }
+    }
+
+    krok('třetí stovka C+D 2: železnice, okresy, historické země, cyklostezky, karta státu, vesmírná okna, lekce, výpravy, kartičky vlajek, pracovní list');
+    {
       // Železnice Česka (H040): hlavní tratě a nádraží; klepnutí na nádraží otevře jeho kartu.
       await page.evaluate(() => window.globus.akce.zeleznice());
       await cekejNaData(page, 'zeleznice', 300, 30_000);
