@@ -2,8 +2,8 @@
 // holý hranol. Hlavní věž dostane kamennou podezdívku a zužující se bílá patra se
 // širokými střechami. Obrys a výška jsou z mapy, počet a poměry pater jsou odhad
 // podle dochovaných hradů: Himedži má ze 46 metrů 15 metrů podezdívky.
-import { meze, omez, vBudove } from './prostor.js?v=e6a51173';
-import { plocha } from './zastavba.js?v=e6a51173';
+import { meze, omez, vBudove } from './prostor.js?v=03d20512';
+import { plocha } from './zastavba.js?v=03d20512';
 
 const stred=b=>{ const m=meze(b.p); return [(m.x0+m.x1)/2,(m.z0+m.z1)/2]; };
 

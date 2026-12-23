@@ -22,7 +22,7 @@ Egyptské ministerstvo cestovního ruchu a památek uvádí u [Chufuovy pyramidy
 
 ## Slavné stavby světa
 
-Šestnáct dalších staveb skládá [stavebnice](../assets/planeta/stavebnice.js) z jednoduchých dílů: kvádrů, stěn s oblouky, rotačních těles a hladkých ploch. Jejich popis je v souborech [pamatky-modely.js](../assets/planeta/pamatky-modely.js) a [pamatky-veze.js](../assets/planeta/pamatky-veze.js). Model vzniká až v zařízení, stránka tedy nestahuje žádné soubory s modely ani textury. Nejsložitější model má asi 50 tisíc trojúhelníků a vznikne za setiny sekundy.
+Dvacet dalších staveb skládá [stavebnice](../assets/planeta/stavebnice.js) z jednoduchých dílů: kvádrů, stěn s oblouky, rotačních těles a hladkých ploch. Jejich popis je v souborech [pamatky-modely.js](../assets/planeta/pamatky-modely.js), [pamatky-veze.js](../assets/planeta/pamatky-veze.js) a [pamatky-cesko.js](../assets/planeta/pamatky-cesko.js). Model vzniká až v zařízení, stránka tedy nestahuje žádné soubory s modely ani textury. Nejsložitější model má asi 50 tisíc trojúhelníků a vznikne za setiny sekundy.
 
 Průčelí míří podle buzoly na daný azimut, 0° je sever a 90° východ. Rozměry označené ≈ jsou odhad.
 
@@ -44,8 +44,14 @@ Průčelí míří podle buzoly na daný azimut, 0° je sever a 90° východ. Ro
 | Šikmá věž v Pise | 10,396635° | 43,723004° | 180° | průměr dříku 15,5 m, výška 56,6 m, náklon necelé 4° k jihu, 15 oblouků dole a 30 v každém ze šesti ochozů | [Wikipedie](https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa), [Ingenia](https://ingenia.org.uk/articles/the-stabilisation-of-the-leaning-tower-of-pisa/) |
 | Tokyo Tower | 139,745445° | 35,65859° | 213,6° | výška 332,9 m, plošiny ve 150 a 249,6 m, rozteč noh 81,5 m podle mapy | [Japan Towers](https://japantowers.jp/en/tokyo_tower), [Wikipedie](https://en.wikipedia.org/wiki/Tokyo_Tower) |
 | Tchaj-pej 101 | 121,564803° | 25,033671° | 181,5° | výška 508 m, půdorys podle mapy, členění pater ≈ | [Guinness World Records](https://www.guinnessworldrecords.com/world-records/774616-largest-tuned-mass-damper) |
+| Petřínská rozhledna | 14,395086° | 50,083507° | 183,6° | výška 65,5 m, půdorys pavilonu a patek podle mapy, 299 schodů, šířka ochozů a kabiny ≈ podle fotek | [Wikipedie](https://cs.wikipedia.org/wiki/Pet%C5%99%C3%ADnsk%C3%A1_rozhledna) |
+| Staroměstská mostecká věž | 14,413608° | 50,08617° | 105,1° | zdi 11,1 m podle mapy, výška 47 m, průjezd 8 m, 138 schodů v jižním přístavku | [Wikipedie](https://cs.wikipedia.org/wiki/Starom%C4%9Bstsk%C3%A1_mosteck%C3%A1_v%C4%9B%C5%BE) |
+| Prašná brána | 14,427758° | 50,087245° | 106,8° | zdi s opěráky 12,2 m, výška 65 m, ochoz ve 44 m | [Wikipedie](https://cs.wikipedia.org/wiki/Pra%C5%A1n%C3%A1_br%C3%A1na) |
+| Tančící dům | 14,414167° | 50,075556° | 180° | půdorys a výška podle mapy, tvar skleněné věže ≈ podle fotek | [Wikipedie](https://cs.wikipedia.org/wiki/Tan%C4%8D%C3%ADc%C3%AD_d%C5%AFm) |
 
 Osy a obrysy Kolosea, pevnosti pod Sochou Svobody, opery, Stonehenge a [hradby u Mu-tchien-jü](../assets/planeta/velka-zed.js) vycházejí z [OpenStreetMap](https://www.openstreetmap.org/copyright) (© přispěvatelé OpenStreetMap, ODbL), ověřeno 22. 12. 2026.
+
+[České památky](../assets/planeta/pamatky-cesko.js) mají osy natočené podle obrysů v mapě. U Tančícího domu osa míří přímo k jihu, kamenná věž stojí na nároží u řeky a skleněná dál od ní, nad náměstím. Sochy a pás znaků má mostecká věž jen na straně do Křižovnického náměstí. Jejich počet a podoba jsou zjednodušené, u Prašné brány chybí celá sochařská výzdoba. Přístavek se schodištěm je v mapě i ve hře na jižní straně mostecké věže.
 
 Co je zjednodušené: hlediště Kolosea a skála kolem Pokladnice mají jen přibližný tvar. Aréna Kolosea leží v modelu nad úrovní okolní země, protože herní terén nejde vyhloubit. Vstupní chodba k ní proto mírně stoupá. U Tokyo Toweru jsou pruhy nátěru a u mrakodrapu Tchaj-pej 101 poměry osmi dílů jen odhad podle vzhledu, uvedené zdroje je nepotvrzují.
 

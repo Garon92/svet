@@ -32,7 +32,7 @@ function model(data) {
 function blizko(a, b) { assert.ok(Math.abs(a - b) < .001, a + ' a ' + b); }
 
 test('Výřez mimo památky nechá stavby a terén beze změny', () => {
-  const data = oblast([14.42, 50.08]);
+  const data = oblast([15.45, 49.18]);
   data.buildings.push(budova(1, [0, 0]));
   const puvodni = structuredClone(data);
   assert.deepEqual(model(data), []);
@@ -106,6 +106,8 @@ const SLAVNE = {
   louvre: [2.335854, 48.861013, 21.65],
   campanile: [12.339047, 45.434036, 98.6], bigben: [-0.124578, 51.500706, 96.3], sikmaVez: [10.396635, 43.723004, 56.6],
   tokyoTower: [139.745445, 35.65859, 332.9], taipei101: [121.564803, 25.033671, 508],
+  rozhledna: [14.395086, 50.083507, 65.5], mosteckaVez: [14.413608, 50.08617, 47], prasnaBrana: [14.427758, 50.087245, 65],
+  tanciciDum: [14.414167, 50.075556, 34.3],
 };
 function slavna(id, uprav) {
   const data = oblast(SLAVNE[id].slice(0, 2));
@@ -256,4 +258,36 @@ test('Kolem soch a kamenů zůstane holá louka, v zahradě Tádž Mahalu stromy
     const m = data.pamatky[0], x = m.x + m.a + 60, z = m.z;
     assert.equal(data.bezStromu.some(p => uvnitr(p, x, z)), holo, m.nazev);
   }
+});
+
+test('Pod pražskými věžemi se projde, zdi vedle průjezdu nepustí', () => {
+  for (const [id, prujezd] of [['mosteckaVez', 8], ['prasnaBrana', 6.36]]) {
+    const brana = slavna(id);
+    for (const u of [-prujezd / 2 + .6, 0, prujezd / 2 - .6]) assert.equal(projdi(brana, [[u, 12], [u, -12]]), 0);
+    for (const k of [-1, 1]) assert.ok(brana.zem(...brana.svet(k * (prujezd / 2 + .5), 0), brana.m.y) - brana.m.y > 10, id);
+  }
+  // Přístavek se schodištěm je na jižní straně mostecké věže.
+  const { zem, m } = slavna('mosteckaVez');
+  assert.ok(zem(m.x - 2, m.z + 6.4, m.y) - m.y > 20);
+  assert.ok(zem(m.x + 2, m.z - 6.4, m.y) - m.y < 1);
+});
+
+test('Tančící dům má kamennou věž s kovovou hlavou u řeky a skleněnou dál nad náměstím', () => {
+  const { mesh, m } = slavna('tanciciDum'), b = mesh.geometry.attributes.position, c = mesh.geometry.attributes.color, v = new T.Vector3();
+  const hlava = [], sklo = [];
+  for (let i = 0; i < b.count; i++) {
+    v.fromBufferAttribute(b, i).applyMatrix4(mesh.matrixWorld);
+    const y = v.y - m.y;
+    if (y > 30.5) hlava.push(v.x - m.x);
+    // Sklo je modrozelené a stojí před průčelím.
+    if (y > 4.9 && y < 27 && c.getX(i) < .8 * c.getZ(i) && c.getY(i) > .25 && v.z - m.z < 8) sklo.push([v.x - m.x, v.z - m.z]);
+  }
+  const prumer = p => p.reduce((s, x) => s + x, 0) / p.length;
+  assert.ok(hlava.length > 100 && sklo.length > 100, hlava.length + ' ' + sklo.length);
+  assert.ok(prumer(hlava) < -5, 'Vltava teče na západ od domu');
+  assert.ok(prumer(sklo.map(p => p[0])) > 1);
+  assert.ok(Math.min(...sklo.map(p => p[1])) < -3, 'sukně přesahuje nad chodník');
+  // Mezi šikmými sloupy se dá pod sukni vejít, stejně tak pod okap rozhledny.
+  assert.equal(projdi(slavna('tanciciDum'), [[3.55, -8], [3.55, 2.5]]), 0);
+  assert.equal(projdi(slavna('rozhledna'), [[0, 18], [0, 11.6], [3, 11.6], [-3, 11.6]]), 0);
 });

@@ -1,7 +1,7 @@
 // Kamarádi i rodiny sdílejí cíl a odchod. Doprovod se zařadí až po
 // vykreslení vedoucího, takže ani při plném limitu nezůstane dítě samo.
-import { generator, omez } from './prostor.js?v=e6a51173';
-import { pokryv } from './meritko.js?v=e6a51173';
+import { generator, omez } from './prostor.js?v=03d20512';
+import { pokryv } from './meritko.js?v=03d20512';
 const odstupy=[.777,.522,.247,.037,-.321,-.619];
 
 export function spolecnost(o) {

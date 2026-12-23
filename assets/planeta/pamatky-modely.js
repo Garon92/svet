@@ -1,9 +1,10 @@
 // Trojrozměrné modely slavných staveb. Rozměry a zdroje jsou v docs/planeta-pamatky.md,
 // polohu a srážky řeší pamatky.js. Tvary jsou zjednodušené, poměry skutečné.
-import { stavebnice } from './stavebnice.js?v=e6a51173';
-import { campanile, bigben, sikmaVez, tokyoTower, taipei101 } from './pamatky-veze.js?v=e6a51173';
-import { srazkyModelu } from './pamatky-srazky.js?v=e6a51173';
-import { generator, omez } from './prostor.js?v=e6a51173';
+import { stavebnice } from './stavebnice.js?v=03d20512';
+import { campanile, bigben, sikmaVez, tokyoTower, taipei101 } from './pamatky-veze.js?v=03d20512';
+import { rozhledna, mosteckaVez, prasnaBrana, tanciciDum } from './pamatky-cesko.js?v=03d20512';
+import { srazkyModelu } from './pamatky-srazky.js?v=03d20512';
+import { generator, omez } from './prostor.js?v=03d20512';
 
 const PI = Math.PI, zn = [-1, 1];
 const plynule = (a, b, x) => { const t = omez((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -873,7 +874,7 @@ function louvre(s, m) {
 }
 
 export const modely = { pokladnice, velkaZed, tadzMahal, koloseum, svoboda, opera, kristus, stonehenge, kukulkan, moai, louvre,
-  campanile, bigben, sikmaVez, tokyoTower, taipei101 };
+  campanile, bigben, sikmaVez, tokyoTower, taipei101, rozhledna, mosteckaVez, prasnaBrana, tanciciDum };
 
 // Barvu nesou vrcholy. Zblízka se přidá zrno, spáry kvádrů nebo dlaždice.
 export function postavModel(T, m) {

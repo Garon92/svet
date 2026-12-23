@@ -1,8 +1,8 @@
 // Jednotky jsou metry. Zeměpisné body, rozměry a zdroje viz docs/planeta-pamatky.md.
 // Worker připraví pouze polohu a podklad. Trojrozměrný model vznikne jednou pro celý výřez.
-import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=e6a51173';
-import { pripravZed } from './velka-zed.js?v=e6a51173';
-import { PARK } from './puda.js?v=e6a51173';
+import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=03d20512';
+import { pripravZed } from './velka-zed.js?v=03d20512';
+import { PARK } from './puda.js?v=03d20512';
 
 const stavby = [
   { id: 'eiffel', nazev: 'Eiffelova věž', bod: [2.294479, 48.858296], a: 62.5, b: 62.5, h: 330, uhel: .716,
@@ -51,6 +51,15 @@ const stavby = [
     popis: 'Televizní věž z roku 1958 měří 333 metrů, o tři víc než Eiffelova věž. Je oranžová a bílá, aby ji dobře viděli piloti.' },
   { id: 'taipei101', model: 'taipei101', nazev: 'Tchaj-pej 101', bod: [121.564803, 25.033671], a: 24, b: 24, h: 508, celo: 181.5, okraj: 8, prechod: 20, pokryv: 102,
     popis: 'Když mrakodrap v roce 2004 otevřeli, byl nejvyšší na světě. Měří 508 metrů. Uvnitř visí obří koule, která tlumí kývání při větru a zemětřesení.' },
+  // České památky kreslí pamatky-cesko.js.
+  { id: 'rozhledna', model: 'rozhledna', nazev: 'Petřínská rozhledna', bod: [14.395086, 50.083507], a: 14, b: 14, h: 65.5, celo: 183.6, pudorys: [-11, 11, -11, 11], rovina: [-14, 14, -14, 14], okraj: 4, prechod: 14, pokryv: 102,
+    popis: 'Postavili ji v roce 1891 podle vzoru Eiffelovy věže, je ale asi pětkrát nižší. Nahoru vede 299 schodů. Najdeš odtud Pražský hrad?' },
+  { id: 'mosteckaVez', model: 'mosteckaVez', nazev: 'Staroměstská mostecká věž', bod: [14.413608, 50.08617], a: 5.55, b: 5.55, h: 47, celo: 105.1, pudorys: [-8, 5.5, -5.5, 5.5], okraj: 3, prechod: 8, pokryv: 102,
+    popis: 'Hlídá konec Karlova mostu. Nad obloukem sedí císař Karel IV. a jeho syn Václav IV., mezi nimi stojí svatý Vít. Na ochoz vede 138 schodů.' },
+  { id: 'prasnaBrana', model: 'prasnaBrana', nazev: 'Prašná brána', bod: [14.427758, 50.087245], a: 6.1, b: 6.1, h: 65, celo: 106.8, pudorys: [-4.9, 4.9, -4.9, 4.9], okraj: 3, prechod: 8, pokryv: 102,
+    popis: 'Stavět se začala v roce 1475 a dokončili ji až po 400 letech. Skladoval se v ní střelný prach, proto se jí říká Prašná.' },
+  { id: 'tanciciDum', model: 'tanciciDum', nazev: 'Tančící dům', bod: [14.414167, 50.075556], a: 11, b: 17, h: 34.3, celo: 180, odkud: 335, pudorys: [-9.6, 9.4, -2, 31.5], okraj: 3, prechod: 8, pokryv: 102,
+    popis: 'Dům z roku 1996 navrhli Vlado Milunić a Frank Gehry. Dvě věže vypadají jako tančící pár, proto se mu přezdívá Ginger a Fred.' },
 ];
 const RAD = Math.PI / 180;
 

@@ -50,7 +50,7 @@ export function stavebnice(T) {
     if (spodek) ctyr(d[3], d[2], d[1], d[0], c);
   }
   // Hranol nad půdorysem [[x, z], …], body po směru hodin na mapě.
-  function hranol(p, y0, y1, c, { horni = p, vrch = c } = {}) {
+  function hranol(p, y0, y1, c, { horni = p, vrch = c, spodek = false } = {}) {
     let s = 0;
     for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1];
     const q = s > 0 ? p : [...p].reverse(), r = s > 0 ? horni : [...horni].reverse();
@@ -58,13 +58,17 @@ export function stavebnice(T) {
       const j = (i + 1) % q.length;
       ctyr([q[j][0], y0, q[j][1]], [q[i][0], y0, q[i][1]], [r[i][0], y1, r[i][1]], [r[j][0], y1, r[j][1]], c);
     }
-    if (vrch == null) return;
-    const u = r.map(([x, z]) => new T.Vector2(x, z));
-    for (const [i, j, k] of T.ShapeUtils.triangulateShape(u, [])) {
-      const t = [i, j, k].map(o => [r[o][0], y1, r[o][1]]);
-      const nahoru = (t[1][2] - t[0][2]) * (t[2][0] - t[0][0]) - (t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) > 0;
-      troj(t[0], t[nahoru ? 1 : 2], t[nahoru ? 2 : 1], vrch);
-    }
+    const viko = (obrys, y, vzhuru, barva) => {
+      const u = obrys.map(([x, z]) => new T.Vector2(x, z));
+      for (const [i, j, k] of T.ShapeUtils.triangulateShape(u, [])) {
+        const t = [i, j, k].map(o => [obrys[o][0], y, obrys[o][1]]);
+        const nahoru = (t[1][2] - t[0][2]) * (t[2][0] - t[0][0]) - (t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) > 0;
+        troj(t[0], t[nahoru === vzhuru ? 1 : 2], t[nahoru === vzhuru ? 2 : 1], barva);
+      }
+    };
+    if (vrch != null) viko(r, y1, true, vrch);
+    // Díl nad průchodem potřebuje i spodní stěnu, jinak by ve srážkách sahal až na zem.
+    if (spodek) viko(q, y0, false, c);
   }
   // Hladká plocha daná funkcí dvou parametrů 0–1. Barva může být také funkce,
   // `vynech` podle čtyř rohů dílku rozhodne, kde má v ploše zůstat otvor.

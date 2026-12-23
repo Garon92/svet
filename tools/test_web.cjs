@@ -6041,6 +6041,13 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await cekejNaData(page, 'udalosti', 12);
     await cekejNaKlid(page);
     ocekavej(await page.evaluate(() => window.globus.map.hasImage('udalost-sopka') && window.globus.map.hasImage('udalost-zemetreseni')), 'ikony sopek a zemětřesení');
+    // Přílet k vrstvě může začít až po klidu mapy. Vesuv by byl za obzorem a klik by trefil okraj glóbu (Portugalsko).
+    await cekejNa(page, 'události: Vesuv vykreslený na přivrácené straně', () => {
+      const m = window.globus.map, { lng, lat } = m.getCenter();
+      if (m.isMoving()) return false;
+      if (Math.abs(lng - 14.4) + Math.abs(lat - 40.8) > 60) { m.jumpTo({ center: [14.4, 40.8] }); return false; }
+      return m.queryRenderedFeatures(m.project([14.426, 40.821])).some((f) => f.source === 'udalosti');
+    });
     await klikNaMapu(page, 14.426, 40.821);
     await cekejNa(page, 'události: karta Vesuvu', () => /Vesuv/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
     ocekavej(/79 n\. l\./.test(await page.textContent('#info')) && /Pompeje/.test(await page.textContent('#info')), 'karta Vesuvu: rok a příběh');
