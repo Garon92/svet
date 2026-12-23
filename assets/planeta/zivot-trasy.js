@@ -1,7 +1,7 @@
 // Jedna ulice může v mapě končit na hraně dlaždice nebo uprostřed
 // křižovatky. Pro pohyb spojíme pouze odpovídající konce jejích os.
 // Původní polylinie (i fyzika, dlažba a mosty v mapě) se nemění.
-import { generator, omez } from './prostor.js?v=9b8b4e4d';
+import { generator, omez } from './prostor.js?v=6d1aad8a';
 
 const klic=(x,z)=>Math.floor(x)*65536+Math.floor(z);
 function konec(silnice,i) {

@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=9b8b4e4d';
+import { skla } from './ctvrt.js?v=6d1aad8a';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{

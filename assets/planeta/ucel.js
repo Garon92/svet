@@ -1,4 +1,4 @@
-import { staraTovarna, stara, nova, zdena } from './sloh.js?v=9b8b4e4d';
+import { staraTovarna, stara, nova, zdena } from './sloh.js?v=6d1aad8a';
 export { zdena };
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
@@ -189,6 +189,8 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   else if (!b.hrad && kulturni.has(typ) && !spodek && (stara(vzor.b) || !nova(vzor.b) && !b.rodic && vzor.m2<(muzea.has(typ) ? 1200 : 420))) povrch=undefined;
   // Kino nebo divadlo ve vysokém domě zabírá jen pár pater, zbytek má okna.
   else if (!b.hrad && kulturni.has(typ) && !muzea.has(typ) && (typ==='cinema' ? b.levels>3 || v>21 : b.levels>7 || v>38)) povrch=undefined;
+  // Mnoho nízkých pater nad sebou má obyčejný dům, galerie nebo divadlo je jen v jeho části.
+  else if (!b.hrad && kulturni.has(typ) && b.levels>=5 && v/b.levels<3.4) povrch=undefined;
   // Centre Pompidou má v mapě sklo. Dostane prosklenou stěnu jako jiná skleněná budova.
   else if (!b.hrad && kulturni.has(typ) && jeSklo(b) && nova(vzor.b)) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) && nova(vzor.b) && m2>=125 && !(spodek && hv<5)) povrch=zed.galerie;

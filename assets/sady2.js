@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=9b8b4e4d';
-import { ROZHLEDNY } from './rozhledny-data.js?v=9b8b4e4d';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=6d1aad8a';
+import { ROZHLEDNY } from './rozhledny-data.js?v=6d1aad8a';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 

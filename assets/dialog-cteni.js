@@ -1,4 +1,4 @@
-import { akceSCtenim } from './hlas.js?v=9b8b4e4d';
+import { akceSCtenim } from './hlas.js?v=6d1aad8a';
 
 // Akce i čtení jejího názvu mají vlastní tlačítko.
 export function sCtenimDialogu(prvek, nazev) {

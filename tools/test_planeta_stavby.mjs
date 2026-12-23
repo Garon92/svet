@@ -111,6 +111,10 @@ test('Staré muzeum má okna, nové velké plochy a prosklené přízemí, sklen
   // Malé městské muzeum bez údajů má okna jako domy kolem.
   assert.equal(model({typ:'museum',p:obrys(0,0,22,18),h:9}).zed,undefined);
   assert.equal(model({typ:'theatre',rok:1974,znama:true}).zed,zed.galerie);
+  // Sedm pater v devatenácti metrech je pařížský dům s okny, pět šestimetrových sálů galerie.
+  const pruceli=(levels,h,typ)=>model({typ,rok:1996,p:obrys(0,0,24,16),levels,h,znama:true}).zed;
+  for(const t of ['museum','theatre','cinema']) assert.equal(pruceli(7,18.9,t),undefined,t);
+  assert.equal(pruceli(5,30,'museum'),zed.galerie);
   assert.notEqual(model({typ:'theatre',rok:1905,znama:true,p:obrys(0,0,24,16),h:13}).zed,zed.galerie);
 });
 

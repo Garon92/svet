@@ -1,6 +1,6 @@
 // Původní krátké vzorky. Vznikají lokálně z šumu, mechanických pulzů a
 // rezonancí, bez mikrofonu, nahrávek řeči a stahování zvukových souborů.
-import { generator } from './prostor.js?v=9b8b4e4d';
+import { generator } from './prostor.js?v=6d1aad8a';
 export function banka(ctx) {
   const f=Math.min(24000,ctx.sampleRate), nahoda=generator('vlny na brehu');
   function vlna(delka, vzorek, smycka=false) {

@@ -2,8 +2,8 @@
 // Když je tím dílem jen věž, kupole nebo přístavek, zbylo by ze stavby prázdné
 // místo: v Segovii věž bez katedrály, z Louvru pár pavilonů. Kde díly pokryjí
 // méně než polovinu půdorysu, nakreslíme proto i obrys.
-import { meze, vBudove } from './prostor.js?v=9b8b4e4d';
-import { plocha } from './zastavba.js?v=9b8b4e4d';
+import { meze, vBudove } from './prostor.js?v=6d1aad8a';
+import { plocha } from './zastavba.js?v=6d1aad8a';
 
 const bunka=64, sit=16;
 // Obrys stadionu má uprostřed hřiště a to musí zůstat volné.

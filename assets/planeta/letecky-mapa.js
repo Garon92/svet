@@ -1,7 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=9b8b4e4d';
-export { dolniSnih } from './snimky.js?v=9b8b4e4d';
+import { metry } from './prostor.js?v=6d1aad8a';
+export { dolniSnih } from './snimky.js?v=6d1aad8a';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
