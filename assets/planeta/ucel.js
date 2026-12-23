@@ -25,6 +25,32 @@ const bezna=new Set(['house','houses','apartments','residential','dormitory','de
 const asie=new Set(['CHN','TWN','KOR','PRK','JPN','VNM','MNG']);
 const prazdne=new Set(['yes','building','building_part','part','other','unclassified','unknown']);
 
+// Velké muzeum, radnice, soud nebo divadlo z Evropy a Ameriky bývá palác s okny a římsami,
+// ne slepá výstavní síň ani kancelář ze skla. Novou stavbu prozradí sloh, materiál nebo barva.
+const reprezentacni=new Set(['museum','theatre','opera','townhall','city_hall','courthouse','government','palace','parliament']);
+const palace=new Set(['FRA','BEL','NLD','LUX','DEU','AUT','CHE','GBR','IRL','DNK','SWE','NOR','FIN','EST','LVA','LTU','POL','CZE','SVK',
+  'HUN','SVN','HRV','SRB','ROU','BGR','UKR','RUS','BLR','ITA','ESP','PRT','GRC','ARG','URY','CHL','BRA','MEX','CUB','PER','COL']);
+export const jeReprezentacni=t=>reprezentacni.has(t);
+export function honosna(b,profil,m2,v) {
+  const t=b.verejna || trida(b);
+  return reprezentacni.has(t) && (palace.has(profil.stat) || profil.stat==='USA' && t!=='museum' && t!=='theatre') &&
+    m2>=(kulturni.has(t) ? 600 : 1400) && v>=13 && v<=58 && b.sloh!=='moderni' && !['glass','metal','steel','concrete'].includes(b.material) &&
+    zdena(b.omitka ?? b.barva)!==false;
+}
+
+// Barva z mapy napoví i materiál: béžová, cihlová a světlá je zeď s okny,
+// modrá, zelená a tmavě šedá sklo. Bez barvy nevíme nic.
+export function zdena(barva) {
+  if (!Number.isInteger(barva)) return;
+  const r=barva>>16, g=barva>>8&255, m=barva&255;
+  if (r-m>=16 && r>=g-2) return true;
+  if (m-r>=8 || g-r>=10) return false;
+  return .3*r+.59*g+.11*m>150;
+}
+
+// Dům bez zvláštního účelu: byty, kanceláře, obchod, nebo účel vůbec neznáme.
+export const obycejna=b=>{ const t=trida(b); return (!t || bezna.has(t)) && b.subtype!=='religious' && b.rodicSubtype!=='religious'; };
+
 // Část střechy uvnitř kostela může mít vlastní třídu. Typ nadřazené budovy
 // pomůže i když konkrétní sloup či stěna nemá ve zdrojové vrstvě třídu.
 export function trida(b) {
@@ -73,16 +99,16 @@ export function odhadPrvku(b,profil,celek,m2,v) {
   return b;
 }
 
-export function rozlis(b,profil,celek,m2,v,spodek) {
-  const typ=trida(b);
+export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
+  const typ=trida(b), pruh=vzor?.pruh;
   const druh=b.subtype || b.rodicSubtype;
   const h=v-spodek;
   const patra=b.levels>1;
   const bydleni=bezna.has(typ) || (druh==='residential' && !typ);
   const asijsky=asie.has(profil.stat);
   const kostel=chramy.has(typ) || chramy.has(b.rodicTyp) || druh==='religious' ||
-    b.rodicSubtype==='religious' || (!bydleni && celek?.fialy && celek?.spice);
-  const hranol=veze.has(typ) || (celek?.vrcholVeze && !bydleni && !patra);
+    b.rodicSubtype==='religious' || (!bydleni && celek?.fialy && celek?.spice && !celek.vezak);
+  const hranol=veze.has(typ) || (celek?.vrcholVeze && !bydleni && !patra && !pruh);
   const tvrz=!b.hrad && (typ==='castle' || typ==='fortress' || typ==='city_gate');
   const pomnik=pomniky.has(typ) || pomniky.has(b.rodicTyp);
   const kamen=b.material==='stone' || b.material==='sandstone' || b.material==='marble';
@@ -99,15 +125,17 @@ export function rozlis(b,profil,celek,m2,v,spodek) {
   }
   const sirka=Math.min(m2/Math.max(.01,delka),4*m2/Math.max(.01,obvod));
   const vysoka=v>12 && v>Math.sqrt(m2)*1.58;
-  const pilir=m2<5 || sirka<1.38 || (!bydleni && !patra &&
+  // Pruh kolem jádra mrakodrapu je úzký jen na papíře (odskoky.js).
+  const pilir=!pruh && (m2<5 || sirka<1.38 || !bydleni && !patra &&
     (m2<11 && h>5 || m2<27 && h>Math.sqrt(m2)*3.2 && !kostel && !obla && !sedlo));
   const trn=!!(spodek && (m2<5 || h<2.45 || hv<1.1 || !bydleni && !patra && h<=3.35 && v>9));
   const clanek=!b.tambur && (pilir || pomnik || trn || (celek?.sloup && kamen && m2<230) ||
     ((celek?.kamen || kamen) && (m2<12 || h<2.4)));
-  const uzky=!patra && !bydleni && m2<15 && !b.pruceli?.presne;
+  const uzky=!pruh && !patra && !bydleni && m2<15 && !b.pruceli?.presne;
   // Štíhlá kulatá nebo osmiboká stavba bez účelu je věž, dům takový nebývá.
-  const oblaVez=b.p.length>=8 && 4*Math.PI*m2>.86*obvod*obvod && m2<320 && v>2.1*Math.sqrt(m2);
-  const vysokaVez=!patra && !bydleni && vysoka && (m2<33 || oblaVez ||
+  // Nad sto metrů už jde o mrakodrap, třeba dvojčata hotelu Waldorf Astoria.
+  const oblaVez=b.p.length>=8 && 4*Math.PI*m2>.86*obvod*obvod && m2<320 && v>2.1*Math.sqrt(m2) && v<105;
+  const vysokaVez=!pruh && !patra && !bydleni && vysoka && (m2<33 || oblaVez ||
     (m2<95 && (profil.region==='stred' && v>32 || b.rodic || kamen)) || obla || (sedlo && v>25));
   const pagoda=asijsky && !patra && m2>58 && m2<2200 && v>11 && !b.diry?.length &&
     b.p.length>=6 && b.p.length<=72 && b.tvar==='pyramidal' && Math.sqrt(m2)>.6*delka &&
@@ -140,10 +168,11 @@ export function rozlis(b,profil,celek,m2,v,spodek) {
   } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !b.hrad && !b.vezHradu && !bydleni && !patra && m2>14)) {
     povrch=zed.podstavec;
   } else if (hranol || vysokaVez || tvrz) povrch=hranol || vysoka ? zed.vez : zed.hradba;
-  else if (uzky || (spodek && !bydleni && (hv<3 || m2<38))) povrch=kamen ? zed.kamen : zed.omitka;
+  else if (uzky || (spodek && !bydleni && (hv<3 || !pruh && m2<38))) povrch=kamen ? zed.kamen : zed.omitka;
   else if (typ==='transformer_tower' || typ==='substation' || typ==='utility' || typ==='technical') povrch=zed.vetrani;
   else if (hala.has(typ) && !patra) povrch=zed.svetlik;
   // Muzeum v hradu má hradní okna, ne slepou stěnu výstavního sálu.
+  else if (vzor ? honosna(vzor.b,profil,vzor.m2,vzor.v) : honosna(b,profil,m2,v)) povrch=undefined;
   else if (!b.hrad && kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {
     povrch=m2<125 || spodek && hv<5 ? zed.kamen : zed.sal;
   }

@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=71e46fcf';
-import { typ } from './ctvrt.js?v=71e46fcf';
-import { omez } from './prostor.js?v=71e46fcf';
+import { zed } from './ucel.js?v=6ecbf131';
+import { typ } from './ctvrt.js?v=6ecbf131';
+import { omez } from './prostor.js?v=6ecbf131';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -13,8 +13,21 @@ export function bezOtvoru(d) {
   return zed.omitka;
 }
 
+// Slepé boky a úskoky patří k domu s jasným průčelím. Zámek, palác nebo budova, které
+// obrys skládá hlavně krátké stěny, by podle nich zůstala skoro bez oken.
+export function jeClenity(d,nej) {
+  if (d.hrad || d.arch===typ.palac) return true;
+  let kratke=0, obvod=0;
+  for (let i=0,j=d.p.length-1;i<d.p.length;j=i++) {
+    const l=Math.hypot(d.p[i][0]-d.p[j][0],d.p[i][1]-d.p[j][1]);
+    obvod+=l;
+    if (l<nej*.52) kratke+=l;
+  }
+  return kratke>.42*obvod;
+}
+
 export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
-  const {x,z,xx,zz,delka:L,nx,nz,i,hlavni,dvur,nej}=f;
+  const {x,z,xx,zz,delka:L,nx,nz,i,hlavni,dvur,nej,clenity}=f;
   const plna=bezOtvoru(d);
   f.kod=d.zed;
   f.min=d.min;
@@ -49,11 +62,23 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
         // Podnož může sahat ke stejnému sousedovi, o dvacet pater výš
         // má ale věž znovu volný výhled nad jeho střechou. V některých
         // městech je celý obytný dům zasazen do širšího nízkého soklu.
-        const n=Math.ceil((Math.max(vyska,bok)-spodek)/osazeni.krok-.05);
+        // U věžáku rozhoduje nejnižší soused podél stěny. Okna za vyšším nejsou
+        // vidět, nad nižším by ale chyběla v celé šířce.
+        const vezak=prosklena || osazeni.patra>=18;
+        const kryje=vezak && L>=8 ? Math.min(vyska,...[.08,.26,.74,.92].map(t=>soused(x+(xx-x)*t,z+(zz-z)*t))) :
+          Math.max(vyska,bok);
+        const n=Math.ceil((kryje-spodek)/osazeni.krok-.05);
         // Pavilon paláce nemá souseda, stojí na střeše vlastní stavby.
         const nadSoklem=d.naTele || (a===typ.letovisko || a===typ.bytovy && L>.55*nej) &&
           osazeni.patra>=8 && n<=Math.min(4,osazeni.patra*.34) && L>=4.8;
-        if(!prosklena && !nadSoklem || n>=osazeni.patra-(d.naTele ? 0 : 1) || d.pruchod){f.kod=plna;return;}
+        // Dům o pár pater vyšší ukazuje sousedovi holou požární zeď. Věžák nad
+        // činžákem má výhled do všech stran, okna mu začnou nad jeho střechou.
+        const nadStrechou=vezak && n<=.6*osazeni.patra && L>=4.8;
+        // Loubí, vstupní síň nebo terasa před průčelím není soused, o kus dál je zase volno.
+        // Vídeňská radnice by kvůli podloubí měla místo hlavního průčelí holou zeď.
+        const predsin=!vezak && L>=8 && n<=.5*osazeni.patra &&
+          [.25,.5,.75].filter(t=>!(strecha(x+(xx-x)*t+nx*11,z+(zz-z)*t+nz*11,spodek,.95)>minimum)).length>1;
+        if(!prosklena && !nadSoklem && !nadStrechou && !predsin || n>=osazeni.patra-(d.naTele ? 0 : 1) || d.pruchod){f.kod=plna;return;}
         f.min=Math.max(f.min,spodek+n*osazeni.krok);
       }
     }
@@ -62,11 +87,11 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
     const stit=d.sedlo!=null && !dvur && (i+d.sedlo)%2===1;
     const kratka=L<nej*(dvur ? .21 : .52);
     const bocni=kratka && !dvur && L<15.5;
-    const konecBloku=bocni && (a===typ.bytovy && d.styl<.74 || a===typ.radovy || a===typ.dvorec);
-    const ustupek=!prosklena && (L<2.54 || L<3.8 && nej>1.91*L);
+    const konecBloku=bocni && (a===typ.bytovy && d.styl<.74 && !clenity || a===typ.radovy || a===typ.dvorec);
+    const ustupek=!prosklena && (clenity ? L<2.2 : L<2.54 || L<3.8 && nej>1.91*L);
     const slepyStit=stit && (a===typ.statek || a===typ.dvorec ||
       (d.styl<.56 && !prosklena && L<.88*nej));
-    if (ustupek || slepyStit || konecBloku || (bocni && !prosklena && d.styl<.26)) {
+    if (ustupek || slepyStit || konecBloku || (bocni && !prosklena && !clenity && d.styl<.26)) {
       f.kod=plna; return;
     }
   }

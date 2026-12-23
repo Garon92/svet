@@ -1,7 +1,7 @@
 // Po prvním přizpůsobení terénu zkontrolujeme i skutečný řez vozovkou.
 // Na svahu může každý kraj ležet v jiném trojúhelníku. Místo přepisování
 // celého pásu kopce přerozdělíme zbylý rozdíl jen mezi dotčené vrcholy.
-import { omez } from './prostor.js?v=71e46fcf';
+import { omez } from './prostor.js?v=6ecbf131';
 
 export function pricneRezy(data,cil,rezerva) {
   const {size:n,step,heights:h,cover,hloubky,roads}=data,c=(n-1)/2;

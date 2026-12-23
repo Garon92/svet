@@ -198,6 +198,28 @@ test('Sousední štít je slepý a výlohy jsou jen do ulice',()=>{
   }
 });
 
+test('Slepé boky má jen dům s jasným průčelím. Členitá budova ani zámek bez oken nezůstanou',()=>{
+  // Jediná dlouhá stěna, vzadu samé třímetrové výstupky (tak je v mapě zámek Orlík).
+  const zubaty=[[0,0],[30,0]];
+  for(let x=30;x>0;x-=6) zubaty.push([x,12],[x-3,12],[x-3,15],[x-6,15]);
+  zubaty.push([0,12]);
+  const dum=(p,navic)=>({...model({p,h:13,tvar:'flat'}),arch:typ.mestsky,styl:.1,...navic});
+  const okna=(d,osa,t,detail)=>stena(vykresli(d,detail),osa,t).some(q=>q.u>=0 && q.u<32768);
+  for(const detail of [false,true]) {
+    const prosty=dum(obrys(0,0,30,12));
+    assert(okna(prosty,'z',0,detail) && okna(prosty,'z',12,detail));
+    assert(!okna(prosty,'x',30,detail),'Štít prostého domu zůstává slepý');
+    assert(okna(dum(obrys(0,0,30,12),{hrad:'zamek'}),'x',30,detail),'Zámek má okna i na boku');
+    assert(okna(dum(obrys(0,0,30,12),{arch:typ.palac}),'x',30,detail),'Palác má okna i na boku');
+    const d=dum(zubaty);
+    for(const [osa,t] of [['z',0],['z',12],['z',15],['x',30],['x',0]])
+      assert(okna(d,osa,t,detail),`Stěna ${osa}=${t} členité budovy je bez oken`);
+  }
+  // Na úskok užší než dva metry se okno nevejde.
+  const uzky=[[0,0],[30,0],[30,12],[16,12],[16,13.9],[14.1,13.9],[14.1,12],[0,12]];
+  assert(!okna(dum(uzky,{hrad:'zamek'}),'z',13.9,true));
+});
+
 test('Stejný index stěny ve dvoře nesmí převzít plnou uliční zeď',()=>{
   const d=model({p:obrys(0,0,32,28),diry:[obrys(6,7,18,14)],typ:'apartments',
     pruceli:{plne:[0]},h:14,levels:4,tvar:'flat'});

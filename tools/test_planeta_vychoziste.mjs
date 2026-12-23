@@ -97,6 +97,13 @@ test('Hrad v lese ukáže z paseky, skrz les ani pod horním okrajem obrazu ho v
   const bezLesa=zkus(()=>0), les=zkus((x,z)=>z>18 && z<230 && Math.abs(x)<240 ? 19 : 0);
   assert.ok(bezLesa.z>0,`bez lesa ${bezLesa.x} ${bezLesa.z}`);
   assert.ok(les.z<18,`les ${les.x} ${les.z}`);
+  // Výšky stromů nedorazily, víme jen, kde les je. Hráč ani tak nezačne mezi kmeny.
+  const vLese=(x,z)=>z>18 && z<230 && Math.abs(x)<240;
+  const poslepu=vychozisteSidla({domy:hrad,dopad:[2,0],sirka:50},svet(hrad,{typ:(x,z)=>vLese(x,z) ? 10 : 30}));
+  assert.ok(poslepu.z<18,`bez výšek ${poslepu.x} ${poslepu.z}`);
+  // Změřená paseka má přednost před hrubou mapou lesa.
+  const paseka=vychozisteSidla({domy:hrad,dopad:[2,0],sirka:50},svet(hrad,{typ:()=>10,koruna:(x,z)=>z<-14 ? 0 : 19}));
+  assert.ok(paseka.z<-14,`paseka ${paseka.x} ${paseka.z}`);
   // Jeden strom v zahradě výhled nezkazí.
   const strom=zkus((x,z)=>Math.hypot(x-bezLesa.x*.5,z-bezLesa.z*.5)<3 ? 14 : 0);
   assert.ok(strom.z>0,`strom ${strom.x} ${strom.z}`);

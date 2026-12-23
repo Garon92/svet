@@ -1,7 +1,7 @@
-import { vBudove, omez } from './prostor.js?v=71e46fcf';
-import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=71e46fcf';
-import { otvorKridla } from './rez-pruchodu.js?v=71e46fcf';
-import { zed } from './ucel.js?v=71e46fcf';
+import { vBudove, omez } from './prostor.js?v=6ecbf131';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=6ecbf131';
+import { otvorKridla } from './rez-pruchodu.js?v=6ecbf131';
+import { zed } from './ucel.js?v=6ecbf131';
 
 // Fotografie dovoluje zpřesnit rozměr už doloženého průchodu, nikdy
 // sama neotevře průchozí díru ve zdi. Osa zůstává na mapové trase.
@@ -20,6 +20,10 @@ function portal(d,x,z,u,v,nx,nz){
     }
   }
 }
+
+// Okna začínají až nad průjezdem. Zámku na skále, do kterého vede most v úrovni patra,
+// by z nich nezbylo žádné (Červená Lhota). Cesta tam proto skončí u zdi.
+const tesne=(d,vrchol)=>!!d.hrad && d.y-vrchol<2.6;
 
 // Ve vektorových dlaždicích má krátká pěší spojka v podloubí stejnou
 // značku jako podzemní tunel. Vyžadujeme oba portály u stěny téže stavby,
@@ -94,6 +98,7 @@ export function pruchody(domy,trasy,tunely,teren){
         omez(delka*(brana?.66:.31),brana?4.7:2.86,brana?8.2:4.7);
       const foto=rovny && portal(d,x,z,u,v,nx,nz);
       const vrchol=Math.min(d.y-.55,max+(foto?omez(foto.vyska,2.7,4.4):vyska));
+      if(tesne(d,vrchol)) continue;
       let r=Math.min(brana?3.3:2.25,cesta.w*(brana?.84:.58), (vrchol-max-1.6)*1.12);
       if(foto)r=omez(foto.r,r*.82,Math.min(2.65,r*1.35));
       // Úzká nebo šikmá stavba nesmí přijít ani o jednu podpěru.
@@ -132,6 +137,7 @@ export function pruchody(domy,trasy,tunely,teren){
          !cesta.primo && !d.diry?.length && !vodorovny(d))continue;
       const patro=d.vyska/(d.patra || Math.max(1,Math.round(d.vyska/3.1)));
       const vrchol=Math.min(d.y-.55,max+omez(patro,cesta.trida==='service'?3.16:2.71,3.8));
+      if(tesne(d,vrchol)) continue;
       const o=otvorKridla(d,cesta,x,z,dx,dz,delka,Math.min(cesta.w*.59,(vrchol-max-1.6)*1.23),vrchol);
       if(!o)continue;
       if(d.pruchod)(d.pruchod.dalsi??=[]).push(o);

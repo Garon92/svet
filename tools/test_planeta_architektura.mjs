@@ -8,6 +8,8 @@ import { postavDomy } from '../assets/planeta/domy.js';
 import { indexBudov } from '../assets/planeta/prostor.js';
 import { sitStrechy } from '../assets/planeta/strechy.js';
 import { osazeni, typ, upravPruceli, rozvrh } from '../assets/planeta/ctvrt.js';
+import { zed, zdena } from '../assets/planeta/ucel.js';
+import { doplnUcel } from '../assets/planeta/ucel-map.js';
 import { druhStrechy, bridlice, tasky, plech, izolace } from '../assets/planeta/krytina.js';
 
 const obrys=(x=0,z=0,l=18,w=9)=>[[x,z],[x+l,z],[x+l,z+w],[x,z+w]];
@@ -43,6 +45,60 @@ test('Stejný dům v centru města a mezi usedlostmi dostane jiné členění',(
   assert.equal(model({...dum,typ:'church'},venkov).arch,typ.chram);
   assert.equal(model(dum,venkov,{...profil,region:'vysocina'}).arch,typ.zdeny);
   assert.equal(model(dum,venkov,{...profil,region:'monzun'}).arch,typ.veranda);
+});
+
+const usa={...oblast([-73.98,40.75],'online'),stat:'USA'};
+const velke=(b={},oblast=profil)=>model({p:obrys(0,0,60,40),h:24,...b},undefined,oblast);
+
+test('Béžový, cihlový a světlý věžák je zděný, modrý a tmavě šedý skleněný',()=>{
+  const vez=(b={})=>velke({h:90,...b},usa).arch;
+  for(const omitka of [0xd9c6a6,0xe6dcc4,0xdcdcd8]) {
+    assert.equal(zdena(omitka),true);
+    assert.equal(vez({omitka}),typ.bytovy);
+    assert.equal(vez({omitka,typ:'office'}),typ.kancelare);
+    assert.equal(vez({omitka,material:'glass'}),typ.sklo);
+  }
+  assert.equal(vez({omitka:0x9c4a34}),typ.cihla);
+  for(const omitka of [0x5a81a0,0x4c6a58,0x505256]) {
+    assert.equal(zdena(omitka),false);
+    assert.equal(vez({omitka}),typ.sklo);
+  }
+  assert.equal(zdena(undefined),undefined);
+});
+
+test('Věžák bez barvy vyjde pokaždé stejně, v New Yorku převažuje zeď a nad 130 metrů přibude skla',()=>{
+  const vezaky=(h,oblast=usa)=>Array.from({length:400},(_,id)=>velke({id,h},oblast).arch);
+  const sklo=a=>a.filter(t=>t===typ.sklo).length/a.length;
+  const nizsi=vezaky(90), vyssi=vezaky(180), kanada=vezaky(90,{...usa,stat:'CAN'});
+  assert.deepEqual(nizsi,vezaky(90));
+  assert(sklo(nizsi)>.2 && sklo(nizsi)<.4,`sklo ${sklo(nizsi)}`);
+  assert(sklo(vyssi)>sklo(nizsi)+.15,`nad 130 m ${sklo(vyssi)}`);
+  assert(sklo(kanada)>sklo(nizsi)+.12,`Kanada ${sklo(kanada)}`);
+});
+
+test('Velké muzeum, divadlo a radnice jsou v Evropě palác s okny, novostavba sál',()=>{
+  for(const t of ['museum','theatre','townhall','courthouse']) {
+    const d=velke({typ:t});
+    assert.deepEqual([d.arch,d.zed],[typ.palac,undefined],t);
+  }
+  // Národní divadlo má 1 177 m², malé městské muzeum palác není.
+  assert.equal(model({typ:'theatre',p:obrys(0,0,40,29),h:30}).arch,typ.palac);
+  assert.equal(model({typ:'museum',p:obrys(0,0,25,20),h:14}).zed,zed.sal);
+  for(const b of [{sloh:'moderni'},{material:'glass'},{material:'concrete'},{omitka:0x5a81a0},{h:9},{h:80}])
+    assert.equal(velke({typ:'museum',...b}).zed,zed.sal,JSON.stringify(b));
+  assert.equal(velke({typ:'museum'},usa).zed,zed.sal);
+  assert.equal(velke({typ:'courthouse'},usa).arch,typ.palac);
+});
+
+test('Muzeum vedené v mapě jako kancelář pozná bod, který zastupuje celou budovu',()=>{
+  const dum=()=>({id:'77/1/1/0',p:obrys(-60,-60,120,75),h:34,typ:'office',omitka:0xd9bf91});
+  const bod=(id,t='museum')=>{ const b=dum(); doplnUcel([b],[{x:0,z:0,id,typ:t}],[]); return b; };
+  assert.equal(velke(dum()).arch,typ.kancelare);
+  // Trojka na konci čísla je celá budova, jednička jen bod uvnitř domu.
+  assert.equal(bod(123).verejna,'museum');
+  assert.equal(velke(bod(123)).arch,typ.palac);
+  assert.equal(bod(121).verejna,undefined);
+  assert.equal(bod(123,'hotel').verejna,undefined);
 });
 
 test('DMP i Open Buildings ponechají 5 m a nezaloží z těchto údajů další výškový odhad',()=>{

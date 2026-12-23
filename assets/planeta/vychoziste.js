@@ -1,7 +1,7 @@
 // Kdo z glóbu trefí střechu, stál by na ní a stavbu by neviděl. Postavíme ho na
 // volnou zem opodál, čelem k ní a tak daleko, aby se mu vešla do obrazu. Místo
 // hledá worker ještě před výsadbou a parkováním, které ho pak nechají volné.
-import { meze, uvnitr, omez } from './prostor.js?v=71e46fcf';
+import { meze, uvnitr, omez } from './prostor.js?v=6ecbf131';
 
 const OCI = 1.6, KROK = 3, DOSAH = 420, SMERU = 48, NEJVETSI = 60000;
 const stupne = u => u * 180 / Math.PI;
@@ -61,7 +61,11 @@ export function obrysSidla(casti) {
 // přímo před hráčem tak nepřeváží celý hrad opodál. Jednou korunou hrad ještě
 // prosvítá, každé čtyři metry listí z výhledu uberou a přes les vidět není.
 const LISTI = .62;
-function zaber(m, dily, { teren, strecha, koruna }) {
+// Kde výšku korun neznáme, počítáme v lese se vzrostlými stromy. Když data na
+// pomalé síti nedorazí, začal by hráč jinak mezi kmeny a hrad by neviděl.
+const vyskaStromu = ({ koruna, typ }) => (x, z) => koruna?.(x, z) ?? ([10, 95].includes(typ(x, z)) ? 16 : 0);
+function zaber(m, dily, svet) {
+  const { teren, strecha } = svet, stromy = vyskaStromu(svet);
   const oci = teren(m.x, m.z) + OCI, sx = Math.sin(m.u), sz = -Math.cos(m.u);
   let celkem = 0;
   for (const d of dily) {
@@ -73,7 +77,7 @@ function zaber(m, dily, { teren, strecha, koruna }) {
     for (let q = 4; q < r && horni; q += 4) {
       const x = m.x + dx * q / r, z = m.z + dz * q / r;
       if (x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) break;
-      const h = teren(x, z), zed = Math.max(h, strecha(x, z)), strom = koruna?.(x, z) || 0;
+      const h = teren(x, z), zed = Math.max(h, strecha(x, z)), strom = stromy(x, z);
       const v = oci + vrsek * q, w = oci + polovina * q, listi = y => strom > 3 && y > h + .2 * strom && y < h + strom;
       if (zed > v) horni = 0; else if (listi(v)) horni *= LISTI;
       if (zed > w) stred = 0; else if (listi(w)) stred *= LISTI;
@@ -194,7 +198,7 @@ export function naHore([px, pz], { teren, strecha, typ, voda, trasa, plot = () =
 // ulička a hráč se podívá tam, kde má nejvíc místa.
 export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, sirka = 0, sidlo },
   { teren, strecha, typ, voda, trasa, plno, koruna, plot = () => false, zaber }) {
-  const sucho = naSuchu({ typ, voda });
+  const sucho = naSuchu({ typ, voda }), vysokyStrom = vyskaStromu({ koruna, typ });
   const [px, pz] = dopad, zeme = teren(px, pz);
   if (!(zeme > 0)) return;
   const pamatka = pamatky.find(m => uvnitr(m.dosah || m.obrys, px, pz));
@@ -233,7 +237,7 @@ export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, si
       const x = cx + dx * r, z = cz + dz * r;
       if (Math.max(Math.abs(x), Math.abs(z)) > 480) break;
       const h = teren(x, z), s = strecha(x, z), les = typ(x, z) === 10;
-      const strom = koruna?.(x, z) || 0;
+      const strom = vysokyStrom(x, z);
       if (vlastni(x, z)) { okraj = r; pata = h; pred = []; stromy = []; vLese = 0; continue; }
       if (les) vLese++;
       const od = r - okraj, oci = h + OCI;
@@ -273,7 +277,7 @@ export function vychoziste({ domy, celky = [], pamatky = [], dopad, smer = 0, si
       for (let i = 1; i < n && volny; i++) {
         const a = m.x + (x - m.x) * i / n, c = m.z + (z - m.z) * i / n;
         if (vlastni(a, c)) break;
-        const y = oci + (zeme + (meri - zeme) * .6 - oci) * i / n, h = teren(a, c), strom = koruna?.(a, c) || 0;
+        const y = oci + (zeme + (meri - zeme) * .6 - oci) * i / n, h = teren(a, c), strom = vysokyStrom(a, c);
         volny = Math.max(strecha(a, c), h) < y && !(strom > 3 && y > h + .2 * strom && y < h + strom);
       }
       if (volny) vidi++;

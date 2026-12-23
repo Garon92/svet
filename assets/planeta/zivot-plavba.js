@@ -1,4 +1,4 @@
-import { generator, meze, vBudove } from './prostor.js?v=71e46fcf';
+import { generator, meze, vBudove } from './prostor.js?v=6ecbf131';
 
 // Přívoz zachovává orientaci a střídá směr stejně jako obousměrná
 // převozní loď. Plachetnice na volné vodě objíždí celý ověřený oblouk.

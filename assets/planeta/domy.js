@@ -1,19 +1,19 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=71e46fcf';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=71e46fcf';
-import { prizemi, prvkySteny } from './parter.js?v=71e46fcf';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=71e46fcf';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=71e46fcf';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=6ecbf131';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=6ecbf131';
+import { prizemi, prvkySteny } from './parter.js?v=6ecbf131';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=6ecbf131';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=6ecbf131';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=71e46fcf';
-import { zed } from './ucel.js?v=71e46fcf';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=71e46fcf';
-import { stavPodloubi } from './podloubi.js?v=71e46fcf';
-import { vykresliNastavby } from './vybaveni-strech.js?v=71e46fcf';
-import { klenba, rezyZdi } from './klenba.js?v=71e46fcf';
-import { stenaProdejny } from './obchodni-dum.js?v=71e46fcf';
-import { cimburi } from './cimburi.js?v=71e46fcf';
-import { dilVzoru } from './vasil.js?v=71e46fcf';
+import { bodySedla, svahySedla } from './prostor.js?v=6ecbf131';
+import { zed } from './ucel.js?v=6ecbf131';
+import { rozvrzeniSteny, celaStena, jeClenity } from './zdivo.js?v=6ecbf131';
+import { stavPodloubi } from './podloubi.js?v=6ecbf131';
+import { vykresliNastavby } from './vybaveni-strech.js?v=6ecbf131';
+import { klenba, rezyZdi } from './klenba.js?v=6ecbf131';
+import { stenaProdejny } from './obchodni-dum.js?v=6ecbf131';
+import { cimburi } from './cimburi.js?v=6ecbf131';
+import { dilVzoru } from './vasil.js?v=6ecbf131';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -88,7 +88,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const panel=d.arch===typ.bytovy && (d.rada || d.bytovy || d.material==='panels') && !d.stit;
     const rimsa=panel || d.arch===typ.sklo || d.arch===typ.kancelare ? bila : pisek;
     const odstiny = d.kamen ? kamen : panel ? omitkyBloku : profil.fasady;
-    const zaklad = odstiny[Math.floor(styl * odstiny.length)];
+    const zaklad = odstiny[Math.floor((d.odstin ?? styl) * odstiny.length)];
     const vezicka=d.clanek && d.stit && d.arch===typ.chram;
     const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 :
       d.zed===zed.pavilon ? 0x9e3024 : d.zed===zed.podstavec ? 0xbdb6a7 :
@@ -138,6 +138,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       const l=Math.hypot(dx,dz);
       if (l>nej) { nej=l; sx=dx/l; sz=dz/l; }
     }
+    const clenity=jeClenity(d,nej);
     okoli?.dum?.(d,sx,sz);
     const otevrene=d.pruchod?.oblouk===0 ? new Set() : null;
     const vedlejsi=celo?.vedlejsi?.slice(0,vchod ? Math.max(0,Math.min(rozpocet.vchody-1,
@@ -192,7 +193,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       const ux = (xx - x) / delka, uz = (zz - z) / delka;
       const nx = uz * smer, nz = -ux * smer;
       const vstup=celo?.i===i ? celo : celo?.vedlejsi.find(q=>q.i===i);
-      const okna=fasada({p,i,x,z,xx,zz,delka,ux,uz,nx,nz,nej,hlavni:!!vstup,dvur:false,
+      const okna=fasada({p,i,x,z,xx,zz,delka,ux,uz,nx,nz,nej,clenity,hlavni:!!vstup,dvur:false,
         prodej:vstup?.prodej,druh:vstup?.druh});
       if (d.stit && d.sedlo == null && !d.modelStrechy) {
         const hloubka = Math.hypot((cx-x)*nx + (cz-z)*nz, hreben);
@@ -252,7 +253,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         const delka=Math.hypot(xx-x,zz-z);
         if (delka<.01) continue;
         const ux=(xx-x)/delka, uz=(zz-z)/delka;
-        fasada({p:dvur,i,x,z,xx,zz,delka,ux,uz,nx:uz*strana,nz:-ux*strana,nej,hlavni:false,dvur:true});
+        fasada({p:dvur,i,x,z,xx,zz,delka,ux,uz,nx:uz*strana,nz:-ux*strana,nej,clenity,hlavni:false,dvur:true});
       }
     }
     if (d.pruchod) klenba(d,detail,bod,c,barva,otevrene);

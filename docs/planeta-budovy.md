@@ -141,7 +141,58 @@ Počet spuštěných dílů je v `meta.vrsky.dosedlo`.
 
 Každou [stěnu](../assets/planeta/zdivo.js) posuzujeme samostatně. Na styku se sousední stavbou, v krátkých ústupcích a na některých bočních štítech volíme plné zdivo. Výlohy směřují do ulice. Na svahu mohou být jednotlivá okna přízemí zakrytá, zatímco zbytek řady má stále stejnou výšku. Kde chybí účel i dostatečné detaily půdorysu, může hra zvolit chybný typ.
 
+### Kdy má stěna okna
+
+- Palác, zámek ani členitá budova nemají náhodně slepé boky. Orlík, Národní muzeum
+  i věžáky složené z mnoha krátkých stěn proto mají okna kolem dokola.
+- Dům do 17 pater ukazuje nižšímu sousedovi plnou požární zeď. Věžáku začnou okna nad
+  sousedovou střechou a rozhoduje nejnižší soused podél stěny.
+- Loubí, terasa nebo vstupní síň před průčelím není soused, pokud je o 11 metrů dál
+  zase volno. Jinak by vídeňská radnice měla na náměstí holou zeď.
+
+### Mrakodrapy s odskoky
+
+Newyorský mrakodrap má v mapě každý stupeň jako úzký pruh kolem jádra a zkosený roh
+jako klín. Samostatně by takový díl vypadal jako kamenná věž bez oken, proto hra
+[hledá jádro](../assets/planeta/odskoky.js), kterého se dotýká, a dá mu stejná okna.
+V okolí Empire State Building ubylo holých stěn ze 107 000 na 24 000 m².
+
+- Jádro je vyšší než 62 metrů a má aspoň 300 m², nad sto metrů stačí i menší.
+  Pod 62 metrů předepisuje vzhled jen velká hmota téže budovy. Nárožní věž k ní patří,
+  i když ji mapa vede zvlášť, pokud stojí uvnitř jejího půdorysu.
+- Věž, která nad okolí vyčnívá, zůstane věží. Kostely a hrady se neposuzují.
+- Hlavní hmoty jedné budovy sdílejí styl, věžák a jeho nízká podnož mají každý svůj.
+- Kaple nebo muzeum zapsané jen jako bod v přízemí nezmění mrakodrap v kostel ani sál.
+
+Díly jedné budovy mají také společnou barvu. Díl bez vlastní barvy převezme tu, kterou
+má v mapě aspoň 40 % stěn budovy, jinak dostanou všechny stejný odstín. Dřív měla
+každá část jinou omítku a velká budova vypadala jako slepenec několika domů.
+
+### Zeď, nebo sklo
+
+Věžáky, které mapa nijak nepopisuje, dřív byly všechny ze skla. V New Yorku má přitom
+72 % věžáků se známou barvou zeď, a tak o materiálu rozhoduje barva z mapy: béžová,
+cihlová a světlá je zdivo, modrá, zelená a tmavě šedá sklo. Bez barvy hra losuje podle
+čísla budovy, takže stejný dům vypadá pokaždé stejně. V USA jsou zděné asi dvě třetiny,
+v Číně tři čtvrtiny, v Emirátech a Kanadě necelá polovina. Nad 130 metrů a v obchodní
+čtvrti je skla víc. Tyto podíly jsou odhad.
+
+### Radnice, muzea a divadla
+
+Velké veřejné budovy v Evropě a Latinské Americe bývají paláce. Muzeum, divadlo, soud
+nebo radnice s výškou 13 až 58 metrů proto dostane okna a římsy místo slepých stěn
+výstavní síně. Muzeum a divadlo musí mít aspoň 600 m², úřad 1 400 m². V USA to platí
+pro úřady, ne pro muzea a divadla. Novostavbu prozradí sloh, materiál nebo barva z mapy.
+
+Účel se bere i z bodu, který v mapě zastupuje celou budovu. Národní muzeum v Praze je
+v ní totiž zároveň vedené jako kanceláře a hra z něj dělala skleněný kvádr.
+
 ## Kostel, loď a věže
+
+Kostel mívá v mapě dva obrysy a účel jen u jednoho. Skupina dílů bez účelu k němu patří,
+když se ho většinou dotýká (Remeš), nebo když ho věžemi a bočními loděmi celý obklopuje
+a samotná loď zabírá aspoň 15 % celku (Saint-Sulpice v Paříži). Zámek s malou kaplí na
+nádvoří proto zůstane zámkem.
 
 U katedrály rozdělené na více částí může bod z mapy ležet v jediné boční lodi. Má-li bod stejný identifikátor jako skrytá obálka a leží v ní, přeneseme účel přes celý obrys. U věží pak rozhoduje skutečná poloha jednotlivých dílů, jejich překryv a uvedené spodní a horní výšky. Zvlášť zakreslená věžička nad křížením lodí dostane stříšku. U vysoké věže s krátkým polygonálním mezikružím pod vrcholem lze ve střední Evropě odhadnout členitou báň. Zlacené pásy, lucerny a tvar báně jsou výtvarná volba. Celkovou výšku dál určuje zdroj. Tuto kombinaci lze vidět na katedrále sv. Víta.
 
@@ -331,6 +382,10 @@ Samostatnou kontrolu měřítka, dvorů, oken z fotografií, průchodů, drobný
 - **Haly.** Největší váhu má účel samotné budovy, s ním spojený sportovní areál nebo shodný identifikátor bodu. Pro samostatný bod sportovního centra bez shody vyžadujeme větší nízký půdorys. Prosklení tvoří vysoký souvislý pás pod střechou, vstup kryje stříška. Doložený tvar má přednost. U vhodné haly bez tvaru můžeme odhadnout valenou střechu, pokud tomu neodporuje výškový profil. Tvar `round` u podlouhlých obrysů využívá tutéž síť s dvanácti pruhy včetně štítů a kolizí. Bez místního měření nelze odlišit všechny rovné, sedlové a klenuté střechy.
 
 ## Pěší průchody
+
+Okna začínají až nad průjezdem. Zámek na skále, do kterého vede most v úrovni patra, by
+tak přišel o všechna (Červená Lhota). Když by nad průjezdem zbylo méně než 2,6 metru zdi,
+zámkem se neprochází a cesta skončí u brány.
 
 [Průchody](../assets/planeta/pruchody.js) vyžadují dost místa pro nosné stěny. Přednost má značka `tunnel=building_passage` v malém výřezu OSM. Nebereme cesty se zákazem průchodu, soukromé cesty ani interiérové spojky. U obecného pěšího tunelu z dlaždice vyžadujeme pokračování na obou stranách. Krátké pěší spojky rozdělené přes dvě dlaždice lze opět spojit. U bytových sekcí může průchod ležet na společné hraně, v takovém případě se otvor promítne do obou částí. U rovného stropu zůstávají podél otvoru zachovaná okna přízemí. [Podhled](../assets/planeta/klenba.js) a kolize vycházejí ze stejné osy a šířky.
 

@@ -2,9 +2,9 @@
 // rovně jako hrnec. Kulatý díl nahoře na chrámu ale jinou podobu skoro nemívá,
 // takže ji doplníme z půdorysu, výšky a zvyklostí země. Obrys a celková výška
 // zůstávají z mapy. Tvar a barva jsou odhad a hra je tak i popisuje.
-import { meze, vBudove } from './prostor.js?v=71e46fcf';
-import { plocha } from './zastavba.js?v=71e46fcf';
-import { kostel } from './ucel-map.js?v=71e46fcf';
+import { meze, vBudove } from './prostor.js?v=6ecbf131';
+import { plocha } from './zastavba.js?v=6ecbf131';
+import { kostel, mrakodrap } from './ucel-map.js?v=6ecbf131';
 
 const svatyne=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue','religious',
   'shrine','monastery','mausoleum','tomb','place_of_worship','baptistery']);
@@ -120,7 +120,9 @@ function spojChramy(domy,pribuzni) {
     for(const d of pribuzni(casti,cast)) { d.b.rodic=rodic; d.b.rodicTyp=casti[0].b.rodicTyp; }
   }
   // Remešská katedrála má v mapě dva obrysy a jen jeden s účelem. Skupina bez
-  // účelu, která se kostela většinou svých dílů dotýká, je tatáž stavba.
+  // účelu, která se kostela většinou svých dílů dotýká, je tatáž stavba. Stejně tak
+  // věže a boční lodě, které ho celý obklopují (Saint-Sulpice v Paříži). Neplatí to
+  // pro mrakodrap, který vedle malého kostela vyrostl, ani pro palác s kaplí.
   const bez=new Map();
   for(const b of domy) if(typeof b.rodic==='string' && b.rodic.startsWith('omt/') && !b.rodicTyp && !b.typ && !b.kamen) {
     if(!bez.has(b.rodic)) bez.set(b.rodic,[]);
@@ -133,12 +135,19 @@ function spojChramy(domy,pribuzni) {
     kostely.get(b.rodic).push(b);
   }
   const chramove=[...kostely.values()].map(c=>c.map(dil)).filter(c=>c.reduce((s,d)=>s+d.m2,0)>=700);
+  const obal=a=>({x0:Math.min(...a.map(d=>d.x0)),x1:Math.max(...a.map(d=>d.x1)),z0:Math.min(...a.map(d=>d.z0)),z1:Math.max(...a.map(d=>d.z1))});
+  const obklopuje=(a,c)=>{
+    const o=obal(a), k=obal(c), nejvetsi=Math.max(...c.map(d=>d.m2));
+    return k.x0>o.x0-2 && k.x1<o.x1+2 && k.z0>o.z0-2 && k.z1<o.z1+2 && nejvetsi>=.15*(o.x1-o.x0)*(o.z1-o.z0);
+  };
   for(const skupina of bez.values()) {
     if(skupina.length<3 || skupina.length>160) continue;
     const dily=skupina.map(dil);
+    const vezak=mrakodrap(dily) ? Math.max(...dily.map(d=>d.b.h)) : 0;
     for(const c of chramove) {
+      if(vezak>2.6*Math.max(...c.map(d=>d.b.h))) continue;
       const u=dily.filter(d=>c.some(q=>uvnitrOboru(d,q,1) && (prekryv(d,q)>.25 || dotyk(d,q)))).length;
-      if(u*2<dily.length) continue;
+      if(u*2<dily.length && !(u>3 && obklopuje(dily,c))) continue;
       for(const d of dily) { d.b.rodic=c[0].b.rodic; d.b.rodicTyp=c[0].b.rodicTyp; }
       break;
     }

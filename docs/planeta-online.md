@@ -168,6 +168,7 @@ přesně tam, kam dítě ukázalo.
 
 - Hledá se ve 48 směrech po třech metrech, nejdál 420 metrů. Stavba se má vejít do obrazu na výšku i na šířku.
 - Výhled nesmí zakrývat jiný dům ani svah. Stromy se počítají zčásti, korunami je stavba vidět aspoň trochu.
+  Když výšky korun nedorazí včas, počítá se les jako 16 metrů vysoký.
 - Přednost má delší strana stavby, slunce v zádech a směr, kterým byla natočená mapa.
 - Hráč nestojí v lese, ve vodě, na kolejích ani na široké silnici a kamera má místo i za jeho zády.
   Mírný svah za zády nevadí, skála ani sráz tam být nesmí.

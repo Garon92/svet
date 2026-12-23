@@ -1,8 +1,8 @@
 // Pobřeží hledáme u pásu pláže, který mapa označuje přímo, nebo
 // který vyšel z podkladů o pobřeží. Samotná mělká voda nestačí.
-import { generator, omez, vBudove } from './prostor.js?v=71e46fcf';
-import { pokryv, povrchCesty } from './meritko.js?v=71e46fcf';
-import { snezi } from './zivot-teplota.js?v=71e46fcf';
+import { generator, omez, vBudove } from './prostor.js?v=6ecbf131';
+import { pokryv, povrchCesty } from './meritko.js?v=6ecbf131';
+import { snezi } from './zivot-teplota.js?v=6ecbf131';
 
 const popisy={
   plaz:['Po písku','Někdo se raději prochází po břehu. Poznáš, kde začíná mokrý písek?'],

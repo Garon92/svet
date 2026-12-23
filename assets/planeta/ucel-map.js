@@ -1,9 +1,10 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=71e46fcf';
-import { provozBodu } from './provoz.js?v=71e46fcf';
-import { plocha } from './zastavba.js?v=71e46fcf';
-import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=71e46fcf';
+import { meze, vBudove } from './prostor.js?v=6ecbf131';
+import { provozBodu } from './provoz.js?v=6ecbf131';
+import { plocha } from './zastavba.js?v=6ecbf131';
+import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=6ecbf131';
+import { jeReprezentacni } from './ucel.js?v=6ecbf131';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -183,6 +184,18 @@ function podlozVrsky(domy,obrysy,bunky,uvnitr) {
   }
 }
 
+// Modlitebna v přízemí ani kostel vedle neudělají chrám z celého mrakodrapu.
+// Věž skutečného kostela zabírá jen menší část půdorysu, i když je široká jako Riverside Church.
+export const mrakodrap=casti=>{
+  let vse=0, vysoke=0;
+  for(const {b,m2} of casti) if(!(b.spodek>.5*b.h)) { vse+=m2; if(b.h>=62) vysoke+=m2; }
+  return vysoke>240 && vysoke>.45*vse;
+};
+
+// Malé muzeum nebo kino v přízemí věžáku mu okna nevezme. Číslo bodu končí jedničkou,
+// když je v mapě jen jako bod v domě. Vídeňská opera je zakreslená jako celá budova.
+const saly=new Set(['museum','theatre','cinema']);
+const jenBod=p=>p.id%10===1;
 const infraznacky=new Set(['attraction','parking','station','fuel','hotel','supermarket','monument','memorial']);
 export function doplnUcel(domy,body,obrysy) {
   if(!domy.length || (!body.length && !obrysy.length)) return;
@@ -273,28 +286,31 @@ export function doplnUcel(domy,body,obrysy) {
         }
       }
     }
-    const skupina=[];
+    const skupina=[], verejna=jeReprezentacni(p.typ) && p.id!=null && !jenBod(p);
     for (const d of bunky.get(klic(p.x,p.z)) || []) {
       if(--dotazy<=0) break;
       if(!obsahuje(d,p.x,p.z)) continue;
       const shoda=p.id!=null && String(d.b.id).startsWith(p.id+'/');
       // Různé oddělené obrysy sdílejí f.id. Shoda ID bez polohy nestačí.
       // Letmý bod obchodu nebo pamětní desky neurčuje účel celého domu.
-      if(!shoda && (infraznacky.has(p.typ) || d.m2<24 || d.m2>(p.hlavni ? 26000 : 6500) || d.b.spodek)) continue;
+      if(!shoda && (infraznacky.has(p.typ) || d.m2<24 || d.m2>(p.hlavni || verejna ? 26000 : 6500) || d.b.spodek)) continue;
       skupina.push({d,shoda});
     }
     if(!skupina.length || sidla.size && skupina.some(({d})=>sidla.has(d.b))) continue;
     skupina.sort((a,b)=>Number(b.shoda)-Number(a.shoda) || b.d.m2-a.d.m2);
     const k=skupina[0].d;
+    // Národní muzeum v Praze má mapa zároveň jako kancelářskou budovu.
+    if(verejna) k.b.verejna??=p.typ;
     if(p.hlavni && k.m2>6500 && !k.b.typ && !k.b.rodic) {
       // Svatý Petr nebo Lateránská bazilika. Díly k nim přiřadí vrsky.js podle
       // překryvu, protože obrys tu může být vyšší než ony (Mexiko).
       for(const {d} of skupina) if(d.m2>.9*k.m2 && !d.b.typ && !d.b.rodic) d.b.typ=p.typ;
     } else if(p.kostel && !k.b.rodicTyp) {
       const hlavni=skupina.reduce((a,{d})=>d.m2>a.m2 && d.m2<6500 ? d : a,k);
+      if(jenBod(p) && !p.hlavni && mrakodrap([hlavni])) continue;
       hlavni.b.typ=p.typ;
       kostel(hlavni,prunik(hlavni),p.typ);
-    } else if(!k.b.typ && !k.b.rodicTyp) {
+    } else if(!k.b.typ && !k.b.rodicTyp && !(jenBod(p) && saly.has(p.typ) && k.b.h>=38)) {
       k.b.typ=p.typ==='station' ? 'train_station' : p.typ==='fuel' ? 'canopy' : p.typ;
     }
   }

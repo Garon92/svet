@@ -1,10 +1,11 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=71e46fcf';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=6ecbf131';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=71e46fcf';
-import { lzeZastresit } from './domy.js?v=71e46fcf';
-import { zed, rozlis, odhadPrvku } from './ucel.js?v=71e46fcf';
-import { sikmyPrurez } from './strechy.js?v=71e46fcf';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=71e46fcf';
+import { meze, omez, generator } from './prostor.js?v=6ecbf131';
+import { lzeZastresit } from './domy.js?v=6ecbf131';
+import { zed, rozlis, odhadPrvku } from './ucel.js?v=6ecbf131';
+import { sikmyPrurez } from './strechy.js?v=6ecbf131';
+import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=6ecbf131';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=6ecbf131';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -138,6 +139,8 @@ function zalozeni(buildings) {
       if (r>160 && r>g*1.3 && g>mod*1.27 && b.h>5) k.taska=true;
     }
     if (b.barvaStrechy!=null && b.vyskaStrechy>0) k.taska=true;
+    // Kostelní věže a fiály jsou štíhlé. Tak vysokou hmotu má jen mrakodrap s ozdobným vrškem.
+    if (b.h>62 && !(b.spodek>.5*b.h) && plocha(b.p)>240) k.vezak=true;
     k.x0=Math.min(k.x0,m.x0); k.x1=Math.max(k.x1,m.x1);
     k.z0=Math.min(k.z0,m.z0); k.z1=Math.max(k.z1,m.z1);
   }
@@ -151,7 +154,7 @@ function zalozeni(buildings) {
     return {
       x,z,pavilon,terasy:k.terasy>=3,zaklad:spolecny ? teren(x,z) : undefined,
       vrcholVeze:k.vysokaVez && k.vrchol>29 && k.x1-k.x0<23 && k.z1-k.z0<23 ? k.vrchol : 0,
-      kamen:mala && k.kamen, fialy:k.fialy, spice:k.spice, sloup:k.sloup && k.n>=4,
+      kamen:mala && k.kamen, fialy:k.fialy, spice:k.spice, vezak:k.vezak, sloup:k.sloup && k.n>=4,
     };
   };
 }
@@ -199,6 +202,8 @@ export function okoliDomu(buildings) {
   };
   najdi.zalozeni=zalozeni(buildings);
   najdi.podobne=podobne;
+  najdi.jadro=jadraVezaku(buildings);
+  najdi.barvy=barvyCelku(buildings);
   return najdi;
 }
 
@@ -257,13 +262,13 @@ function osaStrechy(b,delka,sirka,celek,x,z) {
 export function modelDomu(b, data, profil, teren, okoli) {
   const box = meze(b.p);
   const x = (box.x0+box.x1)/2, z = (box.z0+box.z1)/2;
-  const nahoda = generator([data.meta ? 'osm' : data.origin, b.id]);
+  const m2 = plocha(b.p), jadro=okoli?.jadro?.(b,m2);
+  const nahoda = generator([data.meta ? 'osm' : data.origin, (jadro?.b || b).id]);
   const panel=['apartments','flats','dormitory','residential'].includes(b.typ) &&
     (b.levels>=5 || b.rozsahPater?.[0]>=5 || b.h>=17) && !b.obchody?.length && !b.diry?.length &&
     (b.tvar==='flat' || !b.tvar && (b.sklonDmp<2.2 || b.rozsahPater?.[0]>=6));
   const zakladPatra = panel ? 3 : profil.region === 'vychod' ? 3 : profil.region === 'stred' ? 3.45 : 3.2;
   const vyskaPatra = okoli?.podobne?.patro(b,zakladPatra) ?? zakladPatra;
-  const m2 = plocha(b.p);
   const mistni = okoli?.(x,z);
   const primo = b.mereni || b.vyskaOSM>0 || b.zdroj==='vyska' || (!data.meta && b.h);
   const podlaha = b.spodek || b.min_height;
@@ -340,8 +345,10 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if(b.obchodniDum==='prodejna' && v>14.5)b={...b,obchodniDum:undefined};
   b=odhadPrvku(b,profil,celek,m2,v);
   const spodek = podlaha > 0 && podlaha < v-.1 ? podlaha : 0;
-  const {povrch,clanek,pagoda}=rozlis(b,profil,celek,m2,v,spodek);
   const rozpeti = Math.min(box.x1-box.x0, box.z1-box.z0);
+  // Díly jedné budovy se řídí její hlavní hmotou, jinak by křídla muzea vypadala každé jinak.
+  const vzor = jadro && !b.material ? {...jadro,v:jadro.b===b || jadro.b.h===5 ? v : jadro.b.h} : {b,m2,v,rozpeti,pruh:jadro?.pruh};
+  const {povrch,clanek,pagoda}=rozlis(b,profil,celek,m2,v,spodek,vzor);
   const sport=povrch===zed.sport;
   const nakupy=b.obchodniDum || ['retail','supermarket','mall','department_store','shop'].includes(b.typ);
   // U typických hal hledáme valenou střechu s dlouhou vodorovnou osou.
@@ -353,7 +360,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
     'onion','dome','round','skillion','saltbox'].includes(b.tvar);
   const stred = profil.region==='stred';
   const arch=sport ? typ.hala : b.kridlo ? typ.skola : nakupy && !spodek && (v<=10 || b.obchodniDum) ? typ.obchod :
-    architektura(b,profil,mistni,m2,v,rozpeti,povrch);
+    architektura(vzor.b,profil,mistni,vzor.m2,vzor.v,vzor.rozpeti,povrch);
   const sklon=b.dmp && Number.isFinite(b.sklonDmp) && b.sklonDmp>=0 ? b.sklonDmp : null;
   const lzeOdhadnout=povrch==null || povrch===zed.lod || povrch===zed.pavilon || povrch===zed.oblouk;
   const mestsky=arch===typ.palac || arch===typ.mestsky;
@@ -509,7 +516,9 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (b.vrsek && stit) d.vrsek=b.vrsek;
   if (Number.isInteger(b.barvaBane)) d.barvaBane=b.barvaBane;
   if (typeof b.materialStrechy==='string') d.materialStrechy=b.materialStrechy;
-  if (Number.isInteger(b.omitka ?? b.barva)) d.omitka = b.omitka ?? b.barva;
+  const spolecna = okoli?.barvy?.(b), omitka = b.omitka ?? b.barva ?? spolecna?.omitka;
+  if (Number.isInteger(omitka)) d.omitka = omitka;
+  else if (spolecna) d.odstin = spolecna.odstin;
   if (Number.isInteger(b.barvaStrechy ?? b.krytina)) d.barvaStrechy = b.barvaStrechy ?? b.krytina;
   return d;
 }

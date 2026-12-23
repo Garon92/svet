@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=71e46fcf';
-import { zed, trida } from './ucel.js?v=71e46fcf';
+import { omez, generator } from './prostor.js?v=6ecbf131';
+import { zed, trida, zdena, honosna } from './ucel.js?v=6ecbf131';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -52,6 +52,23 @@ export function ctvrt(s) {
 // Známá funkce a stavební materiál mají přednost před typem čtvrti.
 // V ostatních případech rozhoduje měřítko domu vůči sousedům, hustota
 // zástavby a region. Stejná ulice tak nemá přízemí obchodu v každé garáži.
+// Jaký podíl věžáků má zeď s okny, když mapa neuvádí barvu ani materiál. V New Yorku
+// jsou podle známých barev zděné tři čtvrtiny, v čínských městech převažují obytné věže.
+const zdenych={USA:.7,CHN:.75,SGP:.7,CAN:.45,ARE:.45};
+function vezak(b,profil,c,m2,v) {
+  const zdivo=zdena(b.omitka ?? b.barva), los=generator(['zdivo',b.id])();
+  if (zdivo===false) return typ.sklo;
+  if ((profil.region==='stred' || ['FRA','BEL'].includes(profil.stat)) && v<36 && (c?.stred || c?.dvory || b.diry?.length))
+    return m2>340 && v>=20 ? typ.palac : typ.mestsky;
+  const podil=(zdenych[profil.stat] ?? .6)-(v>130 ? .3 : 0)-(c?.obchodni ? .15 : 0);
+  if (!zdivo && los>=podil) return typ.sklo;
+  if (zdivo) {
+    const o=b.omitka ?? b.barva, r=o>>16, g=o>>8&255;
+    if (r>g*1.28 && r<205) return typ.cihla;
+  }
+  return b.typ==='office' ? typ.kancelare : typ.bytovy;
+}
+
 export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   const r=profil.region, stat=profil.stat;
   if (b.greenhouse || b.kamen) return typ.omitka;
@@ -64,10 +81,12 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
     b.material==='brick' ? typ.cihla : b.material==='stone' ? typ.zdeny : typ.omitka;
   if (prumysl.has(b.typ) || b.material==='metal') return typ.hala;
   if ((b.sloh==='klasicismus' || b.sloh==='palac') && v>=7 && m2>110)return typ.palac;
+  if (honosna(b,profil,m2,v)) return typ.palac;
   if (b.sloh==='moderni' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
   if (b.material==='wood' || b.material==='timber') return typ.drevo;
   if (b.material==='brick' || b.material==='bricks') return typ.cihla;
-  if (b.material==='glass' || (!b.material && b.typ==='office' && (v>17 || r!=='stred'))) return typ.sklo;
+  if (b.material==='glass') return typ.sklo;
+  if (!b.material && b.typ==='office' && (v>17 || r!=='stred')) return vezak(b,profil,c,m2,v);
   if (vyuka.has(druh) || vyuka.has(b.subtype)) return typ.skola;
   if (verejne.has(druh) && m2>90) return typ.ustav;
   if (druh==='office' || (druh==='commercial' && v>=10)) return typ.kancelare;
@@ -81,7 +100,7 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
     return (m2>340 && v>=20 || b.levels>2 && v/b.levels>3.8) ? typ.palac : typ.mestsky;
   }
   if (v>34 && rozpeti>15 && !obytne.has(b.typ) && !b.material && r!=='atlantik' &&
-      (c?.obchodni || v>70 || ['USA','ARE','CHN','CAN','SGP'].includes(stat))) return typ.sklo;
+      (c?.obchodni || v>70 || ['USA','ARE','CHN','CAN','SGP'].includes(stat))) return vezak(b,profil,c,m2,v);
   if (v>30 || (b.typ==='apartments' && (v>=19 || b.tvar==='flat' && r!=='stred'))) {
     return r==='atlantik' || r==='monzun' || r==='stredomori' ? typ.letovisko : typ.bytovy;
   }

@@ -122,10 +122,10 @@ test('Mrakodrap zapsaný jen od podnože nahoru stojí na zemi, tržnice ani lá
 });
 
 test('Okna výškové budovy pokračují nad společnou podnoží. Plné věže zůstávají bez oken.',()=>{
-  function stena(arch,h,navic={}){
+  function stena(arch,h,navic={},patra=60){
     const f={x:0,z:0,xx:16,zz:0,ux:1,uz:0,nx:0,nz:-1,i:0,delka:16,nej:16};
     const d={arch,vyska:180,min:5,y:185,styl:.9,...navic};
-    rozvrzeniSteny(d,f,{patra:60,krok:3},zem,()=>h);
+    rozvrzeniSteny(d,f,{patra,krok:3},zem,typeof h==='function' ? h : ()=>h);
     return f;
   }
   for(const a of [typ.kancelare,typ.sklo]){
@@ -135,10 +135,36 @@ test('Okna výškové budovy pokračují nad společnou podnoží. Plné věže 
     assert(stena(a,183).kod);
     assert.equal(stena(a,17,{zed:zed.vez}).kod,zed.vez);
   }
-  assert(stena(typ.bytovy,44).kod);
+  // Nízký soused nezakryje dvousetmetrový věžák, o pár pater vyšší dům má k němu holou zeď.
+  assert.equal(stena(typ.bytovy,44).min,44);
+  assert(!stena(typ.bytovy,44).kod);
+  assert(stena(typ.bytovy,140).kod);
+  assert(stena(typ.bytovy,23,{vyska:36,y:41},12).kod);
   assert.equal(stena(typ.letovisko,8).min,8);
   assert(!stena(typ.letovisko,8).kod);
   assert(stena(typ.letovisko,135).kod);
+  // Vyšší soused stojí jen u části stěny a okna za sebou zakryje. Vedle něj nesmějí chybět.
+  for(const a of [typ.sklo,typ.bytovy]){
+    const vedle=stena(a,x=>x>3 ? 140 : 20);
+    assert(!vedle.kod && vedle.min===20,`od ${vedle.min}`);
+    assert.equal(stena(a,x=>x>3 ? 140 : -Infinity).min,5);
+  }
+  // Loubí před radnicí sahá do osmi metrů, za ním je náměstí. Průčelí nad ním okna má.
+  const radnice={vyska:21,y:26}, loubi=(hloubka,h)=>(x,z)=>z>-hloubka ? h : -Infinity;
+  assert.equal(stena(typ.palac,loubi(8,11),radnice,7).min,11);
+  assert(!stena(typ.palac,loubi(8,11),radnice,7).kod);
+  assert(stena(typ.palac,loubi(20,11),radnice,7).kod,'skutečný soused');
+  assert(stena(typ.palac,loubi(8,20),radnice,7).kod,'předsazené křídlo skoro stejně vysoké');
+  // U běžného domu je celá zeď k sousedovi holá i dál.
+  assert(stena(typ.mestsky,x=>x>3 ? 20 : -Infinity,{vyska:21,y:26},7).kod);
+});
+
+test('Průjezd nevezme zámku všechna okna, dost vysokým zámkem ale projít jde',()=>{
+  const cesta=()=>[{...pesi([9,0],[9,6],[9,12]),primo:true}];
+  const zkus=navic=>{ const d=dum(navic); return [pruchody([d],[],cesta(),zem),!!d.pruchod]; };
+  assert.deepEqual(zkus({h:4.8,levels:0,typ:'castle',hrad:'zamek'}),[0,false]);
+  assert.deepEqual(zkus({h:14,levels:0,typ:'castle',hrad:'zamek'}),[1,true]);
+  assert.deepEqual(zkus({h:4.8,levels:0,typ:'house'}),[1,true]);
 });
 
 test('Dvě mapované spojky prorazí stejný blok v obou detailech i v kolizích. Dvojník nepřidá třetí otvor.',()=>{

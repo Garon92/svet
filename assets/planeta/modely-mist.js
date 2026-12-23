@@ -1,6 +1,6 @@
 // Společná síť s domy, polohy v místních metrech od středu objektu.
 // Vzdálená varianta ponechá siluety velkých objektů a barvy průčelí.
-import { omez } from './prostor.js?v=71e46fcf';
+import { omez } from './prostor.js?v=6ecbf131';
 
 const kov=0x46525a,ocel=0x9ca7a9,bila=0xf2eee3,tmava=0x263039,svetlo=0xffdb72,sklo=0x537586,
   cervena=0xc5382d,drevo=0xa46939,modra=0x29659b,zluta=0xecaa32,zelena=0x2d8464;
