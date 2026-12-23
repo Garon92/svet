@@ -7,6 +7,9 @@ const kamenna = [0xe9dcc0, 0xdfcda8, 0xf1e8d4, 0xd8c297, 0xe6d6b5];
 const pestra = [0xf0c06a, 0xd98568, 0xf6e7cb, 0xc97560, 0x9cc3bb, 0xefcf9c];
 const vapno = [0xf7f1e3, 0xf2e6cd, 0xe8cfa6, 0xf5ead6, 0xdcb68a];
 const hlinena = [0xc99a6b, 0xb98658, 0xd7ad7e, 0xc08a5c, 0xe0bd92];
+// Sahel mimo hliněné domy: nátěr vybledlý sluncem a prachem, holý cement.
+const sahel = [0xd9c6a5, 0xcdb895, 0xe5d9c1, 0xc8a47e, 0xbdb6a8, 0xd8bd93, 0xe8dfcd, 0xb7b1a3];
+const plechove = [0xa7a6a2, 0x8f6a55, 0x9a9890, 0x8a959a, 0xb0a99c];
 // Vápenec a světlá omítka francouzských měst, na střechách břidlice, taška a zinek.
 const vapenec = [0xe8dcc0, 0xe2d3b3, 0xeee3cb, 0xd8c9a8, 0xe9dfca];
 const bridlicne = [0x5f636b, 0x7d8087, 0x9a5f49, 0x6b6e75];
@@ -15,7 +18,7 @@ const bridlicne = [0x5f636b, 0x7d8087, 0x9a5f49, 0x6b6e75];
 const zeme = {};
 function skupina(staty, ...udaje) { for (const s of staty.split(' ')) zeme[s] = udaje; }
 skupina('DZA EGY ERI DJI SOM YEM IRQ IRN AFG PAK TKM UZB TJK SAH SOL', 'suche');
-skupina('MLI NER TCD BFA MRT SDN', 'suche', .03, hlinena);
+skupina('MLI NER TCD BFA MRT SDN', 'suche', .1, sahel, plechove);
 skupina('LBY TUN SAU OMN ARE QAT BHR KWT', 'suche', .04, bila);
 skupina('JOR PSX ISR SYR MLT MAR', 'suche', .08, kamenna);
 skupina('TUR CYP CYN LBN ITA ESP PRT GRC HRV SMR VAT', 'stredomori');
@@ -126,7 +129,7 @@ export function staveni(stat, pas, [lon, lat], nadMorem = 0) {
     case 'EGY': return ['suche'];
     case 'TUR': if (lat < 37.7 && lon > 36.6) return ['suche', .06, kamenna]; break;
     case 'MNE': case 'ALB': case 'BIH': if (pas === 'more') return ['stredomori']; break;
-    case 'NGA': case 'BEN': case 'CMR': case 'SEN': if (lat > (stat === 'SEN' ? 15 : 11)) return ['suche', .05, hlinena]; break;
+    case 'NGA': case 'BEN': case 'CMR': case 'SEN': if (lat > (stat === 'SEN' ? 15 : 11)) return ['suche', stat === 'NGA' ? .6 : .45, sahel, plechove]; break;
     case 'RUS': if (pas === 'sever' || pas === 'tundra') return ['sever']; break;
     case 'CHN': if (sucho) return ['suche']; break;
     case 'KEN': case 'UGA': case 'TZA': case 'RWA': case 'ETH': case 'BDI': if (sucho) return ['suche']; break;

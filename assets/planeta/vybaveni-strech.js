@@ -1,9 +1,9 @@
 // Jednotky větrání, strojovny a komíny jsou stylizované. Je-li v mapě
 // komín, dostane přednost jeho poloha. Výšku střechy pod všemi rohy
 // spočteme ze stejných trojúhelníků jako při chůzi po střeše.
-import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=569592e4';
-import { typ } from './ctvrt.js?v=569592e4';
-import { zed } from './ucel.js?v=569592e4';
+import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=a55a9d1b';
+import { typ } from './ctvrt.js?v=a55a9d1b';
+import { zed } from './ucel.js?v=a55a9d1b';
 
 // Osa podél nejdelší stěny, směr dovnitř a průměrná hloubka domu.
 function osaDomu(p){
@@ -179,7 +179,7 @@ export function vystrojStrechy(domy,profil,strecha,meta,sirkaZeme=0){
       }
     }
     // Sloupky s výztuží čekají v rozích na další patro.
-    if(patra<=4 && raz.zelezo && d.p.length<=8 && !d.moderni && los()<raz.zelezo){
+    if(patra<=4 && raz.zelezo && d.p.length<=8 && !d.moderni && d.arch!==typ.hlineny && los()<raz.zelezo){
       const rohy=[];
       for(const [a,b] of d.p){
         const v=Math.hypot(cx-a,cz-b)||1, x=a+(cx-a)/v*.42, z=b+(cz-b)/v*.42;

@@ -2,8 +2,8 @@
 // tahy štětcem. Nejbližší stromy proto dostanou stovky větviček s listy na stejných
 // místech, kde má vzdálený model trsy. Tvar i barva tak při přechodu zůstanou.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=569592e4';
-import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=569592e4';
+import { generator } from './prostor.js?v=a55a9d1b';
+import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=a55a9d1b';
 
 // větev v atlasu, počet větviček, poloviční délka v metrech, sklon osy vzhůru, jas.
 // Jas srovná průměrnou barvu s dálkovým modelem, aby strom při přechodu nepotemněl.

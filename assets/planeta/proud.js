@@ -1,11 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=569592e4';
-import { krajina } from './krajina.js?v=569592e4';
-import { pohyb } from './pohyb.js?v=569592e4';
-import { vBudove } from './prostor.js?v=569592e4';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=569592e4';
+import { pametFotografii } from './foto-pamet.js?v=a55a9d1b';
+import { krajina } from './krajina.js?v=a55a9d1b';
+import { pohyb } from './pohyb.js?v=a55a9d1b';
+import { vBudove } from './prostor.js?v=a55a9d1b';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=a55a9d1b';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();

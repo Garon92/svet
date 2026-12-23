@@ -1,7 +1,7 @@
-import { sitStrechy } from './strechy.js?v=569592e4';
-import { puvodVysky } from './podklady.js?v=569592e4';
+import { sitStrechy } from './strechy.js?v=a55a9d1b';
+import { puvodVysky } from './podklady.js?v=a55a9d1b';
 // Barva plochy značí původ výšky. Čáry sledují obrys modelu a osy cest.
-import { povrch, bodySedla, svahySedla } from './prostor.js?v=569592e4';
+import { povrch, bodySedla, svahySedla } from './prostor.js?v=a55a9d1b';
 
 const MAPA = 0x24e4ce;
 

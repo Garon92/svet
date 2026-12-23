@@ -1,10 +1,13 @@
 // Posun osy U vybere materiál. Druhá složka zůstává v metrech.
 // Na proskleném čele vikýře jsou místo metrů podíly šířky a výšky.
-import { typ } from './ctvrt.js?v=569592e4';
+import { typ } from './ctvrt.js?v=a55a9d1b';
 
 export const tasky=-3000, izolace=-8000, plech=-13000, bridlice=-18000, vikyr=-23000;
 export const glazura=-28000;
 export const otvorLucerny=-33000;
+// Kde se šikmá střecha kryje hlavně vlnitým nebo trapézovým plechem (odhad).
+const zPlechu=new Set(('NGA GHA CIV BEN TGO SEN GMB GIN GNB SLE LBR CMR GAB GNQ COG COD CAF TCD MLI NER BFA MRT SDN SDS SOM DJI ERI ETH KEN UGA TZA RWA BDI '+
+  'MWI ZMB ZWE MOZ AGO COM BWA NAM LSO SWZ HTI DOM JAM TTO GUY SUR BLZ HND NIC PAN CRI PHL PNG SLB VUT WSM TON FJI NCL PLW FSM KIR TLS NPL BGD MNG ISL').split(' '));
 export function druhStrechy(d,profil) {
   if(d.schody) return -49;
   if((d.glazura || d.modelStrechy==='pagoda') &&
@@ -19,6 +22,10 @@ export function druhStrechy(d,profil) {
   if (d.arch===typ.hala || d.modelStrechy==='dome' || d.modelStrechy==='onion') return plech;
   if (!d.stit) return izolace;
   if (d.modelStrechy==='jehlan') return bridlice;
+  const stat=profil.stat || profil.odhadJizdy;
+  if (zPlechu.has(stat) && d.styl*17%1<.92) return plech;
+  // V Kalifornii prozradí tašku její barva na leteckém snímku, jinak bývá na střeše asfaltový šindel.
+  if (stat==='USA' && profil.region==='kolonie') return d.krytina!=null ? (d.krytina>>16&255)>1.42*(d.krytina>>8&255) ? tasky : bridlice : d.styl<.35 ? tasky : bridlice;
   if ((d.arch===typ.veranda || d.arch===typ.bungalov) && profil.region!=='stredomori' && d.styl>.23) return plech;
   // Vlnitý plech na jižní polokouli, asfaltový šindel v Severní Americe.
   if (profil.region==='zapad' && ['AUS','NZL','ZAF','NAM','BWA'].includes(profil.stat) && d.styl>.4) return plech;

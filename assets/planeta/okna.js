@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=569592e4';
+import { skla } from './ctvrt.js?v=a55a9d1b';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{
@@ -204,6 +204,33 @@ if(druh==25.) pric=losDomu<.5 ? dx : abs((uvOkna.x-.5)-pul*.24);
 // Trojdílné okno s větracím křídlem, u menších domů dvoudílné.
 if(druh==26.) pric=losDomu<.62 ? min(abs(dx-pul*.36),max(abs(h-.7)*.5,(dx-pul*.36)*4.)) : min(dx,abs(h-.72)*.6);
 if(druh==27.) pric=min(abs(fract(.5+sx*3.)-.5)*.115,abs(fract(h*5.)-.5)*.115);
+// Okno podle země: dělení z okna-zeme.js. Příčky jsou v podílech pole, tenké mají k ose přirážku.
+if(deleniOkna>0 && !vyloha) {
+  float naVysku=(vrchol-spodek)*metrPatra/metrPole, sirkaOkna=2.*pul*metrPole, l=fract(losDomu*67.3), X=uvOkna.x-.5;
+  if(pole==1) pric=.36;
+  // Posuvná křídla se uprostřed překrývají, široké okno má čtyři.
+  else if(deleniOkna==1) pric=sirkaOkna>2.3 ? min(dx,abs(dx-pul*.5)) : dx;
+  else if(deleniOkna==2) {
+    // Výsuvné okno: vodorovný styk obou křídel, u části domů tabulky.
+    pric=abs(h-.5)*naVysku;
+    if(l<.42) { float n=l<.16 ? 3. : 2.; pric=min(pric,min(abs(fract((sx*.5+.5)*n+.5)-.5)*2.*pul/n,l<.16 ? abs(fract(h*4.+.5)-.5)*naVysku*.25 : 1.)+.01); }
+  }
+  else if(deleniOkna==3) { float n=l<.6 ? 3. : 4.; pric=min(dx,abs(fract(h*n+.5)-.5)*naVysku/n+.008); }
+  else if(deleniOkna==4) {
+    // Skleněné lamely po deseti centimetrech, každá je jinak nakloněná k obloze.
+    float lamela=h*naVysku*metrPole/.1, vidno=1.-smoothstep(.02,.05,pixel);
+    sklo*=1.+vidno*(.5*fract(lamela)-.25);
+    sklo=mix(sklo,vec3(.045,.05,.05),vidno*.8*(1.-smoothstep(.06,.14,fract(lamela))));
+    pric=sirkaOkna>1.05 ? dx : .36;
+  }
+  else if(deleniOkna==5) {
+    float n=max(2.,floor(sirkaOkna/.42+.5)), m=max(2.,floor(naVysku*metrPole/.4+.5));
+    pric=min(abs(fract((sx*.5+.5)*n+.5)-.5)*2.*pul/n,abs(fract(h*m+.5)-.5)*naVysku/m)+.0085;
+  }
+  else if(deleniOkna==6) pric=l<.45 || sirkaOkna<1. ? .36 : abs(X-pul*(l<.72 ? .3 : -.3));
+  else if(deleniOkna==7) pric=dx;
+  else pric=.36;
+}
 if(vyloha) pric=otevreno ? 1. : min(abs(dx-.157),abs(h-.805)*.66);
 // Dřevěný sloupek s oběma křídly měří asi deset centimetrů.
 float tloustka=druh==1. || druh==4. || druh==19. || druh==21. || vyloha ? .01 : druh==27. ? .009 : .016;

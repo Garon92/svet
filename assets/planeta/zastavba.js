@@ -1,14 +1,15 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=569592e4';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=a55a9d1b';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=569592e4';
-import { bezOmitky } from './mistni-raz.js?v=569592e4';
-import { lzeZastresit } from './domy.js?v=569592e4';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=569592e4';
-import { sikmyPrurez } from './strechy.js?v=569592e4';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=569592e4';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=569592e4';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=569592e4';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=569592e4';
+import { meze, omez, generator, vBudove } from './prostor.js?v=a55a9d1b';
+import { bezOmitky } from './mistni-raz.js?v=a55a9d1b';
+import { lzeZastresit } from './domy.js?v=a55a9d1b';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=a55a9d1b';
+import { sikmyPrurez } from './strechy.js?v=a55a9d1b';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=a55a9d1b';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=a55a9d1b';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=a55a9d1b';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=a55a9d1b';
+import { kodOken } from './okna-zeme.js?v=a55a9d1b';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -527,6 +528,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
     if(!d.patra) d.patra=Math.max(1,Math.round(d.vyska/2.75));
   }
   d.znaky=d.zed ? 0 : znakyPruceli(typ,d,vzor.b,profil);
+  d.stylOken=kodOken(d,vzor.b,profil);
   if(b.vchody?.length && !spodek) d.vchody=b.vchody;
   if(!spodek && !povrch && !d.hospodarska && !d.sklenik && d.vyska>=2.6){
     if(b.obchodniDum && !d.pruceli?.presne && d.vyska<40){

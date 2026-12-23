@@ -1,7 +1,7 @@
 // Sloh domu. Rok stavby z úřední evidence, stavivo, účel a místní zvyk vyberou
 // průčelí. Bez roku rozhodne tvar zástavby a družicový záznam, odkdy tu město
 // stojí. Je to odhad podoby, mapa u většiny domů o oknech nic neříká.
-import { generator } from './prostor.js?v=569592e4';
+import { generator } from './prostor.js?v=a55a9d1b';
 
 // Příznaky putují s každým vrcholem stěny do materiálu.
 export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16,hrazdeni:32,kostra:64});
@@ -145,6 +145,8 @@ const okenice={ESP:.1,PRT:.16,GRC:.5,TUR:.12,CYP:.4,FRA:.8,ITA:.85,HRV:.85,CHE:.
 // Rodinné domy. V Česku, na Slovensku nebo v Polsku jsou okenice vzácné.
 const okeniceDomku={FRA:.75,ITA:.8,SMR:.8,CHE:.7,LIE:.6,GRC:.5,HRV:.4,AUT:.4,LUX:.4,SVN:.35,DEU:.28,BEL:.2,NLD:.14,USA:.42,CAN:.25,
   ESP:.25,PRT:.25,HUN:.12,GBR:.03,IRL:.03,AUS:.05,NZL:.03,JPN:0,KOR:0,CHN:.02};
+// Klenutá okna hliněných domů. V Jemenu mají nad oknem ještě bílý vlys.
+const hlineneOblouky={YEM:.85,IRN:.5,MAR:.35,TUN:.35,DZA:.3,UZB:.35,EGY:.15,USA:0};
 const okeniceKraje={stredomori:.5,atlantik:.5,monzun:.35,kolonie:.3,tropy:.2};
 export function znakyPruceli(typ,d,b,profil) {
   const a=d.arch, stat=profil.stat, los=generator(['znaky',b.id]);
@@ -157,10 +159,10 @@ export function znakyPruceli(typ,d,b,profil) {
   const podil=a===typ.okenice ? okenice[stat] ?? .7 : domek ? okeniceDomku[stat] ?? okeniceKraje[profil.region] ?? .05 :
     a===typ.mestsky && stat==='ITA' ? .6 : 0;
   if (q<podil) z|=znak.okenice;
-  if (r<(a===typ.palac ? .42 : a===typ.ustav ? .3 : a===typ.mestsky ? .16 : a===typ.hlineny ? .5 : 0)) z|=znak.oblouky;
+  if (r<(a===typ.palac ? .42 : a===typ.ustav ? .3 : a===typ.mestsky ? .16 : a===typ.hlineny ? hlineneOblouky[stat] ?? .1 : 0)) z|=znak.oblouky;
   // Zateplený panelák nemá vidět spáry, zato bývá natřený do barevných polí.
   const panel=a===typ.bytovy, natrene=panely.has(stat);
   if (panel && (s<.58 || !natrene)) z|=znak.hladky;
-  if (s>.5 && (!panel || natrene)) z|=znak.pruhy;
+  if (a===typ.hlineny ? stat==='YEM' : s>.5 && (!panel || natrene)) z|=znak.pruhy;
   return z;
 }

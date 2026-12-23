@@ -2,7 +2,8 @@
 // a mříže na oknech, cedule nad obchody, zašlá omítka, nádrže a satelity na střechách,
 // dráty nad chodníkem a kolik domů má v přízemí obchod. Mapa nic z toho nezná,
 // hodnoty podle zemí jsou odhad.
-import { omez } from './prostor.js?v=569592e4';
+import { omez } from './prostor.js?v=a55a9d1b';
+import { podilyUlic } from './ulice-kraje.js?v=a55a9d1b';
 
 // Pořadí hodnot. Podíly jsou v procentech.
 //   ac      okna s venkovní jednotkou klimatizace
@@ -66,6 +67,15 @@ TUN 18 72 45 30 42 2 140 22 b 80 28
 DZA 22 72 45 42 42 2 140 38 b 90 30
 MAR 10 74 48 28 42 2 165 14 b 88 22
 MRT 8 40 6 55 45 0 150 30 b 45 40
+MLI 4 38 4 58 45 0 150 10 c 30 40
+NER 3 34 3 60 42 0 150 8 c 26 36
+BFA 4 42 5 55 48 0 160 12 c 28 42
+TCD 2 32 3 62 40 0 150 8 c 22 28
+SDN 8 46 6 58 48 0 150 30 c 40 45
+SDS 3 40 4 60 48 0 150 24 c 22 16
+CAF 2 42 4 65 42 0 150 6 c 14 22
+GNB 4 48 8 64 45 0 150 14 c 24 40
+GNQ 20 58 14 52 48 0 130 24 b 40 55
 SEN 12 60 18 48 58 2 140 22 b 40 50
 GMB 6 55 12 50 50 0 140 25 b 35 55
 GIN 6 55 12 65 50 0 160 22 c 30 60
@@ -202,7 +212,7 @@ const neomitnute = { EGY:[56,'c'], PER:[50,'c'], BOL:[64,'c'], ECU:[32,'b'], COL
   MEX:[24,'b'], GTM:[42,'b'], HND:[34,'b'], SLV:[32,'b'], NIC:[26,'b'], DOM:[34,'b'], HTI:[56,'b'], JAM:[18,'b'], NPL:[46,'c'], BGD:[36,'c'],
   IND:[20,'c'], PAK:[42,'c'], LKA:[16,'b'], MMR:[14,'c'], KHM:[6,'c'], IDN:[12,'c'], PHL:[34,'b'], TLS:[30,'b'], ALB:[20,'c'], KOS:[30,'c'],
   MKD:[12,'c'], BIH:[16,'c'], TUR:[6,'c'], LBN:[10,'b'], SYR:[18,'b'], JOR:[14,'b'], PSE:[16,'b'], IRQ:[30,'z'], IRN:[32,'z'], YEM:[20,'b'],
-  DZA:[36,'c'], TUN:[22,'c'], MAR:[12,'b'], LBY:[14,'b'], SEN:[30,'b'], GMB:[28,'b'], GIN:[30,'b'], SLE:[24,'b'], LBR:[24,'b'], CIV:[20,'b'],
+  DZA:[36,'c'], TUN:[22,'c'], MAR:[12,'b'], LBY:[14,'b'], SEN:[30,'b'], GMB:[28,'b'], MLI:[16,'b'], NER:[14,'b'], BFA:[18,'b'], TCD:[16,'b'], MRT:[16,'b'], SDN:[18,'c'], CAF:[30,'c'], GNB:[24,'b'], SOM:[16,'b'], GIN:[30,'b'], SLE:[24,'b'], LBR:[24,'b'], CIV:[20,'b'],
   GHA:[26,'b'], TGO:[30,'b'], BEN:[32,'b'], NGA:[16,'b'], CMR:[34,'b'], COD:[34,'b'], COG:[26,'b'], AGO:[34,'b'], MOZ:[26,'b'], MDG:[46,'c'],
   RWA:[24,'c'], BDI:[44,'c'], UGA:[40,'c'], KEN:[14,'b'], TZA:[26,'b'], MWI:[52,'c'], ZMB:[26,'b'], ZWE:[14,'c'], ETH:[8,'b'] };
 export const barvyVyplne = { c:[0xb0623f, 0xa85a3c, 0xba6d49, 0x9f5741, 0xb4694b, 0xc07850], b:[0xa8a59c, 0x9b9890, 0xb0ada4], z:[0xcab285, 0xbfa678, 0xd3bf95] };
@@ -216,14 +226,20 @@ export function bezOmitky(typ, raz, b, arch, c, v, los) {
 }
 
 // Průčelí obyčejného domu podle kraje. Mapa o oknech mlčí, poměry jsou odhad.
-const zHliny = new Set(['MLI', 'NER', 'TCD', 'BFA', 'MRT', 'SDN', 'YEM', 'AFG', 'ERI', 'NGA', 'BEN', 'CMR', 'SEN', 'USA']);
+// Kolik nízkých domů je z hlíny. V Sahelu, Jemenu a Afghánistánu většina, ve městech ale přibývají
+// tvárnice a beton. V Maroku a Uzbekistánu hlavně staré medíny.
+const zHliny = { MLI: .8, NER: .82, TCD: .8, BFA: .62, MRT: .35, SDN: .6, SDS: .6, YEM: .65, AFG: .8, ERI: .3, NGA: .42, BEN: .4, CMR: .45, SEN: .18,
+  USA: .55, PAK: .3, IRN: .12, IRQ: .1, EGY: .12, MAR: .3, DZA: .14, TUN: .08, LBY: .12, UZB: .4, TKM: .35, TJK: .45, KGZ: .3, KAZ: .15, IND: .12,
+  ETH: .3, KEN: .2, UGA: .2, TZA: .25, RWA: .3, BDI: .4, SOM: .2, DJI: .05, OMN: .1, SAU: .06, SYR: .2, JOR: .04, CHN: .3,
+  ARE: 0, QAT: 0, KWT: 0, BHR: 0, ISR: 0, PSX: 0, PSE: 0 };
+const mediny = new Set(['MAR', 'DZA', 'TUN', 'LBY', 'IRN', 'UZB', 'TKM', 'OMN']);
 export function druhDomu(typ, profil, c, m2, v, los) {
   const { region: r, stat } = profil;
   const vyber = (...volby) => { let p = los; for (const [druh, podil] of volby) { if (p < podil) return druh; p -= podil; } return volby[0][0]; };
   if (r === 'suche') {
     if (v > 18) return vyber([typ.bytovy, .42], [typ.prosty, .36], [typ.novy, .22]);
-    // Hliněné domy patří do Sahelu, Jemenu a starých medin. Arabská velkoměsta jsou z cihel a betonu.
-    const hlina = zHliny.has(stat) ? v < 10 ? 1 : .5 : c?.male && c?.husta ? v < 9.5 ? .7 : .25 : v < 5 ? .4 : .08;
+    const zeme = zHliny[stat || profil.odhadJizdy] ?? .1, hlina = Math.min(1, Math.max(zeme * (v < 5.4 ? 1.15 : v < 10 ? .8 : .4) * (c?.stred && v > 5.4 ? .7 : 1),
+      mediny.has(stat) && c?.male && c?.husta ? v < 9.5 ? .55 : .2 : 0));
     return vyber([typ.hlineny, hlina], [typ.prosty, (1 - hlina) * .6], [v > 8 ? typ.novy : typ.omitka, (1 - hlina) * .2], [typ.omitka, (1 - hlina) * .2]);
   }
   if (r === 'monzun' || r === 'tropy' || r === 'atlantik')
@@ -232,6 +248,8 @@ export function druhDomu(typ, profil, c, m2, v, los) {
     stat === 'KOR' ? v < 17 ? vyber([typ.cihla, .42], [typ.bytovy, .33], [typ.novy, .25]) : vyber([typ.bytovy, .65], [typ.novy, .35]) :
     stat === 'TWN' ? vyber([typ.bytovy, .46], [typ.posuvne, .3], [typ.prosty, .24]) : typ.bytovy;
   if (r === 'kolonie') {
+    // Kalifornie: hladká omítka, prkenné bungalovy a jednoduché činžáky.
+    if (stat === 'USA' && v <= 18) return v > 8 ? vyber([typ.prosty, .5], [typ.novy, .3], [typ.omitka, .2]) : vyber([typ.omitka, .56], [typ.drevo, .24], [typ.prosty, .2]);
     if (v > 18) return vyber([typ.bytovy, .5], [typ.prosty, .28], [typ.novy, .22]);
     if (c?.stred && v > 8) return vyber([typ.mestsky, .42], [typ.omitka, .3], [typ.prosty, .28]);
     return v > 8 ? vyber([typ.omitka, .42], [typ.prosty, .38], [typ.novy, .2]) : vyber([typ.omitka, .7], [typ.prosty, .3]);
@@ -258,6 +276,8 @@ export function mistniRaz(stat, styl, podnebi, bod) {
     spina: omez(z.spina * (.82 + .28 * omez((srazky - 900) / 1300, 0, 1)), 0, 1),
     // Na plochou střechu, která slouží jako terasa, vede zděný výlez.
     vystup: omez(Math.max(z.nadrz, z.talir * .75) * .95 - .08, 0, .72),
+    // Kolik krámků prodává rovnou z ulice. V chudé zemi skoro všechny, i když jich není víc než jinde.
+    krame: Math.max(omez((z.obchod - 1) * .5, 0, 1), .95 * omez((.2 - (podilyUlic(stat)?.[6] ?? 1)) / .14, 0, 1)),
     zelezo: (nedostavene[stat] || 0) / 100, neomitka: neomitnute[stat] || null, vez: stat === 'USA' && bod && vNewYorku(bod) ? .2 : 0 };
 }
 
@@ -268,7 +288,7 @@ export const podilObchodu = (zaklad, raz) => omez(zaklad * (raz?.obchod ?? 1), 0
 // Uniformy pro materiál zdí.
 export const uniformyRazu = raz => ({
   okna: [raz?.ac ?? 0, raz?.mriz ?? 0, raz?.mrizV ?? 0, raz?.spina ?? .1],
-  obchody: [raz?.cedule ?? .2, raz?.svisle ?? 0, raz?.prach ?? 0, omez(((raz?.obchod ?? 1) - 1) * .5, 0, 1)],
+  obchody: [raz?.cedule ?? .2, raz?.svisle ?? 0, raz?.prach ?? 0, raz?.krame ?? 0],
 });
 
 // Rozměry pole v metrech a krámek, kterému pole patří. Běží jako první, měří podle nich celá zeď.
@@ -386,7 +406,7 @@ export const doplnkyZdi = `
       if(pod || vedle>.55) for(int i=0;i<2;i++){
         float posun_=i==0 ? 0. : sign(sklon.x);
         vec2 pole_=klic+vec2(posun_,0.);
-        bool jeTu=hash2(pole_+vec2(losDomu*53.,7.))<razOken.x*(.35+1.3*lDomu) && pole_.x>=0. && (!parter || !pasObchodu && !vstup);
+        bool jeTu=hash2(pole_+vec2(losDomu*53.,7.))<razOken.x*(druh==9. ? .2 : 1.)*(.35+1.3*lDomu) && pole_.x>=0. && (!parter || !pasObchodu && !vstup);
         if(!jeTu) continue;
         vec2 c=cj+vec2(posun_*metrPole,0.);
         float h=krabice(naZdi,clamp(sklon,-3.2,3.2),c,pj,0.,.3);

@@ -1,9 +1,10 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=569592e4';
-import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=569592e4';
-import { zed } from './ucel.js?v=569592e4';
+import { omez } from './prostor.js?v=a55a9d1b';
+import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=a55a9d1b';
+import { zed } from './ucel.js?v=a55a9d1b';
+import { druhPole } from './slepa-pole.js?v=a55a9d1b';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -325,7 +326,16 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   const povrch=!obchod && !d.material && kresba && !d.zed && arch!==typ.chram ?
     ({cihla:typ.cihla,kamen:typ.zdeny,sklo:typ.sklo,omitka:struktura,plech:31}[latka]??
       (arch===typ.omitka?struktura:arch)):arch;
-  const u0=512*(2*povrch+Number(obchod))+(snimek && n<=40 ? 469+seed%(42-n):seed%193);
+  // Kde okno chybí nebo je malé, losuje číslo pole (slepa-pole.js). Nad dveřmi bývá balkon,
+  // celý jejich sloupec proto posuneme na místo s běžnými okny. Platí to i pro vzdálenou síť.
+  const pole=snimek ? 0 : cast?.pole || 0;
+  let zacatek=snimek && n<=40 ? 469+seed%(42-n) : seed%193;
+  if(pole && cast.sloupec!=null) for(let t=0;t<48 && zacatek+t+n<468;t++){
+    let volny=true;
+    for(let j=1;j<Math.min(patra,6);j++) if(druhPole(zacatek+t+cast.sloupec,j,pole)) volny=false;
+    if(volny){ zacatek+=t; break; }
+  }
+  const u0=512*(2*povrch+Number(obchod))+zacatek;
   // Tři volné kódy jsou vyhrazeny výlohám v jediném spodním pásu.
   // Ponecháme přesnost UV i materiál oken bytů v dalších patrech.
   const druhProvozu=druh=>druh==='jidlo' ? 25 : druh==='knihy' ? 27 : 26;
@@ -521,7 +531,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
       const [l,r]=mezeOkna(k,s,j,pul);
       const u=k+.5-pul, v=k+.5+pul;
       pas(kraj,l,puvod,u,spodek,vrsek);
-      if (j===0 && zavreno(k)) {
+      if (j===0 && zavreno(k) || pole && !vyloha && druhPole(zacatek+k,j,pole)) {
         pas(l,r,u,v,spodek,vrsek);
         kraj=r; puvod=v;
         continue;

@@ -109,10 +109,11 @@ test('Věčný sníh leží jen tam, kde opravdu je, a horská města mají stro
 
 test('Domy odpovídají kraji, nejen podnebí', () => {
   // Podnebí samo stavělo v Marrákeši domy s okenicemi a taškou, v Utahu hliněné a v Cuscu cihlové.
+  // V Kanu je z hlíny jen staré město, dnešní domy z tvárnic kryje plechová valba.
   for (const [nazev, lon, lat, vyska, region, sikme] of [
     ['Fes', -4.978, 34.064, 326, 'suche', 0], ['Tunis', 10.171, 36.798, 25, 'suche', 0], ['Timbuktu', -3.003, 16.767, 260, 'suche', 0],
     ['Isfahán', 51.678, 32.658, 1580, 'suche', 0], ['Samarkand', 66.975, 39.655, 713, 'suche', 0], ['Vádí Músá', 35.479, 30.322, 1050, 'suche', 0],
-    ['Lhasa', 91.132, 29.653, 3650, 'suche', 0], ['Leh', 77.585, 34.165, 3500, 'suche', 0], ['Kano', 8.52, 12, 480, 'suche', 0],
+    ['Lhasa', 91.132, 29.653, 3650, 'suche', 0], ['Leh', 77.585, 34.165, 3500, 'suche', 0], ['Kano', 8.52, 12, 480, 'suche', 1],
     ['Santa Fe', -105.938, 35.687, 2190, 'suche', 0], ['Phoenix', -112.07, 33.45, 331, 'suche', 0],
     ['Moab', -109.55, 38.573, 1230, 'zapad', 1], ['Alice Springs', 133.88, -23.698, 545, 'zapad', 1], ['Windhoek', 17.083, -22.57, 1650, 'zapad', 1],
     ['Cusco', -71.979, -13.517, 3400, 'kolonie', 1], ['Quito', -78.512, -.22, 2820, 'kolonie', 1], ['Mexiko', -99.133, 19.433, 2230, 'kolonie', 0],

@@ -1,10 +1,12 @@
-import { kresbaObrubniku } from './znaceni.js?v=569592e4';
-import { povrchStrechy } from './krytina.js?v=569592e4';
-import { okno } from './okna.js?v=569592e4';
-import { rozmery } from './ctvrt.js?v=569592e4';
-import { zdivo } from './ornament.js?v=569592e4';
-import { kresbaChodniku } from './dlazba.js?v=569592e4';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=569592e4';
+import { kresbaObrubniku } from './znaceni.js?v=a55a9d1b';
+import { povrchStrechy } from './krytina.js?v=a55a9d1b';
+import { okno } from './okna.js?v=a55a9d1b';
+import { rozmery } from './ctvrt.js?v=a55a9d1b';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=a55a9d1b';
+import { kresbaDveri } from './dvere.js?v=a55a9d1b';
+import { zdivo } from './ornament.js?v=a55a9d1b';
+import { kresbaChodniku } from './dlazba.js?v=a55a9d1b';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=a55a9d1b';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -39,7 +41,14 @@ if (patro.x>=0. && dal<1640.) {
   float struktura=druh>=28. ? druh-27. : 0.;
   if(struktura>0.)druh=0.;
   // Příznaky slohu z modelu domu (sloh.js) a náhodné číslo společné celému domu.
-  float znaky=floor(posunFoto.x*100.+.5), losDomu=clamp(posunFoto.y*.1,0.,.999);
+  float znaky=floor(posunFoto.x*100.+.5), losDomu=posunFoto.y*.1, kodOkna=floor(losDomu+.0004);
+  // Tisíce nesou dělení a rám okna podle země (okna-zeme.js), zbytek je náhodné číslo domu.
+  losDomu=clamp(floor((losDomu-kodOkna)*1000.+.5),0.,999.)*.001;
+  int ramOkna=int(kodOkna<-.5 ? kodOkna+64. : kodOkna), deleniOkna=ramOkna%9;
+  ramOkna/=9;
+  // Nad bity slohu je kód prázdných a malých polí (slepa-pole.js).
+  int kodPoli=int(znaky*.0078125);
+  znaky-=128.*float(kodPoli);
   bool zabradliOken=mod(znaky,2.)>.5, okeniceDomu=mod(floor(znaky*.5),2.)>.5, oblouky=mod(floor(znaky*.25),2.)>.5;
   bool hladky=mod(floor(znaky*.125),2.)>.5, pruhy=mod(floor(znaky*.0625),2.)>.5;
   bool hrazdeni=mod(floor(znaky*.03125),2.)>.5, kostra=znaky>63.5;
@@ -78,13 +87,15 @@ if (patro.x>=0. && dal<1640.) {
   if(pasObchodu && druh>24.5)druh=0.;
   bool moderni=druh==20. && sirka>.62;
   // Ozdoby kolem oken patří jen tam, kde okno je. V zemi, u dveří ani vedle průchodu není.
-  bool sOknem=cisloPatra>0. && !vstup;
+  int pole=kodPoli==0 || vyloha || zaber ? 0 : druhPole(klic,kodPoli);
+  bool sOknem=cisloPatra>0. && !vstup && pole!=2;
   bool zdobena=!zaber && (druh==6. || druh==11. || druh==20. && !moderni || druh==23.);
   // Okenice i rámy mají v celém domě stejnou barvu.
-  bool rolety=!zaber && !vyloha && okeniceDomu;
+  bool rolety=!zaber && !vyloha && okeniceDomu && deleniOkna!=8;
   float pul=vyloha ? .409 : sirka*.5;
   float spodek=vyloha ? .105 : druh==4. ? .59 : (.96-vyska)*.56;
   float vrsek=spodek+(vyloha ? .685 : vyska);
+  if(pole==1){ pul*=${MALA_SIRKA}; spodek=vrsek-vyska*${MALA_VYSKA}; }
   bool oblouk=oblouky && !vyloha && (druh==9. || parter && (druh==6. || druh==23. || druh==20. && !moderni));
   // Klenutý otvor je u krajů nižší než uprostřed.
   float vrchol=vrsek, klenba=(oblouk || druh==27. && !vyloha) && !zaber ? (druh==27. ? .055 : min(vyska*.36,pul*.74)) : 0.;
@@ -106,7 +117,8 @@ if (patro.x>=0. && dal<1640.) {
     float svit=(1.-smoothstep(pul-filtr.x,pul+filtr.x,dx))*
       smoothstep(spodek-filtr.y,spodek+filtr.y,y)*(1.-smoothstep(vrsek-filtr.y,vrsek+filtr.y,y));
     float prumer=smoothstep(.6,1.8,max(filtr.x,filtr.y)*4.);
-    float pokryti=2.*pul*max(.0,vrsek-spodek);
+    float pokryti=2.*pul*max(.0,vrsek-spodek)*(1.-float(kodPoli&15)*.0625);
+    if(pole==2) svit=0.;
     float svetlo=mix(rozsviceno*svit,pokryti*(kancelar?.23:.36),prumer);
     float videt=dalkove*(1.-smoothstep(1120.,1640.,dal));
     totalEmissiveRadiance+=teplotaSvetla*svetlo*noc*videt;
@@ -262,6 +274,11 @@ if (patro.x>=0. && dal<1640.) {
   } else if (druh==9.) {
     zed*=.935+.42*(mapy.r-.5)+.2*(mapy.g-.5);
     zed*=1.-.2*${vPatre(-.1,-.043)}*step(1.5,strop);
+    if(pruhy) {
+      // Jemenský věžový dům: mezi patry bílý klikatý vlys z vápna.
+      float zub=-.067+.026*(4.*abs(fract(poleX*5.+.25)-.5)-1.), cary=max(max(${vPatre(-.112,-.103)},${vPatre(-.031,-.022)}),1.-smoothstep(.007,.007+hrana.y,abs(rozhrani-zub)));
+      zed=mix(zed,vec3(.72,.7,.64)*(.9+.2*mapy.r),cary*step(.5,strop)*.92);
+    }
   } else {
     // Obyčejný dům má římsu nejvýš nad přízemím. U každého patra ji mají jen zdobnější domy.
     float l=fract(losDomu*37.9);
@@ -334,6 +351,7 @@ if (patro.x>=0. && dal<1640.) {
     float bile=druh==25. ? .42 : druh==27. ? .35 : druh==7. || druh==3. || druh==11. ? .95 : druh==9. || druh==21. ? .25 : .74;
     vec3 ram=vyloha || moderni || druh==1. || druh==10. || druh==19. ? vec3(.067,.08,.088) :
       losOken<bile ? vec3(.74,.725,.68) : druh==25. || druh==27. || losOken>.93 ? vec3(.052,.057,.061) : vec3(.159,.083,.04);
+    if(ramOkna>0 && !vyloha && !moderni) ram=ramOkna==1 ? vec3(.74,.73,.69) : ramOkna==2 ? vec3(.37,.38,.375) : ramOkna==3 ? vec3(.052,.049,.047) : vec3(.159,.083,.04);
     // Otvor ve zdi je o rám větší než sklo. U klenutého se do výškové hrany promítne i její sklon.
     float P=pul+.019, pata=spodek-.019, hranaK=hrana.y, vrchOtvoru=vrchol+.019, oblostOtvoru=klenba>0. ? klenba+.019 : 0.;
     if(klenba>0.) hranaK+=hrana.x*min(3.,klenba*dx/(pul*pul*sqrt(max(.04,1.-dx*dx/(pul*pul)))));
@@ -341,7 +359,7 @@ if (patro.x>=0. && dal<1640.) {
     vec3 spaleta=zed;
     if(lem>0.) {
       float k_=pas(-P-lem,P+lem,odOsy,hrana.x)*min(nad(pata-.4*lem,y,hrana.y),nad(y,vrchOtvoru+lem-klenuti(dx,P+lem,klenba>0. ? oblostOtvoru+lem : 0.),hranaK));
-      vec3 barva=druh==9. ? vec3(.49,.295,.171) : druh==21. ? vec3(.17,.06,.03) : mix(zed,vec3(.823,.741,.593),zdobena ? .88 : .43);
+      vec3 barva=druh==9. ? pruhy ? vec3(.74,.72,.66) : zed*.82 : druh==21. ? vec3(.17,.06,.03) : mix(zed,vec3(.823,.741,.593),zdobena ? .88 : .43);
       zed=mix(zed,barva,k_);
       if(zdobena) spaleta=barva;
     }
@@ -382,7 +400,18 @@ if (patro.x>=0. && dal<1640.) {
           float sirkaPixelu=max(hrana.x,hrana.y), dx=abs(naSkle.x), y=naSkle.y, vrsek=vrsekSkla, mapaLesku=0.;
           vec2 uvOkna=vec2(naSkle.x+.5,naSkle.y);
           vec3 zed=vec3(0.), zarOkna=vec3(0.);
+          if(deleniOkna==8 && !vyloha && fract(nahoda*5.13+losDomu*3.7)<.72) {
+            // Plná okenice z plechu nebo prken, dvě křídla na závěsech a příčné lišty. Dům má jednu barvu.
+            float l=fract(losDomu*19.7), kridlo=abs(naSkle.x)*metrPole, vys=naSkle.y*metrPatra, pul_=pul*metrPole;
+            vec3 natr=l<.26 ? vec3(.12,.17,.2) : l<.42 ? vec3(.05,.15,.12) : l<.62 ? vec3(.19,.1,.05) : l<.74 ? vec3(.33,.32,.29) : l<.88 ? vec3(.09,.19,.31) : vec3(.23,.055,.04);
+            float lista=min(abs(kridlo-pul_*.5)*3.,min(abs(vys-spodek*metrPatra-.16),abs(vrsek*metrPatra-vys-.16)));
+            natr*=.9+.24*fract(l*41.+floor(kridlo/.13)*.37)*(1.-smoothstep(.02,.07,pixel))-.14*smoothstep(.45,.8,mapy.r);
+            natr*=1.+.16*(1.-smoothstep(.02,.035+pixel,lista));
+            zed=mix(natr,natr*.22,1.-smoothstep(.006,.014+pixel,kridlo));
+            mapaLesku=.07;
+          } else {
           ${okno}
+          }
           vRamu=mix(vRamu,zed,kTabule);
           leskRamu=mix(leskRamu,mapaLesku,kTabule);
           totalEmissiveRadiance+=zarOkna*(kTabule*kSkla*kOtvor);
@@ -774,6 +803,7 @@ if (patro.x>=0. && dal<1640.) {
     if (y<.08 || dx>.472) kridlo*=.51;
     if (dx<.073 && abs(y-.34)<.017) kridlo=vec3(.039);
     mapaLesku=.27;
+  } else if(posunFoto.x>.005) {${kresbaDveri}
   } else {
     bool prosklene=material==22.;
     bool kostel=material==24.;
@@ -842,7 +872,9 @@ if (patro.x>=0. && dal<1640.) {
 } else if (patro.x < -8.5) {
   if (fract(patro.y * 3.) < .36) diffuseColor.rgb = vec3(.87,.774,.62);
 } else if (patro.x < -7.5) {
-  if (fract(patro.y * 7.) > .18) discard;
+  // Prut nesmí být užší než pixel, jinak se zábradlí z dálky rozpadne na čárky. Ještě dál je z něj jen rastr.
+  float prut=patro.y*7., naPrut=fwidth(prut);
+  if (naPrut>.6 ? mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),3.)>.5 : fract(prut)>max(.18,naPrut*1.1)) discard;
 } else if (patro.x < -6.5) {
   diffuseColor.rgb *= .79 + .29*noise2(vec2(patro.y*79.,misto.y*3.1));
   if (fract(patro.y * 4.2) < .045) diffuseColor.rgb *= .55;

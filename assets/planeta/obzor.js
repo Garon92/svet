@@ -1,8 +1,8 @@
-import { omez } from './prostor.js?v=569592e4';
-import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=569592e4';
-import { sOparem } from './opar.js?v=569592e4';
-import { zvysObzor } from './vrcholy.js?v=569592e4';
-import { lezici, uMore as zasahujeMore } from './snih.js?v=569592e4';
+import { omez } from './prostor.js?v=a55a9d1b';
+import { cteniZeme, snimekObzoru } from './letecky-kresba.js?v=a55a9d1b';
+import { sOparem } from './opar.js?v=a55a9d1b';
+import { zvysObzor } from './vrcholy.js?v=a55a9d1b';
+import { lezici, uMore as zasahujeMore } from './snih.js?v=a55a9d1b';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.

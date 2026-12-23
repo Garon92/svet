@@ -1,9 +1,9 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=569592e4';
-import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=569592e4';
-import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=569592e4';
-import { podilObchodu, druhDomu } from './mistni-raz.js?v=569592e4';
+import { omez, generator } from './prostor.js?v=a55a9d1b';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=a55a9d1b';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=a55a9d1b';
+import { podilObchodu, druhDomu } from './mistni-raz.js?v=a55a9d1b';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -271,7 +271,7 @@ export function vlastnostiPruceli(d,b,arch,c,raz) {
 export const rozmery=[
   [3.15,.42,.55,3.15], [1.68,.92,.78,3.64], [2.78,.44,.55,3.14], [2.92,.47,.54,2.95],
   [5.66,.58,.24,5.4], [4.57,.32,.61,7.3], [3.05,.42,.62,3.52], [3.46,.65,.49,3.04],
-  [3.35,.49,.59,3.29], [3.65,.31,.43,3.3], [2.68,.68,.56,2.93], [2.55,.47,.61,3.19],
+  [3.35,.49,.59,3.29], [3.4,.3,.4,3.4], [2.68,.68,.56,2.93], [2.55,.47,.61,3.19],
   [3.26,.51,.51,3.06], [2.95,.36,.61,3.22], [3.7,.74,.66,3.75], [3.47,.66,.68,3.15],
   [3.08,.38,.48,3.43], [3.42,.34,.39,3.05],
   [3.62,.76,.55,3.64], [2.28,.88,.62,3.67], [3.83,.41,.61,4.42],
@@ -295,16 +295,21 @@ function sklo(rgb) {
   return cislo;
 }
 
+// O kolik se liší šířka a výška otvoru podle druhu okna (okna-zeme.js), v podílech pole a patra:
+// posuvné bývá širší, výsuvné vyšší, okno s plechovou okenicí malé.
+export const DRUHU_OKEN=9;
+const upravaOkna=[[0,0],[.11,-.05],[-.07,.05],[-.04,.07],[.05,-.03],[.03,-.04],[0,0],[0,0],[-.06,-.03]];
 export function osazeni(d, p=d.pruceli) {
   const arch=d.arch ?? d.povrch ?? 0;
   const [m,s,v0,patro]=rozmery[arch];
   // Francouzské okno se zábradlím sahá skoro k podlaze.
-  const v=d.znaky&znak.zabradli ? Math.max(v0,.75) : v0;
+  const [ds,dv]=upravaOkna[(d.stylOken || 0)%DRUHU_OKEN];
+  const v=d.znaky&znak.zabradli ? Math.max(v0,.75) : v0+dv;
   const w=p?.presne ? 1 : p?.okoli ? .45 : .78;
   const smes=(a,b)=> b==null ? a : a+(b-a)*w;
   const k=d.styl-.5;
   const modul=smes(m*(1+.233*k),p?.roztec);
-  const sirka=smes((d.moderni?.77:s)-.109*k,p?.sirka);
+  const sirka=smes((d.moderni?.77:ds>0?Math.max(s,Math.min(.74,s+ds)):s+ds)-.109*k,p?.sirka);
   const vyska=smes((d.moderni?.69:v)+.091*k,p?.vyska);
   const patra=d.patra || Math.max(1,Math.round((d.vyska || d.y-d.min-1.5)/(d.moderni?3.72:patro)));
   // Osm pásem na každou osu. 64 jednotek stačí pro okna až do 54. patra

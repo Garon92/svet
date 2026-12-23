@@ -1,10 +1,10 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=569592e4';
-import { vBudove, omez } from './prostor.js?v=569592e4';
-import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=569592e4';
-import { dlazdice, okno, poradi, zjemniStiny } from './letecky-mapa.js?v=569592e4';
-import { lhuta } from './sit.js?v=569592e4';
+import { nacti, rastr, ramec } from './snimky.js?v=a55a9d1b';
+import { vBudove, omez } from './prostor.js?v=a55a9d1b';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=a55a9d1b';
+import { dlazdice, okno, poradi, zjemniStiny } from './letecky-mapa.js?v=a55a9d1b';
+import { lhuta } from './sit.js?v=a55a9d1b';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8;
 export function vyuziti(vrstva,trida,druh) {
