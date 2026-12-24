@@ -1,13 +1,13 @@
 // Výchozí vrstvou je OpenFreeMap s doplňkovými údaji OSM a VIDA.
 // Prohlížení konkrétního vydání Overture je pouze pro místní vývoj.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=8f4532ed';
-import { vyberSektory, plocha } from './zastavba.js?v=8f4532ed';
-import { metry, meze } from './prostor.js?v=8f4532ed';
-import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=8f4532ed';
-import { budovyVIDA, doplnVIDA } from './vida.js?v=8f4532ed';
-import { najdi } from './oblasti.js?v=8f4532ed';
-import { lhuta } from './sit.js?v=8f4532ed';
+import { archiv } from './archiv.js?v=c975edf9';
+import { vyberSektory, plocha } from './zastavba.js?v=c975edf9';
+import { metry, meze } from './prostor.js?v=c975edf9';
+import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=c975edf9';
+import { budovyVIDA, doplnVIDA } from './vida.js?v=c975edf9';
+import { najdi } from './oblasti.js?v=c975edf9';
+import { lhuta } from './sit.js?v=c975edf9';
 
 export const VYDANI = '2026-12-16.0';
 const URL_BUDOV = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/' + VYDANI + '/buildings.pmtiles';
@@ -156,14 +156,19 @@ async function pruzkum(origin) {
 
 // Atlas již načítá svět. Kvůli případnému výpadku lokálních dat nemusí
 // začátek všech síťových vrstev čekat na vypršení jejich lhůty.
-async function vyberRegion(origin,vrstvy) {
+export async function statMista(origin,vrstvy) {
   let cas;
   try {
     const data=await Promise.race([vrstvy,new Promise(ok=>{cas=setTimeout(ok,90);})]);
-    return regionOSM(origin,najdi(data?.staty,origin));
-  } catch { return regionOSM(origin); }
+    return najdi(data?.staty,origin);
+  } catch { /* Stačí hranice výřezů mapy. */ }
   finally { clearTimeout(cas); }
 }
+
+// Tady pocházejí domy v OpenStreetMap z katastru a prakticky žádný nechybí.
+// Jinde v Evropě bývá bez domů půlka malého města, například v Řecku a v Makedonii.
+const Z_KATASTRU=new Set(['CZE','SVK','POL','AUT','CHE','LIE','FRA','MCO','NLD','BEL','LUX','DNK','NOR','FIN','EST','LTU','SVN','SRB']);
+export const uplnaMapa=stat=>Z_KATASTRU.has(stat);
 
 export async function podrobneDomy(origin,pruzkumPMTiles=false,vrstvy) {
   const nav=globalThis.navigator;
@@ -172,24 +177,24 @@ export async function podrobneDomy(origin,pruzkumPMTiles=false,vrstvy) {
     const list=await pruzkum(origin);
     if(list.length) return list;
   }
-  const oblast=vrstvy ? await vyberRegion(origin,vrstvy) : regionOSM(origin);
+  const stat=vrstvy ? await statMista(origin,vrstvy) : undefined, oblast=regionOSM(origin,stat);
   if(!oblast) return [];
   const cas=lhuta(3100);
   try {
     const [osm,vida]=await Promise.allSettled([
       budovyOSM(origin,cas.signal,oblast),
-      oblast!=='EU' && budovyVIDA(sektory(origin),cas.signal),
+      !uplnaMapa(stat?.id) && budovyVIDA(sektory(origin),cas.signal),
     ]);
     if(!osm.value?.length && !vida.value?.length) return [];
     return [{doplnky:true,osm:osm.value,vida:vida.value}];
   } finally { cas.konec(); }
 }
 
-export function spojDomy(data, list) {
+export function spojDomy(data, list, podilStrech) {
   if (!list?.length || data.meta?.zaloha) return;
   if(list[0].doplnky) {
     const {osm,vida}=list[0];
-    if(vida?.length) doplnVIDA(data,vida);
+    if(vida?.length) doplnVIDA(data,vida,podilStrech);
     if(osm?.length) {
       const pocet=doplnOSM(data.buildings,osm);
       if(pocet) data.meta.osmBudovy=pocet;

@@ -241,7 +241,9 @@ test('Veřejná aplikace nepoužívá vývojový archiv Overture, zpracuje výpa
   assert.equal(regionOSM([-89.1,17.1],{kont:'severni_amerika',id:'BLZ'}),'CA');
   assert.equal(regionOSM([10.18,36.8],{kont:'afrika'}),'AF');
   assert(!/address|name|addr|owner/.test(new URL(dotazOSM(praha)).searchParams.get('outFields')));
-  assert.deepEqual(await podrobneDomy(praha),[]);
+  // Bez atlasu hra neví, že je v zemi s úplným katastrem, a ptá se i na doplňkové půdorysy.
+  const cesko={staty:{features:[{properties:{id:'CZE',kont:'evropa'},geometry:{type:'Polygon',coordinates:[[[12,48],[19,48],[19,51],[12,51],[12,48]]]}}]}};
+  assert.deepEqual(await podrobneDomy(praha,false,Promise.resolve(cesko)),[]);
   assert.equal(adresy.length,1);
   assert(adresy[0].hostname.endsWith('.arcgis.com'));
   assert.deepEqual(await podrobneDomy(bali),[]);

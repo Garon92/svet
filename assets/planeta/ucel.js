@@ -1,4 +1,4 @@
-import { staraTovarna, stara, nova, zdena } from './sloh.js?v=8f4532ed';
+import { staraTovarna, stara, nova, zdena } from './sloh.js?v=c975edf9';
 export { zdena };
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
@@ -7,6 +7,8 @@ export const zed=Object.freeze({
   omitka:29, kamen:30, beton:31, cihla:32, drevo:33, plech:34, zvonice:35,
   lod:36, vez:37, pavilon:38, podstavec:39, sloup:40, svetlik:41,
   vetrani:42, parkovani:43, sal:44, oblouk:45, silo:46, hradba:47, galerie:49, sport:50,
+  // Kontejnery naskládané ve dvou až šesti vrstvách, o pět výš jsou jejich čela s dveřmi.
+  kontejnery:52,
 });
 
 const chramy=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue',
@@ -109,6 +111,7 @@ export function odhadPrvku(b,profil,celek,m2,v) {
 
 export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   if (b.zidka) return {povrch:b.zidka,clanek:false,pagoda:false};
+  if (b.typ==='kontejnery') return {povrch:zed.kontejnery+Math.max(0,Math.min(4,Math.round((v-spodek)/2.59)-2)),clanek:false,pagoda:false};
   const typ=trida(b), pruh=vzor.pruh;
   const druh=b.subtype || b.rodicSubtype;
   const h=v-spodek;

@@ -122,7 +122,8 @@ test('Volná krajina a místo bez dat se nemění', () => {
 
 test('Filtr se použije až po spojení pokryvu a budov', async () => {
   const svet = await readFile(new URL('../assets/planeta/svet.js', import.meta.url), 'utf8');
-  const i = svet.indexOf('info.falesneKoruny = opravKoruny(data);');
-  assert.ok(i > svet.indexOf('spojDomy(data,sektory);') && i > svet.indexOf('porost(vegetace,web,pokryvZeme)') && i > svet.indexOf('dokonciPodrobnosti(data);') && i > svet.indexOf('data.orto = await letecky;'));
+  const i = svet.indexOf('info.falesneKoruny = opravKoruny(data);'), spojeni = svet.indexOf('spojDomy(data,sektory,podil);'), doplneni = svet.indexOf('await dokresli(data,podil,');
+  assert.ok(spojeni > 0 && doplneni > spojeni && i > doplneni, 'koruny se čistí až nad dokreslenými domy');
+  assert.ok(i > svet.indexOf('porost(vegetace,web,pokryvZeme)') && i > svet.indexOf('dokonciPodrobnosti(data);') && i > svet.indexOf('data.orto = await letecky;'));
   assert.ok(i < svet.indexOf('data.vyskyDomu = vysky;'));
 });

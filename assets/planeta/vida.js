@@ -2,29 +2,33 @@
 // https://data.source.coop/vida/google-microsoft-osm-open-buildings/README.md
 // Pouze možné nové půdorysy. Neobsahují spolehlivou výšku ani účel stavby.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=8f4532ed';
-import { meze, vBudove } from './prostor.js?v=8f4532ed';
-import { plocha, vyberSektory } from './zastavba.js?v=8f4532ed';
-import { slepSvy } from './svy-dlazdic.js?v=8f4532ed';
+import { archiv } from './archiv.js?v=c975edf9';
+import { meze, vBudove } from './prostor.js?v=c975edf9';
+import { plocha, vyberSektory } from './zastavba.js?v=c975edf9';
+import { slepSvy } from './svy-dlazdic.js?v=c975edf9';
 
 const URL='https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/vida/google-microsoft-osm-open-buildings/pmtiles/goog_msft_osm.pmtiles';
 const VRSTVA='goog_msft_osm_building_footprints';
-const MAX=1450000;
+const MAX=3200000;
+// Google sám řadí domy podle jistoty od .65 výš. Ty méně jisté leží v zastavěné
+// čtvrti skoro vždy správně, v poušti a na skále to bývají kameny.
+const JISTE=.71;
 
 function preved(buf,sektor) {
   const {layers}=new VectorTile(new PbfReader(buf)), v=layers[VRSTVA];
-  if (!v || v.length>42000 || v.extent!==4096) return [];
+  if (!v || v.length>90000 || v.extent!==4096) return [];
   const domy=[];
   const pole=r=>clipPolygon(r.map(bod=>sektor.bod(bod,v.extent)),sektor.box)
     .filter(([x,z],i,p)=>x!==p[(i+1)%p.length][0] || z!==p[(i+1)%p.length][1]);
-  for(let i=0;i<v.length && domy.length<11000;i++) {
+  for(let i=0;i<v.length;i++) {
     const f=v.feature(i), t=f.properties;
-    if(f.type!==3 || !['google','osm','microsoft'].includes(t.bf_source) ||
-        (t.bf_source==='google' && !(t.confidence>=.71))) continue;
+    if(f.type!==3 || !['google','osm','microsoft'].includes(t.bf_source)) continue;
+    const nejisty=t.bf_source==='google' && !(t.confidence>=JISTE);
     for(const [cast,poly] of classifyRings(f.loadGeometry()).entries()) {
       const p=pole(poly[0]), m2=plocha(p);
       if (p.length<3 || p.length>120 || m2<10 || m2>24000) continue;
       const b={id:'vida/'+sektor.x+'/'+sektor.j+'/'+i+'/'+cast,p,vida:true};
+      if(nejisty) b.nejisty=true;
       if(poly.length>1) {
         const diry=poly.slice(1).map(pole).filter(p=>p.length>2 && plocha(p)>3);
         if(diry.length) b.diry=diry;
@@ -41,7 +45,7 @@ export async function budovyVIDA(sektory,signal) {
   const cile=sektory.slice(0,6), vysledky=[];
   let i=0,celkem=0;
   async function nacti() {
-    while (i<cile.length && celkem<17500 && !signal.aborted) {
+    while (i<cile.length && celkem<45000 && !signal.aborted) {
       const cislo=i++, sektor=cile[cislo];
       try {
         const b=await mapa.dlazdice(14,sektor.x,sektor.j);
@@ -126,7 +130,8 @@ function silnice(cesty) {
   };
 }
 
-export function doplnVIDA(data,pudorysy) {
+// Podíl střech je družicová mapa zástavby. Bez ní zůstanou jen jisté půdorysy.
+export function doplnVIDA(data,pudorysy,podilStrech) {
   if(!pudorysy?.length || data.meta?.zaloha || data.buildings.length>=18000) return;
   const {size,step,cover,heights,buildings}=data;
   const mrizka=new Map(), navic=[], cesta=silnice(data.roads);
@@ -137,8 +142,12 @@ export function doplnVIDA(data,pudorysy) {
     for(const dira of b.diry || []) vrcholy+=dira.length;
   }
   if(vrcholy>=112000) return;
-  for(const b of pudorysy) {
+  for(const b of [...pudorysy.filter(b=>!b.nejisty),...podilStrech ? pudorysy.filter(b=>b.nejisty) : []]) {
     const o=obalka(b);
+    if(b.nejisty) {
+      if(!(podilStrech(o.x,o.z)>=.15)) continue;
+      delete b.nejisty;
+    }
     const i=(size**2-1)/2+Math.round(o.x/step)+size*Math.round(o.z/step);
     if(heights?.[i]<=0 || cover?.[i]===80 || cover?.[i]===70 || cover?.[i]===101 ||
         cesta(o.x,o.z) || zabira(mrizka,o)) continue;

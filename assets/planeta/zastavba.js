@@ -1,18 +1,18 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=8f4532ed';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=c975edf9';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=8f4532ed';
-import { bezOmitky } from './mistni-raz.js?v=8f4532ed';
-import { lzeZastresit } from './domy.js?v=8f4532ed';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=8f4532ed';
-import { sikmyPrurez } from './strechy.js?v=8f4532ed';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=8f4532ed';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=8f4532ed';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=8f4532ed';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=8f4532ed';
-import { kodOken } from './okna-zeme.js?v=8f4532ed';
-import { barvaZMapy } from './barvy-mapy.js?v=8f4532ed';
-import { jeKulna, vzhledKulny } from './kulny.js?v=8f4532ed';
-import { obkladDomu } from './stavivo-kraje.js?v=8f4532ed';
+import { meze, omez, generator, vBudove } from './prostor.js?v=c975edf9';
+import { bezOmitky } from './mistni-raz.js?v=c975edf9';
+import { lzeZastresit } from './domy.js?v=c975edf9';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=c975edf9';
+import { sikmyPrurez } from './strechy.js?v=c975edf9';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=c975edf9';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=c975edf9';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=c975edf9';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=c975edf9';
+import { kodOken } from './okna-zeme.js?v=c975edf9';
+import { barvaZMapy } from './barvy-mapy.js?v=c975edf9';
+import { jeKulna, vzhledKulny } from './kulny.js?v=c975edf9';
+import { obkladDomu } from './stavivo-kraje.js?v=c975edf9';
 
 function cislo(h, max) {
   if(typeof h==='number') return h>0 && h<max ? h : 0;
@@ -325,7 +325,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
       // Jednotlivou výšku 5 m bez přesvědčivého srovnání ponecháme.
       zdroj='model';
     } else if (okoliGHSL>0 && zastaveno>38) {
-      const pomer=m=>pomerRastru(m,profil.stat || profil.odhadJizdy), podlePlochy=okoliGHSL*pomer(zastaveno);
+      const pomer=m=>pomerRastru(m,profil.stat || profil.odhadJizdy), podlePlochy=okoliGHSL*pomer(b.usek ? Math.max(b.usek,zastaveno) : zastaveno);
       const rastr=okoli?.podobne?.opravRastr(b,zastaveno,podlePlochy,data.vyskyDomu,pomer) ?? podlePlochy;
       const mistniVyska = mistni?.vyska ? .28*mistni.vyska + .72*rastr : rastr;
       v=vyskaPatra*omez(Math.round(mistniVyska*(.87+.28*nahoda())/vyskaPatra),1,strop);

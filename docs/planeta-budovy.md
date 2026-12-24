@@ -1,6 +1,6 @@
 # Budovy a ulice v Živé planetě
 
-Při online přistání načítá hra půdorysy a osy ulic z [OpenFreeMap](https://openfreemap.org/) v podobě dlaždic OpenMapTiles, © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright). Údaje doplňuje podle dostupnosti z vrstvy budov OpenStreetMap u Esri, mimo Evropu také z VIDA. Jedna budova může mít několik částí s vlastní výškou a střechou. Při výpadku doplňků zůstávají původní půdorysy. [Budovy Overture Maps](https://docs.overturemaps.org/guides/buildings/) lze zkusit ve vývojovém režimu `pruzkumPMTiles`. Další informace o [načítání map a jeho omezeních](planeta-online.md).
+Při online přistání načítá hra půdorysy a osy ulic z [OpenFreeMap](https://openfreemap.org/) v podobě dlaždic OpenMapTiles, © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright). Údaje doplňuje podle dostupnosti z vrstvy budov OpenStreetMap u Esri a z VIDA. Kde většina domů v mapě chybí, [obkreslí je z leteckého snímku](planeta-chybejici-domy.md). Jedna budova může mít několik částí s vlastní výškou a střechou. Při výpadku doplňků zůstávají původní půdorysy. [Budovy Overture Maps](https://docs.overturemaps.org/guides/buildings/) lze zkusit ve vývojovém režimu `pruzkumPMTiles`. Další informace o [načítání map a jeho omezeních](planeta-online.md).
 
 ## Co se vejde do okolí hráče
 

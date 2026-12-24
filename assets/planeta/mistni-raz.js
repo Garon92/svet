@@ -2,8 +2,8 @@
 // a mříže na oknech, cedule nad obchody, zašlá omítka, nádrže a satelity na střechách,
 // dráty nad chodníkem a kolik domů má v přízemí obchod. Mapa nic z toho nezná,
 // hodnoty podle zemí jsou odhad.
-import { omez } from './prostor.js?v=8f4532ed';
-import { podilyUlic } from './ulice-kraje.js?v=8f4532ed';
+import { omez } from './prostor.js?v=c975edf9';
+import { podilyUlic } from './ulice-kraje.js?v=c975edf9';
 
 // Pořadí hodnot. Podíly jsou v procentech.
 //   ac      okna s venkovní jednotkou klimatizace
@@ -244,6 +244,12 @@ export function druhDomu(typ, profil, c, m2, v, los) {
   }
   if (r === 'monzun' || r === 'tropy' || r === 'atlantik')
     return vyber([typ.letovisko, .42], [typ.prosty, .32], [typ.novy, .16], [typ.bytovy, .1]);
+  if (r === 'vychod' && stat === 'CHN' && v <= 9) {
+    // Šedé cihly a červené sloupky mají staré dvory na severu, hlavně v Pekingu. Jinde jsou nízké
+    // domy omítnuté, obložené světlými dlaždicemi, nebo z pálených cihel.
+    const [lon, lat] = profil.bod || [], patrovy = v > 5.4, dvory = patrovy ? 0 : lat > 39 && lat < 41 && lon > 115 && lon < 118 ? .75 : lat > 33 ? .3 : .05, zbytek = 1 - dvory;
+    return vyber([typ.dvorec, dvory], [typ.prosty, zbytek * .45], [typ.novy, zbytek * (patrovy ? .27 : .08)], [typ.cihla, zbytek * (lat > 31 ? .2 : .1)], [typ.omitka, 1]);
+  }
   if (r === 'vychod') return stat === 'JPN' ? vyber([typ.bytovy, .4], [typ.novy, .34], [typ.posuvne, .26]) :
     stat === 'KOR' ? v < 17 ? vyber([typ.cihla, .42], [typ.bytovy, .33], [typ.novy, .25]) : vyber([typ.bytovy, .65], [typ.novy, .35]) :
     stat === 'TWN' ? vyber([typ.bytovy, .46], [typ.posuvne, .3], [typ.prosty, .24]) : typ.bytovy;

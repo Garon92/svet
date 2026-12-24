@@ -1,8 +1,8 @@
 // Po zaměření kamery vůči mapě ještě zbývá malá chyba vzájemné
 // registrace snímků. Hledáme podobnost pouze na rovině jedné stěny.
 // Následující korekce nemění polohu kamer ani půdorys stavby.
-import { krok, narovnej, promitni, jas, vzorek } from './foto-rovina.js?v=8f4532ed';
-import { omez } from './prostor.js?v=8f4532ed';
+import { krok, narovnej, promitni, jas, vzorek } from './foto-rovina.js?v=c975edf9';
+import { omez } from './prostor.js?v=c975edf9';
 
 const stred=a=>a.sort((x,y)=>x-y)[a.length>>1];
 

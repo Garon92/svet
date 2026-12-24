@@ -1,10 +1,10 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=8f4532ed';
-import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=8f4532ed';
-import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=8f4532ed';
-import { podilObchodu, druhDomu } from './mistni-raz.js?v=8f4532ed';
-import { radovaCihla } from './stavivo-kraje.js?v=8f4532ed';
+import { omez, generator } from './prostor.js?v=c975edf9';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=c975edf9';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=c975edf9';
+import { podilObchodu, druhDomu } from './mistni-raz.js?v=c975edf9';
+import { radovaCihla } from './stavivo-kraje.js?v=c975edf9';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -137,7 +137,7 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
     return r==='atlantik' || r==='monzun' || r==='stredomori' ? typ.letovisko : typ.bytovy;
   }
   const smes=()=>druhDomu(typ,profil,c,m2,v,generator(['kraj',b.id])());
-  if (stat==='CHN' && r!=='suche' && v<=9 && m2<590 && !sluzba) return typ.dvorec;
+  if (stat==='CHN' && r!=='suche' && v<=9 && m2<590 && !sluzba) return smes();
   if (stat==='CHN' && v>9 && !rodinny) return typ.bytovy;
   if (v>8 && b.diry?.length && m2>480 && (r==='stredomori' || r==='monzun' || r==='atlantik')) return typ.pavlac;
   if (r==='suche') return smes();
@@ -146,7 +146,7 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
     if (!sluzba && (v<5.4 && m2>52 || rodinny && v<7.7 || m2<65 && v<7.4)) return typ.bungalov;
     return typ.veranda;
   }
-  if (r==='vychod') return v>11 && !rodinny || stat==='KOR' && v>7 && m2>90 ? smes() : stat==='CHN' ? typ.dvorec : typ.posuvne;
+  if (r==='vychod') return v>11 && !rodinny || stat==='KOR' && v>7 && m2>90 ? smes() : stat==='CHN' ? smes() : typ.posuvne;
   // Latinská Amerika: omítka, dvůr s pavlačí, v centru zdobené průčelí.
   if (r==='kolonie') {
     if (v>6 && v<=18 && b.diry?.length && m2>420) return typ.pavlac;

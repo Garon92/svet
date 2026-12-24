@@ -1,7 +1,7 @@
-import { teplotaOkoli } from './zivot-teplota.js?v=8f4532ed';
-import { generator, omez } from './prostor.js?v=8f4532ed';
-import { sezona, smerSlunce } from './obdobi.js?v=8f4532ed';
-import { pokryvka, lezi, zamrzlo } from './snih.js?v=8f4532ed';
+import { teplotaOkoli } from './zivot-teplota.js?v=c975edf9';
+import { generator, omez } from './prostor.js?v=c975edf9';
+import { sezona, smerSlunce } from './obdobi.js?v=c975edf9';
+import { pokryvka, lezi, zamrzlo } from './snih.js?v=c975edf9';
 export const podoby = { auto: 'Proměnlivo', jasno: 'Slunce', oblacno: 'Oblačno', dest: 'Déšť', snih: 'Sníh', mlha: 'Mlha' };
 export const casNaHodinach = (hodina) => [Math.floor(hodina), Math.floor(hodina * 60) % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const hladce = (a, b, x) => {

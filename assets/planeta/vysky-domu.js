@@ -1,9 +1,9 @@
-import { vyrezSouboru } from './vyrezy.js?v=8f4532ed';
+import { vyrezSouboru } from './vyrezy.js?v=c975edf9';
 // Evropská komise, JRC, GHSL R2023A (CC BY 4.0), síť 3″ v EPSG:4326.
 // Pesaresi a Politis, GHS-BUILT-H ANBH 2018, doi:10.2905/85005901-3A49-48DD-9D19-6261354F56FE
 // Schiavina, Freire, Carioli a MacManus, GHS-POP 2020, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE
-import { metry } from './prostor.js?v=8f4532ed';
-import { lhuta } from './sit.js?v=8f4532ed';
+import { metry } from './prostor.js?v=c975edf9';
+import { lhuta } from './sit.js?v=c975edf9';
 
 const ROOT = 'https://jrc-ghsl.s3.eu-central-1.amazonaws.com/';
 const vysky = {
@@ -38,7 +38,7 @@ function over(d, vrstva) {
     nebyloPosunuto(tagy.get(33922)+24,ZAPAD) && nebyloPosunuto(tagy.get(33922)+32,SEVER);
 }
 
-async function rozbal(d, krok) {
+export async function rozbal(d, krok) {
   const proud = new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
   const b = new Uint8Array(BLOK*BLOK*krok);
   let i=0;

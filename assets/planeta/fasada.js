@@ -1,12 +1,12 @@
-import { kresbaObrubniku } from './znaceni.js?v=8f4532ed';
-import { povrchStrechy } from './krytina.js?v=8f4532ed';
-import { okno } from './okna.js?v=8f4532ed';
-import { rozmery } from './ctvrt.js?v=8f4532ed';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=8f4532ed';
-import { kresbaDveri } from './dvere.js?v=8f4532ed';
-import { zdivo } from './ornament.js?v=8f4532ed';
-import { kresbaChodniku } from './dlazba.js?v=8f4532ed';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=8f4532ed';
+import { kresbaObrubniku } from './znaceni.js?v=c975edf9';
+import { povrchStrechy } from './krytina.js?v=c975edf9';
+import { okno } from './okna.js?v=c975edf9';
+import { rozmery } from './ctvrt.js?v=c975edf9';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=c975edf9';
+import { kresbaDveri } from './dvere.js?v=c975edf9';
+import { zdivo } from './ornament.js?v=c975edf9';
+import { kresbaChodniku } from './dlazba.js?v=c975edf9';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=c975edf9';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -716,6 +716,21 @@ if (patro.x>=0. && dal<1640.) {
   // Zářez mezi řadami sedadel.
   float s=fract(patro.y*1.94);
   diffuseColor.rgb*=1.-(1.-smoothstep(.12,.49,fwidth(patro.y)))*.32*step(.84,s);
+} else if (patro.x < -51.5) {
+  // Naskládané kontejnery. Každý má svou barvu, svislé prolisy a rohové sloupky, na čele dveře.
+  float kod=floor(.5-patro.x), celo=step(56.5,kod), poli=floor(patro.y*.125), vrstev=kod-50.-5.*celo;
+  vec2 p=vec2(clamp(.5+(patro.x+kod)*1.25,0.,.9999)*poli,clamp(patro.y-poli*8.-4.,0.,.9999)*vrstev), k=fract(p);
+  float los=hash2(floor(p)+floor(diffuseColor.r/max(.001,diffuseColor.g)*61.)), sirka=mix(12.19,2.44,celo), x=k.x*sirka, rozmazani=fwidth(p.x)*sirka;
+  vec3 kov=los<.2 ? vec3(.21,.036,.03) : los<.34 ? vec3(.43,.1,.035) : los<.52 ? vec3(.034,.09,.25) : los<.62 ? vec3(.03,.125,.075) :
+    los<.75 ? vec3(.32,.33,.34) : los<.86 ? vec3(.6,.6,.57) : los<.94 ? vec3(.52,.31,.05) : vec3(.11,.3,.46);
+  float jemne=1.-smoothstep(.05,.16,rozmazani), hrany=min(min(x,sirka-x)*1.1,min(k.y,1.-k.y)*2.59);
+  kov*=1.+.2*jemne*cos(x*mix(22.4,10.3,celo))+.22*(noise2(vec2(p.x*sirka*.9,p.y*1.3)+los*40.)-.5);
+  if(celo>.5 && abs(x-1.22)<.022) kov*=.3;
+  if(celo>.5 && min(abs(abs(x-1.22)-.24),abs(abs(x-1.22)-.76))<.018) kov=mix(kov,vec3(.42),.8*jemne);
+  kov*=1.-.38*(1.-smoothstep(.05,.11,hrany))*(1.-smoothstep(.1,.5,rozmazani));
+  kov*=hrany<.028 ? .3 : 1.;
+  diffuseColor.rgb=mix(kov,vec3(.2,.17,.15),smoothstep(.45,1.4,fwidth(p.x)));
+  mapaLesku=.22;
 } else if (patro.x < -49.5) {
   // Bezpečnostní prosklení ve výšce pod vazníky, spodní část stěny
   // zůstává chráněná proti nárazu míče. Jeden svislý rastr na celou halu.

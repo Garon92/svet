@@ -1,8 +1,8 @@
 // Mešity podle krajů a sikhské gurudváry. Obdélníkovou stavbu nahradí celý model,
 // u složitějšího půdorysu zůstanou zdi z mapy a přibudou jen kopule a minarety.
 // Průčelí je na +z, zem ve výšce 0. Tvar i barvy jsou odhad podle místních zvyklostí.
-import { P, zn, stan, kopule, hrotice, sloup, schody } from './svatyne-strechy.js?v=8f4532ed';
-import { omez } from './prostor.js?v=8f4532ed';
+import { P, zn, stan, kopule, hrotice, sloup, schody } from './svatyne-strechy.js?v=c975edf9';
+import { omez } from './prostor.js?v=c975edf9';
 
 const PI = Math.PI;
 const vyber = (a, los) => a[Math.min(a.length - 1, Math.floor(los * a.length))];

@@ -153,8 +153,8 @@ se jen čtverce, které zasahují do záběru. Výšky a hustoty jsou odhad pro 
 konkrétní louku. Pravidla hlídá `node --test tools/test_planeta_trava.mjs`.
 
 Výpočet stébla nesmí číst nic, co se kreslí v tomtéž snímku. První verze si v něm četla mapu stínů,
-karta kvůli tomu čekala s celou scénou a tráva v nizozemském polderu stála 6,8 ms. Teď se stín čte
-až při kreslení bodu a barva země ze snímku dokončeného dřív, takže stejná louka stojí necelé 2 ms
+karta kvůli tomu čekala s celou scénou a tráva v nizozemském polderu stála asi 4,5 ms na snímek. Teď se
+stín čte až při kreslení bodu a barva země ze snímku dokončeného dřív, takže stejná louka stojí asi 2,9 ms
 (Apple M1 Pro, 1500 × 844 bodů).
 
 ## Koruny, podrost a pole
