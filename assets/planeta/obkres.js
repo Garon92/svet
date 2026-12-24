@@ -1,19 +1,19 @@
 // Doplní domy, které mapa nemá. Připraví snímek celého výřezu, rozdělí ho mezi
 // pomocná vlákna a z obdélníků udělá stavby. Kde domy chybí, rozhoduje chybejici-domy.js.
-import { BODU, BUNKA, KROK, POLOMER, kdeChybi, naDomy, porovnej, prekladiste, rozdel, sitStrech, volnaMista, vyrizni } from './chybejici-domy.js?v=0a9ba09c';
-import { dlazdice, umisteni } from './letecky-mapa.js?v=0a9ba09c';
-import { bezPrekryvu, obkresli } from './obkres-strech.js?v=0a9ba09c';
-import { ORTOFOTA, adresa, jePrazdna } from './ortofota.js?v=0a9ba09c';
-import { lhuta } from './sit.js?v=0a9ba09c';
-import { nacti } from './snimky.js?v=0a9ba09c';
-import { zvyk } from './parcely.js?v=0a9ba09c';
+import { BODU, BUNKA, KROK, POLOMER, kdeChybi, naDomy, porovnej, prekladiste, rozdel, sitStrech, volnaMista, vyrizni } from './chybejici-domy.js?v=f868bafc';
+import { dlazdice, umisteni } from './letecky-mapa.js?v=f868bafc';
+import { bezPrekryvu, obkresli } from './obkres-strech.js?v=f868bafc';
+import { ORTOFOTA, adresa, jePrazdna } from './ortofota.js?v=f868bafc';
+import { lhuta } from './sit.js?v=f868bafc';
+import { nacti } from './snimky.js?v=f868bafc';
+import { zvyk } from './parcely.js?v=f868bafc';
 
 const Z = 16, NEJVIC = 18000, VEDLE = 8;
 
 // Uprostřed je snímek, který už hra má, kolem něj dlaždice o stupeň hrubší.
 // Stahují se jen ty, bez kterých by některá z buněk zůstala bez obrazu.
 async function obraz(origin, orto, bunky, signal) {
-  const platno = new OffscreenCanvas(BODU, BODU).getContext('2d', { willReadFrequently:true }), { zaklad, misto } = umisteni(origin, Z, 1), m = misto[2];
+  const platno = new OffscreenCanvas(BODU, BODU).getContext('2d', { willReadFrequently:true }), { zaklad, misto } = umisteni(origin, Z, 1, orto?.zdroj === 'esri' ? orto.obraz.posun : undefined), m = misto[2];
   const vnitrni = orto?.obraz, kryto = vnitrni && ((x, z) => {
     const i = Math.floor(vnitrni.n / 2 + (x + vnitrni.dx) / vnitrni.krok), j = Math.floor(vnitrni.n / 2 + (z + vnitrni.dz) / vnitrni.krok), p = 4 * (j * vnitrni.n + i);
     return i >= 0 && j >= 0 && i < vnitrni.n && j < vnitrni.n && vnitrni.rgba[p + 3] > 0 && vnitrni.rgba[p] + vnitrni.rgba[p + 1] + vnitrni.rgba[p + 2] > 6;

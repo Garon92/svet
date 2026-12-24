@@ -1,19 +1,19 @@
-import { N, prameny, osvetli } from './horizont.js?v=0a9ba09c';
-import { povetrnost, jemnyRelief } from './materialy.js?v=0a9ba09c';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=0a9ba09c';
-import { texturaTerenu } from './podlozi.js?v=0a9ba09c';
-import { fasada } from './fasada.js?v=0a9ba09c';
-import { miraVrcholu } from './mira-sten.js?v=0a9ba09c';
-import { sOparem } from './opar.js?v=0a9ba09c';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=0a9ba09c';
-import { prazdneSnimky } from './letecky.js?v=0a9ba09c';
-import { suchoKraje } from './mapa-travy.js?v=0a9ba09c';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=0a9ba09c';
-import { druhPoleGlsl } from './slepa-pole.js?v=0a9ba09c';
-import { pomuckyDveri } from './dvere.js?v=0a9ba09c';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=0a9ba09c';
-import { kresbaDlazby } from './dlazba.js?v=0a9ba09c';
-import { lezici } from './snih.js?v=0a9ba09c';
+import { N, prameny, osvetli } from './horizont.js?v=f868bafc';
+import { povetrnost, jemnyRelief } from './materialy.js?v=f868bafc';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=f868bafc';
+import { texturaTerenu } from './podlozi.js?v=f868bafc';
+import { fasada } from './fasada.js?v=f868bafc';
+import { miraVrcholu } from './mira-sten.js?v=f868bafc';
+import { sOparem } from './opar.js?v=f868bafc';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=f868bafc';
+import { prazdneSnimky } from './letecky.js?v=f868bafc';
+import { suchoKraje } from './mapa-travy.js?v=f868bafc';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=f868bafc';
+import { druhPoleGlsl } from './slepa-pole.js?v=f868bafc';
+import { pomuckyDveri } from './dvere.js?v=f868bafc';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=f868bafc';
+import { kresbaDlazby } from './dlazba.js?v=f868bafc';
+import { lezici } from './snih.js?v=f868bafc';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -233,7 +233,8 @@ const stinyFota = `normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xy
 // vrcholu: pole a patro s plnou přesností, kód typu a kód okna zvlášť.
 const rozklad = `
  float kodTypu=floor(uv.x/512.), kodOkna=uv.y>=512. ? floor((uv.y-512.)/64.) : -1.;
- naStene=uv.x<0. ? vec4(0.) : vec4(uv.x-kodTypu*512.,kodOkna<0. ? uv.y : uv.y-520.-kodOkna*64.,kodTypu,kodOkna);`;
+ // Střecha má kód krytiny v tisících také, metry jdou proto zvlášť.
+ naStene=uv.x<-100. ? vec4(uv.x+3000.+5000.*floor((-uv.x-500.)/5000.),uv.y,0.,0.) : uv.x<0. ? vec4(0.) : vec4(uv.x-kodTypu*512.,kodOkna<0. ? uv.y : uv.y-520.-kodOkna*64.,kodTypu,kodOkna);`;
 
 // S proměnnou shora se zem kreslí do snímku pro stébla trávy: zvlášť odrazivost s podílem
 // přímého slunce a zvlášť světlo oblohy a lamp s ležícím sněhem.
@@ -308,7 +309,12 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
       float mapaLesku=0.;
       // Podíl přímého a rozptýleného světla v koutech, které síť nemá (výklenky oken, stíny říms),
       // a síla zrna, které dostane jinak hladká zeď.
-      float primeSvetlo=1., rozptylene=1., zrnoZdi=1.;
+      float primeSvetlo=1., rozptylene=1., zrnoZdi=1., reliefStrechy=0.;
+      // Prvek krytiny (tabule, pás, pole): cesta k jeho středu v metrech krytiny, jak dobře je
+      // na obrazovce vidět, odstup od jeho kraje, kolik jasu má ze smyšlených skvrn a jak
+      // věrně má držet barvy ze snímku.
+      vec2 prvek=vec2(0.);
+      float zPrvku=0., uvnitrPrvku=1., vymysl=1., verne=0.;
       float vahaFota=0.;
       float strme=0.;
       ${domy ? fasada+snimekStaveb : zem}
@@ -342,4 +348,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
   return mat;
 }
 
-export { strom } from './vegetace.js?v=0a9ba09c';
+export { strom } from './vegetace.js?v=f868bafc';

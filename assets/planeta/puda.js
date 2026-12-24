@@ -1,10 +1,11 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=0a9ba09c';
-import { vBudove, omez } from './prostor.js?v=0a9ba09c';
-import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=0a9ba09c';
-import { dlazdice, okno, poradi, pripravSnimek, vynechPrazdne } from './letecky-mapa.js?v=0a9ba09c';
-import { lhuta } from './sit.js?v=0a9ba09c';
+import { nacti, rastr, ramec } from './snimky.js?v=f868bafc';
+import { vBudove, omez } from './prostor.js?v=f868bafc';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=f868bafc';
+import { dlazdice, okno, poradi, pripravSnimek, vynechPrazdne } from './letecky-mapa.js?v=f868bafc';
+import { cteniSnimku } from './posun-mapy.js?v=f868bafc';
+import { lhuta } from './sit.js?v=f868bafc';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8, SEKANA=9;
 export function vyuziti(vrstva,trida,druh) {
@@ -81,16 +82,7 @@ export async function ortofoto(bod) {
   try{
     const {rgba,hlavni:id}=await slozVyrez(zdroje,stahni);
     if(!rgba) return;
-    const vzorek=(x,z)=>{
-      const i=Math.floor(BODU/2+(x+r.dx)/KROK),j=Math.floor(BODU/2+(z+r.dz)/KROK);
-      if(i<0||j<0||i>=BODU||j>=BODU) return;
-      const p=4*(i+BODU*j),s=rgba[p]+rgba[p+1]+rgba[p+2];
-      if(s>715||s<68) return;
-      return (rgba[p]<<16)|(rgba[p+1]<<8)|rgba[p+2];
-    };
-    // Náklon střech se hledá podle hran, k těm patří i stíny a přesvětlená místa.
-    vzorek.obraz={rgba,n:BODU,krok:KROK,dx:r.dx,dz:r.dz};
-    vzorek.zdroj=id;
+    const vzorek=cteniSnimku({rgba,n:BODU,krok:KROK,dx:r.dx,dz:r.dz},id);
     for(let i=-450;i<=450;i+=150) for(let j=-450;j<=450;j+=150) if(vzorek(i,j)) return vzorek;
   }catch{ /* I při výpadku zůstávají polygony mapy a celosvětový Sentinel. */ }
 }
@@ -157,8 +149,8 @@ function zelenNaSnimku(rgb,kod,kryte) {
   return pole;
 }
 
-// Z leteckého snímku vybíráme jen střed střechy. Volí se její vlastní
-// odstín, aniž bychom přenesli do hry aktuální stíny a zeleň okolí.
+// Z leteckého snímku vybíráme jen střed střechy a z něj osvětlenou část. Stinný svah
+// a stín souseda by střechu zašedly, světlo a stín přidá hra sama.
 export function krytina(orto,d) {
   if(!orto||d.barvaStrechy!=null||d.kamen||d.sklenik||d.x1-d.x0<5||d.z1-d.z0<5) return;
   const vz=[], nx=(d.naklon?.[0]||0)*d.vyska, nz=(d.naklon?.[1]||0)*d.vyska;
@@ -174,11 +166,12 @@ export function krytina(orto,d) {
   if(vz.length<5) return;
   vz.sort((a,b)=>(a>>8&255)-(b>>8&255));
   let r=0,g=0,b=0,n=0;
-  for(let i=Math.floor(vz.length*.24);i<vz.length*.82;i++){
+  for(let i=Math.floor(vz.length*.42);i<vz.length*.92;i++){
     const c=vz[i];r+=c>>16;g+=c>>8&255;b+=c&255;n++;
   }
-  const posun=(128-(r*.26+g*.59+b*.15)/n)*.36;
-  const slozka=v=>omez(Math.round(v/n+posun),0,255);
+  // Příliš tmavou a příliš světlou střechu o kousek přiblížíme průměru, odstín zůstane.
+  const jas=(r*.26+g*.59+b*.15)/n, k=Math.min(1+(128/jas-1)*.18,250*n/Math.max(r,g,b));
+  const slozka=v=>omez(Math.round(v/n*k),0,255);
   return slozka(r)<<16|slozka(g)<<8|slozka(b);
 }
 

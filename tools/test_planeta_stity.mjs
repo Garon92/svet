@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from './tvrzeni.mjs';
 import { oknaStitu } from '../assets/planeta/domy.js';
-import { syta, sytaTaska } from '../assets/planeta/krytina.js';
+import fs from 'node:fs';
+import { syta, sytaTaska, tasky, izolace, plech, bridlice, terasa, vlnovka } from '../assets/planeta/krytina.js';
 import { typ } from '../assets/planeta/ctvrt.js';
 
 // Štít na východní straně domu 10 × w metrů, hřeben vede od západu k východu.
@@ -29,6 +30,14 @@ test('Okno ve štítu kouká ven a do zdi souseda se nedává',()=>{
   assert.equal(okna(dum(12,5.5),x=>x>5 ? 17 : 26).length,3,'nízká garáž vedle oknu nevadí');
   for(const vic of [{arch:typ.hala},{arch:typ.chram},{zed:30},{kamen:true},{modelStrechy:'mansarda'},{povrch:4}])
     assert.equal(okna(dum(12,5.5,vic)).length,0,JSON.stringify(vic));
+});
+
+// Prvky krytiny hledá shader podle metrů na střeše. Kdyby se kód rozložil špatně, tabule
+// by ležely jinde na každé střeše a barvu by braly od souseda.
+test('Kód krytiny se rozloží na metry střechy u každého druhu',()=>{
+  const shader=fs.readFileSync('assets/planeta/povrchy.js','utf8'), [,vzorec]=shader.match(/naStene=uv\.x<-100\. \? vec4\((.+?),uv\.y,/);
+  const metry=new Function('x','return '+vzorec.replaceAll('uv.x','x').replaceAll('floor','Math.floor').replace(/(\d)\.(?!\d)/g,'$1'));
+  for(const kod of [tasky,izolace,plech,bridlice,terasa,vlnovka]) for(const u of [-480,-3.2,0,.01,77.5,480]) assert.ok(Math.abs(metry(kod+u)-u)<1e-9,kod+' '+u);
 });
 
 test('Vybledlá taška ze snímku dostane sytost jako na fotkách z ulice, jas a šedé střechy zůstanou',()=>{

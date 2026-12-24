@@ -1,10 +1,10 @@
 // Která letadla na letišti stojí. Místo, směr a velikost jsou z leteckého snímku, sousední
 // svět převezme už nalezená, aby se při přeletu nic nepohnulo ani nepřebarvilo.
-import { spojDrahy } from './letiste.js?v=0a9ba09c';
-import { letadlaNaSnimku } from './letadla-snimek.js?v=0a9ba09c';
-import { TYPY, dotykaSe, naLetadle, smerLetadla } from './letadlo-tvar.js?v=0a9ba09c';
-import { stopyLetadel, zahladLetadla } from './letadla-stopy.js?v=0a9ba09c';
-import { uvnitr, vPlose } from './prostor.js?v=0a9ba09c';
+import { spojDrahy } from './letiste.js?v=f868bafc';
+import { letadlaNaSnimku } from './letadla-snimek.js?v=f868bafc';
+import { TYPY, dotykaSe, naLetadle, smerLetadla } from './letadlo-tvar.js?v=f868bafc';
+import { stopyLetadel, zahladLetadla } from './letadla-stopy.js?v=f868bafc';
+import { uvnitr, vPlose } from './prostor.js?v=f868bafc';
 
 const SVET = 1024;
 
@@ -68,7 +68,10 @@ export async function najdiLetadla(data, { mrizka: [mi, mj] = [0, 0], minule, us
   const hotovo = await (nalez || prohledejSnimek(data, o, uspora));
   if (!hotovo) return prevzate.length ? { mrizka: [mi, mj], mista: prevzate } : null;
   // Hledač znal jen domy z mapy. Kde mezitím přibyl dům odjinud, tam letadlo nestálo.
-  const { nove, rozsah, surovy, apron } = hotovo, domy = vDosahu(data.buildings, rozsah, apron), pod = a => domy.some(d => a.x > d.x0 && a.x < d.x1 && a.z > d.z0 && a.z < d.z1 && uvnitr(d.p, a.x, a.z));
+  const { nove, surovy, apron } = hotovo, [kx, kz] = o ? [o.dx - surovy.dx, o.dz - surovy.dz] : [0, 0], rozsah = hotovo.rozsah.map((v, i) => v - (i % 2 ? kz : kx));
+  // Hledání začalo dřív, než se snímek srovnal s mapou.
+  if (kx || kz) { for (const a of nove) { a.x -= kx; a.z -= kz; } surovy.dx += kx; surovy.dz += kz; }
+  const domy = vDosahu(data.buildings, rozsah, apron), pod = a => domy.some(d => a.x > d.x0 && a.x < d.x1 && a.z > d.z0 && a.z < d.z1 && uvnitr(d.p, a.x, a.z));
   // Co prohledal předchozí svět, platí dál. Druhý výřez má body jinde a mohl by se splést jinak.
   const znam = minule?.rozsah && (() => { const [sx, sz] = [(mi - minule.mrizka[0]) * SVET, (mj - minule.mrizka[1]) * SVET], [x0, z0, x1, z1] = minule.rozsah; return a => a.x > x0 - sx + 45 && a.x < x1 - sx - 45 && a.z > z0 - sz + 45 && a.z < z1 - sz - 45; })();
   const mista = [...prevzate], male = a => a.typ === 'vrtule';
@@ -85,7 +88,9 @@ export async function najdiLetadla(data, { mrizka: [mi, mj] = [0, 0], minule, us
   if (!mista.length) return vysledek;
   const stopy = stopyLetadel(surovy, mista, domy);
   if (o) zahladLetadla(o, stopy);
-  return { ...vysledek, zaplaty: zahladLetadla(surovy, stopy) };
+  // Dlaždice pro oko hráče leží dál tam, kde je vydavatel vyfotil.
+  const [px, pz] = o?.posun || [0, 0];
+  return { ...vysledek, zaplaty: zahladLetadla(surovy, stopy).map(z => ({ ...z, x0: z.x0 + px, z0: z.z0 + pz })) };
 }
 // Náhoda podle místa na Zemi: stejné letadlo má pokaždé stejné barvy.
 export function los(x, z) {

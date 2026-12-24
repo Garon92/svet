@@ -91,6 +91,9 @@ Pružné větve a nízké rostliny jsou průchozí.
   vzniknout opěrné zdi. Ovladač postavy používá stejnou rovinu jako horní plocha.
   Ve výřezu je dosud jedna společná hladina. Tok přes několik různých
   výšek, jezy a nádrže v různých nadmořských výškách zůstávají omezením.
+- Moře odráží oblohu podle úhlu pohledu, shora jen pár procent a u obzoru skoro celou. Čím silnější
+  vítr, tím víc vlny odraz rozmažou. Bílé mraky dřív na moři vypadaly jako hnědé skvrny. Klidné
+  jezero a řeka zrcadlí okolí ostře.
 - Pásy příboje vycházejí ze sklonu dna. Laguna s rovným dnem je nemá, jinak by zbělala
   celá najednou.
 - V místech s hrubým výškopisem hra [tlumí zbytky střech](../assets/planeta/podklad-mesta.js)

@@ -86,12 +86,21 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
 
 - **Poloha.** [Převod souřadnic](../assets/planeta/letecky-mapa.js) klade každý bod
   snímku na stejné místo jako půdorysy z mapy. Naměřený posun v šesti českých
-  místech je do 0,6 metru.
+  místech je do 0,6 metru. Jinde na světě leží střechy na snímku i několik metrů vedle svých domů.
+  Hra ten posun [změří a snímek s mapou srovná](planeta-ortofota.md#srovnání-s-mapou).
 - **Země.** [Shader](../assets/planeta/letecky-kresba.js) ukazuje od 60 m skutečný snímek.
   Blíž zůstává kresba hry a snímek jí dá jen odstín, jinak by zem pod nohama byla rozmazaná.
-  Kde je jen hrubý snímek, nastoupí až od 220 m. Totéž platí pro střechy.
-  Pruhy na silnicích, chodníky a obrubníky kreslí hra do 150 m.
-- **Střechy.** Vysoký dům má na šikmém leteckém snímku střechu posunutou proti půdorysu.
+  Kde je jen hrubý snímek, nastoupí až od 220 m.
+  Pruhy na silnicích, chodníky a obrubníky kreslí hra do 150 m. Zvětšený bod snímku by byl z výšky
+  rozmazaný. Čtení se proto asi o půl bodu rozvlní a skvrny hlíny a trávy dostanou členitý okraj.
+  Na dlažbě a betonu se okraje jen zdrsní, aby se neroztrhaly čáry a stíny.
+- **Barva střech.** Každá tabule vlnitého plechu má jednu barvu, kterou si vezme ze snímku ve svém
+  středu. Pás lepenky nebo falcovaného plechu má ostrou hranu jen k sousedovi, po délce se barva
+  mění plynule. Betonová terasa dostane skvrny s členitým okrajem. Tašková a břidlicová střecha
+  je celá stejná a ze snímku má jen nádech, protože stín komínu a stinný svah do krytiny nepatří.
+  Základní barva se proto měří na osvětlené části střechy.
+  Od 60 m se mezi prvky objevuje i snímek sám. Kde je jen hrubý, nastoupí od 220 m.
+- **Poloha střech.** Vysoký dům má na šikmém leteckém snímku střechu posunutou proti půdorysu.
   [Společný posun čtvrti](../assets/planeta/naklon-strech.js) se měří podle hran střech
   a každé stavbě se přidá podle její výšky. Když snímek nerozhodne, posun se nepoužije.
 - **Stromy.** Koruna dostane průměrnou barvu šesti metrů leteckého snímku pod sebou, jinde

@@ -7,9 +7,9 @@
 // jako v doku); úzké (telefon): kořen nahoře a strom pod ním jako osnova. Přibližuje se i prsty, kolečkem a + −.
 // Načítá se až po otevření (ovladani.js); strom se staví při každém otevření z nabídky (objevuj.js), takže sedí
 // i se skrytými tématy a režimem pro předškoláky.
-import { h, vlna } from './dom.js?v=0a9ba09c';
-import { tlacitkoHlas } from './hlas.js?v=0a9ba09c';
-import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=0a9ba09c';
+import { h, vlna } from './dom.js?v=f868bafc';
+import { tlacitkoHlas } from './hlas.js?v=f868bafc';
+import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=f868bafc';
 
 // Druh věci – jen štítek na kartičce (mapa sama třídí podle dveří a kategorií, ne podle druhů).
 export const DRUHY = [

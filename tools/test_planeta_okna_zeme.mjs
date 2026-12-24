@@ -7,7 +7,7 @@ import { druhPole, druhPoleGlsl, kodSteny, svepomoc, BEZNE, MALE, PRAZDNE, NASOB
 import { kodOken, zemeOken, POSUVNE, VYSUVNE, OKENICE, PRICKY } from '../assets/planeta/okna-zeme.js';
 import { dvereDomu, kodDveri, zemeDveri, KRIDLO, HLADKE, PRKENNE, PLECHOVE, PANCEROVE, OTEVRENE } from '../assets/planeta/dvere.js';
 import { zemeRazu, mistniRaz } from '../assets/planeta/mistni-raz.js';
-import { druhStrechy, plech, tasky, bridlice } from '../assets/planeta/krytina.js';
+import { druhStrechy, plech, vlnovka, tasky, bridlice, izolace, terasa } from '../assets/planeta/krytina.js';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { modelDomu } from '../assets/planeta/zastavba.js';
 import { postavDomy } from '../assets/planeta/domy.js';
@@ -100,11 +100,19 @@ test('Dveře odpovídají zemi, domu i krámku',()=>{
 
 test('Střecha v Kampale je plechová, v Kalifornii ji prozradí barva na snímku',()=>{
   const d=(o={})=>({arch:typ.omitka,styl:.31,stit:true,hreben:2,...o}), p=(stat,region)=>({stat,region});
-  assert.equal(druhStrechy(d(),p('UGA','vysocina')),plech); assert.equal(druhStrechy(d(),p('GHA','tropy')),plech);
+  assert.equal(druhStrechy(d(),p('UGA','vysocina')),vlnovka); assert.equal(druhStrechy(d(),p('GHA','tropy')),vlnovka);
   assert.equal(druhStrechy(d(),p('ITA','stredomori')),tasky);
   assert.equal(druhStrechy(d({krytina:0xb0623f}),p('USA','kolonie')),tasky);
   assert.equal(druhStrechy(d({krytina:0x8a8780}),p('USA','kolonie')),bridlice);
   assert.equal(druhStrechy(d({materialStrechy:'tile'}),p('GHA','tropy')),tasky,'známá krytina má přednost');
+  assert.equal(druhStrechy(d({materialStrechy:'corrugated_metal'}),p('CZE','stred')),vlnovka);
+  assert.equal(druhStrechy(d({materialStrechy:'metal'}),p('CZE','stred')),plech);
+});
+
+test('Rovná střecha v teplých krajích je z betonu, na severu z lepenky',()=>{
+  const rovna={arch:typ.omitka,styl:.31,stit:false,hreben:0}, na=(stat,region)=>druhStrechy(rovna,{stat,region});
+  for(const [stat,region] of [['EGY','suche'],['GRC','stredomori'],['IND','monzun']]) assert.equal(na(stat,region),terasa,stat);
+  for(const [stat,region] of [['CZE','stred'],['FIN','sever'],['USA','kolonie']]) assert.equal(na(stat,region),izolace,stat);
 });
 
 // Dům na rovině. Zaznamenáme sloupec oken, kód zdi a údaje dveří.

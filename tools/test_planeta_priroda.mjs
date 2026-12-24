@@ -50,6 +50,9 @@ test('Detail zahrady se drží u konkrétního domu a neobarví zelení střechu
   assert.equal(krytina(d.orto,dum),undefined);
   assert.ok(krytina(()=>0xb26141,dum)>0x980000);
   assert.equal(krytina(()=>0xb26141,{...dum,barvaStrechy:0x434343}),undefined);
+  // Severní svah byl na snímku ve stínu, střecha má mít barvu slunného svahu a sytost jí zůstane.
+  const pul=krytina((x,z)=>z<6 ? 0x5a3c36 : 0xc0704f,dum), slozky=[pul>>16,pul>>8&255,pul&255];
+  assert.ok(slozky[0]>165 && slozky[0]/slozky[2]>2.1,slozky.join());
 });
 
 test('Přesná nula, neznámá výška a lokální vrchol nejsou totéž',()=>{

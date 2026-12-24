@@ -68,7 +68,8 @@ float lesk=0.;
     diffuseColor.rgb*=1.+blizkost*(.2*detailKamene+.08*(makroDetail.g-.5));
     lesk=.07+zvlhceni*.42;
   } else if (strecha) {
-    nerovnost+=.008*sin(patro.x*25.)+.003*detailKamene;
+    // Vlny tašek a drážky plechu nese kresba krytiny (krytina.js), plochá střecha je bez nich.
+    nerovnost+=reliefStrechy+.003*detailKamene;
     lesk=.086+zvlhceni*.21;
   } else {
     drsne*=zrnoZdi;

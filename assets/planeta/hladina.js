@@ -1,6 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=0a9ba09c';
-import { barvaSnehu } from './snih.js?v=0a9ba09c';
+import { barvaVody } from './letecky-kresba.js?v=f868bafc';
+import { barvaSnehu } from './snih.js?v=f868bafc';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -133,7 +133,8 @@ vec3 vykresli(vec3 dir){
   vec3 normal=normalize(vec3(-sklon.x,1.,-sklon.y));
   vec3 odraz=reflect(dir,normal);
   float cosinus=clamp(dot(-dir,normal),.0,1.);
-  float fresnel=.026+.974*pow(1.-cosinus,5.);
+  float ostrost=pow(1.-cosinus,5.);
+  float fresnel=.026+.974*ostrost;
   // Rozptýlené světlo ve vodě přechází do barvy dna podle délky paprsku.
   vec3 dno=jezero?vec3(.217,.292,.134):vec3(.47,.608,.415);
   vec3 melcina=jezero?vec3(.072,.234,.171):vec3(.022,.432,.414);
@@ -167,7 +168,8 @@ vec3 vykresli(vec3 dir){
   vec3 svetlo=mix(vec3(.016,.039,.096),vec3(1.),den);
   svetlo*=mix(vec3(1.),vec3(1.,.68,.54),teplo)*(1.-mraky*.36);
   barva*=svetlo;
-  vec3 obraz=vzduch(normalize(vec3(odraz.x,abs(odraz.y),odraz.z)));
+  vec3 nebe=vzduch(normalize(vec3(odraz.x,abs(odraz.y),odraz.z)));
+  vec3 obraz=nebe;
   if(jezero && odrazBrehu>.5 && zrcadlit<.5 && d<900.)
     obraz=mix(odrazBezZrcadla(svet,vec3(odraz.x,abs(odraz.y),odraz.z),obraz),obraz,smoothstep(600.,900.,d));
   if(zrcadlit>.001){
@@ -176,14 +178,21 @@ vec3 vykresli(vec3 dir){
     uv+=vec2(.068,.135)*sklon*(.53+.47*dal);
     vec2 okraj=min(uv,1.-uv);
     float vaha=smoothstep(.002,.066,min(okraj.x,okraj.y))*step(.01,q.w);
-    vec3 okoli=texture2D(zrcadlo,uv).rgb;
-    // Vlnky obraz v dálce svisle rozmažou, mrak by jinak na moři vypadal jako
-    // písečná mělčina. Klidné jezero zrcadlí i z dálky.
-    vec2 rozmaz=vec2(0.,.05*(1.-dal));
-    okoli=mix(okoli,.5*(texture2D(zrcadlo,uv+rozmaz).rgb+texture2D(zrcadlo,uv-rozmaz).rgb),.6*(1.-dal));
+    // Drobné vlnky, které už nejsou vidět, obraz rozostří a hlavně svisle protáhnou.
+    // Mrak by jinak na moři vypadal jako písečná mělčina. Klidné jezero zrcadlí ostře.
+    float drsnost=smoothstep(.12,jezero?1.5:.6,vitr)*(jezero?.8:1.), uroven=3.4*drsnost;
+    vec2 rozmaz=vec2(0.,(jezero?0.:.012)+.06*max(drsnost,.8*(1.-dal)));
+    vec3 okoli=.28*textureLod(zrcadlo,uv,uroven).rgb+
+      .22*(textureLod(zrcadlo,uv+rozmaz,uroven).rgb+textureLod(zrcadlo,uv-rozmaz,uroven).rgb)+
+      .14*(textureLod(zrcadlo,uv+2.*rozmaz,uroven).rgb+textureLod(zrcadlo,uv-2.*rozmaz,uroven).rgb);
     obraz=mix(obraz,okoli,zrcadlit*vaha*mix(jezero?.75:.3,1.,dal));
   }
-  vec3 rgb=mix(barva,obraz,clamp((.068+.74*fresnel)*(1.-.5*svetla),.0,.85));
+  // Při pohledu shora vrací hladina jen dvě procenta světla. Modř oblohy je tu
+  // zesílená, aby voda nezčernala. Mraky by s ní zesílily také a bílá
+  // by na tmavé vodě vypadala jako hnědé skvrny.
+  float odrazivost=.068+.74*fresnel;
+  obraz=mix(nebe,obraz,min(1.,(.02+.98*ostrost)/odrazivost));
+  vec3 rgb=mix(barva,obraz,clamp(odrazivost*(1.-.5*svetla),.0,.85));
   // Sluneční i měsíční stopa. Delší vlny rozšiřují odlesk ve směru větru.
   vec3 zdroj=sun.y>-.025?sun:-sun;
   vec3 pulka=normalize(zdroj-dir);
@@ -242,7 +251,7 @@ export function odrazy(voda, nebe, uniformy) {
     const w = Math.max(1, Math.round((uspora ? 240 : 384) * Math.min(1, kamera.aspect)));
     const h = Math.max(1, Math.round(w / kamera.aspect));
     if (!plocha) {
-      plocha = new T.WebGLRenderTarget(w, h);
+      plocha = new T.WebGLRenderTarget(w, h, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
       uniformy.zrcadlo.value = plocha.texture;
     }
     const sila = 1 - T.MathUtils.smoothstep(y, 145, 235);

@@ -5,10 +5,10 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=0a9ba09c';
-import { dlazdice, umisteni, naDlazdicich, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista, kotvaUlic } from './letecky-mapa.js?v=0a9ba09c';
-import { suchoKraje } from './mapa-travy.js?v=0a9ba09c';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=0a9ba09c';
+import { doMapy } from './prostor.js?v=f868bafc';
+import { dlazdice, umisteni, naDlazdicich, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista, kotvaUlic } from './letecky-mapa.js?v=f868bafc';
+import { suchoKraje } from './mapa-travy.js?v=f868bafc';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=f868bafc';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -368,9 +368,10 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
         if(znovu.length) prace.postMessage({dlazdice:znovu.map(p => p.dotaz)});
       }
     },
-    svet(origin,{waterLevel=0,oblast,barvaUlic}={},teren) {
-      const s = { origin, ulice:barvaUlic, vyrez:umisteni(origin,15,SIRE), odSnehu:dolniSnih(origin[1])-waterLevel };
-      for(const [k,{z,n}] of Object.entries(BLOKY)) s[k] = umisteni(origin,z,n);
+    svet(origin,{waterLevel=0,oblast,barvaUlic,posunMapy}={},teren) {
+      const posun = posunMapy?.snimek || undefined;
+      const s = { origin, ulice:barvaUlic, vyrez:umisteni(origin,15,SIRE,posun), odSnehu:dolniSnih(origin[1])-waterLevel };
+      for(const [k,{z,n}] of Object.entries(BLOKY)) s[k] = umisteni(origin,z,n,posun);
       const u = s.uniformy = prazdneSnimky(prazdna);
       u.mistoVyrezu.value.set(...s.vyrez.misto);
       u.mistoOkoli.value.set(...s.okoli.misto);

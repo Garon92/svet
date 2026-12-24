@@ -1,7 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=0a9ba09c';
-export { dolniSnih } from './snimky.js?v=0a9ba09c';
+import { metry } from './prostor.js?v=f868bafc';
+export { dolniSnih } from './snimky.js?v=f868bafc';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -13,11 +13,12 @@ export function dlazdice([lon,lat],z) {
 // Místní bod (x,z) leží v dlaždici [a+x·m, b+z·m+z²·q]. Kvadratický člen
 // srovná Mercatorovu projekci i u snímku širokého desítky kilometrů.
 // Počátek je blízko nuly, shader pracuje jen s jednoduchou přesností.
-export function umisteni(origin,z,n) {
+// „posun“ říká, o kolik metrů na východ a na jih leží na snímku to, co je v mapě tady.
+export function umisteni(origin,z,n,[vychod,jih]=[0,0]) {
   const [x,y] = dlazdice(origin,z), lat = origin[1]*RAD;
   const zaklad = [Math.floor(x/n)*n, Math.floor(y/n)*n];
   const m = 2**z/360/metry(origin[1]);
-  return { zaklad, misto:[x-zaklad[0], y-zaklad[1], m,
+  return { zaklad, misto:[x-zaklad[0]+vychod*m, y-zaklad[1]+jih*m, m,
     -(2**z)*Math.tan(lat)/Math.cos(lat)/(4*Math.PI)*(RAD/111320)**2] };
 }
 

@@ -126,6 +126,24 @@ Každý úřad snímky vyvažuje jinak a hranice dvou zdrojů by byla vidět jak
 porovná letecký snímek s družicovým a sladí odstín souše. Jas přitom zůstane podle leteckého
 snímku. Stejný odstín dostanou střechy a trávníky. Bez družice zůstane snímek, jaký ho úřad vydal.
 
+### Srovnání s mapou
+
+Celosvětový snímek má na mnoha místech chybu polohy a obrysy domů někdo kreslil nad jiným snímkem. Střechy
+pak ležely vedle svých domů, zahrada se malovala na střechu a ulice vedla přes dvory.
+[Hra](../assets/planeta/posun-mapy.js) při přistání zkouší, o kolik snímek posunout, aby hrany střech seděly
+na obrysy domů. Zároveň hledá náklon snímku, který roste s výškou domu.
+
+- Posun hledá od 1,2 do 10 metrů a aspoň na 40 domech.
+- Co najde na jedné polovině domů, ověří na druhé a naopak. Jinak by se za posun dal vydávat náklon.
+- Posouvá se snímek. Domy a ulice z mapy zůstanou, kde jsou.
+- Domy z počítačového rozpoznávání mají ještě jinou chybu, ty se posunou na snímek.
+- Sousední svět převezme posun z předchozího. Změní ho jen tam, kde se liší o víc než metr a půl
+  a hrany střech to zřetelně dokládají.
+
+Ze 176 zkoušených míst našla hra posun ve 34, nejčastěji 2 až 6 metrů. Patří k nim Rangún, Lubny, Omdurmán
+nebo Lukla. V Praze, Římě a Tokiu snímek sedí. Některé skutečné posuny hra záměrně nechá být, když si jimi
+není jistá.
+
 ## Kontrola
 
 - [Jednotkový test](../tools/test_planeta_ortofota.mjs) ověřuje výběr zdroje, adresy, skládání

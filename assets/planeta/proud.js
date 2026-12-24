@@ -1,11 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=0a9ba09c';
-import { krajina } from './krajina.js?v=0a9ba09c';
-import { pohyb } from './pohyb.js?v=0a9ba09c';
-import { vBudove } from './prostor.js?v=0a9ba09c';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=0a9ba09c';
+import { pametFotografii } from './foto-pamet.js?v=f868bafc';
+import { krajina } from './krajina.js?v=f868bafc';
+import { pohyb } from './pohyb.js?v=f868bafc';
+import { vBudove } from './prostor.js?v=f868bafc';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=f868bafc';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
@@ -77,7 +77,7 @@ export function proud({ uspora, internet, letecky, grafika, pocasi, oznam, zmena
       if(!online)fotografie.smaz();
       const fotoPamet=online && m.id==='online' && !navigator.connection?.saveData ?
         fotografie.najdi(m.origin,performance.now()) : undefined;
-      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, obkres: navazat && !dostavba ? aktivni?.data?.obkres : undefined, letadla: navazat && !dostavba ? aktivni?.data?.letadla : undefined, uspora, soused:navazat && !dostavba, internet:online, letecky:letecky.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka,
+      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, obkres: navazat && !dostavba ? aktivni?.data?.obkres : undefined, letadla: navazat && !dostavba ? aktivni?.data?.letadla : undefined, posunMapy: navazat && !dostavba ? aktivni?.data?.posunMapy : undefined, uspora, soused:navazat && !dostavba, internet:online, letecky:letecky.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka,
         dopad: m.id==='online' && (!navazat || dostavba) && !m.start && !m.klic ? { smer:m.smer || 0 } : null });
     } catch { queueMicrotask(() => selhani('Prohlížeč neumí připravit mapu na pozadí.')); }
     return a;

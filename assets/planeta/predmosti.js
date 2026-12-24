@@ -1,5 +1,5 @@
-import { povrch } from './prostor.js?v=0a9ba09c';
-import { hloubkaVody } from './spad.js?v=0a9ba09c';
+import { povrch } from './prostor.js?v=f868bafc';
+import { hloubkaVody } from './spad.js?v=f868bafc';
 
 // U konce nosné konstrukce se vektorové čáry mohou lišit o několik
 // pixelů zdroje. Připojujeme jen dvě čelní ukončení stejného druhu.

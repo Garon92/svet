@@ -67,7 +67,7 @@ Při kontrole od oka bylo mezi 106 náhodně vybranými nálezy asi 5 omylů. V 
 pravidla o řadách jen 112.
 
 Hledání trvá na velkém letišti dvě až čtyři sekundy. Začíná proto hned, jak dorazí mapa a snímek, a běží ve dvou vedlejších
-vláknech (`letadla-delnik.js`), zatímco hra staví město. Přistání tím bývá delší nejvýš asi o půl sekundy. Když hledání
+vláknech (`letadla-delnik.js`), zatímco hra staví město. Na největších letištích tím bývá přistání delší asi o půl až tři čtvrtě sekundy. Když hledání
 neskončí do 15 sekund, letadla se nepostaví. Kde mezitím přibyl dům z jiného zdroje, letadlo nestojí.
 
 Vyfocené letadlo by na zemi zůstalo namalované vedle modelu. `letadla-stopy.js` proto pozná, kam padal stín, a letadlo
