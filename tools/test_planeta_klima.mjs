@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { klima, podilOpadu, palmyMesta } from '../assets/planeta/klima.js';
 import { zpevneni } from '../assets/planeta/kraje.js';

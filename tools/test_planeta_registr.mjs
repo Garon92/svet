@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_registr.mjs
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { ceskeDomy, strechaCZ } from '../assets/planeta/domy-cz.js';
 import { ceskeBudovy, priradRSO, rozmeziRSO, tridaRSO } from '../assets/planeta/rso.js';
 import { ctiOSM, doplnOSM, dotazOSM, regionOSM } from '../assets/planeta/osm-budovy.js';

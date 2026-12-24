@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { nejblizsiPopis, jmenoParku, vybaveniUlic, omezVybaveni } from '../assets/planeta/ulice.js';
 import { okoliTerenu, texturaTerenu } from '../assets/planeta/podlozi.js';
 import { materialPovrchu } from '../assets/planeta/povrchy.js';

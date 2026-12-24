@@ -1,7 +1,7 @@
 // Zkušební scéna v metrech. V malém náhledu úmyslně není žádná kresba,
 // fotografie procházejí dvěma různými objektivy se společnou stěnou.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { Color } from '../assets/vendor/three-187/three.core.js';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { modelDomu } from '../assets/planeta/zastavba.js';

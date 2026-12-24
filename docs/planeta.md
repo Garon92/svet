@@ -236,6 +236,10 @@ Použij [místní server a Playwright](vyvoj.md#testy). Server pro tento test sp
 Příkaz `python3 tools/verze.py` aktualizuje i odkazy ve workeru. Obnovu geografických dat
 popisuje [návod k balíčkům](../data/planeta/README.md).
 
+Testy porovnávají hodnoty přes `tools/tvrzeni.mjs`, ne přímo přes `node:assert`. Když neprojde
+porovnání velkých polí, skládá Node rozdíl po řádcích a paměť roste s druhou mocninou délky:
+mapa se sto tisíci hodnot si řekne o 80 GB a počítač spadne. Hlídaná verze ohlásí jen první rozdíl.
+
 ```sh
 python3 tools/test_planeta_data.py
 node --test tools/test_planeta*.mjs

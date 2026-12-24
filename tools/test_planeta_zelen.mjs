@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { vyberKmen, cetnost, druhKoruny } from '../assets/planeta/koruny.js';
 import { upravPokryv, maskaZahrad, BYDLENI, LES, HRISTE, AREAL, ZAHRADA } from '../assets/planeta/puda.js';
 

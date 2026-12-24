@@ -1,7 +1,7 @@
 // node --test tools/test_planeta_letni.mjs
 // Letní mozaika: zastoupí družicový snímek při výpadku a nahradí zimní sníh.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { sZalohou, slad, podilSnehu, doplnLeto, podilDer, doplnDiry, STUPNE, MERCATOR } from '../assets/planeta/letni-mozaika.js';
 
 const S = 64, BILA = [246, 248, 250], ZEM = [120, 96, 70], LOUKA = [70, 96, 52], MORE = [30, 40, 58];

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { fotovegetace, souhrnPorostu } from '../assets/planeta/fotovegetace.js';
 import { pohledNaListi } from '../assets/planeta/foto-listi.js';

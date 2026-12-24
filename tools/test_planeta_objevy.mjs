@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { ovzdusi, casNaHodinach } from '../assets/planeta/pocasi.js';
 import { splneno, rozpoznej, horaVPohledu, vypravaNaBodu, vypravy } from '../assets/planeta/objevy.js';

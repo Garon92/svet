@@ -1,5 +1,5 @@
 // Nezávislé na síti, WebGL i hodinách systému. Spouští se přes node tools/test_planeta_zivot.mjs.
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { zivot } from '../assets/planeta/zivot.js';

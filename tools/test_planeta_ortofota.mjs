@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { after, test } from 'node:test';
 import { ORTOFOTA, adresa, mapovy, nejvic, stredDlazdice, zdrojeMista } from '../assets/planeta/ortofota.js';

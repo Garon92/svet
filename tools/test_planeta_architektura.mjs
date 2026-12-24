@@ -1,6 +1,6 @@
 // Jednotky jsou metry stejně jako ve workeru. Bez sítě i externích balíčků.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { Color } from '../assets/vendor/three-187/three.core.js';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { modelDomu, okoliDomu, plocha } from '../assets/planeta/zastavba.js';

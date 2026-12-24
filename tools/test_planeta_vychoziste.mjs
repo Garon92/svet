@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { vychoziste, vychozisteSidla, obrysSidla, mimoKoleje, naHore, odZdi, obrysStavby } from '../assets/planeta/vychoziste.js';
 import { jmenoMista, jmenaStaveb, jmenoStavby, nejblizsiPopis, polarniNazev } from '../assets/planeta/ulice.js';
 import { indexBudov, uvnitr } from '../assets/planeta/prostor.js';

@@ -1,6 +1,6 @@
 // Části budov, které podle mapy začínají až ve výšce: co pod nimi nic nemá, musí stát na zemi nebo na nižší střeše.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { podepriDily, dosedniDily, obalka } from '../assets/planeta/opory.js';
 import { meze } from '../assets/planeta/prostor.js';
 

@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { natahniDraty, podilUlic, druhSloupu, kresliSloup } from '../assets/planeta/dratovi.js';
 
 // Rovná ulice podél osy x s domy po obou stranách, rozdělená na úseky po 60 m.

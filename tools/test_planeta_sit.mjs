@@ -1,6 +1,6 @@
 // Lhůty mapových vrstev s umělými hodinami. Skutečná síť ani čekání tu nejsou.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { lhuta, prislo } from '../assets/planeta/sit.js';
 import { porost, predemPokryv } from '../assets/planeta/porost.js';
 import { upravPokryv, PARK, LES } from '../assets/planeta/puda.js';

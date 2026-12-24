@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_ovzdusi.mjs
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { ovzdusi } from '../assets/planeta/ovzdusi.js';
 import { podilOparu, sOparem, mekkaSvetla, okrajStinu } from '../assets/planeta/opar.js';

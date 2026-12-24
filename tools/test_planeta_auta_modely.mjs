@@ -1,7 +1,7 @@
 // node --test tools/test_planeta_auta_modely.mjs – balík se skutečnými tvary aut, výběr tvaru
 // podle druhu a stáří a výměna kreslených sítí za skutečné. Bez sítě i WebGL.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import * as T from '../assets/vendor/three-187/three.module.js';

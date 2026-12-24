@@ -1,6 +1,6 @@
 // Evidence budov, stáří zástavby, bloky a sloh domů. Bez sítě, odpovědi jsou zkrácené vzory.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { evidence, evidenceMista, evidenceBudov, overZaznam, pouzijEvidenci, bodUvnitr } from '../assets/planeta/evidence.js';
 import { rokBarvy, stariMesta } from '../assets/planeta/stari-mesta.js';
 import { oznacBloky } from '../assets/planeta/bloky.js';

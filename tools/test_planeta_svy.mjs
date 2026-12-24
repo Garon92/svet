@@ -1,6 +1,6 @@
 // Domy rozříznuté hranou mapové dlaždice se musí zase spojit. Bez sítě.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { clipPolygon } from '../assets/vendor/vektor/vektor.js';
 import { slepSvy } from '../assets/planeta/svy-dlazdic.js';
 import { plocha } from '../assets/planeta/zastavba.js';

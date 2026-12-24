@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { Color, Ray, Vector3 } from '../assets/vendor/three-187/three.core.js';
 import { chodby, narovnej } from '../assets/planeta/chodby.js';
 import { pruchody, cilePruchodu } from '../assets/planeta/pruchody.js';

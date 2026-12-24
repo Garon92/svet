@@ -1,7 +1,7 @@
 // Kupole a špice, které vrstva budov neuvádí. Rozměry jsou z mapy: svatý Pavel,
 // Invalidovna, Florencie, Kapitol, Kolín, Turku a Bělehrad.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { doplnVrsky, uhladOblouky } from '../assets/planeta/vrsky.js';
 import { strechyLodi } from '../assets/planeta/lode.js';
 import { oblast } from '../assets/planeta/oblasti.js';

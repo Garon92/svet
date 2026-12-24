@@ -1,6 +1,6 @@
 // Okna, dveře a slepé zdi podle zemí. Geometrie i materiál losují pole zdi zvlášť, proto musí dojít ke stejnému výsledku.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { Color } from '../assets/vendor/three-187/three.core.js';
 import { typ, osazeni, rozmery, DRUHU_OKEN } from '../assets/planeta/ctvrt.js';
 import { druhPole, druhPoleGlsl, kodSteny, svepomoc, BEZNE, MALE, PRAZDNE, NASOBEK } from '../assets/planeta/slepa-pole.js';

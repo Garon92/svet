@@ -1,5 +1,5 @@
 import {test} from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import {Color,Ray,Vector3} from '../assets/vendor/three-187/three.core.js';
 import {klenba} from '../assets/planeta/klenba.js';
 import {postavDomy} from '../assets/planeta/domy.js';

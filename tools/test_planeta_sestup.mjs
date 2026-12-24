@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_sestup.mjs
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { PerspectiveCamera } from '../assets/vendor/three-187/three.module.js';
 import { vyskaZaberu, metruNaBod, stredZaberu, naDraze, strmost, sestup, DOBA } from '../assets/planeta/sestup.js';
 

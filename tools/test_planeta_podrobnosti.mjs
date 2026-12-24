@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_podrobnosti.mjs
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import { deflateSync, gunzipSync } from 'node:zlib';
 import { rozbalBlok } from '../assets/planeta/komprese.js';

@@ -1,6 +1,6 @@
 // Nezávislé na síti. Souřadnice i výšky jsou v metrech.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { voda } from '../assets/planeta/online.js';
 import { pripravSpad, hloubkaVody } from '../assets/planeta/spad.js';
 import { terenMesta } from '../assets/planeta/podklad-mesta.js';

@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_geoid.mjs – vymyšlená pobřeží se známou správnou výškou.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { geoid, usadMore } from '../assets/planeta/geoid.js';
 
 const N = 321, S = 160, HELSINKY = [24.95, 60.17], NUUK = [-51.72, 64.17], IGLOOLIK = [-81.8, 69.38];

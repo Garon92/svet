@@ -1,6 +1,6 @@
 // Známá fyzická stěna, přiřazená bez názvu budovy nebo předchozího odhadu.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { Color, Scene, Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial,
   DoubleSide, PerspectiveCamera } from '../assets/vendor/three-187/three.core.js';
 import { fotodomy, souhrnDomu } from '../assets/planeta/fotodomy.js';

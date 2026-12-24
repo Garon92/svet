@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { linearizuj, vyrovnejSvazek } from '../assets/planeta/foto-svazek.js';
 import { paprsek, doKamery, spojBody } from '../assets/planeta/fotobody.js';
 import { vyrovnej } from '../assets/planeta/foto-povrch.js';

@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_vyskopis.mjs – dvě služby s výškami, bez internetu.
 import { test, afterEach, after } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { tridaMereni, bezSchodu } from '../assets/planeta/vyskopis.js';
 import { zaplnDiry } from '../assets/planeta/podrobnosti.js';

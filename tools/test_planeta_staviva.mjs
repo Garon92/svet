@@ -1,6 +1,6 @@
 // Stavivo domu z barvy v mapové dlaždici. Bez sítě, v metrech.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { Color } from '../assets/vendor/three-187/three.core.js';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { atributyBudovy, modelDomu, okoliDomu } from '../assets/planeta/zastavba.js';

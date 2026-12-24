@@ -1,6 +1,6 @@
 // Malé umělé dlaždice a ručně zapsané objekty. Žádné síťové požadavky.
 import {test} from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import {doMapy,meze} from '../assets/planeta/prostor.js';
 import {okrajeOSM,obrys,pripojArealy,staniVT,urlOkraje} from '../assets/planeta/arealy-data.js';
 import {povrchoveParkovani,rozmisteni,vykresliArealy} from '../assets/planeta/arealy.js';

@@ -1,6 +1,6 @@
 // Nezávislé na síti a grafické kartě. Stejná kostra, fyzika i kamera jako ve hře.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { vytvorCestovatele } from '../assets/planeta/cestovatel.js';
 import { pohyb } from '../assets/planeta/pohyb.js';

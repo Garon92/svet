@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { tunely, uvnitrTunelu, STROP } from '../assets/planeta/tunely.js';
 import { proraz } from '../assets/planeta/prurez-tunelu.js';
 import { portal } from '../assets/planeta/portal.js';

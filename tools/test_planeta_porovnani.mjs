@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { vyrovnej,vzorkyZeme,paletaZeme,barvaPobliz } from '../assets/planeta/foto-povrch.js';
 import { rozlisVrstvy } from '../assets/planeta/vrstvy-zeme.js';
 import { nacti } from '../assets/planeta/snimky.js';

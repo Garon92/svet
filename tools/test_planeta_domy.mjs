@@ -1,5 +1,5 @@
 // Geometrie bez WebGL. Kontroly přímo používají generátor i výšky hry.
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Color } from '../assets/vendor/three-187/three.core.js';

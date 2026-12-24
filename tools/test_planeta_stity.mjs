@@ -1,6 +1,6 @@
 // Okna ve štítech a barva pálených střech ze snímku.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { oknaStitu } from '../assets/planeta/domy.js';
 import { syta, sytaTaska } from '../assets/planeta/krytina.js';
 import { typ } from '../assets/planeta/ctvrt.js';

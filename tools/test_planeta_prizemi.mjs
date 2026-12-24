@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { indexBudov } from '../assets/planeta/prostor.js';
 import { modelDomu, plocha } from '../assets/planeta/zastavba.js';

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { rozvrh, rozbor, spojRozvrhy, prekryti, podilZelene } from '../assets/planeta/okenni-rytmus.js';
 import { smerSlunce, sezona, rozlisPocasi } from '../assets/planeta/obdobi.js';
 import { prechod, obruba } from '../assets/planeta/krizovatka.js';

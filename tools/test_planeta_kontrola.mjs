@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import generator from './test_planeta_globus.cjs';
 import kontrola from './kontrola_planety.cjs';
 

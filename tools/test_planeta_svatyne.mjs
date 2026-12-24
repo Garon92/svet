@@ -1,6 +1,6 @@
 // Chrámy, mešity a pagody světa: správný sloh podle víry a země, co patří do areálu a co už je obyčejný dům.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.core.js';
 import { podoba, rozdelSvatyne, osadSvatyne, postavSvatyne, rozloz, obdelnik, kMekce } from '../assets/planeta/svatyne.js';
 import { vezovaPagoda, pagodaZDilu } from '../assets/planeta/svatyne-pagody.js';

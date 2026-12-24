@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_vodopady.mjs
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import fs from 'node:fs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { VODOPADY, POPISY } from '../assets/planeta/vodopady-data.js';

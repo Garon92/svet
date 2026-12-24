@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_teren.mjs
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import { terenMesta } from '../assets/planeta/podklad-mesta.js';
 import { oblastNED, podrobnosti, zpresniTeren } from '../assets/planeta/podrobnosti.js';

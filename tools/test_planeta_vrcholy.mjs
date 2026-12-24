@@ -1,6 +1,6 @@
 // node --test tools/test_planeta_vrcholy.mjs – výška štítů podle mapy, bez internetu.
 import { test, after } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { ctiVrcholy, uVrcholu, zvysVrcholy, vrcholyObzoru, spojVrcholy, vrcholyAtlasu } from '../assets/planeta/vrcholy.js';

@@ -1,7 +1,7 @@
 // node --test tools/test_planeta_letecky.mjs
 // Skutečné snímky v Živé planetě: poloha na metr, soukromí, výpadky a paměť.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { doMapy } from '../assets/planeta/prostor.js';
 import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vynechPrazdne, sladOdstin, oznacVodu, KRYTI_VODY, sitoDruzice, sitoDlazdice, porovnej, ladeniMista, jenOdstin, odstinVyrezu, barvaSouse, jasObrazu, expozice, dolniSnih, jasPovrchu } from '../assets/planeta/letecky-mapa.js';

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { doplnPovrchyUlic, podilChodniku, podilNezpevnenych, podilyUlic, motorizace, hlinenaCtvrt } from '../assets/planeta/ulice-kraje.js';
 import { ULICE_ZEMI } from '../assets/planeta/ulice-zeme.js';
 import { znaceniVozovky, obrubnik, vodiciPas, ZLUTA, BILA } from '../assets/planeta/znaceni.js';

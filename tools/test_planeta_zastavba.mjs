@@ -1,7 +1,7 @@
 // Nezávislé na síti i aktuálním vydání dlaždic.
 import { vikyr } from '../assets/planeta/krytina.js';
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { Color } from '../assets/vendor/three-187/three.core.js';
 import { atributyBudovy, okoliDomu, modelDomu, vyberSektory } from '../assets/planeta/zastavba.js';
 import { postavDomy } from '../assets/planeta/domy.js';

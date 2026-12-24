@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { vyrovnej } from '../assets/planeta/foto-povrch.js';
 import { zmer } from './mereni_planeta_fotokalibrace.mjs';
 import { kalibruj } from '../assets/planeta/fotokalibrace.js';

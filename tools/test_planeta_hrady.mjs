@@ -1,6 +1,6 @@
 // Hrady a zámky: věže z obrysu, výšky zdí, střechy podle kraje a hranice souboru.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { druhHradu, hradZeJmena, jeHradem, slohHradu, vezeZObrysu, upravHrady } from '../assets/planeta/hrady.js';
 import { japonskeHrady, obdelnik, vyskaVeze } from '../assets/planeta/tensu.js';
 import { dilVzoru, vymalujVasila } from '../assets/planeta/vasil.js';

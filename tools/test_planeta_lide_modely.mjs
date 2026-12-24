@@ -2,7 +2,7 @@
 // a oblečení, kostra se zachyceným pohybem a výměna kreslených lidí za skutečné.
 // Bez sítě i WebGL.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import * as T from '../assets/vendor/three-187/three.module.js';

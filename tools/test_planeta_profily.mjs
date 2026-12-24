@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { voda } from '../assets/planeta/online.js';
 import { pripravSpad, hloubkaVody, sitToku } from '../assets/planeta/spad.js';
 import { srovnejPodklady } from '../assets/planeta/vodni-plochy.js';

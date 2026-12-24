@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { najdiKere, zahonyUDomu, STALEZELENY, OPADAVY } from '../assets/planeta/kere.js';
 import { strom } from '../assets/planeta/vegetace.js';
 import { rozdelPatra } from '../assets/planeta/patro-lesa.js';

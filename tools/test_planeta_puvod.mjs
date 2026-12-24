@@ -1,5 +1,5 @@
 // Bez sítě i WebGL. Spouští se přes node tools/test_planeta_puvod.mjs.
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { mapaPuvodu } from '../assets/planeta/puvod.js';

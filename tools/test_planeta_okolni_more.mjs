@@ -1,6 +1,6 @@
 // node tools/test_planeta_okolni_more.mjs – hladina moře v okolí přistání, bez sítě.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { bezPlosiny, usadOstruvky, srovnejMore } from '../assets/planeta/okolni-more.js';
 
 const mapa = (n, krok, f, druh) => {

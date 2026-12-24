@@ -1,6 +1,6 @@
 // Tělo stavby z obrysu, který dlaždice skryly, protože stavba má v mapě vlastní díl.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { rozsir, vyskaTela, vyskaPodnoze, doplnTela, ucelDilu, sladTela, vratPodnoze } from '../assets/planeta/tela.js';
 import { doplnUcel } from '../assets/planeta/ucel-map.js';
 import { oblast } from '../assets/planeta/oblasti.js';

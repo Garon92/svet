@@ -1,5 +1,5 @@
 // node tools/test_planeta_porost.mjs
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { glad, radekTIFF } from '../assets/planeta/glad.js';
 import { porost, spojPorost } from '../assets/planeta/porost.js';
 import { trava } from '../assets/planeta/vegetace.js';

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { vyberKamery,prekryv } from '../assets/planeta/fotopary.js';
 import { paprsek,protni,doKamery,zpresniBod } from '../assets/planeta/fotobody.js';
 import { fotovysky } from '../assets/planeta/fotovyska.js';

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import { relativniBarva } from './priprav_planeta_povrchy.mjs';
 import { upravPokryv, maskaZahrad, zelen, krytina, vyuziti, BYDLENI, ZAHRADA, AREAL, SAD, LOUKA, PARK, HRISTE } from '../assets/planeta/puda.js';

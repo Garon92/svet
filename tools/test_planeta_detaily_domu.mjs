@@ -1,6 +1,6 @@
 // Izolované metrové půdorysy, test bez sítě a bez údajů o adresách.
 import {test} from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import {Ray,Vector3} from '../assets/vendor/three-187/three.core.js';
 import {priradProvoz,typZony} from '../assets/planeta/provoz.js';
 import {oblast} from '../assets/planeta/oblasti.js';

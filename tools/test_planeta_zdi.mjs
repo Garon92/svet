@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import fs from 'node:fs';
 import { ctiZdi, pripojZdi } from '../assets/planeta/zdi-mapa.js';
 import { uzemi } from '../assets/planeta/zdi-uzemi.js';

@@ -1,5 +1,5 @@
 import {test} from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import {zivot,tipNaZvire} from '../assets/planeta/zivot.js';
 import {prirodaKolem,polohaZvirete,amazonie} from '../assets/planeta/zivot-zvirata.js';

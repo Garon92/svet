@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { mistniRaz, zemeRazu, druhDomu, bezOmitky, barvyVyplne, podilObchodu, uniformyRazu } from '../assets/planeta/mistni-raz.js';
 import { napisyMista, jazyky, podSebe, atlasNapisu } from '../assets/planeta/napisy.js';
 import { vystrojStrechy } from '../assets/planeta/vybaveni-strech.js';

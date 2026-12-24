@@ -1,5 +1,5 @@
 // Kůlny a garáže u domů: kdy je drobná stavba přístavkem, z čeho je a jaké má dveře.
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { jeKulna, vzhledKulny } from '../assets/planeta/kulny.js';

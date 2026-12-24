@@ -1,6 +1,6 @@
 // Místní metry a uměle sestavené značky, bez dotazů na mapové služby.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { okrajeOSM, obrys, pripojArealy, zDlazdice, urlOkraje } from '../assets/planeta/arealy-data.js';
 import { doMapy, vBudove, meze } from '../assets/planeta/prostor.js';
 import { zarizeni, pripojMista } from '../assets/planeta/mista-data.js';

@@ -1,6 +1,6 @@
 // node tools/test_planeta_online.mjs – skutečný balíček ETOPO, žádný dotaz na mapové služby.
 import { test, after, afterEach } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { online, mrizka } from '../assets/planeta/online.js';
 import { doMapy } from '../assets/planeta/prostor.js';

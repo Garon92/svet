@@ -1,7 +1,7 @@
 // Střechy vysokých lodí. Rozměry jsou z mapy: brněnský Petrov, Kutná Hora,
 // olomoucký svatý Václav, florentské baptisterium a plzeňský Bartoloměj.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { sirkaLodi, strechyLodi } from '../assets/planeta/lode.js';
 import { bodyStaveb, doplnUcel, kostel } from '../assets/planeta/ucel-map.js';
 import { oblast } from '../assets/planeta/oblasti.js';

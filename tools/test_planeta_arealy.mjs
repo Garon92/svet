@@ -1,6 +1,6 @@
 // Jednotky jsou místní metry. Žádný ze zdrojů se při testu nekontaktuje.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import {
   obrys, urlSport, urlOkraje, dlazdiceStani, staniVT, zDlazdice, sportEsri,
   okrajeOSM, podrobneArealy, pripojArealy, SERVERY_OSM

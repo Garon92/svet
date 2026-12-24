@@ -1,7 +1,7 @@
 // node --test tools/test_planeta_shora.mjs
 // Zkouška měřidla tools/planeta_shora.py na umělých obrazech, bez sítě a hry.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

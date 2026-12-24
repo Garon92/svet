@@ -1,6 +1,6 @@
 // Známé stavby světa: čtení souborů, přiřazení k půdorysům a podoba průčelí.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ctiStavby, doplnStavbu, pripojStavby, sdilejStavbu } from '../assets/planeta/stavby-mapa.js';
 import { uzemi } from '../assets/planeta/stavby-uzemi.js';

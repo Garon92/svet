@@ -1,6 +1,6 @@
 // Mrakodrap rozdělený v mapě na jádro, úzké odskoky a klíny v rozích. Bez sítě, v metrech.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { oblast } from '../assets/planeta/oblasti.js';
 import { modelDomu, okoliDomu } from '../assets/planeta/zastavba.js';
 import { doplnUcel, mrakodrap } from '../assets/planeta/ucel-map.js';

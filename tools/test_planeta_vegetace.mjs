@@ -1,6 +1,6 @@
 // Nezávislé na WebGL i síti. Spouští se přes node --test tools/test_planeta_vegetace.mjs.
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { strom, podStromy, trava } from '../assets/planeta/vegetace.js';
 import { povrch } from '../assets/planeta/prostor.js';

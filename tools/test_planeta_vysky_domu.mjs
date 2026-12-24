@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { deflateSync } from 'node:zlib';
 import { vyskyDomu, obyvatelstvo } from '../assets/planeta/vysky-domu.js';
 

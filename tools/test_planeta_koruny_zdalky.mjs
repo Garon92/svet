@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import test from 'node:test';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { strom } from '../assets/planeta/vegetace.js';

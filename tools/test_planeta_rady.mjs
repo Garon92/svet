@@ -1,6 +1,6 @@
 // Syntetické půdorysy. Bez přístupu k síti, bez závislosti na verzi dat.
 import {test} from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import {Color} from '../assets/vendor/three-187/three.core.js';
 import {doplnUcel} from '../assets/planeta/ucel-map.js';
 import {zed} from '../assets/planeta/ucel.js';

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { cestaZMapy } from '../assets/planeta/ulice.js';
 import { pripravMosty, konstrukce } from '../assets/planeta/mosty.js';
 import { mostniPole, urciPrechody } from '../assets/planeta/mostni-pole.js';

@@ -1,6 +1,6 @@
 // Přístřešky na sloupcích a stavby, které mapa kreslí přes sebe.
 import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { jePristresek, sloupkyPristresku, vyskaPristresku } from '../assets/planeta/pristresky.js';
 import { srovnejPrekryvy, uvnitrStavby } from '../assets/planeta/prekryvy.js';
 import { modelDomu } from '../assets/planeta/zastavba.js';

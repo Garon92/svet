@@ -1,5 +1,5 @@
 // Mapa korun občas vidí les nad plechovými střechami. Skutečné stromy musí zůstat.
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { falesneKoruny, opravKoruny } from '../assets/planeta/koruny-strechy.js';

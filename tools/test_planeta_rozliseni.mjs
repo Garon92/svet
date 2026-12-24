@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { rozliseni, JEMNE } from '../assets/planeta/rozliseni.js';
 
 test('Bez jemného obrazu se rozlišení řídí stejně jako dřív', () => {

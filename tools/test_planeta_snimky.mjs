@@ -1,5 +1,5 @@
 import {test} from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import {gzipSync} from 'node:zlib';
 import {archiv, adresar, poradi} from '../assets/planeta/archiv.js';
 import {sektory, vlastnosti, nahrad} from '../assets/planeta/overture.js';

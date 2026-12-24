@@ -1,5 +1,5 @@
 // Test bez externích balíčků. Vykreslení shaderů ověřuje tools/test_planeta_web.cjs.
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Color, ShaderLib } from '../assets/vendor/three-187/three.module.js';

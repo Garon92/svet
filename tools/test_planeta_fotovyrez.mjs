@@ -1,5 +1,5 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFileSync } from 'node:fs';
 import { rozmer,pripojDetail } from '../assets/planeta/foto-rastr.js';
 import { barevnost } from '../assets/planeta/foto-ton.js';

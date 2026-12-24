@@ -1,5 +1,5 @@
 // Barvy z mapy, omítky zemí a obklad obyčejných domů: cihla, prkna, kámen.
-import assert from 'node:assert/strict';
+import assert from './tvrzeni.mjs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { barvaZMapy } from '../assets/planeta/barvy-mapy.js';
