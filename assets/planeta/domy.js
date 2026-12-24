@@ -1,27 +1,27 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=f868bafc';
-import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=f868bafc';
-import { prizemi, prvkySteny } from './parter.js?v=f868bafc';
-import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=f868bafc';
-import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=f868bafc';
-import { cihlyKraje } from './kraje.js?v=f868bafc';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=32f0e40e';
+import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=32f0e40e';
+import { prizemi, prvkySteny } from './parter.js?v=32f0e40e';
+import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=32f0e40e';
+import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=32f0e40e';
+import { cihlyKraje } from './kraje.js?v=32f0e40e';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=f868bafc';
-import { zed, jeSin, vMetrech } from './ucel.js?v=f868bafc';
-import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=f868bafc';
-import { stavPodloubi } from './podloubi.js?v=f868bafc';
-import { vykresliSloupky } from './pristresky.js?v=f868bafc';
-import { barvyVyplne } from './mistni-raz.js?v=f868bafc';
-import { vykresliNastavby } from './vybaveni-strech.js?v=f868bafc';
-import { klenba, rezyZdi } from './klenba.js?v=f868bafc';
-import { stenaProdejny } from './obchodni-dum.js?v=f868bafc';
-import { cimburi } from './cimburi.js?v=f868bafc';
-import { dilVzoru } from './vasil.js?v=f868bafc';
-import { kodSteny } from './slepa-pole.js?v=f868bafc';
-import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=f868bafc';
-import { kodBalkonu } from './balkony.js?v=f868bafc';
-import { smichej } from './barvy-mapy.js?v=f868bafc';
-import { postavSklenik } from './sklenik.js?v=f868bafc';
+import { bodySedla, svahySedla } from './prostor.js?v=32f0e40e';
+import { zed, jeSin, vMetrech } from './ucel.js?v=32f0e40e';
+import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=32f0e40e';
+import { stavPodloubi } from './podloubi.js?v=32f0e40e';
+import { vykresliSloupky } from './pristresky.js?v=32f0e40e';
+import { barvyVyplne } from './mistni-raz.js?v=32f0e40e';
+import { vykresliNastavby } from './vybaveni-strech.js?v=32f0e40e';
+import { klenba, rezyZdi } from './klenba.js?v=32f0e40e';
+import { stenaProdejny } from './obchodni-dum.js?v=32f0e40e';
+import { cimburi } from './cimburi.js?v=32f0e40e';
+import { dilVzoru } from './vasil.js?v=32f0e40e';
+import { kodSteny } from './slepa-pole.js?v=32f0e40e';
+import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=32f0e40e';
+import { kodBalkonu } from './balkony.js?v=32f0e40e';
+import { smichej } from './barvy-mapy.js?v=32f0e40e';
+import { postavSklenik } from './sklenik.js?v=32f0e40e';
 
 // Dva sousedé se stejným nátěrem nejsou nikdy stejně staří ani čistí. Pět stupňů jasu.
 function stari(rgb,volba) {

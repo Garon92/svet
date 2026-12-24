@@ -205,7 +205,7 @@ test('Esri PBF doplní shodný obrys bez změny geometrie a nezamění blízký 
   assert.equal(f.h,35);
 });
 
-test('VIDA šetří stávající obrysy. Vynechá duplicitu, hladinu i silnici.',()=>{
+test('VIDA šetří stávající obrysy. Souseda ořízne, duplicitu, hladinu i silnici vynechá.',()=>{
   const d=data(dum(0));
   d.step=8; d.size=41;
   d.heights=new Float32Array(41**2).fill(10);
@@ -214,8 +214,11 @@ test('VIDA šetří stávající obrysy. Vynechá duplicitu, hladinu i silnici.'
   d.roads=[{p:[[46,-12],[46,50]],w:6}];
   const vida=[0,18,36,70,100,101].map(x=>dum(x,{vida:true}));
   spojDomy(d,[{doplnky:true,vida}]);
-  assert.equal(d.meta.vida,1);
-  assert.deepEqual(d.buildings.map(b=>b.id),['0','100']);
+  // Dům, který do zmapovaného zasahuje jen o kousek, se u jeho zdi odřízne.
+  assert.equal(d.meta.vida,2);
+  assert.deepEqual(d.buildings.map(b=>b.id).sort(),['0','100','18']);
+  assert.deepEqual(d.buildings.find(b=>b.id==='0').p,dum(0).p);
+  assert.equal(Math.min(...d.buildings.find(b=>b.id==='18').p.map(p=>p[0])),Math.max(...dum(0).p.map(p=>p[0])));
   const e=data();
   e.meta.zaloha=true;
   spojDomy(e,[{doplnky:true,vida}]);

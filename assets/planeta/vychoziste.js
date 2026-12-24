@@ -1,7 +1,7 @@
 // Kdo z glóbu trefí střechu, stál by na ní a stavbu by neviděl. Postavíme ho na
 // volnou zem opodál, čelem k ní a tak daleko, aby se mu vešla do obrazu. Místo
 // hledá worker ještě před výsadbou a parkováním, které ho pak nechají volné.
-import { meze, uvnitr, omez } from './prostor.js?v=f868bafc';
+import { meze, uvnitr, omez } from './prostor.js?v=32f0e40e';
 
 const OCI = 1.6, KROK = 3, DOSAH = 420, SMERU = 48, NEJVETSI = 60000;
 const stupne = u => u * 180 / Math.PI;

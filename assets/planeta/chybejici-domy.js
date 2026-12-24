@@ -1,11 +1,11 @@
 // Domy tam, kde je mapa nemá. Družicová mapa zástavby říká, kolik střech v místě je,
 // půdorysy v datech kolik jich už známe. Kde velká část chybí, obkreslí je hra
 // z leteckého snímku. Poloha je skutečná, tvar, výška a vzhled jsou odhad.
-import { generator, meze, omez } from './prostor.js?v=f868bafc';
-import { rozdelObrys } from './parcely.js?v=f868bafc';
-import { plocha } from './zastavba.js?v=f868bafc';
-import { BYDLENI, HRISTE, PARK, LES } from './puda.js?v=f868bafc';
-import { typZony } from './provoz.js?v=f868bafc';
+import { generator, meze, omez } from './prostor.js?v=32f0e40e';
+import { rozdelObrys } from './parcely.js?v=32f0e40e';
+import { plocha } from './zastavba.js?v=32f0e40e';
+import { BYDLENI, HRISTE, PARK, LES } from './puda.js?v=32f0e40e';
+import { typZony } from './provoz.js?v=32f0e40e';
 
 // Buňky navazují i mezi sousedními výřezy, ty jsou od sebe 1024 metrů.
 export const BUNKA = 128, POLOMER = 10, KROK = 1.6, BODU = 1600;
@@ -29,7 +29,8 @@ export function sitStrech(podil, { size:n, step, cover, uziti, letiste }) {
   return s;
 }
 
-// Kolik plochy buňky mají pod střechou podle družice (s) a podle půdorysů (m).
+// Kolik plochy buňky mají pod střechou podle družice (s) a podle půdorysů (m),
+// z toho kolik jich rozpoznal stroj a nikdo je nezmapoval (a).
 export function porovnej({ size:n, step, buildings }, s) {
   const S = 2 * POLOMER, bunky = [], c = (n - 1) / 2, d = BUNKA / step;
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
@@ -39,7 +40,7 @@ export function porovnej({ size:n, step, buildings }, s) {
       if (x < 0 || z < 0 || x >= n || z >= n) continue;
       soucet += s[z * n + x]; pocet++;
     }
-    bunky.push({ i:i - POLOMER, j:j - POLOMER, s:pocet ? soucet / pocet : 0, m:0 });
+    bunky.push({ i:i - POLOMER, j:j - POLOMER, s:pocet ? soucet / pocet : 0, m:0, a:0 });
   }
   for (const b of buildings) {
     if (b.spodek || b.rodic) continue;
@@ -48,7 +49,9 @@ export function porovnej({ size:n, step, buildings }, s) {
     for (let j = Math.floor(z0 / BUNKA); j <= Math.floor(z1 / BUNKA); j++) for (let i = Math.floor(x0 / BUNKA); i <= Math.floor(x1 / BUNKA); i++) {
       const q = bunky[(j + POLOMER) * S + i + POLOMER];
       if (!q || i < -POLOMER || i >= POLOMER || j < -POLOMER || j >= POLOMER) continue;
-      q.m += hustota * Math.max(0, Math.min(x1, (i + 1) * BUNKA) - Math.max(x0, i * BUNKA)) * Math.max(0, Math.min(z1, (j + 1) * BUNKA) - Math.max(z0, j * BUNKA));
+      const kus = hustota * Math.max(0, Math.min(x1, (i + 1) * BUNKA) - Math.max(x0, i * BUNKA)) * Math.max(0, Math.min(z1, (j + 1) * BUNKA) - Math.max(z0, j * BUNKA));
+      q.m += kus;
+      if (b.vida) q.a += kus;
     }
   }
   return bunky;
@@ -62,6 +65,13 @@ export function kdeChybi(bunky) {
   const mesto = bunky.filter(b => b.s >= .15), prazdne = mesto.filter(b => b.m < .15 * b.s).length;
   if (prazdne < 3 || prazdne < .1 * mesto.length) return [];
   return bunky.filter(b => b.s >= .08 && b.m < .5 * PLNO * b.s && PLNO * b.s - b.m > .03).map(b => ({ ...b, cil:PLNO * b.s - b.m }));
+}
+
+// Kde domy rozpoznal jen stroj, bývá jich v husté čtvrti sotva polovina. Buňka je ale jen
+// podezřelá: družice drobné domky v zahradách nadsazuje. Rozhodne až vzhled volné plochy
+// na snímku. Čtvrť, kterou zmapovali lidé, se bere jako úplná.
+export function kdeZbyva(bunky) {
+  return bunky.filter(b => b.s >= .12 && b.a > .5 * b.m && b.m < .8 * PLNO * b.s && PLNO * b.s - b.m > .03).map(b => ({ ...b, cil:PLNO * b.s - b.m, overit:true }));
 }
 
 // Mnohoúhelník do rastru po řádcích.

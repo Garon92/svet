@@ -2,10 +2,10 @@
 // https://data.source.coop/vida/google-microsoft-osm-open-buildings/README.md
 // Pouze možné nové půdorysy. Neobsahují spolehlivou výšku ani účel stavby.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=f868bafc';
-import { meze, vBudove } from './prostor.js?v=f868bafc';
-import { plocha, vyberSektory } from './zastavba.js?v=f868bafc';
-import { slepSvy } from './svy-dlazdic.js?v=f868bafc';
+import { archiv } from './archiv.js?v=32f0e40e';
+import { meze, vBudove } from './prostor.js?v=32f0e40e';
+import { plocha, vyberSektory } from './zastavba.js?v=32f0e40e';
+import { slepSvy } from './svy-dlazdic.js?v=32f0e40e';
 
 const URL='https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/vida/google-microsoft-osm-open-buildings/pmtiles/goog_msft_osm.pmtiles';
 const VRSTVA='goog_msft_osm_building_footprints';
@@ -86,23 +86,62 @@ function krizeni(p,q) {
   return false;
 }
 
-function zabira(m,b) {
-  for(let i=bunka(b.x0);i<=bunka(b.x1);i++) for(let j=bunka(b.z0);j<=bunka(b.z1);j++) {
-    const okoli=m.get(klic(i,j));
-    if(!okoli) continue;
-    for(const d of okoli) {
-      if(d.x0>=b.x1-.12 || d.x1<=b.x0+.12 || d.z0>=b.z1-.12 || d.z1<=b.z0+.12) continue;
-      // Šikmé domy mívají překrývající se obálky, ač se nedotýkají.
-      if(vBudove(d.b,b.x,b.z) || vBudove(b.b,d.x,d.z) ||
-         b.b.p.some(([x,z])=>vBudove(d.b,x,z)) || d.b.p.some(([x,z])=>vBudove(b.b,x,z)) ||
-         krizeni(b.b.p,d.b.p)) return true;
-    }
-  }
-  return false;
+function zabira(d,b) {
+  if(d.x0>=b.x1-.12 || d.x1<=b.x0+.12 || d.z0>=b.z1-.12 || d.z1<=b.z0+.12) return false;
+  // Šikmé domy mívají překrývající se obálky, ač se nedotýkají.
+  return vBudove(d.b,b.x,b.z) || vBudove(b.b,d.x,d.z) ||
+    b.b.p.some(([x,z])=>vBudove(d.b,x,z)) || d.b.p.some(([x,z])=>vBudove(b.b,x,z)) || krizeni(b.b.p,d.b.p);
 }
+// Obálka a bod, který leží uvnitř domu i tehdy, když má dům dvůr nebo tvar písmene U.
 function obalka(b) {
-  const m=meze(b.p);
-  return {...m,b,x:(m.x0+m.x1)*.5,z:(m.z0+m.z1)*.5};
+  const m=meze(b.p), {p}=b, z=(m.z0+m.z1)*.5+1e-4, xs=[];
+  for(let i=0,k=p.length-1;i<p.length;k=i++) if((p[i][1]>z)!==(p[k][1]>z)) xs.push(p[i][0]+(z-p[i][1])*(p[k][0]-p[i][0])/(p[k][1]-p[i][1]));
+  xs.sort((a,b)=>a-b);
+  let x=(m.x0+m.x1)*.5, sirka=0;
+  for(let i=0;i+1<xs.length;i+=2) if(xs[i+1]-xs[i]>sirka) { sirka=xs[i+1]-xs[i]; x=(xs[i]+xs[i+1])*.5; }
+  return {...m,b,x,z};
+}
+
+// Ta část obrysu, která leží aspoň o kousek vně hrany a→b souseda s kladným smyslem oběhu.
+function vne(p,[a,b],kousek=0) {
+  const ven=[], u=b[0]-a[0], w=b[1]-a[1], l=Math.hypot(u,w) || 1, bok=([x,z])=>(w*(x-a[0])-u*(z-a[1]))/l-kousek;
+  for(let i=0;i<p.length;i++) {
+    const q=p[i], r=p[(i+1)%p.length], k=bok(q), m=bok(r);
+    if(k>=0) ven.push(q);
+    if(k*m<0) ven.push([q[0]+(r[0]-q[0])*k/(k-m),q[1]+(r[1]-q[1])*k/(k-m)]);
+  }
+  return ven.filter(([x,z],i)=>{ const q=ven[(i+1)%ven.length]; return Math.hypot(q[0]-x,q[1]-z)>.2; });
+}
+const kladne=p=>p.reduce((s,a,i)=>{ const b=p[(i+1)%p.length]; return s+a[0]*b[1]-b[0]*a[1]; },0)>0 ? p : p.slice().reverse();
+
+// Automaticky rozpoznané obrysy sousedů se v těsné zástavbě o kousek překrývají, v Cali
+// nebo v Dillí každý třetí. Dům se proto odřízne po té hraně souseda, která mu nechá nejvíc
+// a za kterou už se domy nedotýkají. Kde taková není nebo zbude málo, jde nejspíš o tentýž
+// dům podruhé. Vedle domu z mapy smí ubýt jen pár procent.
+function orizni(mrizka,b) {
+  const cely=plocha(b.p), mez=Math.max(10,.55*cely), hotovo=new Set();
+  let o=obalka(b), p=b.p, zMapy=0;
+  for(let i=bunka(o.x0);i<=bunka(o.x1);i++) for(let j=bunka(o.z0);j<=bunka(o.z1);j++) for(const d of mrizka.get(klic(i,j)) || []) {
+    if(hotovo.has(d)) continue;
+    hotovo.add(d);
+    if(!zabira(d,o)) continue;
+    if(b.diry) return;
+    const q=kladne(d.b.p), rezy=[];
+    for(let k=0;k<q.length;k++) {
+      const hrana=[q[k],q[(k+1)%q.length]], r=vne(o.b.p,hrana,.05), m2=r.length>2 ? plocha(r) : 0;
+      if(m2>=mez) rezy.push({hrana,m2,o:obalka({...b,p:r})});
+    }
+    const rez=rezy.sort((a,b)=>b.m2-a.m2).find(r=>!zabira(d,r.o));
+    if(!rez) return;
+    const pred=plocha(p);
+    p=vne(p,rez.hrana);
+    if(!d.b.vida) zMapy+=pred-plocha(p);
+    if(zMapy>.12*cely) return;
+    o=rez.o;
+  }
+  // Tenký proužek mezi dvěma domy už dům není.
+  const nejdelsi=Math.max(...p.map(([x,z],i)=>{ const q=p[(i+1)%p.length]; return Math.hypot(q[0]-x,q[1]-z); }));
+  return plocha(p)<2.2*nejdelsi ? undefined : p===b.p ? o : obalka({...b,p});
 }
 
 function silnice(cesty) {
@@ -142,17 +181,20 @@ export function doplnVIDA(data,pudorysy,podilStrech) {
     for(const dira of b.diry || []) vrcholy+=dira.length;
   }
   if(vrcholy>=112000) return;
-  for(const b of [...pudorysy.filter(b=>!b.nejisty),...podilStrech ? pudorysy.filter(b=>b.nejisty) : []]) {
-    const o=obalka(b);
+  // Ořezává se vždycky ten menší, velké haly tak zůstanou celé.
+  const podleVelikosti=pudorysy.map(b=>[b,plocha(b.p)]).sort((a,b)=>b[1]-a[1]).map(([b])=>b);
+  for(const b of [...podleVelikosti.filter(b=>!b.nejisty),...podilStrech ? podleVelikosti.filter(b=>b.nejisty) : []]) {
+    const {x0,x1,z0,z1}=meze(b.p), x=(x0+x1)*.5, z=(z0+z1)*.5;
     if(b.nejisty) {
-      if(!(podilStrech(o.x,o.z)>=.15)) continue;
+      if(!(podilStrech(x,z)>=.15)) continue;
       delete b.nejisty;
     }
-    const i=(size**2-1)/2+Math.round(o.x/step)+size*Math.round(o.z/step);
-    if(heights?.[i]<=0 || cover?.[i]===80 || cover?.[i]===70 || cover?.[i]===101 ||
-        cesta(o.x,o.z) || zabira(mrizka,o)) continue;
+    const i=(size**2-1)/2+Math.round(x/step)+size*Math.round(z/step);
+    if(heights?.[i]<=0 || cover?.[i]===80 || cover?.[i]===70 || cover?.[i]===101 || cesta(x,z)) continue;
+    const o=orizni(mrizka,b);
+    if(!o) continue;
     pridej(mrizka,o);
-    navic.push(b);
+    navic.push(o.b);
   }
   if(!navic.length) return;
   const info=vyberSektory(navic,18000-buildings.length,112000-vrcholy);

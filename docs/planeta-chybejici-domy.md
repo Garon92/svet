@@ -11,7 +11,8 @@ obkreslených domů ukazuje ve hře panel **Data** v řádku „Domy ze snímku�
    (© Evropská unie, JRC, CC BY 4.0, doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA) udává podíl střech po deseti metrech.
    Hra čte jen výřez kolem hráče ([zastavena-plocha.js](../assets/planeta/zastavena-plocha.js)).
 2. **Kolik jich mapa zná.** Výřez se dělí na čtverce 128 × 128 m. Když má aspoň desetina
-   zastavěných čtverců skoro prázdnou mapu, hra je doplní, jinak nedělá nic
+   zastavěných čtverců skoro prázdnou mapu, hra je doplní. Když domy chybějí jen zčásti, rozhoduje se
+   [podle vzhledu volné plochy](#napůl-zmapované-čtvrti), jinak se nedokresluje nic
    ([chybejici-domy.js](../assets/planeta/chybejici-domy.js)). V Česku a dalších zemích, kde domy
    v OpenStreetMap pocházejí z katastru, se na družicovou mapu vůbec neptá.
 3. **Kde stojí.** Algoritmus hledá na snímku obdélníky: jednolitou plochu s ostrým okrajem a stínem na
@@ -28,6 +29,24 @@ Snímek je ten, který hra už má pro střechy a trávu. Na okraji výřezu ho 
 [obkreslování ze svých snímků pro tvorbu mapových dat dovoluje](https://wiki.openstreetmap.org/wiki/Esri).
 Výpočet běží nejvýš ve čtyřech pomocných vláknech. Na silně zatíženém notebooku s M1 Pro trval 0,8 až 6 sekund.
 Úsporný režim dokreslí jen okruh asi 700 m.
+
+## Napůl zmapované čtvrti
+
+V Dillí, v Cali nebo v Kinshase mapa domy má, ale z velké části je rozpoznal jen stroj a v těsné zástavbě
+jich poznal sotva polovinu. Hráč pak viděl mezi domy pláň s namalovanými střechami. Čtverec je proto
+podezřelý, když v něm převažují automatické půdorysy a známé domy zabírají méně než 68 % plochy, kterou
+za střechy považuje družice. Kde domy zmapovali lidé, bere hra mapu jako úplnou.
+
+Družice drobné domky v zahradách nadsazuje, podezření proto nestačí. Hra spočítá, jak moc se volná plocha
+čtverce na snímku podobá střechám. V úplně zmapovaných městech to bývá kolem 0,3, tam, kde mezi známými domy
+stojí další, 0,45 až 0,7. Dokreslují se čtverce od 0,42, a to jen když jich blízko hráče vyjdou aspoň čtyři.
+Do té doby se nic nestahuje, zkouší se na snímku, který hra už má. Dál od hráče než 1 150 m se zbytek
+nedokresluje.
+
+Ve 21 místech s úplnou mapou jsme nechali jen automatické půdorysy. Druhý krok se spustil v sedmi z nich
+a na skutečném domě tam leželo v mediánu 77 % obkreslené plochy: v Džakartě 92 %, v Hanoji 84 %, nejhůř
+v Ulánbátaru 35 % a ve filipínském Tarlacu 43 %. Přistání v Dillí a v Cali se prodloužilo asi o 1,3 s
+a snímek trvá o 5 až 17 % déle.
 
 ## Přístavy a továrny
 
@@ -64,5 +83,14 @@ Chyby se hromadí v těsné zástavbě s tmavými střechami, pod stromy a ve st
 
 Stejná družicová mapa pomáhá i u půdorysů [VIDA](planeta-podrobnosti.md#půdorysy-a-vlastnosti-budov).
 Domy, kterými si Google není jistý (skóre 0,65 až 0,71), hra přidá jen tam, kde je zastavěno aspoň
-15 % plochy. V Dillí jsme takhle dřív zahazovali 43 % všech půdorysů od Googlu. Kolik z nich hra teď přijme,
-jsme neměřili.
+15 % plochy. V Dillí jsme takhle dřív zahazovali 43 % všech půdorysů od Googlu.
+
+Obrysy sousedů se v těsné zástavbě o kousek překrývají. Hra dřív zahodila každý dům, který se jiného jen
+dotkl, v Cali nebo v Oruru skoro třetinu. Teď menší z obou domů odřízne po hraně souseda
+([vida.js](../assets/planeta/vida.js)). Když by mu zbylo méně než 55 % plochy, nebo by ubral víc než 12 %
+kvůli domu z mapy, jde nejspíš o tentýž dům podruhé a nepostaví se.
+
+| Medián z 21 míst s úplnou mapou | Dřív | Teď |
+| --- | ---: | ---: |
+| Zakrytá část plochy skutečných domů | 43 % | 58 % |
+| Plocha půdorysů, která leží na skutečném domě | 65 % | 66 % |

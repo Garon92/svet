@@ -1,7 +1,7 @@
 // Obrysy střech z leteckého snímku pro místa, kde je mapa nemá. Rozhoduje družicová
 // mapa zástavby, barva a jas proti okolí, stín na odvrácené straně od slunce a rovné
 // hrany. Výsledkem jsou obdélníky, tedy odhad, ne zaměřené půdorysy.
-import { omez } from './prostor.js?v=f868bafc';
+import { omez } from './prostor.js?v=32f0e40e';
 
 // Hodnota mezi uzly sítě výřezu.
 export function vSiti(s, n, step) {
@@ -228,15 +228,30 @@ export function prekryv(p, q, vule = 0) {
   return true;
 }
 
+function vsechnySance(F) {
+  if (F.sance) return F.sance;
+  F.sance = new Float32Array(F.m ** 2);
+  for (let k = 0; k < F.sance.length; k++) if (F.je[k]) F.sance[k] = omez(sance(F, k), -3, 3);
+  F.sanceOkoli = okno(F.sance, F.m, 15);
+  return F.sance;
+}
+
+// Jak moc vypadá volná plocha buňky jako střechy (0–1). V úplně zmapovaných městech
+// vychází kolem 0,3, tam, kde mezi známými domy další opravdu stojí, 0,45 až 0,7.
+export function vzhledVolna(F, volno, u, v, pul) {
+  const P = vsechnySance(F), { n, m, je } = F;
+  let N = 0, s = 0;
+  for (let j = Math.max(0, Math.ceil((v - pul) / 2)); j < Math.min(m, (v + pul) / 2); j++) for (let i = Math.max(0, Math.ceil((u - pul) / 2)); i < Math.min(m, (u + pul) / 2); i++) {
+    if (!je[j * m + i] || !volno[2 * j * n + 2 * i]) continue;
+    N++; s += 1 / (1 + Math.exp(-P[j * m + i]));
+  }
+  return N < 200 ? 0 : s / N;
+}
+
 // Volno je mapa bodů snímku, kam se dům smí postavit. Buňka je střed čtverce v bodech
 // snímku a pul polovina jeho strany. Každý obdélník patří buňce, ve které má střed.
 function sanceVeSnimku(F, mistni) {
-  const M = F.m ** 2;
-  if (!F.sance) {
-    F.sance = new Float32Array(M);
-    for (let k = 0; k < M; k++) if (F.je[k]) F.sance[k] = omez(sance(F, k), -3, 3);
-    F.sanceOkoli = okno(F.sance, F.m, 15);
-  }
+  vsechnySance(F);
   // V husté zástavbě je střecha skoro všude. Obrys domu tam prozradí jen to, čím se liší od okolí.
   return F.sance.map((p, k) => p - mistni * Math.max(0, F.sanceOkoli[k]));
 }
@@ -316,9 +331,12 @@ export function posudVelke(r, krok) {
 }
 
 // Celý postup pro jeden díl výřezu. Buňky mají střed v bodech dílu a cíl v bodech plochy.
+// Podezřelá buňka se dokreslí, jen když její volná plocha vypadá jako střechy.
+export const STRECHY = .42;
 export function obkresli({ rgba, n, krok, dx, dz, strechy, sit, step, sever, volno, bunky, pul }) {
   const F = priznaky({ rgba, n, krok, dx, dz }, vSiti(strechy, sit, step), sever);
-  const seznam = bunky.map(b => [b.u, b.v, b.cil]), vidim = s => s.map(r => ({ ...r, ...povaha(F, rgba, r) }));
+  const platne = bunky.filter(b => !b.overit || vzhledVolna(F, volno, b.u, b.v, pul) >= STRECHY);
+  const seznam = platne.map(b => [b.u, b.v, b.cil]), vidim = s => s.map(r => ({ ...r, ...povaha(F, rgba, r) }));
   const prvni = vidim(najdiStrechy(F, volno, seznam, pul)).filter(r => posudVelke(r, krok));
-  return { prvni, dalsi:vidim(vypln(F, volno, seznam, pul, prvni)) };
+  return { prvni, dalsi:vidim(vypln(F, volno, seznam, pul, prvni)), platnych:platne.length };
 }

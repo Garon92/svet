@@ -1,14 +1,15 @@
 // Doplní domy, které mapa nemá. Připraví snímek celého výřezu, rozdělí ho mezi
 // pomocná vlákna a z obdélníků udělá stavby. Kde domy chybí, rozhoduje chybejici-domy.js.
-import { BODU, BUNKA, KROK, POLOMER, kdeChybi, naDomy, porovnej, prekladiste, rozdel, sitStrech, volnaMista, vyrizni } from './chybejici-domy.js?v=f868bafc';
-import { dlazdice, umisteni } from './letecky-mapa.js?v=f868bafc';
-import { bezPrekryvu, obkresli } from './obkres-strech.js?v=f868bafc';
-import { ORTOFOTA, adresa, jePrazdna } from './ortofota.js?v=f868bafc';
-import { lhuta } from './sit.js?v=f868bafc';
-import { nacti } from './snimky.js?v=f868bafc';
-import { zvyk } from './parcely.js?v=f868bafc';
+import { BODU, BUNKA, KROK, POLOMER, kdeChybi, kdeZbyva, naDomy, porovnej, prekladiste, rozdel, sitStrech, volnaMista, vyrizni } from './chybejici-domy.js?v=32f0e40e';
+import { dlazdice, umisteni } from './letecky-mapa.js?v=32f0e40e';
+import { bezPrekryvu, obkresli } from './obkres-strech.js?v=32f0e40e';
+import { ORTOFOTA, adresa, jePrazdna } from './ortofota.js?v=32f0e40e';
+import { lhuta } from './sit.js?v=32f0e40e';
+import { nacti } from './snimky.js?v=32f0e40e';
+import { zvyk } from './parcely.js?v=32f0e40e';
 
-const Z = 16, NEJVIC = 18000, VEDLE = 8;
+// Napůl zmapované město poznáme podle aspoň čtyř buněk, kde volná plocha vypadá jako střechy.
+const Z = 16, NEJVIC = 20000, VEDLE = 8, MESTO = 4, OKOLI = 40;
 
 // Uprostřed je snímek, který už hra má, kolem něj dlaždice o stupeň hrubší.
 // Stahují se jen ty, bez kterých by některá z buněk zůstala bez obrazu.
@@ -18,7 +19,7 @@ async function obraz(origin, orto, bunky, signal) {
     const i = Math.floor(vnitrni.n / 2 + (x + vnitrni.dx) / vnitrni.krok), j = Math.floor(vnitrni.n / 2 + (z + vnitrni.dz) / vnitrni.krok), p = 4 * (j * vnitrni.n + i);
     return i >= 0 && j >= 0 && i < vnitrni.n && j < vnitrni.n && vnitrni.rgba[p + 3] > 0 && vnitrni.rgba[p] + vnitrni.rgba[p + 1] + vnitrni.rgba[p + 2] > 6;
   });
-  const dlazdic = new Map(), OKOLI = 40;
+  const dlazdic = new Map();
   for (const b of bunky) for (let x = b.i * BUNKA - OKOLI; x <= (b.i + 1) * BUNKA + OKOLI; x += 52) for (let z = b.j * BUNKA - OKOLI; z <= (b.j + 1) * BUNKA + OKOLI; z += 52) {
     if (Math.max(Math.abs(x), Math.abs(z)) > BODU / 2 * KROK || kryto?.(x, z)) continue;
     const a = Math.floor(misto[0] + x * m), c = Math.floor(misto[1] + z * m);
@@ -65,41 +66,59 @@ export function maSnimek(rgba, { i, j }) {
   return ano > 57;
 }
 
+// Obkreslí střechy v daných buňkách. Hotové jsou obrysy z předchozího kola, přes ně se nic nestaví.
+async function projdi(data, s, bunky, { mi, mj, stat, vyska }, hotove = []) {
+  const cas = lhuta(2600);
+  let o;
+  try { o = await obraz(data.origin, data.orto, bunky, cas.signal); } catch { return null; /* Bez snímku zůstane mapa, jaká je. */ }
+  finally { cas.konec(); }
+  const volno = volnaMista(data), pul = BUNKA / KROK / 2, dily = rozdel(bunky);
+  const vysledky = await Promise.all(dily.map(d => vypocet({ rgba:vyrizni(o.rgba, BODU, d.u0, d.v0, d.n, 4), volno:vyrizni(volno, BODU, d.u0, d.v0, d.n), n:d.n, krok:KROK,
+    dx:(BODU / 2 - d.n / 2 - d.u0) * KROK, dz:(BODU / 2 - d.n / 2 - d.v0) * KROK, strechy:s, sit:data.size, step:data.step, sever:data.origin[1] < 0 ? -1 : 1, pul,
+    bunky:d.bunky.map(b => ({ u:(b.i + POLOMER) * 2 * pul + pul - d.u0, v:(b.j + POLOMER) * 2 * pul + pul - d.v0, cil:b.cil * 4 * pul * pul, overit:b.overit })) })));
+  const naVyrez = (k, jmeno) => (vysledky[k]?.[jmeno] || []).map(r => ({ ...r, u:r.u + dily[k].u0, v:r.v + dily[k].v0 }));
+  const prvni = bezPrekryvu(dily.flatMap((d, k) => naVyrez(k, 'prvni')), hotove), strechy = [...prvni, ...bezPrekryvu(dily.flatMap((d, k) => naVyrez(k, 'dalsi')), [...hotove, ...prvni])];
+  const podle = new Map(bunky.map(b => [klic(b), []]));
+  for (const r of strechy) podle.get((Math.floor(r.u / 2 / pul) - POLOMER) + ',' + (Math.floor(r.v / 2 / pul) - POLOMER))?.push(r);
+  const zvlast = prekladiste(podle, data), zdejsi = { obvykle:zvyk(stat?.id, stat?.kont), vyska };
+  return { strechy, dlazdic:o.dlazdic, platnych:vysledky.reduce((a, v) => a + (v?.platnych || 0), 0), hotove:dily.flatMap((d, k) => vysledky[k] ? d.bunky.map(b => ({ i:b.i, j:b.j, nove:!maSnimek(o.rgba, b),
+    domy:naDomy(podle.get(klic(b)), { i:b.i + mi * VEDLE, j:b.j + mj * VEDLE }, zvlast.get(klic(b)), zdejsi) })) : []) };
+}
+
+const klic = b => b.i + ',' + b.j;
+// Leží celá buňka i s okolím na snímku, který už hra má?
+const naSnimku = (o, b) => o && Math.max(Math.abs((b.i + .5) * BUNKA + o.dx), Math.abs((b.j + .5) * BUNKA + o.dz)) + BUNKA / 2 + OKOLI <= o.n * o.krok / 2;
+
 // Vrátí počet přidaných domů. Buňky, které už prošel sousední výřez, převezme beze změny,
 // aby se hráči na rozhraní nic nepřestavělo. Úsporný režim dokreslí jen blízké okolí.
 export async function dokresli(data, podil, { mrizka:[mi, mj] = [0, 0], minule, stat, vyska, uspora } = {}) {
   const misto = NEJVIC - data.buildings.length;
   if (!podil || !data.meta || data.meta.zaloha || misto < 100) return 0;
-  const s = sitStrech(podil, data), vse = porovnej(data, s), hotove = [];
-  const zname = new Map((minule?.bunky || []).map(b => [b.i + ',' + b.j, b]));
+  const s = sitStrech(podil, data), vse = porovnej(data, s), hotove = [], kde = { mi, mj, stat, vyska };
+  const zname = new Map((minule?.bunky || []).map(b => [klic(b), b]));
   for (const b of vse) {
     const z = zname.get((b.i + mi * VEDLE) + ',' + (b.j + mj * VEDLE));
     if (z) hotove.push({ i:b.i, j:b.j, domy:z.domy.map(d => ({ ...d, p:d.p.map(([x, y]) => [x - (mi - minule.mrizka[0]) * VEDLE * BUNKA, y - (mj - minule.mrizka[1]) * VEDLE * BUNKA]) })) });
   }
-  const mam = new Set(hotove.map(b => b.i + ',' + b.j)), vsechny = kdeChybi(vse).filter(b => !mam.has(b.i + ',' + b.j));
-  const chybi = uspora ? vsechny.filter(b => Math.hypot(b.i + .5, b.j + .5) < 5.5) : vsechny, plan = new Set(vsechny.map(b => b.i + ',' + b.j));
-  for (const b of vse) if (!mam.has(b.i + ',' + b.j) && !plan.has(b.i + ',' + b.j)) hotove.push({ i:b.i, j:b.j, domy:[] });
-  let zEsri = minule?.zEsri && hotove.some(b => b.domy.length);
-  if (chybi.length) {
-    const cas = lhuta(2600);
-    let o;
-    try { o = await obraz(data.origin, data.orto, chybi, cas.signal); } catch { /* Bez snímku zůstane mapa, jaká je. */ }
-    finally { cas.konec(); }
-    if (o) {
-      zEsri ||= o.dlazdic > 0;
-      const volno = volnaMista(data), pul = BUNKA / KROK / 2, dily = rozdel(chybi);
-      const vysledky = await Promise.all(dily.map(d => vypocet({ rgba:vyrizni(o.rgba, BODU, d.u0, d.v0, d.n, 4), volno:vyrizni(volno, BODU, d.u0, d.v0, d.n), n:d.n, krok:KROK,
-        dx:(BODU / 2 - d.n / 2 - d.u0) * KROK, dz:(BODU / 2 - d.n / 2 - d.v0) * KROK, strechy:s, sit:data.size, step:data.step, sever:data.origin[1] < 0 ? -1 : 1, pul,
-        bunky:d.bunky.map(b => ({ u:(b.i + POLOMER) * 2 * pul + pul - d.u0, v:(b.j + POLOMER) * 2 * pul + pul - d.v0, cil:b.cil * 4 * pul * pul })) })));
-      const naVyrez = (k, jmeno) => (vysledky[k]?.[jmeno] || []).map(r => ({ ...r, u:r.u + dily[k].u0, v:r.v + dily[k].v0 }));
-      const prvni = bezPrekryvu(dily.flatMap((d, k) => naVyrez(k, 'prvni'))), strechy = [...prvni, ...bezPrekryvu(dily.flatMap((d, k) => naVyrez(k, 'dalsi')), prvni)];
-      const podle = new Map(chybi.map(b => [b.i + ',' + b.j, []]));
-      for (const r of strechy) podle.get((Math.floor(r.u / 2 / pul) - POLOMER) + ',' + (Math.floor(r.v / 2 / pul) - POLOMER))?.push(r);
-      const zvlast = prekladiste(podle, data), zdejsi = { obvykle:zvyk(stat?.id, stat?.kont), vyska };
-      dily.forEach((d, k) => { if (vysledky[k]) for (const b of d.bunky) hotove.push({ i:b.i, j:b.j, nove:!maSnimek(o.rgba, b), domy:naDomy(podle.get(b.i + ',' + b.j), { i:b.i + mi * VEDLE, j:b.j + mj * VEDLE }, zvlast.get(b.i + ',' + b.j), zdejsi) }); });
-    }
+  const mam = new Set(hotove.map(klic)), blizko = r => b => Math.hypot(b.i + .5, b.j + .5) < r, nove = b => !mam.has(klic(b));
+  const prazdne = kdeChybi(vse), chybi = prazdne.filter(nove), tusene = prazdne.length ? [] : kdeZbyva(vse).filter(nove), plan = new Set([...chybi, ...tusene].map(klic));
+  for (const b of vse) if (nove(b) && !plan.has(klic(b))) hotove.push({ i:b.i, j:b.j, domy:[] });
+  let zEsri = minule?.zEsri && hotove.some(b => b.domy.length), zbytek = !!minule?.zbytek;
+  const pridej = v => { if (v) { hotove.push(...v.hotove); zEsri ||= v.dlazdic > 0; } };
+  if (chybi.length) pridej(await projdi(data, s, uspora ? chybi.filter(blizko(5.5)) : chybi, kde));
+  if (tusene.length) {
+    // Nejdřív jen na snímku, který už tu je. Když se tam volná plocha střechám nepodobá,
+    // je mapa nejspíš úplná a okolí se ani nestahuje.
+    const cast = tusene.filter(blizko(uspora ? 5.5 : 9)), uvnitr = zbytek ? cast : cast.filter(b => naSnimku(data.orto?.obraz, b));
+    const v = uvnitr.length >= (zbytek ? 1 : MESTO) ? await projdi(data, s, uvnitr, kde) : null;
+    zbytek ||= v?.platnych >= MESTO;
+    if (zbytek) {
+      pridej(v);
+      const dal = cast.filter(b => !uvnitr.includes(b));
+      if (dal.length) pridej(await projdi(data, s, dal, kde, v.strechy));
+    } else if (data.orto?.obraz) for (const b of tusene) hotove.push({ i:b.i, j:b.j, domy:[] });
   }
-  data.obkres = { mrizka:[mi, mj], zEsri, bunky:hotove.filter(b => !b.nove).map(b => ({ i:b.i + mi * VEDLE, j:b.j + mj * VEDLE, domy:b.domy })) };
+  data.obkres = { mrizka:[mi, mj], zEsri, zbytek, bunky:hotove.filter(b => !b.nove).map(b => ({ i:b.i + mi * VEDLE, j:b.j + mj * VEDLE, domy:b.domy })) };
   // Od středu ven, na okraji hustého města může dojít rozpočet na stavby.
   const domy = hotove.sort((a, b) => Math.hypot(a.i + .5, a.j + .5) - Math.hypot(b.i + .5, b.j + .5)).flatMap(b => b.domy).slice(0, misto);
   if (!domy.length) return 0;

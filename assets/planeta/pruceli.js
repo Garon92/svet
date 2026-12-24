@@ -1,11 +1,11 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=f868bafc';
-import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=f868bafc';
-import { zed } from './ucel.js?v=f868bafc';
-import { druhPole } from './slepa-pole.js?v=f868bafc';
-import { zacatekBalkonu } from './balkony.js?v=f868bafc';
+import { omez } from './prostor.js?v=32f0e40e';
+import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=32f0e40e';
+import { zed } from './ucel.js?v=32f0e40e';
+import { druhPole } from './slepa-pole.js?v=32f0e40e';
+import { zacatekBalkonu } from './balkony.js?v=32f0e40e';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.

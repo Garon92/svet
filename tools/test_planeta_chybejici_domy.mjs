@@ -3,12 +3,13 @@ import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import { deflateSync } from 'node:zlib';
 import { mollweide, podilStrech } from '../assets/planeta/zastavena-plocha.js';
-import { BODU, BUNKA, KROK, POLOMER, kdeChybi, naDomy, porovnej, prekladiste, rozdel, SKLAD, sitStrech, vybarvi, volnaMista, vyrizni, ZAVOD } from '../assets/planeta/chybejici-domy.js';
-import { obkresli, posudVelke } from '../assets/planeta/obkres-strech.js';
+import { BODU, BUNKA, KROK, POLOMER, kdeChybi, kdeZbyva, naDomy, porovnej, prekladiste, rozdel, SKLAD, sitStrech, vybarvi, volnaMista, vyrizni, ZAVOD } from '../assets/planeta/chybejici-domy.js';
+import { obkresli, posudVelke, STRECHY } from '../assets/planeta/obkres-strech.js';
 import { rozdelObrys, zvyk } from '../assets/planeta/parcely.js';
 import { dokresli, maSnimek } from '../assets/planeta/obkres.js';
 import { uplnaMapa, podrobneDomy, spojDomy } from '../assets/planeta/overture.js';
-import { generator } from '../assets/planeta/prostor.js';
+import { doplnVIDA } from '../assets/planeta/vida.js';
+import { generator, meze, vBudove } from '../assets/planeta/prostor.js';
 import { BYDLENI, HRISTE } from '../assets/planeta/puda.js';
 import { typZony } from '../assets/planeta/provoz.js';
 import { modelDomu, plocha } from '../assets/planeta/zastavba.js';
@@ -87,6 +88,46 @@ test('Úplné město se nedokresluje, neúplné ano a cíl zůstává pod odhade
   assert.ok(r.every(b => b.cil > .03 && b.cil + b.m < b.s));
 });
 
+test('Napůl zmapovaná čtvrť je podezřelá, jen když její domy nezmapovali lidé', () => {
+  const b = (m, a, s = .4) => ({ i:0, j:0, s, m, a }), kolik = (...q) => kdeZbyva([b(...q)]).length;
+  assert.deepEqual([kolik(.2, .2), kolik(.2, .05), kolik(.3, .3), kolik(.05, .05, .1), kolik(0, 0)], [1, 0, 0, 0, 0]);
+  const [q] = kdeZbyva([b(.2, .15)]); assert.equal(q.overit, true); assert.ok(Math.abs(q.cil - .14) < 1e-9);
+  const d = krajina({ buildings:[{ p:ctverec(64, 64, 20), vida:true }, { p:ctverec(20, 20, 10) }] }), c = porovnej(d, sitStrech(() => .4, d)).find(b => !b.i && !b.j);
+  assert.ok(Math.abs(c.m - 2000 / 16384) < 1e-9 && Math.abs(c.a - 1600 / 16384) < 1e-9);
+});
+
+const postavVIDA = (vida, mapa = [], podil) => { const d = krajina({ buildings:mapa }); doplnVIDA(d, structuredClone(vida).map(b => ({ ...b, vida:true })), podil); return d.buildings; };
+const xy = (p, k) => p.map(q => q[k]), rozsah = (p, k) => [Math.min(...xy(p, k)), Math.max(...xy(p, k))].map(v => +v.toFixed(6));
+test('Sousedé, kteří se o kousek překrývají, zůstanou oba a menší se odřízne', () => {
+  const velky = { id:'v', p:ctverec(0, 0, 8, 6) }, maly = { id:'m', p:ctverec(12.5, 0, 5) };
+  for (const poradi of [[velky, maly], [maly, velky]]) {
+    const r = postavVIDA(poradi), [v, m] = ['v', 'm'].map(id => r.find(b => b.id === id).p);
+    assert.equal(r.length, 2); assert.deepEqual(v, velky.p); assert.deepEqual([rozsah(m, 0), rozsah(m, 1)], [[8, 17.5], [-5, 5]]);
+  }
+  // Pootočený soused: ořezaný dům do něj už nezasahuje a zbude z něj většina.
+  const co = Math.cos(.4), si = Math.sin(.4), sikmy = { id:'s', p:ctverec(0, 0, 9, 6).map(([x, z]) => [x * co - z * si, x * si + z * co]) }, r = postavVIDA([sikmy, { id:'m', p:ctverec(12.4, 1, 5) }]), m = r.find(b => b.id === 'm').p;
+  const [[x0, x1], [z0, z1]] = [rozsah(m, 0), rozsah(m, 1)]; let spolecne = 0;
+  for (let x = x0; x < x1; x += .25) for (let z = z0; z < z1; z += .25) if (vBudove({ p:m }, x, z) && vBudove({ p:sikmy.p }, x, z)) spolecne++;
+  assert.ok(plocha(m) > 70 && plocha(m) < 100, plocha(m) + ' m²'); assert.ok(spolecne < 4, spolecne + ' společných bodů');
+  // Dům sevřený mezi dvěma sousedy přijde o obě strany, tenký proužek už nevznikne.
+  const rada = postavVIDA([{ id:'a', p:ctverec(-10, 0, 8, 7) }, { id:'b', p:ctverec(10, 0, 8, 7) }, { id:'c', p:ctverec(0, 0, 3, 6) }]);
+  assert.deepEqual(rozsah(rada.find(b => b.id === 'c').p, 0), [-2, 2]);
+  assert.equal(postavVIDA([{ id:'a', p:ctverec(-10, 0, 9, 14) }, { id:'b', p:ctverec(10, 0, 9.2, 14) }, { id:'c', p:ctverec(0, 0, 1.4, 13) }]).length, 2);
+});
+
+test('Tentýž dům podruhé se nepostaví, ani když má v mapě členitý obrys', () => {
+  const velky = { id:'v', p:ctverec(0, 0, 8, 6) };
+  assert.deepEqual(postavVIDA([velky, { id:'x', p:ctverec(1, .5, 7.5, 5.8) }]).map(b => b.id), ['v']);
+  // Písmeno U s dvorem uprostřed. Hrana dvora nechá půdorysu v křídle celou plochu, přesto leží v domě.
+  const U = { id:'mapa', p:[[-20, -15], [20, -15], [20, 15], [6, 15], [6, -5], [-6, -5], [-6, 15], [-20, 15]] };
+  assert.deepEqual(postavVIDA([{ id:'kridlo', p:ctverec(-13, 4, 6, 9) }], [U]).map(b => b.id), ['mapa']);
+  assert.deepEqual(postavVIDA([{ id:'dvur', p:ctverec(0, 6, 4) }], [U]).map(b => b.id), ['mapa', 'dvur']);
+  // Do dvora smí dům z křídla vykouknout jen o pár procent své plochy.
+  assert.deepEqual(rozsah(postavVIDA([{ id:'dvur', p:ctverec(.3, 6, 6) }], [U])[1].p, 0), [-5.7, 6]);
+  assert.equal(postavVIDA([{ id:'dvur', p:ctverec(3, 6, 6) }], [U]).length, 1);
+  assert.equal(postavVIDA([{ id:'n', p:ctverec(0, 6, 4), nejisty:true }], [U]).length, 1, 'nejistý bez družice nepřibude');
+});
+
 test('Dům se nepostaví na silnici, na vodě ani na domě z mapy', () => {
   const d = krajina({ roads:[{ trida:'minor', w:6, p:[[-200, 0], [200, 0]] }, { trida:'primary', w:12, tunel:true, p:[[0, -200], [0, 200]] }], buildings:[{ p:ctverec(100, 100, 12) }], hriste:[{ p:ctverec(-100, 100, 15) }], parkoviste:[{ p:[ctverec(-100, -100, 15)] }] });
   d.cover[(160 + 25) * 321 + 160 + 25] = 82;
@@ -135,6 +176,57 @@ for (const sklon of [0, .45]) test('Obkreslí domy ze snímku na správném mís
   // Na silnici nic nestojí a dva obrysy se nekryjí.
   for (const r of vse) assert.ok(s.volno[Math.floor(r.v) * s.n + Math.floor(r.u)], 'na silnici');
   const rada = obkresli(uloha(snimek({ sklon }))); assert.deepEqual([rada.prvni.length, rada.dalsi.length, rada.prvni[0]?.u], [prvni.length, dalsi.length, prvni[0]?.u]);
+});
+
+// Čtvrť s domy v řadách. Známe z nich každý druhý, na holé půdě mezi nimi další nejsou.
+function ctvrt(n, krok, { dalsi = true, dx = 0, dz = 0 } = {}) {
+  const rgba = new Uint8ClampedArray(4 * n * n), volno = new Uint8Array(n * n).fill(1), los = generator('ctvrt'), zname = [], barvy = [[214, 208, 196], [150, 152, 156], [176, 84, 62]], A = 17, B = 14, znam = (a, b) => ((a + b) % 2 + 2) % 2 === 0;
+  for (let j = 0, q = 0; j < n; j++) for (let i = 0; i < n; i++, q += 4) {
+    const x = (i + .5 - n / 2) * krok - dx, z = (j + .5 - n / 2) * krok - dz, a = Math.floor(x / A), b = Math.floor(z / B), u = Math.abs(x - (a + .5) * A), v = z - (b + .5) * B; let c = [96, 104, 74];
+    if (dalsi || znam(a, b)) { if (u < 6.5 && Math.abs(v + 3) < 4.5) c = [38, 42, 40]; if (u < 6.5 && Math.abs(v) < 4.5) { c = barvy[((a * 7 + b * 13) % 12 + 12) % 3]; if (znam(a, b)) volno[j * n + i] = 0; } }
+    const sum = 9 * (los() - .5); for (let t = 0; t < 3; t++) rgba[q + t] = c[t] + sum; rgba[q + 3] = 255;
+  }
+  for (let a = -75; a < 75; a++) for (let b = -91; b < 91; b++) if (znam(a, b)) zname.push({ id:`v/${a}/${b}`, vida:true, p:ctverec((a + .5) * A, (b + .5) * B, 6.5, 4.5) });
+  return { rgba, volno, n, krok, zname };
+}
+test('Podezřelá buňka se dokreslí, jen když její volná plocha vypadá jako střechy', () => {
+  for (const dalsi of [true, false]) {
+    const s = ctvrt(320, KROK, { dalsi }), sit = 81, bunky = [{ u:160, v:160, cil:1400 }], u = { rgba:s.rgba, volno:s.volno, n:s.n, krok:s.krok, dx:0, dz:0, strechy:new Float32Array(sit * sit).fill(.45), sit, step:8, sever:1, pul:40 };
+    const vzdy = obkresli({ ...u, bunky }), overeny = obkresli({ ...u, bunky:bunky.map(b => ({ ...b, overit:true })) });
+    assert.equal(vzdy.platnych, 1); assert.equal(overeny.platnych, dalsi ? 1 : 0, 'práh ' + STRECHY);
+    assert.equal(overeny.prvni.length + overeny.dalsi.length, dalsi ? vzdy.prvni.length + vzdy.dalsi.length : 0);
+    if (dalsi) assert.ok(vzdy.prvni.length + vzdy.dalsi.length > 15);
+  }
+});
+
+// Plátno pro test: umí jen to, co dokreslování potřebuje.
+class Platno {
+  constructor(w, h) { this.w = w; this.data = new Uint8ClampedArray(4 * w * h); }
+  getContext() {
+    const { w, data } = this;
+    return { putImageData:o => data.set(o.data), getImageData:() => ({ data }), drawImage(o, x, y, s) {
+      for (let j = Math.max(0, Math.ceil(y - .5)); j < Math.min(w, y + s - .5); j++) for (let i = Math.max(0, Math.ceil(x - .5)); i < Math.min(w, x + s - .5); i++) {
+        const k = 4 * (Math.floor((j + .5 - y) / s * o.w) * o.w + Math.floor((i + .5 - x) / s * o.w)); for (let t = 0; t < 4; t++) data[4 * (j * w + i) + t] = o.data[k + t];
+      }
+    } };
+  }
+}
+test('Napůl zmapované město se dokreslí ze snímku, úplné zůstane, jak je', async t => {
+  globalThis.OffscreenCanvas = Platno; globalThis.ImageData = class { constructor(data) { this.data = data; } };
+  t.after(() => { delete globalThis.OffscreenCanvas; delete globalThis.ImageData; });
+  let stazeno = 0; t.mock.method(globalThis, 'fetch', async () => { stazeno++; throw Error('bez sítě'); });
+  const mesto = dalsi => { const s = ctvrt(1024, 1.5, { dalsi, dx:20, dz:-30 }); return krajina({ buildings:s.zname, orto:{ zdroj:'esri', obraz:{ rgba:s.rgba, n:1024, krok:1.5, dx:20, dz:-30 } } }); };
+  const uplne = mesto(false), pocet = uplne.buildings.length; assert.equal(await dokresli(uplne, () => .45), 0);
+  assert.equal(uplne.obkres.zbytek, false); assert.equal(uplne.obkres.bunky.length, 400); assert.equal(stazeno, 0, 'kvůli úplnému městu se nic nestahuje');
+  const d = mesto(true), pridano = await dokresli(d, () => .45); assert.ok(pridano > 300, 'přidáno ' + pridano); assert.equal(d.obkres.zbytek, true); assert.ok(stazeno > 0);
+  assert.equal(d.buildings.length, pocet + pridano); assert.equal(d.meta.obkres, pridano);
+  // Přidané domy leží tam, kde na snímku opravdu jsou, a buňky bez snímku počkají na příště.
+  const nove = d.buildings.slice(pocet), trefa = nove.filter(b => { const { x0, x1, z0, z1 } = meze(b.p), x = (x0 + x1) / 2, z = (z0 + z1) / 2, u = x - (Math.floor(x / 17) + .5) * 17, v = z - (Math.floor(z / 14) + .5) * 14; return Math.abs(u) < 6.5 && Math.abs(v) < 5.5; });
+  assert.ok(trefa.length > .8 * nove.length, trefa.length + ' z ' + nove.length); assert.ok(d.obkres.bunky.length < 400 && d.obkres.bunky.every(b => Math.hypot(b.i + .5, b.j + .5) < 9 || !b.domy.length));
+  // Vedlejší výřez převezme hotové domy i to, že město úplné není.
+  const vedle = mesto(true); await dokresli(vedle, () => .45, { mrizka:[1, 0], minule:d.obkres }); assert.equal(vedle.obkres.zbytek, true);
+  const okraj = mesto(false); await dokresli(okraj, () => .45, { mrizka:[1, 0], minule:d.obkres }); assert.equal(okraj.obkres.zbytek, true, 'platí i na okraji, kde by se to samo nepoznalo');
+  const stejne = (b, q) => b.i === q.i && b.j === q.j; for (const b of d.obkres.bunky.filter(b => b.i >= -2 && b.domy.length)) assert.equal(vedle.obkres.bunky.find(q => stejne(q, b)).domy.length, b.domy.length);
 });
 
 test('Holá půda bez střech dá jen málo jistých obrysů', () => {
@@ -234,7 +326,7 @@ test('Při přeletu zůstanou domy na místě a sousední výřez je nepočítá
   // Bez snímku se nic nepřidá a nehotové buňky zůstanou na příště.
   const e = krajina(); assert.equal(await dokresli(e, () => .4, {}), 0); assert.equal(e.buildings.length, 0); assert.equal(e.obkres.bunky.length, 0);
   // Plné město ani záložní krajina se nepočítá.
-  const plno = krajina({ buildings:Array(17950).fill({ p:ctverec(0, 0, 5) }) }); assert.equal(await dokresli(plno, () => .4), 0); assert.equal(plno.obkres, undefined);
+  const plno = krajina({ buildings:Array(19950).fill({ p:ctverec(0, 0, 5) }) }); assert.equal(await dokresli(plno, () => .4), 0); assert.equal(plno.obkres, undefined);
   assert.equal(await dokresli(krajina({ meta:{ zaloha:true } }), () => .4), 0); assert.equal(await dokresli(krajina(), undefined), 0);
 });
 
