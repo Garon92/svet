@@ -1,10 +1,10 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=a55a9d1b';
-import { provozBodu } from './provoz.js?v=a55a9d1b';
-import { plocha } from './zastavba.js?v=a55a9d1b';
-import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=a55a9d1b';
-import { jeReprezentacni } from './ucel.js?v=a55a9d1b';
+import { meze, vBudove } from './prostor.js?v=b0e06344';
+import { provozBodu } from './provoz.js?v=b0e06344';
+import { plocha } from './zastavba.js?v=b0e06344';
+import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=b0e06344';
+import { jeReprezentacni } from './ucel.js?v=b0e06344';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -50,7 +50,7 @@ export function bodyStaveb(vrstva,bod,box,cile,provozovny) {
     if(!typ || cile.length>=4200) continue;
     const hrad=typ==='castle' ? t.subclass==='ruins' ? 'zricenina' : druhHradu(t.name) :
       (typ==='museum' || typ==='attraction' || typ==='monument') && hradZeJmena(t.name);
-    cile.push({x,z,id:f.id,typ,kostel:chram,...(hlavni ? {hlavni} : {}),...(nove.test(t.name || '') ? {novostavba:true} : {}),...(palac.test(t.name || '') && !nepalac.test(t.name) ? {palac:true} : {}),...(hrad ? {hrad} : {}),...((hrad==='hrad' || hrad==='zamek') && jeHradem(t.name) ? {jmenem:true} : {}),...(typ==='monument' && brany.test(t.name || '') ? {oblouk:true} : {})});
+    cile.push({x,z,id:f.id,typ,kostel:chram,...(chram && t.subclass && t.subclass!=='place_of_worship' ? {vira:t.subclass} : {}),...(hlavni ? {hlavni} : {}),...(nove.test(t.name || '') ? {novostavba:true} : {}),...(palac.test(t.name || '') && !nepalac.test(t.name) ? {palac:true} : {}),...(hrad ? {hrad} : {}),...((hrad==='hrad' || hrad==='zamek') && jeHradem(t.name) ? {jmenem:true} : {}),...(typ==='monument' && brany.test(t.name || '') ? {oblouk:true} : {})});
   }
 }
 
@@ -202,6 +202,7 @@ export const mrakodrap=casti=>{
 // když je v mapě jen jako bod v domě. Vídeňská opera je zakreslená jako celá budova.
 const saly=new Set(['museum','theatre','cinema']);
 const jenBod=p=>p.id%10===1;
+const chramove=new Set(['mosque','temple','shrine','pagoda','stupa']);
 const infraznacky=new Set(['attraction','parking','station','fuel','hotel','supermarket','monument','memorial']);
 export function doplnUcel(domy,body,obrysy) {
   if(!domy.length || (!body.length && !obrysy.length)) return;
@@ -245,7 +246,7 @@ export function doplnUcel(domy,body,obrysy) {
     obalky.get(id).push(b);
   }
   podlozVrsky(domy,obrysy,bunky,uvnitr);
-  const pouzite=new Set();
+  const pouzite=new Set(), mimo=[];
   // Na zámku bývá i kaple, radnice nebo knihovna. Celá budova je ale pořád zámek,
   // Špilberk kvůli kapli v křídle nezačne vypadat jako kostel. Bod leží často na nádvoří.
   const sidla=new Set(), katedraly=body.filter(p=>p.hlavni);
@@ -302,6 +303,7 @@ export function doplnUcel(domy,body,obrysy) {
       if(!shoda && (infraznacky.has(p.typ) || d.m2<24 || d.m2>(p.hlavni || verejna ? 26000 : 6500) || d.b.spodek)) continue;
       skupina.push({d,shoda});
     }
+    if(!skupina.length && p.vira && p.vira!=='christian') { mimo.push(p); continue; }
     if(!skupina.length || sidla.size && skupina.some(({d})=>sidla.has(d.b))) continue;
     skupina.sort((a,b)=>Number(b.shoda)-Number(a.shoda) || b.d.m2-a.d.m2);
     const k=skupina[0].d;
@@ -316,11 +318,27 @@ export function doplnUcel(domy,body,obrysy) {
     } else if(p.kostel && !k.b.rodicTyp) {
       const hlavni=skupina.reduce((a,{d})=>d.m2>a.m2 && d.m2<6500 ? d : a,k);
       if(jenBod(p) && !p.hlavni && mrakodrap([hlavni])) continue;
+      // Víra rozhoduje o podobě chrámu (svatyne.js), typ sám ji neřekne.
+      if(p.vira && !hlavni.b.vira) { hlavni.b.vira=p.vira; if(!chramove.has(hlavni.b.typ)) hlavni.b.viraZBodu=true; }
       hlavni.b.typ=p.typ;
       kostel(hlavni,prunik(hlavni),p.typ);
     } else if(!k.b.typ && !k.b.rodicTyp && !(jenBod(p) && saly.has(p.typ) && k.b.h>=38)) {
       k.b.typ=p.typ==='station' ? 'train_station' : p.typ==='fuel' ? 'canopy' : p.typ;
     }
+  }
+  // Bod celého areálu chrámu leží často na nádvoří. Patří mu největší stavba hned vedle.
+  for(const p of mimo) {
+    if(dotazy<=0) break;
+    const dosah=p.id!=null && !jenBod(p) ? 24 : 9, blizke=new Set();
+    let nej;
+    for(let i=-1;i<2;i++) for(let j=-1;j<2;j++) for(const d of bunky.get(klic(p.x+i*dosah,p.z+j*dosah)) || []) blizke.add(d);
+    for(const d of blizke) {
+      if(--dotazy<=0) break;
+      if(d.b.typ || d.b.vira || d.b.rodic || d.b.rodicTyp || d.b.spodek || d.m2<22 || d.m2>3200 || d.b.h>26) continue;
+      const vzd=Math.hypot(Math.max(d.x0-p.x,0,p.x-d.x1),Math.max(d.z0-p.z,0,p.z-d.z1)), cena=Math.sqrt(d.m2)-1.1*vzd;
+      if(vzd<dosah && !(nej?.cena>=cena)) nej={d,cena};
+    }
+    if(nej) Object.assign(nej.d.b,{typ:p.typ,vira:p.vira,viraZBodu:true});
   }
   // Ostatní obálky hide_3d jen vážou podpěry, překlady a střechy.
   for(const b of obrysy) {

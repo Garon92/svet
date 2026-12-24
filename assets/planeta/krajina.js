@@ -1,27 +1,28 @@
-import { prekazky } from './prekazky.js?v=a55a9d1b';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=a55a9d1b';
-import { detaily } from './podrost.js?v=a55a9d1b';
-import { podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=a55a9d1b';
-import { materialyListi } from './listi.js?v=a55a9d1b';
-import { blizkeKoruny, korunaZblizka } from './koruny-zblizka.js?v=a55a9d1b';
-import { druhStromu } from './skladba.js?v=a55a9d1b';
-import { obzor } from './obzor.js?v=a55a9d1b';
-import { zivot } from './zivot.js?v=a55a9d1b';
-import { pobrezi } from './pobrezi.js?v=a55a9d1b';
-import { zareLamp } from './osvetleni.js?v=a55a9d1b';
-import { dratyNadUlici } from './dratovi.js?v=a55a9d1b';
-import { atrakce } from './atrakce.js?v=a55a9d1b';
-import { tramvaje } from './tramvaj.js?v=a55a9d1b';
-import { lanovka } from './lanovka.js?v=a55a9d1b';
+import { prekazky } from './prekazky.js?v=b0e06344';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=b0e06344';
+import { detaily } from './podrost.js?v=b0e06344';
+import { podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=b0e06344';
+import { materialyListi } from './listi.js?v=b0e06344';
+import { blizkeKoruny, korunaZblizka } from './koruny-zblizka.js?v=b0e06344';
+import { druhStromu } from './skladba.js?v=b0e06344';
+import { obzor } from './obzor.js?v=b0e06344';
+import { zivot } from './zivot.js?v=b0e06344';
+import { pobrezi } from './pobrezi.js?v=b0e06344';
+import { zareLamp } from './osvetleni.js?v=b0e06344';
+import { dratyNadUlici } from './dratovi.js?v=b0e06344';
+import { atrakce } from './atrakce.js?v=b0e06344';
+import { tramvaje } from './tramvaj.js?v=b0e06344';
+import { lanovka } from './lanovka.js?v=b0e06344';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=a55a9d1b';
-import { sOparem } from './opar.js?v=a55a9d1b';
-import { postavPamatky } from './pamatky.js?v=a55a9d1b';
-import { postavModel } from './pamatky-modely.js?v=a55a9d1b';
-import { DIL, klic } from './prostor.js?v=a55a9d1b';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=b0e06344';
+import { sOparem } from './opar.js?v=b0e06344';
+import { postavPamatky } from './pamatky.js?v=b0e06344';
+import { postavModel } from './pamatky-modely.js?v=b0e06344';
+import { materialSvatyn } from './svatyne-kresba.js?v=b0e06344';
+import { DIL, klic } from './prostor.js?v=b0e06344';
 
-import { ovzdusi } from './ovzdusi.js?v=a55a9d1b';
-import { vodopady } from './vodopady-kresba.js?v=a55a9d1b';
+import { ovzdusi } from './ovzdusi.js?v=b0e06344';
+import { vodopady } from './vodopady-kresba.js?v=b0e06344';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -62,6 +63,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   obyvatele.osvetli(osvetleni.uniformy,noc);
   vzduch.uniformy.odrazBrehu.value=1;
   const zeme = materialPovrchu(false, zaklad.data.oblast, noc, osvetleni), domy = materialPovrchu(true, zaklad.data.oblast, noc, osvetleni);
+  const svatyne = materialSvatyn(T, { pocasiZeme:osvetleni.uniformy.pocasiZeme, sNoc:noc }, shader => sOparem(shader,vzduch.uniformy));
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
   scena.add(relief, obzor(T, zaklad.data, zaklad.teren, uspora, osvetleni.uniformy, snimek.uniformy, vzduch.uniformy));
@@ -160,6 +162,14 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
         m.userData.druh = 'stavba';
         m.userData.predmety = d.predmety;
         animace=atrakce(m.geometry,d.predmety);
+        skupina.add(m);
+      }
+      if (d.svatyne) {
+        const { pozice, normaly, barvy, vzor, predmety } = d.svatyne, geo = new T.BufferGeometry();
+        for (const [jmeno, pole] of [['position',pozice],['normal',normaly],['color',barvy],['vzor',vzor]]) geo.setAttribute(jmeno, new T.BufferAttribute(pole, 3));
+        const m = new T.Mesh(geo, svatyne);
+        m.castShadow = d.detail; m.receiveShadow = true;
+        Object.assign(m.userData, { druh:'stavba', predmety });
         skupina.add(m);
       }
       sousedniKoruny(d.les,zaklad.data.oblast);

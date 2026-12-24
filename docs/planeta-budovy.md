@@ -141,6 +141,10 @@ střechy na sloupech, rozlehlé haly, lávky a kabiny Londýnského oka zůstano
 zkontrolovaných míst visí po opravě 184 dílů z 32 541, hlavně lávky a střechy.
 Počet spuštěných dílů je v `meta.vrsky.dosedlo`.
 
+Celou skupinu visících dílů, která se nedotýká ničeho pod sebou, řeší
+[opory.js](../assets/planeta/opory.js): postaví jí společnou podnož až na zem, nad silnicí
+sloupy. Na svahu počítá výšku všech dílů jedné stavby od stejného místa.
+
 [Typ konstrukce](../assets/planeta/ucel.js) vychází také z tloušťky, výšky a umístění jednotlivých částí. Zvonice má otvory v horní části, chrámová loď může mít vitráže, sloupy a sokly zůstávají plné. Haly, garáže a technické stavby dostávají například pásy světlíků či mřížky větrání. Pro tyto prvky se ani z dálky nespouští kreslení obytných místností. Tvar štítů, množství otvorů, barva glazury a ornamenty jsou stylizace. Vykreslení tlumí krajně syté odstíny stavebních barev, původní hodnoty zůstávají v modelu.
 
 Každou [stěnu](../assets/planeta/zdivo.js) posuzujeme samostatně. Na styku se sousední stavbou, v krátkých ústupcích a na některých bočních štítech volíme plné zdivo. Výlohy směřují do ulice. Na svahu mohou být jednotlivá okna přízemí zakrytá, zatímco zbytek řady má stále stejnou výšku. Kde chybí účel i dostatečné detaily půdorysu, může hra zvolit chybný typ.
@@ -205,6 +209,8 @@ okolí, nejvýš 21 metrů, a palác v parku 15 metrů (Petit Palais).
 v ní totiž zároveň vedené jako kanceláře a hra z něj dělala skleněný kvádr.
 
 ## Kostel, loď a věže
+
+Chrámy, mešity a pagody mimo Evropu popisuje [samostatná stránka](planeta-svatyne.md).
 
 Kostel mívá v mapě dva obrysy a účel jen u jednoho. Skupina dílů bez účelu k němu patří,
 když se ho většinou dotýká (Remeš), nebo když ho věžemi a bočními loděmi celý obklopuje

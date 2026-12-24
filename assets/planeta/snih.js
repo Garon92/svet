@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=a55a9d1b';
-import { caraSnehu, teplotaMesice } from './klima.js?v=a55a9d1b';
+import { omez } from './prostor.js?v=b0e06344';
+import { caraSnehu, teplotaMesice } from './klima.js?v=b0e06344';
 
 // Ležící sníh popisují dvě čísla: výška nad místní hladinou, od které leží, a jak
 // souvislá vrstva je. V údolí tak může být zeleno a na kopci nad ním bílo.

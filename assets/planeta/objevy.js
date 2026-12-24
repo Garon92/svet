@@ -1,6 +1,7 @@
-import { popisDomu } from './podklady.js?v=a55a9d1b';
+import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=b0e06344';
+import { popisDomu } from './podklady.js?v=b0e06344';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=a55a9d1b';
+import { vBudove, zMapy } from './prostor.js?v=b0e06344';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -122,6 +123,7 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
   if (druh === 'stavba') {
     const predmet = zasah.object.userData.predmety?.find(p => zasah.faceIndex >= p.od && zasah.faceIndex < p.do);
     if(predmet?.druh==='tunel')return {id:'tunel',nazev:'Silniční tunel',popis:'Silnice vede skrz horu. Zkus se nad stejným místem proletět.',puvod:'Směr určuje mapa. Výška vozovky a vzhled tunelu jsou odhady.'};
+    if(predmet?.druh==='svatyne') return { id:'svatyne', nazev:predmet.nazev, popis:oSvatyni(predmet), puvod:puvodSvatyne(predmet) };
     if(predmet?.druh==='misto'){
       const {typ,h,odhad}=predmet;
       const [nazev,popis]=({

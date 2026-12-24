@@ -257,7 +257,7 @@ const chodniky = {
 const zemStatu = {};
 for (const [druh, staty] of Object.entries({
   britanie: 'GBR IRL IMN JEY GGY', nizozemi: 'NLD BEL', amerika: 'USA CAN AUS NZL', indie: 'IND BGD NPL PAK LKA', japonsko: 'JPN',
-  sahel: 'MLI NER TCD BFA MRT SDN SSD SOM', zaliv: 'ARE QAT KWT BHR SAU OMN', step: 'KAZ KGZ MNG TKM UZB TJK', vychodni: 'RUS UKR BLR MDA', jih: 'ZAF NAM BWA LSO SWZ ZWE',
+  sahel: 'MLI NER TCD BFA MRT SDN SDS SOM', zaliv: 'ARE QAT KWT BHR SAU OMN', step: 'KAZ KGZ MNG TKM UZB TJK', vychodni: 'RUS UKR BLR MDA', jih: 'ZAF NAM BWA LSO SWZ ZWE',
 })) for (const s of staty.split(' ')) zemStatu[s] = druh;
 export function zpevneni(stat, styl) {
   const druh = zemStatu[stat] || (zem[styl] ? styl : styl === 'atlantik' ? 'kolonie' : styl === 'vysocina' ? 'tropy' : 'zapad');

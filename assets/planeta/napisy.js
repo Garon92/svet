@@ -109,7 +109,7 @@ skupina('THA', 'th', 'us', 5); skupina('LAO', 'lo', 'us', 5); skupina('KHM', 'km
 skupina('IDN', 'id'); skupina('MYS BRN', 'ms', 'zhTrad', 4); skupina('SGP', 'us', 'zh', 3); skupina('PHL', 'enFilipiny'); skupina('TLS', 'pt', 'id', 2);
 skupina('CHN', 'zh'); skupina('TWN HKG MAC', 'zhTrad'); skupina('JPN', 'ja'); skupina('KOR PRK', 'ko');
 skupina('ETH ERI', 'am', 'enAfrika', 3); skupina('SOM SOL', 'so'); skupina('KEN TZA', 'sw', 'enAfrika', 2);
-skupina('UGA NGA GHA SLE LBR GMB ZAF NAM BWA ZWE ZMB MWI LSO SWZ SSD MUS SYC', 'enAfrika');
+skupina('UGA NGA GHA SLE LBR GMB ZAF NAM BWA ZWE ZMB MWI LSO SWZ SDS MUS SYC', 'enAfrika');
 skupina('SEN MLI NER BFA CIV GIN TGO BEN CMR GAB COG COD CAF RWA BDI', 'frAfrika'); skupina('MDG', 'mg', 'frAfrika', 2);
 skupina('AGO MOZ GNB CPV STP', 'pt'); skupina('GNQ', 'es');
 skupina('MEX GTM BLZ HND SLV NIC CRI PAN CUB DOM PRI', 'esStredni'); skupina('COL VEN ECU PER BOL', 'esAndy'); skupina('ARG URY CHL PRY', 'esJih');

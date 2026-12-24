@@ -1,6 +1,6 @@
 // Jeden geometrický obraz pro všechny úrovně. Pixel uprostřed panoramatu
 // a pixel v perspektivním snímku nepokrývají stejný prostorový úhel.
-import { vyrovnej } from './foto-povrch.js?v=a55a9d1b';
+import { vyrovnej } from './foto-povrch.js?v=b0e06344';
 
 export function rozmer(k,w,h,limit){
   const pomer=k.zaber>6?.5:k.pomer;

@@ -1,4 +1,4 @@
-import { staraTovarna, stara, nova, zdena } from './sloh.js?v=a55a9d1b';
+import { staraTovarna, stara, nova, zdena } from './sloh.js?v=b0e06344';
 export { zdena };
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
@@ -28,6 +28,9 @@ export const jeSin=k=>k===zed.sal || k===zed.galerie;
 const bezna=new Set(['house','houses','apartments','residential','dormitory','detached','commercial','office','hotel',
   'retail','school','hospital','university','terrace','mixed_use','bungalow','semidetached_house']);
 const asie=new Set(['CHN','TWN','KOR','PRK','JPN','VNM','MNG']);
+// Tady jsou chrámy z plného kamene. Okna s barevnými skly patří jen ke kostelům.
+const plneChramy=new Set(['IND','NPL','LKA','BGD','BTN','THA','LAO','KHM','MMR','IDN','MYS','SGP']);
+const neKostel=new Set(['temple','shrine','pagoda','stupa']);
 // Stavba, kterou mapa vede jako rozestavěnou, bývá dávno hotová. O účelu to nic neříká.
 const prazdne=new Set(['yes','building','building_part','part','other','unclassified','unknown','construction']);
 
@@ -97,7 +100,7 @@ export function odhadPrvku(b,profil,celek,m2,v) {
   }
   if (b.spodek && v-b.spodek<=Math.min(24,Math.max(11,Math.sqrt(m2)*.57)) && b.p.length<=6) {
     return {...b,tvar:v-b.spodek>4.1 ? 'hipped' : 'skillion',vyskaStrechy:v-b.spodek,
-      barvaStrechy:b.barvaStrechy ?? 0xd89039};
+      barvaStrechy:b.barvaStrechy ?? (['KOR','PRK','JPN','MNG'].includes(profil.stat) ? 0x5c6164 : 0xd89039)};
   }
   if (tasky) return {...b,material:'wood',omitka:0xa23224};
   if (r>138 && r>g*1.73) return {...b,material:'wood'};
@@ -159,6 +162,8 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
     else if (sirka<4.2 && hv>3.1 && hv>sirka*1.35 && m2<24) povrch=zed.sloup;
     else povrch=zed.podstavec;
   }
+  // Galerie a věže Angkoru nebo Borobuduru má mapa jen jako kamenné díly bez účelu.
+  else if (kamen && !typ && !bydleni && !patra && !b.hrad && v<70 && plneChramy.has(profil.stat)) povrch=zed.kamen;
   else if (sportovni.has(typ) && !spodek && m2>90 && h>3.1) povrch=zed.sport;
   else if (bezOken.has(typ)) povrch=kamen ? zed.kamen : drevo ? zed.drevo : cihly ? zed.cihla : zed.beton;
   else if (technicke.has(typ)) povrch=zed.silo;
@@ -169,6 +174,7 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   else if (b.tambur) povrch=hv<4 ? zed.kamen : kostel ? zed.oblouk : zed.sal;
   else if (kostel) {
     if (kamen && (h<4.5 || hv<2.8) || (asijsky && celek?.pavilon)) povrch=zed.podstavec;
+    else if (plneChramy.has(profil.stat) && (neKostel.has(typ) || neKostel.has(b.rodicTyp))) povrch=zed.kamen;
     else if (vysoka && (m2<210 || b.tvar==='pyramidal') || typ==='bell_tower' || typ==='minaret') {
       povrch=typ==='mosque' || typ==='minaret' || spodek && hv<6 ? zed.vez : zed.zvonice;
     } else if (obla && (hv<5 || spodek) || hv<3.8 || m2<32) povrch=zed.kamen;

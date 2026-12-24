@@ -1,4 +1,4 @@
-import { flotila } from './zivot-flotila.js?v=a55a9d1b';
+import { flotila } from './zivot-flotila.js?v=b0e06344';
 
 // Jednotkou je metr, příď vozu směřuje k −Z. Tytéž rozměry řídí
 // geometrii kol, polohu na svahu, odstup za autem i vůli v parkovacím místě.

@@ -1,11 +1,11 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=a55a9d1b';
-import { znak } from './sloh.js?v=a55a9d1b';
-import { vstupProdejny } from './obchodni-dum.js?v=a55a9d1b';
-import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=a55a9d1b';
-import { svepomoc } from './slepa-pole.js?v=a55a9d1b';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=b0e06344';
+import { znak } from './sloh.js?v=b0e06344';
+import { vstupProdejny } from './obchodni-dum.js?v=b0e06344';
+import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=b0e06344';
+import { svepomoc } from './slepa-pole.js?v=b0e06344';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];

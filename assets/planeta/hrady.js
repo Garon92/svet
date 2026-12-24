@@ -1,10 +1,10 @@
 // Hrad nebo zámek bývá v mapě jen půdorys bez výšky a bez střechy. Stál proto ve hře
 // jako nízká krabice. Věže ale z obrysu často vyčnívají jako oblouky nebo hranaté
 // rohy, takže se dají najít. Výšky, sklony střech a barvy zdí jsou odhad podle kraje.
-import { meze, vBudove, omez, generator } from './prostor.js?v=a55a9d1b';
-import { plocha } from './zastavba.js?v=a55a9d1b';
-import { sirkaLodi } from './lode.js?v=a55a9d1b';
-import { japonskeHrady } from './tensu.js?v=a55a9d1b';
+import { meze, vBudove, omez, generator } from './prostor.js?v=b0e06344';
+import { plocha } from './zastavba.js?v=b0e06344';
+import { sirkaLodi } from './lode.js?v=b0e06344';
+import { japonskeHrady } from './tensu.js?v=b0e06344';
 
 // Městský palác je jeden dům v řadě. Zámek a hrad bývají celý soubor staveb.
 const palace=/御殿|宮殿|\bpal[aá][cčtz]|\bpala(is|zz|st)|pałac|палац|дворец|residen[zc]|rezidenc|reședin|\bpa[çcz]os?\b|\bmanor|\bmansion|\bvill?a\b/i;
@@ -43,8 +43,8 @@ export function slohHradu({region,stat,odhadJizdy}) {
   if(stat==='GBR' || stat==='IRL') return slohy.britanie;
   if(cihlove.has(stat)) return slohy.cihly;
   if(stat==='IND' || stat==='PAK') return slohy.suche;
-  // Čínské paláce mají vlastní díly a dřevěné střechy, japonské hrady řeší tensu.js.
-  if(region==='vychod') return;
+  // Paláce východní a jihovýchodní Asie staví svatyne.js, japonské hrady řeší tensu.js.
+  if(region==='vychod' || ['VNM','THA','KHM','LAO','MMR'].includes(stat)) return;
   // V úžinách není jasné, čí břeh to je (Kronborg).
   if(!stat && region==='zapad') return slohy.stred;
   return slohy[region] || slohy.jinde;

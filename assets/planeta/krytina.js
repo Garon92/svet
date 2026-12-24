@@ -1,6 +1,6 @@
 // Posun osy U vybere materiál. Druhá složka zůstává v metrech.
 // Na proskleném čele vikýře jsou místo metrů podíly šířky a výšky.
-import { typ } from './ctvrt.js?v=a55a9d1b';
+import { typ } from './ctvrt.js?v=b0e06344';
 
 export const tasky=-3000, izolace=-8000, plech=-13000, bridlice=-18000, vikyr=-23000;
 export const glazura=-28000;

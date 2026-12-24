@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=a55a9d1b';
-import { typ } from './ctvrt.js?v=a55a9d1b';
-import { omez } from './prostor.js?v=a55a9d1b';
+import { zed } from './ucel.js?v=b0e06344';
+import { typ } from './ctvrt.js?v=b0e06344';
+import { omez } from './prostor.js?v=b0e06344';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -152,8 +152,9 @@ export function celaStena(d,f,c,bod,barva,rozpocet,snimek) {
   const pagoda=kod===zed.pavilon;
   const chram=kod===zed.zvonice || kod===zed.lod || kod===zed.oblouk;
   if (!pagoda && !chram && kod!==zed.sal && kod!==zed.vez) return;
-  const rimsa=barva(pagoda ? 0x2a594e : 0xe7d8ba);
-  const telo=pagoda ? barva(0x9d3226) : c;
+  const cervena=c[0]>2*c[1];
+  const rimsa=barva(pagoda ? cervena ? 0x2a594e : 0x4e3f31 : 0xe7d8ba);
+  const telo=pagoda && cervena ? barva(0x9d3226) : c;
   const spodek=y-h;
   function vrchol(t,v,r,c,j) {
     bod(x+ux*t+nx*r,v,z+uz*t+nz*r,c,-1,0,j);

@@ -1,6 +1,6 @@
 // Geometrie v zdivo.js nese polohu mezi patou stavby a římsou. Na
 // rozdíl od obytné větve zde není cyklus podlaží, model pokoje ani výloh.
-import { zed } from './ucel.js?v=a55a9d1b';
+import { zed } from './ucel.js?v=b0e06344';
 
 export const zdivo=`
   float kod=floor(.5-patro.x);
@@ -98,11 +98,14 @@ export const zdivo=`
     }
   } else if(kod==${zed.pavilon}.) {
     // Vrchní malovaná vaznice, sloupy a členěné dřevěné výplně.
-    vec3 zlato=vec3(.654,.396,.09);
+    // Japonské svatyně mají přírodní dřevo, pestře malované jsou jen červené stavby.
+    float malba=step(zdi.g*2.,zdi.r);
+    vec3 zlato=mix(zdi*.62,vec3(.654,.396,.09),malba), drevo=zdi;
     if(y>.772) {
       zdi=vec3(.023,.109,.131)*(.81+.3*noise2(m*3.1));
       float lem=abs(fract((y-.772)*14.)-.5);
       if (lem>.412 || abs(sin(x*12.566)+cos(y*86.))<.16) zdi=mix(zdi,zlato,.79);
+      if (malba<.5) zdi=drevo*(lem>.412 ? .5 : .84+.16*noise2(vec2(m.x*.8,m.y*22.)));
     } else if(y<.128) {
       zdi=vec3(.53,.484,.413)*(.83+.31*step(.04,fract(m.y*2.1)));
     } else if(dx>.784) {

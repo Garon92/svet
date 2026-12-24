@@ -1,7 +1,7 @@
 // Chrám Vasila Blaženého. Mapa zná každý díl jeho věží, ale ne barvy, takže byl
 // celý hnědý, a kopule v ní jsou složené z osmibokých plátků. Barvy a vzory jsou
 // podle fotografií z Rudého náměstí. Kopule hra modeluje znovu ve stejné výšce.
-import { meze, zMapy } from './prostor.js?v=a55a9d1b';
+import { meze, zMapy } from './prostor.js?v=b0e06344';
 
 const chram=[37.623066,55.752485];
 const cihla=0xc25a3f, krem=0xeee5d2, zelen=0x3a7a58, zlato=0xd6a53c;

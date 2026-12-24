@@ -7,9 +7,9 @@
 //   4    prázdné jsou celé sloupce přes všechna patra, jinak každé pole zvlášť,
 //   5–7  kolik ze zbylých šestnáctin má malé okno (koupelna, spíž, komora).
 // Geometrie i materiál čtou stejné číslo, proto musí losovat stejně. Počítá se v celých číslech.
-import { typ } from './ctvrt.js?v=a55a9d1b';
-import { omez } from './prostor.js?v=a55a9d1b';
-import { podilyUlic } from './ulice-kraje.js?v=a55a9d1b';
+import { typ } from './ctvrt.js?v=b0e06344';
+import { omez } from './prostor.js?v=b0e06344';
+import { podilyUlic } from './ulice-kraje.js?v=b0e06344';
 
 export const BEZNE = 0, MALE = 1, PRAZDNE = 2;
 export const NASOBEK = 128;

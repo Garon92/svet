@@ -1,6 +1,6 @@
 // Pro každou mapovou zastávku hledáme jedinou vhodnou ulici a správný
 // směr jízdy podél nástupiště. Doba stání a pohyb autobusu jsou herní.
-import { omez } from './prostor.js?v=a55a9d1b';
+import { omez } from './prostor.js?v=b0e06344';
 
 export function zastavky(data,vlevo) {
   const linky=new Map(), bunky=new Map();

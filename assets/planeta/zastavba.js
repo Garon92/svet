@@ -1,15 +1,15 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=a55a9d1b';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=b0e06344';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=a55a9d1b';
-import { bezOmitky } from './mistni-raz.js?v=a55a9d1b';
-import { lzeZastresit } from './domy.js?v=a55a9d1b';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=a55a9d1b';
-import { sikmyPrurez } from './strechy.js?v=a55a9d1b';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=a55a9d1b';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=a55a9d1b';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=a55a9d1b';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=a55a9d1b';
-import { kodOken } from './okna-zeme.js?v=a55a9d1b';
+import { meze, omez, generator, vBudove } from './prostor.js?v=b0e06344';
+import { bezOmitky } from './mistni-raz.js?v=b0e06344';
+import { lzeZastresit } from './domy.js?v=b0e06344';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=b0e06344';
+import { sikmyPrurez } from './strechy.js?v=b0e06344';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=b0e06344';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=b0e06344';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=b0e06344';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=b0e06344';
+import { kodOken } from './okna-zeme.js?v=b0e06344';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,

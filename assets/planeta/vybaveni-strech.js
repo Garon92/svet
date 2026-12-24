@@ -1,9 +1,9 @@
 // Jednotky větrání, strojovny a komíny jsou stylizované. Je-li v mapě
 // komín, dostane přednost jeho poloha. Výšku střechy pod všemi rohy
 // spočteme ze stejných trojúhelníků jako při chůzi po střeše.
-import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=a55a9d1b';
-import { typ } from './ctvrt.js?v=a55a9d1b';
-import { zed } from './ucel.js?v=a55a9d1b';
+import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=b0e06344';
+import { typ } from './ctvrt.js?v=b0e06344';
+import { zed } from './ucel.js?v=b0e06344';
 
 // Osa podél nejdelší stěny, směr dovnitř a průměrná hloubka domu.
 function osaDomu(p){
@@ -26,7 +26,7 @@ export function pripravStrechy(domy,profil,strecha,meta){
   const prednost=domy.filter(d=>d.komin);
   for(const d of prednost.length ? prednost.concat(domy.filter(d=>!d.komin)) : domy){
     if(celkem>=3100 || pokusy>23800)break;
-    if(d.nastavby || d.zed && d.zed!==zed.svetlik && d.zed!==zed.vetrani ||
+    if(d.nastavby || d.svatyne || d.zed && d.zed!==zed.svetlik && d.zed!==zed.vetrani ||
        d.clanek || d.podchod && !d.pruchod || d.sklenik || d.kamen || d.hospodarska || d.stadion ||
        d.arch===typ.chram || d.p.length>62 || d.diry?.length>6 || d.vyska<3.6 && !d.komin ||
        Math.min(d.x1-d.x0,d.z1-d.z0)<4 || ['jehlan','pagoda','dome','onion','valena'].includes(d.modelStrechy))continue;
@@ -110,7 +110,7 @@ export function vystrojStrechy(domy,profil,strecha,meta,sirkaZeme=0){
   let celkem=0;
   for(const d of domy.slice().sort((a,b)=>dal(a)-dal(b))){
     if(celkem>=5600) break;
-    if(d.stit || d.modelStrechy || d.zed || d.clanek || d.podchod && !d.pruchod || d.sklenik || d.kamen || d.hospodarska ||
+    if(d.stit || d.svatyne || d.modelStrechy || d.zed || d.clanek || d.podchod && !d.pruchod || d.sklenik || d.kamen || d.hospodarska ||
        d.stadion || d.hrad || d.sidlo || d.schody || d.obchodniDum || d.sportovniHala || d.vyska<2.7 || d.vyska>115 ||
        [typ.chram,typ.palac,typ.sklo,typ.hala].includes(d.arch) || d.p.length>26) continue;
     const cx=(d.x0+d.x1)*.5,cz=(d.z0+d.z1)*.5;
