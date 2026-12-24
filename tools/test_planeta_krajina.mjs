@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { doplnDruhy, podilPalem, druhStromu, typLouky, sirsiZastavba, shluky, korunaNaPlazi } from '../assets/planeta/skladba.js';
-import { strom, trava, podStromy } from '../assets/planeta/vegetace.js';
+import { strom, podStromy } from '../assets/planeta/vegetace.js';
 import { prekazky } from '../assets/planeta/prekazky.js';
 import { trsPodrostu } from '../assets/planeta/podrost.js';
 import { PARK, LOUKA, ZAHRADA, HRISTE, BYDLENI } from '../assets/planeta/puda.js';
@@ -91,42 +91,31 @@ test('Kmen s liánami drží stejné kotvení i délku při přepnutí detailu',
   for(const p of konce[0])assert.ok(konce[1].some(q=>q.every((v,i)=>v===p[i])));
 });
 
-test('Tvar nových trsů, květenství i nízkých keřů má omezený počet vrcholů',()=>{
+test('Tvar květenství, lodyh i nízkých keřů má omezený počet vrcholů',()=>{
   const d=oblast('more',34);
   const ker=strom(5,true,d),palma=strom(4,true,d);
   konecne(ker);konecne(palma);
   assert.ok(ker.index.count/3<=22 && palma.index.count/3<=190);
-  for(const typ of [13,14,15,16]) {
+  for(const typ of [15,16]) {
     const g=trsPodrostu(typ,typ===15);
     konecne(g);
     const p=g.attributes.position;
     assert.ok(p.count>0 && p.count<5000);
     g.computeBoundingBox();
-    if(typ===13)assert.ok(g.boundingBox.max.y<.3);
-    if(typ===14)assert.ok(g.boundingBox.max.y>1);
+    assert.ok(g.boundingBox.max.y>.3 && g.boundingBox.max.y<2.5,typ+': '+g.boundingBox.max.y);
     g.dispose();
   }
   ker.dispose();palma.dispose();
-  const nizka=trava(d),vysoka=trava(d,true);
-  nizka.computeBoundingBox();vysoka.computeBoundingBox();
-  assert.ok(vysoka.boundingBox.max.y>2*nizka.boundingBox.max.y);
-  assert.ok(vysoka.index.count/3<=16);
-  konecne(vysoka);
-  nizka.dispose();vysoka.dispose();
 });
 
-test('Tráva nezíská kolizi ani stín kmene, vedlejší stromy mají stejná pravidla jako hlavní',()=>{
+test('Keř nebrání v chůzi, vedlejší stromy mají stejná pravidla jako hlavní',()=>{
   const data={oblast:oblast('tropy',3),size:5,step:8,heights:new Float32Array(25).fill(1)};
   const skupina=new T.Group(),stiny=podStromy(data),kmeny=prekazky(data);
-  const trava=[0,1,0,1,0,7,.54];
-  stiny.pridej(skupina,trava);
-  assert.equal(skupina.children.length,0);
-  const les=[...trava,1,1,0,1,0,5,.64,4,1,0,1,0,6,.83];
+  const les=[1,1,0,1,0,5,.64,4,1,0,1,0,6,.83];
   stiny.pridej(skupina,les);
   assert.equal(skupina.children.length,1);
   konecne(skupina.children[0].geometry);
   kmeny.pridej('kus',les);
-  assert.ok(!kmeny.naraz(0,0,1));
   assert.ok(!kmeny.naraz(1,0,1));
   assert.ok(kmeny.naraz(4,0,1));
   kmeny.odeber('kus');

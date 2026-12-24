@@ -1,11 +1,10 @@
-// Jedna dávka všech rostlin v dílu by zahrnovala i desítky tisíc trsů
-// daleko za obzorem trávy. Nízké patro má vlastní menší dlaždice.
+// Keře jsou vidět jen zblízka, nízké patro má proto vlastní menší dlaždice.
 // Po pohybu kamery se aktualizuje jen viditelnost již hotové geometrie.
 export function rozdelPatra(les,kapradi,detail) {
   const patra=new Map();
   for(let i=0;i<les.length;i+=7) {
     let typ=les[i+5];
-    const male=typ===2 || typ===5 || typ===7 || typ===20 || typ===21;
+    const male=typ===5 || typ>=20 && typ<=22;
     const krok=male?64:128;
     const a=detail?Math.floor(les[i]/krok):0,b=detail?Math.floor(les[i+2]/krok):0;
     if(typ===5 && kapradi && les[i+6]<.42)typ=9;

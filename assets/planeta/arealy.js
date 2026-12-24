@@ -1,14 +1,14 @@
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { klic, meze, vBudove, omez } from './prostor.js?v=0e2b0245';
-import { rozdelPruh } from './domy.js?v=0e2b0245';
-import { lajny, drahy, schodyTribuny } from './sport.js?v=0e2b0245';
-import { rozmisteniPlotu } from './oploceni.js?v=0e2b0245';
-import { plocha } from './zastavba.js?v=0e2b0245';
-import { cilePruchodu } from './pruchody.js?v=0e2b0245';
-import { rozmisteniMist } from './mista.js?v=0e2b0245';
-import { postavMisto } from './modely-mist.js?v=0e2b0245';
-import { vyskaMola } from './nalodeni.js?v=0e2b0245';
-import { barvaUlice, jeSypky } from './ulice-data.js?v=0e2b0245';
+import { klic, meze, vBudove, omez } from './prostor.js?v=8977c18a';
+import { rozdelPruh } from './domy.js?v=8977c18a';
+import { lajny, drahy, schodyTribuny } from './sport.js?v=8977c18a';
+import { rozmisteniPlotu } from './oploceni.js?v=8977c18a';
+import { plocha } from './zastavba.js?v=8977c18a';
+import { cilePruchodu } from './pruchody.js?v=8977c18a';
+import { rozmisteniMist } from './mista.js?v=8977c18a';
+import { postavMisto } from './modely-mist.js?v=8977c18a';
+import { vyskaMola } from './nalodeni.js?v=8977c18a';
+import { barvaUlice, jeSypky } from './ulice-data.js?v=8977c18a';
 
 const barvy={asphalt:0x646569,concrete:0x9d998e,sand:0xd9c38b,clay:0xb26442,artificial_turf:0x427b4c,
   grass:0x588f46,gravel:0xaaa18e,ground:0xa68b68,ice:0xd0e0e5,rubber:0xa94e3d,paving_stones:0xa8a295};
@@ -54,6 +54,13 @@ export function mola(pristavy,teren,voda){
 // nezávisle nepotvrzenou plochu přijmeme teprve s parkovací uličkou
 // nebo obslužnou cestou zasahující dostatečně hluboko do plochy.
 // Slepá příjezdová rampa u vnějšího okraje k tomu nestačí.
+// Mapa obkresluje plochy oběma směry. Otočená plocha by mířila lícem do země
+// a vlastní stín by ji pokryl jemnými čarami.
+const licem=p=>{
+  let s=0;
+  for(let i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[i][1]-p[i][0]*p[j][1];
+  return s>0 ? [...p].reverse() : p;
+};
 export function povrchoveParkovani(b,okoli){
   if(!b.vt || b.osm || plocha(b.p)<1100)return true;
   const dx=b.x1-b.x0,dz=b.z1-b.z0;
@@ -231,7 +238,7 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
     const [p,...diry]=poly.map(r=>r.map(([x,z])=>new Vector2(x,z)));
     for(const t of ShapeUtils.triangulateShape(p,diry)){
       if(zbyva<=0) break;
-      fn(t.map(i=>vse[i]));
+      fn(licem(t.map(i=>vse[i])));
     }
   }
   function molo(b){

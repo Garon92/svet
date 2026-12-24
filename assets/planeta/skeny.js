@@ -56,6 +56,8 @@ float vahaSkenu=zapniSkeny*(1.-smoothstep(26.,103.,dal));
 float vrstvaSkenu=0.;
 float metrySkenu=2.1;
 float bezOdstinu=0.;
+vec2 posunSkenu=vec2(0.), druhySkenu=vec2(0.);
+float podilSkenu=0.;
 #ifdef STAVBY
   if(patro.x>=0. || patro.x== -6.){
     vec3 nPlochy=normalize(vNormal*mat3(viewMatrix));
@@ -93,8 +95,12 @@ float bezOdstinu=0.;
   }else if(vrstvaSkenu==4. || vrstvaSkenu==6.){
     metrySkenu=vrstvaSkenu==4. ? 3.4 : 2.5; vahaSkenu*=.62;
   }else{
-    // Pozvolná odchylka na půdě potlačí nápadné opakování vzoru do mřížky.
-    sourSkenu+=1.38*stred.rb+.26*texture2D(zrno,sourSkenu/9.3).rb;
+    // Sken se po pár metrech opakuje. Půda se proto dělí na nepravidelné kusy, každý ho má
+    // jinak posunutý a sousední se prolnou. Pokřivené souřadnice by z hlíny udělaly mramor.
+    float kus=textureLod(zrno,plan/47.,2.5).g*17.;
+    posunSkenu=sin(vec2(3.,7.)*floor(kus));
+    druhySkenu=sin(vec2(3.,7.)*(floor(kus)+1.));
+    podilSkenu=smoothstep(.32,.68,fract(kus));
     metrySkenu=vrstvaSkenu==1.?3.1:2.1;
   }
   vahaSkenu*=(1.-poprasek)*(1.-.53*pole)*(1.-.45*bilaZem);
@@ -116,8 +122,13 @@ vec2 dxSkenu=dFdx(sourSkenu), dySkenu=dFdy(sourSkenu);
   }
 #endif
 if(vahaSkenu>.002){
-  vec3 odraz=textureGrad(skenyPovrchu,vec3(sourSkenu,vrstvaSkenu*2.),dxSkenu,dySkenu).rgb;
-  vec3 slozky=textureGrad(skenyPovrchu,vec3(sourSkenu,vrstvaSkenu*2.+1.),dxSkenu,dySkenu).rgb;
+  vec2 kdeSkenu=sourSkenu+(podilSkenu<.99 ? posunSkenu : druhySkenu);
+  vec3 odraz=textureGrad(skenyPovrchu,vec3(kdeSkenu,vrstvaSkenu*2.),dxSkenu,dySkenu).rgb;
+  vec3 slozky=textureGrad(skenyPovrchu,vec3(kdeSkenu,vrstvaSkenu*2.+1.),dxSkenu,dySkenu).rgb;
+  if(podilSkenu>.01 && podilSkenu<.99){
+    odraz=mix(odraz,textureGrad(skenyPovrchu,vec3(sourSkenu+druhySkenu,vrstvaSkenu*2.),dxSkenu,dySkenu).rgb,podilSkenu);
+    slozky=mix(slozky,textureGrad(skenyPovrchu,vec3(sourSkenu+druhySkenu,vrstvaSkenu*2.+1.),dxSkenu,dySkenu).rgb,podilSkenu);
+  }
   odraz=mix(odraz,vec3(dot(odraz,vec3(.2126,.7152,.0722))),bezOdstinu);
   diffuseColor.rgb*=max(vec3(.29),1.+(odraz-.502)*2.22*vahaSkenu);
   sklonSkenu=(slozky.rg-.502)*vec2(1.,-1.)*1.35*vahaSkenu;

@@ -1,4 +1,4 @@
-import { taskaZeSnimku } from './krytina.js?v=0e2b0245';
+import { taskaZeSnimku } from './krytina.js?v=8977c18a';
 
 // Shader skutečných snímků. Souřadnice jsou metry od středu výřezu, stejné
 // jako u půdorysů. Barva je v lineárním prostoru a před osvětlením.
@@ -80,6 +80,67 @@ vec2 naObraze(vec4 m, vec2 b){ return m.xy+b*m.z+vec2(0.,b.y*b.y*m.w); }
 float platny(float kryti){ return smoothstep(.45,.8,kryti); }
 float vodaMapy(float kryti){ return (1.-smoothstep(.88,.97,kryti))*smoothstep(.7,.8,kryti); }
 `;
+// Srovnání leteckých snímků s krajem. Potřebuje předchozí dvě části. Oprava hnědé země
+// čte snímek třikrát navíc, do kreslení se proto dostane jen v suchých krajích (SUCHY_KRAJ).
+const srovnani = `
+// Keře a lesy vycházejí na některých snímcích tyrkysové. Listí ale odráží modré
+// nejvýš tolik co červené.
+vec3 bezTyrkysu(vec3 c){
+  float w=smoothstep(-.02,.3,(c.b-c.r)/max(.002,c.g))*(1.-smoothstep(.86,1.02,c.b/max(.002,c.g)));
+  return mix(c,vec3(.8,1.12,.52)*dot(c,jasnost),.8*w);
+}
+#ifndef SUCHY_KRAJ
+Snimek doKraje(Snimek s, vec2 b, float zem, float pole){
+  if(zem>.5 && s.vaha>.004){ s.ostre=bezTyrkysu(s.ostre); s.tlumene=bezTyrkysu(s.tlumene); }
+  return s;
+}
+#else
+uniform float suchaZem;
+// Stinná strana duny dostává jen světlo oblohy, ve kterém chybí hlavně červená. Na
+// snímku proto zezelená, ačkoli je to pořád tentýž písek. V kraji s teplou holou zemí
+// si tmavá plocha vezme odstín okolí a jas jí zůstane. Zelené keře se nemění.
+float stinPisku(vec3 plocha, vec3 okoli){
+  float tmava=dot(plocha,jasnost)/max(.004,dot(okoli,jasnost));
+  return .92*smoothstep(1.08,1.42,okoli.r/max(.004,okoli.g))*(1.-smoothstep(.56,1.04,tmava))*smoothstep(.66,.94,plocha.r/max(.002,plocha.g));
+}
+// V suchých krajích mívají letecké snímky tmavá místa do tyrkysova: štěrk, stín, skálu
+// i betonovou střechu. Družice tam vidí hnědou zem. Vrátí, kolikrát zesílit červenou
+// v celé ploše, nejmenší podíl červené a zelené v jednom bodě a sílu úpravy.
+vec3 hnedaZem(vec2 b, vec3 plocha, float cil){
+  if(suchaZem*silaDruzice.x<.01) return vec3(1.,0.,0.);
+  vec4 z=textureLod(snimekVnitrni,naObraze(mistoVnitrni,b),1.);
+  // Světlá skála má na družici červenou na doraz, její podíl je proto spodní odhad.
+  // Sůl a bílý písek poznáme podle modré.
+  float r=max(.98*z.r/max(.01,z.g),1.24*smoothstep(.55,.8,z.g)*(1.-smoothstep(.86,.97,z.b/max(.01,z.g))));
+  return vec3(1.+clamp(cil*min(r,1.75)/max(.3,plocha.r/max(.002,plocha.g))-1.,0.,1.2),.94*min(r,1.26),
+    .92*suchaZem*smoothstep(1.03,1.17,r)*smoothstep(.45,.8,z.a));
+}
+vec3 hnedsi(vec3 c, vec3 h){
+  vec3 n=vec3(mix(c.r,max(c.r*h.x,h.y*c.g),h.z),c.gb);
+  return n*dot(c,jasnost)/max(.0001,dot(n,jasnost));
+}
+vec3 vOdstinu(vec3 c, vec3 okoli, float w){ return mix(c,okoli*dot(c,jasnost)/max(.004,dot(okoli,jasnost)),w); }
+// Srovná letecký snímek s krajem. Na zemi upraví i keře a stíny, pole nechá zelená.
+Snimek doKraje(Snimek s, vec2 b, float zem, float pole){
+  if(s.vaha<.004) return s;
+  vec2 t=mistoVyrezu.xy+b*mistoVyrezu.z+vec2(0.,b.y*b.y*mistoVyrezu.w);
+  float bodu=log2(256.*mistoVyrezu.z);
+  vec4 plocha=textureLod(snimekVyrezu,t/8.,max(0.,bodu+3.6));
+  if(plocha.a<.3) return s;
+  vec3 barva=plocha.rgb/plocha.a*ladeniSnimku;
+  vec3 h=hnedaZem(b,barva,mix(.84,.97,zem));
+  h.z*=1.-pole;
+  if(zem>.5){
+    vec4 kolem=textureLod(snimekVyrezu,t/8.,max(0.,bodu+6.9));
+    vec3 okoli=kolem.rgb/max(.02,kolem.a)*ladeniSnimku;
+    float w=stinPisku(barva,okoli)*smoothstep(.2,.4,kolem.a);
+    s.ostre=vOdstinu(hnedsi(bezTyrkysu(s.ostre),h),okoli,w);
+    s.tlumene=vOdstinu(hnedsi(bezTyrkysu(s.tlumene),h),okoli,w);
+  }else{ s.ostre=hnedsi(s.ostre,h); s.tlumene=hnedsi(s.tlumene,h); }
+  return s;
+}
+#endif
+`;
 const cteniDruzice = `
 // Podíl vody v posledním přečteném bodu.
 float vodni=0.;
@@ -108,7 +169,7 @@ vec2 podilStinu(vec3 kolmice){
   return vec2(clamp((.24+.86*slunceSnimku.y)/(.24+.86*osvit),.78,2.3),1.-smoothstep(0.,.4,osvit));
 }
 vec3 bezVodyNaSvahu(vec3 c, float rovne){
-  return mix(c,vec3(1.05,1.,.92)*dot(c,jasnost),smoothstep(.96,.86,rovne)*smoothstep(.98,1.25,c.b/max(.002,c.r)));
+  return mix(c,vec3(1.05,1.,.92)*dot(c,jasnost),(1.-smoothstep(.86,.96,rovne))*smoothstep(.98,1.25,c.b/max(.002,c.r)));
 }
 vec3 bezStinu(vec3 c, vec2 stin){
   float modra=stin.y*clamp((c.b/max(.001,c.r)-1.)/.7,0.,1.);
@@ -126,7 +187,8 @@ float zasnezeno(vec3 c, float y, float zima, float voda){
     (1.-smoothstep(mezeSnehu.y-450.,mezeSnehu.y-80.,y));
 }
 `;
-export const cteniZeme = snimky+druzice+cteniDruzice;
+export const cteniZeme = snimky+druzice+srovnani+cteniDruzice;
+export const cteniStaveb = snimky+druzice+srovnani;
 
 export const kresbaSkal = `
 // Průměr okolí bývá louka nad útesem. Na svislé stěně tráva neroste, zůstane
@@ -165,6 +227,7 @@ if(odStinu.x>1.01 && silaDruzice.x>.004){
   vec4 c=textureLod(snimekVnitrni,naObraze(mistoVnitrni,misto.xz),4.4);
   jasOkoli=c.a>.02 ? 1.12*dot(odrazivost(c),jasnost)*jasMista : 0.;
 }
+foto=doKraje(foto,misto.xz,1.,pole);
 vec2 naStene=vec2(jasOkoli>0. ? clamp(jasOkoli/max(.003,dot(foto.tlumene,jasnost)),1.,odStinu.x) : min(1.5,odStinu.x),odStinu.y);
 naStene=mix(odStinu,naStene,strme);
 foto.ostre=bezStinu(foto.ostre,naStene);
@@ -194,6 +257,12 @@ if(foto.vaha<.99 && silaDruzice.x>.004){
     vec4 c=textureLod(snimekVnitrni,naObraze(mistoVnitrni,misto.xz),2.3);
     z.rgb=mix(z.rgb,odrazivost(c)*jasMista,strme);
   }
+#ifdef SUCHY_KRAJ
+  vec3 barvaOkoli=odrazivost(textureLod(snimekVnitrni,naObraze(mistoVnitrni,misto.xz),3.6));
+  z.rgb=vOdstinu(bezTyrkysu(z.rgb),barvaOkoli,stinPisku(z.rgb,barvaOkoli*jasMista));
+#else
+  z.rgb=bezTyrkysu(z.rgb);
+#endif
   // Pod sněhem zůstane mapa povrchů. Jas a z půlky i odstín dostane podle
   // okolní země, louka je tak světlejší než les a nesvítí víc než okolí.
   float sneh=zasnezeno(z.rgb,misto.y,snihZimy,0.);
@@ -241,14 +310,17 @@ export const snimekStaveb = `
 float vodorovne=(vNormal*mat3(viewMatrix)).y;
 if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patro.x<-75.5 || abs(patro.x+73.)<.5){
   float rozmaz=dal<151. ? 6. : 0.;
-  Snimek foto=snimekMista(misto.xz,rozmaz,rozmaz);
+  Snimek foto=doKraje(snimekMista(misto.xz,rozmaz,rozmaz),misto.xz,0.,0.);
   vahaFota=foto.vaha*smoothstep(.55,.8,vodorovne);
   float daleko=smoothstep(95.,150.,dal), jas=dot(diffuseColor.rgb,jasnost), jasFota=dot(foto.tlumene,jasnost);
   // Auta a stíny na snímku nesmí vozovku přebarvit ani ztmavit celou.
-  vec3 odstin=foto.tlumene*clamp(mix(jas,jasFota,.45),.6*jas,1.9*jas)/max(.01,jasFota);
+  vec3 odstin=foto.tlumene;
+  // Pod korunami stromů je na snímku listí. Asfalt, dlažba ani hlína zelené nebývají.
+  odstin=min(odstin,odstin.r*vec3(1.,1.04,1.1));
+  odstin*=clamp(mix(jas,jasFota,.45),.6*jas,1.9*jas)/max(.004,dot(odstin,jasnost));
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(odstin,foto.ostre,daleko),vahaFota*mix(.6,1.,daleko));
 }else if(patro.x< -100. && patro.x> -20500.){
-  Snimek foto=snimekMista(misto.xz+posunFoto,0.,0.);
+  Snimek foto=doKraje(snimekMista(misto.xz+posunFoto,0.,0.),misto.xz+posunFoto,0.,0.);
   float k=odstup(foto);
   vahaFota=foto.vaha*smoothstep(.16,.42,vodorovne)*smoothstep(25.*k,60.*k,dal);
   float kresba=clamp(dot(diffuseColor.rgb,jasnost)/max(.004,dot(vColor.rgb,jasnost)),.55,1.5);
@@ -294,6 +366,8 @@ vec4 barvaKoruny(vec2 b){
     // Kde snímek ukazuje střechu nebo cestu, je kmen vedle. Tam jen ztlumíme jas.
     float zelen=smoothstep(-.03,.035,(c.g-max(c.r,c.b))/max(.02,c.r+c.g+c.b));
     vec3 podil=clamp(c.rgb/vec3(.107,.16,.052),.3,2.6);
+    // Snímek míchá listí s hlínou a suchou trávou pod ním, odstín proto bereme jen zpola.
+    podil.rb=podil.g*sqrt(podil.rb/podil.g);
     float jas=clamp(dot(podil,vec3(.21,.72,.07)),.45,1.25);
     ton=vec4(mix(vec3(mix(1.,jas,.5)),podil,zelen),v*.86);
   }

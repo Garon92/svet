@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=0e2b0245';
-import { generator } from './prostor.js?v=0e2b0245';
-import { lezici } from './snih.js?v=0e2b0245';
+import { tropickeRostliny } from './dzungle.js?v=8977c18a';
+import { generator } from './prostor.js?v=8977c18a';
+import { lezici } from './snih.js?v=8977c18a';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -38,22 +38,23 @@ export function trsPodrostu(typ,tropy) {
       bod(od,c,.65,m);bod(doBodu,c,.76,m);bod(spodek,c,.3,m);
     }
   }
-  if(typ===14) {
-    // Směs klasů s prohnutými listy. Vysoký trs má dole zelené listy,
-    // nad nimi štíhlé stonky různých výšek. Všechna stébla rostou z půdy.
-    for(let i=0;i<81;i++){
-      const a=i*2.39, r=1.38*Math.sqrt(rng());
-      const x=Math.cos(a)*r,z=Math.sin(a)*r,h=.46+rng()*.57;
-      const c=[0x86b945,0xbcc951,0xb9c75d,0x95ab40][i%4];
-      vyhon(h*.72,.012+.023*rng(),a,.13,.06+.32*rng(),c,0,x,z,-.052,.42);
-      if(i%4===0) {
-        const v=h+.071;
-        vyhon(v,.006,a,.092,.03,0x88903e,0,x,z,-.03);
-        const xx=x+.108*Math.cos(a),zz=z+.108*Math.sin(a);
-        for(const s of [-1,1])vyhon(.131,.018,a+s*1.41,.016,.018,0xc3b45e,.8,xx,zz,v-.082);
-      }
+  // Oblázek nebo balvan: koule s několika uraženými ploškami, zpola v zemi.
+  function kamen(x,z,r,jemny) {
+    const zlomy=Array.from({length:jemny ? 9 : 5},()=>{
+      const a=rng()*6.283, y=rng()*1.7-.7, v=Math.sqrt(Math.max(0,1-y*y));
+      return [v*Math.cos(a),y,v*Math.sin(a),.62+.24*rng()];
+    });
+    const sire=.78+.5*rng(), nizky=.5+.3*rng(), a=rng()*6.283, zaklad=new T.IcosahedronGeometry(1,jemny ? 2 : 1).attributes.position;
+    const vrchol=new T.Vector3();
+    for(let i=0;i<zaklad.count;i++) {
+      vrchol.fromBufferAttribute(zaklad,i);
+      for(const [p,q,s,d] of zlomy) { const pres=vrchol.x*p+vrchol.y*q+vrchol.z*s-d; if(pres>0) { vrchol.x-=pres*p; vrchol.y-=pres*q; vrchol.z-=pres*s; } }
+      const X=vrchol.x*sire*r, Z=vrchol.z*r, y=(vrchol.y*nizky+.16)*r;
+      // Zespodu je kámen tmavší, kde se dotýká země.
+      bod([x+X*Math.cos(a)-Z*Math.sin(a),y,z+X*Math.sin(a)+Z*Math.cos(a)],0xffffff,.62+.38*Math.min(1,Math.max(0,y/(r*.45))),0,3);
     }
-  }else if(typ===16) {
+  }
+  if(typ===16) {
     // Lodyhy s páry protilehlých lístků v podrostu a při okraji lesa.
     for(let i=0;i<7;i++){
       const a=i*2.39, h=.52+rng()*.8, r=.19+.36*rng();
@@ -64,43 +65,8 @@ export function trsPodrostu(typ,tropy) {
         vyhon(.082,.069,a+s*1.17,.113,.14,c,t,r*t*Math.cos(a),r*t*Math.sin(a),h*t,.17);
       }
     }
-  }else if(typ===13){
-    for(let i=0;i<48;i++){
-      const a=i*2.39, r=.79*Math.sqrt(rng());
-      const x=Math.cos(a)*r,z=Math.sin(a)*r;
-      const v=.07+rng()*.16;
-      vyhon(v,.006+rng()*.011,a+.41,.058,.081,i%3?0x74953b:0x9ca74b,0,x,z,-.038,.114);
-    }
   }else if(typ>=8) tropickeRostliny(typ,bod,rng);
-  else if(typ<=2){
-    // Zrno / rýže, vysoké široké listy kukuřice a žluté květenství.
-    const n=typ===1?6:14;
-    for(let j=0;j<n;j++){
-      const a=j*2.39, x=(rng()-.5)*(typ===1?.37:.56),z=(rng()-.5)*1.13;
-      const vyska=(.78+.36*rng())*[tropy?.84:1,1.78,1.26][typ], c=typ===0&&!tropy ? 0xb9a153 : 0x749132;
-      for(const u of [0,1.57]){
-        const r=typ===1?.018:.007;
-        const dx=r*Math.cos(u),dz=r*Math.sin(u);
-        const l=[x-dx,-.06,z-dz],p=[x+dx,-.06,z+dz];
-        const e=[x-.72*dx,vyska,z-.72*dz],f=[x+.72*dx,vyska,z+.72*dz];
-        bod(l,c,.4);bod(p,c,.4);bod(e,c,1,1);
-        bod(e,c,1,1);bod(p,c,.4);bod(f,c,.9,1);
-      }
-      for(let j=0;j<(typ===1 ? 7 : 3);j++){
-        const t=.16+j*(typ===1?.089:.18);
-        vyhon(vyska*(typ===1?.061:.28),typ===1?.066:.018,a+j*2.86,.13,typ===1?.37:.11,c,t,x,z,vyska*t,vyska*.75);
-      }
-      if(typ===2) for(let j=0;j<3;j++) bochanek(x+.055*Math.cos(j*2.1),vyska-.028*j,z+.06*Math.sin(j*2.1),.019,.027,0xffc91c,5,1);
-      else bochanek(x,vyska,z,typ===1?.024:.014,.085,typ===1 ? 0xcbb576 : 0xdec174,4,1);
-    }
-  } else if(typ===3) {
-    for(let i=0;i<21;i++) vyhon(.15+.3*rng(),.012+rng()*.024,i*2.4,.16,.18*rng(),i%3?0x52742b:0x819442,0,0,0,-.045,.39);
-    if(!tropy) for(let i=0;i<4;i++) {
-      const x=.14*Math.cos(i*1.72),z=.12*Math.sin(i*1.72),v=.29+.13*rng();
-      vyhon(v,.009,i,.02,0,0x54672a,0,x,z);
-      bochanek(x,v,z,.032,.024,i%2?0xfafad2:0xe9a32f,5,1);
-    }
-  } else if(typ===4) {
+  else if(typ===4) {
     for(let i=0;i<12;i++){
       const a=i*2.4, r=.24+rng()*.42, h=.25+.27*rng(), c=i%2 ? 0x407330 : 0x6a8929;
       vyhon(h,tropy?.087:.017,a,.11,r,c,0,0,0,-.06,.87);
@@ -111,7 +77,11 @@ export function trsPodrostu(typ,tropy) {
       }
     }
   } else if(typ===5){
-    for(let i=0;i<6;i++) bochanek(.6*rng()-.3,.018,.43*rng()-.2,.052+.138*rng(),.05+.12*rng(),i%3 ? 0x918679:0x676056);
+    // Dva větší kameny a kolem nich drobné. Barvu jim dá až země pod nimi.
+    for(let i=0;i<7;i++) {
+      const velky=i<2, a=i*2.4, od=velky ? .16*i : .2+.24*rng();
+      kamen(od*Math.cos(a),od*Math.sin(a),velky ? .12+.09*rng() : .03+.05*rng(),velky);
+    }
   } else if(typ===6) {
     for(let i=0;i<3;i++){
       const h=.085+rng()*.093,x=.12*i,z=.22*rng();
@@ -131,10 +101,24 @@ export function trsPodrostu(typ,tropy) {
   geo.setAttribute('color',new T.Float32BufferAttribute(barvy,3));
   geo.setAttribute('zila',new T.Float32BufferAttribute(zily,1));
   geo.setAttribute('vaha',new T.Float32BufferAttribute(vahy,1));
-  geo.setAttribute('rust',new T.Float32BufferAttribute(new Float32Array(vahy.length).fill(typ<=2?1:typ<5||typ===14||typ===16?.61:typ===13?.39:typ===8||typ===9||typ===12||typ===15?.34:0),1));
+  geo.setAttribute('rust',new T.Float32BufferAttribute(new Float32Array(vahy.length).fill(typ===4||typ===16?.61:typ===8||typ===9||typ===12||typ===15?.34:0),1));
   geo.computeVertexNormals();
-  // Spodní strana listu také propouští světlo.
   const norm=geo.attributes.normal;
+  if(typ===5) {
+    // Sousední plošky kamene sdílejí normálu, jen velké zlomy zůstanou znát.
+    const soucty=new Map(), klic=i=>[0,1,2].map(q=>Math.round(pozice[3*i+q]*4000)).join();
+    for(let i=0;i<norm.count;i++) {
+      const k=klic(i), v=soucty.get(k) || new T.Vector3();
+      soucty.set(k,v.add(new T.Vector3().fromBufferAttribute(norm,i)));
+    }
+    for(const v of soucty.values()) v.normalize();
+    for(let i=0;i<norm.count;i++) {
+      const v=new T.Vector3().fromBufferAttribute(norm,i).multiplyScalar(.45).add(soucty.get(klic(i))).normalize();
+      norm.setXYZ(i,v.x,v.y,v.z);
+    }
+    return geo;
+  }
+  // Spodní strana listu také propouští světlo.
   for(let i=0;i<norm.count;i++){
     const v=new T.Vector3().fromBufferAttribute(norm,i);
     v.y=Math.abs(v.y)+.42;
@@ -162,14 +146,14 @@ export function dosahBylin(uroven,prales) {
 
 // Prolnutí končí před hranou výběru, včetně rezervy pro obě kamery.
 // Obnovu vyžádá pohyb o čtyři metry nebo příchod podrobného dílu.
-export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
+export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru, zemPod) {
   const tropy=oblast.pas==='tropy', skupiny=new Map(), objekt=new T.Object3D();
   const barva=new T.Color(), chodec={value:new T.Vector3()};
   const indexy=new WeakMap(), dosah={value:0};
   let posledni='', spinave=true;
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{cas,vitr,sezona,snih,posunVetru,chodec,dosah});
+    Object.assign(shader.uniforms,{cas,vitr,sezona,snih,posunVetru,chodec,dosah,...zemPod});
     shader.vertexShader=`attribute float vaha, rust, zila, dosahDruhu;
       uniform vec3 chodec;
       varying float zilnatina, viditelnost;
@@ -177,18 +161,19 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       uniform vec2 posunVetru;
       uniform vec4 snih;
       uniform vec3 sezona;
+      ${zemPod ? 'uniform sampler2D zemBarva;\n      uniform vec4 snimek;' : ''}
       ${lezici('snih')}
     `+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       zilnatina=zila;
+      bool kamen=zila>2.5;
       vec3 stred=instanceMatrix[3].xyz;
       float faze=dot(stred.xz,posunVetru);
-      float vlneni=sin(cas*2.56-faze*.68)+.35*sin(5.2*cas+(rust>.9?0.:position.z*7.)-faze*1.18);
+      float vlneni=sin(cas*2.56-faze*.68)+.35*sin(5.2*cas+position.z*7.-faze*1.18);
       float vzdal=distance(cameraPosition,(modelMatrix*vec4(stred,1.)).xyz);
       float polomer=min(dosahDruhu,dosah);
       float blizko=1.-smoothstep(.59*polomer,polomer,vzdal);
-      float tvar=rust>.9 ? 1. : min(1.,vaha);
-      float ohyb=position.y>.06 ? tvar*position.y*.076*vitr*vlneni/(1.+.62*position.y) : 0.;
+      float ohyb=position.y>.06 ? min(1.,vaha)*position.y*.076*vitr*vlneni/(1.+.62*position.y) : 0.;
       transformed.xz+=ohyb*vec2(dot(posunVetru,instanceMatrix[0].xz),dot(posunVetru,instanceMatrix[2].xz));
       // Zvětšuje se pouze průhlednost sítě. Listy, kořeny i plodiny
       // zachovávají vůči zemi stejnou výšku za chůze i při příletu.
@@ -212,12 +197,25 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
         vColor.rgb*=mix(vec3(1.),vec3(1.48,.77,.48),sezona.y);
         transformed.y*=1.-rust*(.79*sezona.z+.41*sezona.y+.24*sezona.x);
         vColor.rgb=mix(vColor.rgb,vec3(.135,.115,.061),sezona.z*.85);
-        if(rust>.9 && color.r>color.g) vColor.rgb=mix(vColor.rgb,vec3(.165,.228,.039),sezona.x*.68+sezona.y*.41);
+        ${zemPod ? `// Bylina nesvítí víc než porost kolem ní, jinak by v lese vypadala jako rozsvícená.
+        vec2 pod=(stred.xz-snimek.xy)/snimek.z;
+        vec3 zem=max(textureLod(zemBarva,vec2(.5+pod.x,.5-pod.y),0.).rgb,vec3(.004));
+        float okolo=dot(zem,vec3(.2126,.7152,.0722)), vlastni=max(.01,dot(vColor.rgb,vec3(.2126,.7152,.0722)));
+        vColor.rgb=mix(vColor.rgb,zem*vlastni/okolo,.28*snimek.w)*mix(1.,clamp(1.9*okolo/vlastni,.3,1.),.85*snimek.w);` : ''}
       }
-      // Pod sněhem zmizí tráva skoro celá, kameny dostanou čepici.
+      ${zemPod ? `if(kamen){
+        // Kámen je kus zdejší skály: odstín má podle země kolem, na trávě je šedý.
+        vec2 kde=(stred.xz-snimek.xy)/snimek.z;
+        vec3 g=mix(vec3(.24,.22,.19),max(textureLod(zemBarva,vec2(.5+kde.x,.5-kde.y),0.).rgb,vec3(.02)),snimek.w);
+        float jas=dot(g,vec3(.2126,.7152,.0722));
+        vec3 skala=mix(mix(vec3(jas),g,.7),vec3(1.08,1.,.9)*clamp(jas,.12,.3)*1.3,smoothstep(0.,.07,(g.g-g.r)/(g.g+g.r)));
+        vColor.rgb=skala*vColor.rgb*(.62+.55*fract(stred.x*7.31+stred.z*3.17));
+      }` : ''}
+      // Byliny pod sněhem zmizí, z velkých kamenů vykoukne vršek s čepicí.
       float podSnehem=leziSneh(stred.y);
-      if(rust>.0) transformed.y*=1.-.74*podSnehem;
-      vColor.rgb=mix(vColor.rgb,barvaSnehu(.6),max(snih.y*max(.0,normal.y),podSnehem*(rust>.0 ? .5 : smoothstep(.25,.75,normal.y))));
+      vColor.rgb=mix(vColor.rgb,barvaSnehu(.6),max(snih.y*max(.0,normal.y),kamen ? podSnehem*smoothstep(.1,.6,normal.y) : 0.));
+      if(kamen) transformed.y-=.1*podSnehem/length(instanceMatrix[1].xyz);
+      else { float zbyde=1.-smoothstep(.06,.3,podSnehem); transformed*=zbyde; transformed.y-=1.-zbyde; }
     `);
     shader.fragmentShader='varying float zilnatina, viditelnost;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
@@ -233,9 +231,9 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
   };
   function priprav(typ){
     if(!skupiny.has(typ)){
-      const sit=new T.InstancedMesh(trsPodrostu(typ,tropy),material,typ<3?1230:typ===9?124:typ===12?630:490);
-      // Dlouhé pole trávy může narazit na rozpočet instancí ještě
-      // před nominálním dohledem. Hranici zjemníme i v tomto případě.
+      const sit=new T.InstancedMesh(trsPodrostu(typ,tropy),material,typ===9?124:typ===12?630:490);
+      // Hustý podrost může narazit na rozpočet instancí ještě před
+      // nominálním dohledem. Hranici zjemníme i v tomto případě.
       const mez=new T.InstancedBufferAttribute(new Float32Array(1),1,false,sit.instanceMatrix.count);
       sit.geometry.setAttribute('dosahDruhu',mez);
       sit.raycast=()=>{};

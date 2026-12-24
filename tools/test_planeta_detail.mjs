@@ -116,7 +116,7 @@ test('Plodiny drží řádky v terénu a trsy včetně kořenů mají konečnou 
       assert(Math.hypot(a.x-x,a.z+42)<.36);
       if(tropy) assert(a.druh<2);
     }
-    for(let i=0;i<8;i++){
+    for(const i of [4,5,6,7]){
       const g=trsPodrostu(i,tropy);
       assert(g.attributes.position.count>0);
       for(const a of Object.values(g.attributes)) assert(a.array.every(Number.isFinite));

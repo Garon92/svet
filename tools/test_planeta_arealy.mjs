@@ -467,6 +467,32 @@ test('Sestavení vynechá sport pod střechou i ve vodě, zachová doložený ú
 });
 
 
+test('Plocha míří lícem vzhůru, ať ji mapa obkreslila kterýmkoli směrem',()=>{
+  const otoc=b=>({...b,p:[...b.p].reverse(),diry:b.diry.map(r=>[...r].reverse())});
+  for(const smer of [b=>b,otoc]){
+    const d=svet();
+    d.pozemky=[obrys('molo',[obdelnik(30,18,-100,0),obdelnik(12,10,-100,0)],{plocha:true})].map(smer);
+    pripojArealy(d);
+    d.hriste=[hriste(105,68),obrys('playground',[obdelnik(20,14,90,0)]),obrys('track',[obdelnik(60,30,0,-70),obdelnik(40,14,0,-70)])].map(smer);
+    d.parkoviste=[obrys('parking',[obdelnik(42,22,0,71),obdelnik(8,8,0,71)])].map(smer);
+    const {dil}=sestav(d,{...volno,voda:x=>x< -80?2:0});
+    for(const detail of [true,false]){
+      const body=[];
+      vykresliArealy(dil,detail,(x,y,z)=>body.push([x,y,z]),c=>c,volno.teren,[],()=>body.length/3);
+      let vzhuru=0,dolu=0;
+      for(let i=0;i<body.length;i+=3){
+        const [[a,h,b],[x,y,z],[u,v,w]]=body.slice(i,i+3),n=(z-b)*(u-a)-(x-a)*(w-b);
+        if(h!==y || h!==v || h>5.1 && h!==d.mola[0].y)continue;
+        // Desky prolézaček jsou malé a mají i spodní stranu.
+        if(n>0)vzhuru+=n/2; else if(n< -10)dolu-=n/2;
+      }
+      // Hřiště, pískoviště, dráha, parkoviště a molo i bez svých otvorů.
+      assert(vzhuru>.99*(105*68+20*14+60*30-40*14+42*22-64+30*18-120),`${vzhuru}`);
+      assert.equal(dolu,0);
+    }
+  }
+});
+
 test('Vnitřní bazén plošného mola zůstává vodou i v kolizích a trojúhelnících paluby',()=>{
   const d=svet();
   d.pozemky=[obrys('molo',[obdelnik(30,18),obdelnik(12,10)],{plocha:true})];

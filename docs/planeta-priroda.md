@@ -44,7 +44,7 @@ Souš jižně od 60. stupně, kterou mapa vynechává, je led. Polární pláže
 Na soli a bílém písku se žlutá kresba pláže nepoužívá a neleží tam kameny.
 O výsadbě rozhoduje [výška a její průběh v okolí](../assets/planeta/koruny.js).
 Na louce vybíráme spíše vrcholy korun. Viditelné mezery zůstávají volné,
-v trávě nadále rostou nízké trsy. Na sportovních hřištích stromy neumisťujeme.
+v nich roste [tráva](planeta-porost.md#tráva-obilí-a-rákos). Na sportovních hřištích stromy neumisťujeme.
 Na mapovaných sadech mírného pásu mají ovocné stromy nižší rozvětvení
 a širší korunu, vysoké lesní jehličnany se tam nevysazují. Rozteč kmenů,
 druh, přesný tvar i řádky v sadech jsou odhad.
@@ -146,6 +146,25 @@ Používá se i v režimu bez internetu. Při výpadku zůstane procedurální m
 node tools/priprav_planeta_povrchy.mjs /tmp/ambientcg
 node --test tools/test_planeta_priroda.mjs
 ```
+
+Hlína, písek a štěrk se neopakují v pravidelném rastru: místa s posunutou kopií téže fotografie do sebe
+plynule přecházejí. Spáry dlažby se v dálce slévají s povrchem a hranice dvou povrchů vede šikmo,
+ne po dvoumetrových schodech. Asfalt a dlažba si ze snímku berou odstín, ale nikdy nezezelenají,
+i když nad nimi na snímku leží koruny stromů.
+
+## Hnědá zem v suchých krajích
+
+Letecké snímky mívají v suchých krajích tmavá místa do tyrkysova: stín dun, štěrk, skálu i betonovou
+střechu. Družice tam přitom vidí hnědou zem. Kde srážky pokryjí méně než 60 % možného výparu,
+[kresba snímku](../assets/planeta/letecky-kresba.js) proto podle družice posílí červenou a jas ponechá.
+Čím sušší kraj, tím silnější úprava. Zelené keře, pole, voda, sůl a bílý písek se nemění.
+Vzhled jsme porovnali v Erg Chebbi, Namibu, Monument Valley, Vádí Rum, Petře a Káhiře, beze změny
+zůstaly Toskánsko, Kampala, Kansas a solná pláň Uyuni. Síla úpravy je odhad.
+
+Stejně se srovnají i střechy. V šesti suchých městech (Vádí Rum, Ammán, Káhira, Karáčí, Dubaj, Lima)
+měly letecké snímky střech poměr červené k zelené o 5 až 22 % nižší než družicový snímek týchž míst.
+[Všechny střechy výřezu](../assets/planeta/snimky.js) se proto posunou půl cesty k družici, rozdíly mezi
+nimi zůstanou. Druhá polovina rozdílu může patřit hlíně na dvorech, kterou družice od střech nerozliší.
 
 ## Opakovatelná kontrola v prohlížeči
 

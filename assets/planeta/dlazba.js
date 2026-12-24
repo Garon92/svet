@@ -1,7 +1,7 @@
 // Povrch zpevněné země mezi domy. Každý pozemek má jeden druh podle nejbližšího
 // domu, hranice tak vedou středem mezi sousedy. Poměr druhů určuje kraj světa.
-import { omez, generator } from './prostor.js?v=0e2b0245';
-import { typ } from './ctvrt.js?v=0e2b0245';
+import { omez, generator } from './prostor.js?v=8977c18a';
+import { typ } from './ctvrt.js?v=8977c18a';
 
 export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7;
 const N = 512, DOSAH = 9;
@@ -62,17 +62,30 @@ export function spojMapy(zahrady, druhy) {
 
 // Kresba v metrech. Spára užší než bod obrazovky by zrnila, proto s dálkou slábne.
 export const kresbaDlazby = `
-float druhZeme=0., sparaZeme=0.;
+float druhZeme=0., sparaZeme=0., reliefSpar=0.;
+// Osy dlažby a rozměr pixelu na zemi. Při šikmém pohledu je mnohem delší než širší.
+vec2 osyZeme=mat2(.949,-.316,.316,.949)*plan;
+vec2 bodZeme=max(abs(dFdx(osyZeme))+abs(dFdy(osyZeme)),vec2(1.e-4));
 if(dlazba>.01 && dal<115.){
   ivec2 rozmerMapy=textureSize(mapaZahrad,0);
-  // Rozvolněný okraj zakryje dvoumetrové schody mezi pozemky.
-  vec2 kde=clamp(uvZahrady+(zrnka.rb-.5)*.0011+(stred.rb-.5)*.0016,vec2(0.),vec2(.9995));
-  druhZeme=floor(texelFetch(mapaZahrad,ivec2(kde*vec2(rozmerMapy)),0).g*255.+.5);
-  mat2 natoceni=mat2(.949,-.316,.316,.949);
+  // Mřížka má dva metry. Vyhraje druh, který má kolem bodu největší podíl, hranice
+  // pozemků tak vede šikmo a mírně zvlněně místo po schodech.
+  vec2 kde=clamp(uvZahrady,vec2(0.),vec2(.9995))*vec2(rozmerMapy)-.5+.7*(textureLod(zrno,p/19.,3.5).rb-.5);
+  ivec2 roh=ivec2(floor(kde)), kraj=rozmerMapy-1;
+  vec2 podil=kde-vec2(roh);
+  vec4 rohy=floor(vec4(texelFetch(mapaZahrad,clamp(roh,ivec2(0),kraj),0).g,texelFetch(mapaZahrad,clamp(roh+ivec2(1,0),ivec2(0),kraj),0).g,
+    texelFetch(mapaZahrad,clamp(roh+ivec2(0,1),ivec2(0),kraj),0).g,texelFetch(mapaZahrad,clamp(roh+1,ivec2(0),kraj),0).g)*255.+.5);
+  vec4 vahy=vec4((1.-podil.x)*(1.-podil.y),podil.x*(1.-podil.y),(1.-podil.x)*podil.y,podil.x*podil.y);
+  float nejvic=-1.;
+  for(int i=0;i<4;i++){
+    float s=dot(vahy,vec4(equal(rohy,vec4(rohy[i]))));
+    if(s>nejvic){ nejvic=s; druhZeme=rohy[i]; }
+  }
+  float bod=max(bodZeme.x,bodZeme.y);
   float zblizka=1.-smoothstep(18.,68.,dal), kresbaZeme=1.;
   vec3 tonZeme=vec3(1.);
   if(druhZeme<.5){
-    vec2 m=natoceni*plan*vec2(4.25,5.25);
+    vec2 m=osyZeme*vec2(4.25,5.25);
     m.x += .5*mod(floor(m.y),2.);
     vec2 mez = .5-abs(fract(m)-.5);
     float hrana = min(mez.x,mez.y);
@@ -82,43 +95,51 @@ if(dlazba>.01 && dal<115.){
     float pruh = min(abs(fract(m.x/24.)-.5),abs(fract(m.y/24.)-.5));
     kresbaZeme *= .74 + .26*smoothstep(.017,.024,pruh);
     vec2 spary=abs(fract(m)-.5);
-    sparaZeme=smoothstep(.416,.487,max(spary.x,spary.y));
+    float cele=ostre(bod*5.25);
+    kresbaZeme=mix(.86,kresbaZeme,cele);
+    sparaZeme=smoothstep(.416,.487,max(spary.x,spary.y))*cele;
+    reliefSpar=1.-smoothstep(.007,.02,bod);
   }else if(druhZeme==1. || druhZeme==6.){
     // Lité betonové desky, nebo dlaždice po čtyřiceti centimetrech.
     float strana=druhZeme==1. ? 1.62 : .42;
-    vec2 m=natoceni*plan/strana, mez=.5-abs(fract(m)-.5);
-    float hrana=min(mez.x,mez.y)*strana, sirka=.007+.0011*dal, kus=hash2(floor(m));
-    sparaZeme=(1.-smoothstep(sirka*.6,sirka*1.6,hrana+.004*zrnka.r))*min(1.,.016/sirka);
+    vec2 m=osyZeme/strana, mez=.5-abs(fract(m)-.5);
+    float kus=hash2(floor(m));
+    sparaZeme=spara(mez*strana,bodZeme,.013)*(.7+.6*zrnka.r);
+    reliefSpar=1.-smoothstep(.002,.006,bod);
     float skvrna=smoothstep(.52,.8,stred.r+.3*(zrnka.b-.5));
-    kresbaZeme=1.01+.14*(kus-.5)+.17*(zrnka.g-.5)-.42*sparaZeme-.13*skvrna;
+    kresbaZeme=1.01+.14*(kus-.5)*ostre(bod/strana)+.17*(zrnka.g-.5)-.42*sparaZeme-.13*skvrna;
     if(druhZeme==1.){
       // Praskliny jdou přes desku a přeruší je spára.
       if(kus>.6 && zblizka>0.) kresbaZeme-=.3*praskliny(plan+7.*kus,.008+.0012*dal)*zblizka;
     }else kresbaZeme-=.07*mod(floor(m.x)+floor(m.y),2.)*(1.-smoothstep(12.,34.,dal));
   }else if(druhZeme==2.){
     // Asfalt se záplatami a sítí prasklin.
-    vec2 m=natoceni*plan/vec2(3.7,6.3), mez=.5-abs(fract(m)-.5);
+    vec2 m=osyZeme/vec2(3.7,6.3), mez=.5-abs(fract(m)-.5);
     float zaplata=step(.83,hash2(floor(m)))*step(.12,min(mez.x,mez.y));
     kresbaZeme=.9+.2*(zrnka.g-.5)+.2*(stred.r-.5)-.13*zaplata;
     if(zblizka>0.) kresbaZeme-=.34*praskliny(plan,.011+.0014*dal)*zblizka;
     tonZeme=vec3(.97,.985,1.02);
   }else if(druhZeme==4. || druhZeme==7.){
     // Cihly po dvou, střídavě na délku a na šířku.
-    vec2 m=natoceni*plan/.42, blok=floor(m), f=fract(m);
-    if(mod(blok.x+blok.y,2.)>.5) f=f.yx;
+    vec2 m=osyZeme/.42, blok=floor(m), f=fract(m), bodCihly=bodZeme;
+    if(mod(blok.x+blok.y,2.)>.5) { f=f.yx; bodCihly=bodCihly.yx; }
     vec2 c=f*vec2(4.,2.), mez=.5-abs(fract(c)-.5);
-    float hrana=min(mez.x*.105,mez.y*.21), sirka=.004+.0009*dal, kus=hash2(blok*7.+floor(c));
-    float blizka=1.-smoothstep(9.,30.,dal);
-    sparaZeme=(1.-smoothstep(sirka*.6,sirka*1.7,hrana))*min(1.,.008/sirka);
+    float kus=hash2(blok*7.+floor(c)), blizka=ostre(bod/.105);
+    sparaZeme=spara(mez*vec2(.105,.21),bodCihly,.007);
+    reliefSpar=1.-smoothstep(.0015,.004,bod);
     kresbaZeme=.98+.3*(kus-.5)*blizka+.16*(zrnka.g-.5)-.4*sparaZeme;
     tonZeme=druhZeme==4. ? mix(vec3(1.3,.88,.7),vec3(1.12,.94,.82),kus*blizka) : vec3(1.02,1.,.97);
   }else{
     // Udusaná hlína s kamínky a vyježděnými místy, nebo štěrk.
     bool sterk=druhZeme==5.;
-    float kaminek=hash2(floor(plan*(sterk ? 27. : 13.)));
+    vec2 pole=osyZeme*(sterk ? 27. : 13.), bunka=floor(pole);
+    float kaminek=hash2(bunka), jeho=hash2(bunka+17.3);
+    // Oblázek je kulatý, každý jinak velký a jinde ve svém poli.
+    vec2 odKamene=(pole-bunka-.5-.36*(vec2(jeho,fract(jeho*31.7))-.5))*vec2(1.,.8+.6*fract(jeho*7.1));
+    float oblazek=1.-smoothstep(.55,1.,length(odKamene)/(.17+.2*fract(jeho*13.3)));
     float vyjezdene=smoothstep(.42,.7,makro.g+.5*(stred.b-.5));
     kresbaZeme=(sterk ? .97 : 1.)+(sterk ? .34 : .3)*(zrnka.g-.5)+.3*(stred.g-.5)-.1*vyjezdene
-      +(sterk ? .42*(kaminek-.5) : .34*step(.955,kaminek))*(1.-smoothstep(5.,19.,dal));
+      +(sterk ? .5*(kaminek-.5)*(.4+oblazek) : (.36*kaminek+.02)*oblazek*step(.94,kaminek))*ostre(bod*(sterk ? 27. : 13.));
     tonZeme=sterk ? vec3(1.03,1.,.95) : vec3(1.13,.97,.78);
   }
   diffuseColor.rgb*=mix(vec3(1.),kresbaZeme*mix(vec3(1.),tonZeme,.8),dlazba*max(zblizka,.35*step(.5,druhZeme)*(1.-smoothstep(68.,115.,dal))));
@@ -128,20 +149,23 @@ if(dlazba>.01 && dal<115.){
 // v metrech od osy chodníku a po délce ulice. Spáry tak běží kolmo k obrubníku.
 export const kresbaChodniku = `
     vec2 osaChodniku=vec2((patro.x+4.)*16.,patro.y);
+    vec2 bodChodniku=max(abs(dFdx(osaChodniku))+abs(dFdy(osaChodniku)),vec2(1.e-4));
     float zblizkaChodnik=1.-smoothstep(16.,58.,dal);
     if(vzorChodniku<.5){
       vec2 m=osaChodniku*vec2(4.38,2.2);
       m.x += .5 * mod(floor(m.y), 2.);
       vec2 okraj = abs(fract(m)-.5);
-      zmena = hash2(floor(m))*.18 - .09 - .26 * smoothstep(.425,.49,max(okraj.x,okraj.y));
-      sparaChodniku=smoothstep(.412,.486,max(okraj.x,okraj.y));
+      float cele=ostre(max(bodChodniku.x*4.38,bodChodniku.y*2.2));
+      zmena = (hash2(floor(m))*.18 - .05 - .26 * smoothstep(.425,.49,max(okraj.x,okraj.y)))*cele - .04;
+      sparaChodniku=smoothstep(.412,.486,max(okraj.x,okraj.y))*cele;
     }else if(vzorChodniku==1. || vzorChodniku==6.){
       // Betonové desky se spárou po metru a půl, nebo čtvercové dlaždice.
       float strana=vzorChodniku==1. ? 1.52 : .4;
       vec2 m=osaChodniku/strana+vec2(.5,0.), mez=.5-abs(fract(m)-.5);
-      float kus=hash2(floor(m)), sirka=.006+.0011*dal, hrana=min(mez.x,mez.y)*strana;
-      if(vzorChodniku==1. && abs(osaChodniku.x)<.76) hrana=mez.y*strana;
-      sparaChodniku=(1.-smoothstep(sirka*.6,sirka*1.6,hrana))*min(1.,.014/sirka);
+      float kus=hash2(floor(m));
+      vec2 odSpary=mez*strana;
+      if(vzorChodniku==1. && abs(osaChodniku.x)<.76) odSpary.x=1.;
+      sparaChodniku=spara(odSpary,bodChodniku,.011);
       float skvrna=smoothstep(.5,.8,noise2(misto.xz*.61)+.24*(noise2(misto.xz*3.7)-.5));
       zmena=(vzorChodniku==1. ? .13 : .2*zblizkaChodnik)*(kus-.5)-.36*sparaChodniku-.12*skvrna;
       if(vzorChodniku==1. && kus>.62 && zblizkaChodnik>0.) zmena-=.26*praskliny(misto.xz+7.*kus,.007+.0012*dal)*zblizkaChodnik;
@@ -151,11 +175,11 @@ export const kresbaChodniku = `
       zmena=.17*(noise2(misto.xz*.8)-.5)-.13*zaplata;
       if(zblizkaChodnik>0.) zmena-=.3*praskliny(misto.xz,.009+.0013*dal)*zblizkaChodnik;
     }else{
-      vec2 m=osaChodniku/.42, blok=floor(m), f=fract(m);
-      if(mod(blok.x+blok.y,2.)>.5) f=f.yx;
+      vec2 m=osaChodniku/.42, blok=floor(m), f=fract(m), bodCihly=bodChodniku;
+      if(mod(blok.x+blok.y,2.)>.5) { f=f.yx; bodCihly=bodCihly.yx; }
       vec2 c=f*vec2(4.,2.), mez=.5-abs(fract(c)-.5);
-      float hrana=min(mez.x*.105,mez.y*.21), sirka=.004+.0009*dal, blizka=1.-smoothstep(9.,30.,dal);
-      sparaChodniku=(1.-smoothstep(sirka*.6,sirka*1.7,hrana))*min(1.,.008/sirka);
+      float blizka=ostre(max(bodCihly.x,bodCihly.y)/.105);
+      sparaChodniku=spara(mez*vec2(.105,.21),bodCihly,.007);
       zmena=.26*(hash2(blok*7.+floor(c))-.5)*blizka-.36*sparaChodniku-.1*smoothstep(.5,.8,noise2(misto.xz*.61));
     }
     zmena+=.29*zrno;

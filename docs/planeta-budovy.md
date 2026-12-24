@@ -409,6 +409,8 @@ Omítka má jen slabé zrno, větší skvrny a stékance bere ze dvou vzorků sp
 
 Klimatizace, mříže, cedule a rolety se počítají před okny. Grafický čip rezervuje paměť podle nejsložitějšího místa programu a okna by se jinak zdražila i domům, které nic z toho nemají. Stejná zeď přes celou obrazovku trvala při opačném pořadí o 42 % déle, teď je to v mezích chyby měření jako předtím.
 
+Tenká plocha viditelná z obou stran, třeba lavička nebo plot, si při výpočtu vlastního stínu vybere vždy tu stranu, na kterou se hráč dívá. Dřív se na druhé straně kreslily tmavé vlnky.
+
 Okraj stínu od slunce skládá devět vzorků s pevnými vahami ([opar.js](../assets/planeta/opar.js)). Původní náhodně natočené vzorky nechávaly ve stínu zrno.
 
 Výpočty hlídá `node --test tools/test_planeta_okna_zdi.mjs`.

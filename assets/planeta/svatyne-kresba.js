@@ -1,6 +1,6 @@
 // Povrch svatyní: tašky, kvádry, kachle, dřevo, zlato i plech. Vzor kreslí shader v metrech
 // podél zdi a po spádu střechy, zdálky ho nahradí průměrná barva.
-import { lezici } from './snih.js?v=0e2b0245';
+import { lezici } from './snih.js?v=8977c18a';
 
 export const kresba = `
   uniform vec4 pocasiZeme; uniform float sNoc;

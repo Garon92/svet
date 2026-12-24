@@ -3,7 +3,7 @@
 // Zdálky i shora mají proto stejný obrys, větve a stíny jako zblízka a stojí zlomek
 // toho, co prostorový model.
 import * as T from '../vendor/three-187/three.module.js';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=0e2b0245';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=8977c18a';
 
 export const STRAN = 8, SKLONY = [5, 40, 76];
 // Okraj buňky zůstane prázdný, menší úrovně textury by jinak přenesly kus vedlejšího snímku.
@@ -62,6 +62,8 @@ export function obrysStromu(casti, { r, stred, pul }, bezTrsu) {
 // Mezi osmi stranami se přechází jen v prostřední čtvrtině úhlu, jinde je vidět jediný
 // ostrý snímek.
 const PRECHOD = [.37, .63], DALEKO = 200;
+// Úroveň obrázku, ze které se čte hloubka: osm bodů je zhruba půl metru velkého stromu.
+const HRUBOST = '3.4';
 
 // Osy snímku: vpravo, nahoru a směr k fotoaparátu. Strana je otočení kolem kmene.
 const osy = `
@@ -162,7 +164,9 @@ void pridejSnimek(inout Karta k, vec2 m, float strana, int rada, vec2 osa, float
   osySnimku(osa,rada,x,y,z);
   ${holy ? '// Mezi holými větvičkami je hloubka příliš roztříštěná, posun by je potrhal.' : `if(pohledKarty.z!=0. || pohledKarty.x!=0.) {
     vec2 posun=vec2(dot(pohledKarty,x)/rozmerKarty.x,dot(pohledKarty,y)/(rozmerKarty.z*y.y+rozmerKarty.x*z.y))*(rozmerKarty.x+rozmerKarty.z)/max(.3,dot(pohledKarty,z));
-    m+=posun*(textureGrad(povrchStromu,bunka+m*mira,dx,dy).w*2.-1.);
+    // Posouvají se celé chomáče. Hloubka jednotlivých listů by z koruny udělala tavené sklo.
+    vec2 bod=vec2(textureSize(povrchStromu,0)), sx=dx*bod, sy=dy*bod;
+    m+=posun*(textureLod(povrchStromu,bunka+m*mira,max(${HRUBOST},.5*log2(max(dot(sx,sx),dot(sy,sy))+1e-9)+1.)).w*2.-1.);
     if(max(abs(m.x),abs(m.y))>1.) return;
   }`}
   vec2 u=bunka+m*mira;
@@ -375,7 +379,7 @@ function vypujc(grafika, klic, vyfot) {
 // Karta jednoho druhu s listím a u opadavých i bez něj.
 export function snimkyDruhu(grafika, listi, model, zblizka, bunka) {
   const { atlas, vetvicky, zblizka: podrobny } = listi.mapy(), casti = zblizka ? [model, zblizka] : [model], rozmer = rozmerStromu(casti);
-  const opada = !!model.userData.opada || model.attributes.opada.array[0] === -1, klic = otisk(casti) + ':' + bunka, pujcene = [];
+  const opada = !!model.userData.opada || Math.ceil(model.attributes.opada.array[0]) === -1, klic = otisk(casti) + ':' + bunka, pujcene = [];
   const obrazky = obrys => ({ barva: { value: null }, povrch: { value: null }, rozmer: { value: new T.Vector3(rozmer.r, rozmer.stred, rozmer.pul) }, obrys: { value: obrys }, bodu: { value: bunka / 2 } });
   const dosad = (k, q) => { pujcene.push(q); k.barva.value = q.barva; k.povrch.value = q.povrch; };
   const plna = obrazky(obrysStromu(casti, rozmer, !!zblizka)), hola = opada ? obrazky(obrysStromu([model], rozmer)) : null;

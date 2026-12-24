@@ -1,11 +1,11 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { dosahPatra } from './patro-lesa.js?v=0e2b0245';
-import { druhStromu } from './skladba.js?v=0e2b0245';
-import { mlhaStinu, silaVMlze } from './opar.js?v=0e2b0245';
-import { generator, povrch } from './prostor.js?v=0e2b0245';
-import { lezici } from './snih.js?v=0e2b0245';
+import { dosahPatra } from './patro-lesa.js?v=8977c18a';
+import { druhStromu } from './skladba.js?v=8977c18a';
+import { mlhaStinu, silaVMlze } from './opar.js?v=8977c18a';
+import { generator, povrch } from './prostor.js?v=8977c18a';
+import { lezici } from './snih.js?v=8977c18a';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -16,9 +16,9 @@ const druhy = {
   akacie:   [4.9, 6.1, 1.65,[0x658033, 0x93a53d, 0xa2b24a]],
   oliva:    [2.4, 2.8, 2.2, [0x75874d, 0x94a365, 0xb7bf88]],
   ker:      [.64, 1.6, .9,  [0x7b8436, 0xa39e4e, 0xb6ac5a]],
-  borovice: [6.8, 4.6, 2.6, [0x346543, 0x457a39, 0x759448]],
-  smrk:     [6.5, 3, 5.9,   [0x214f43, 0x37734e, 0x558455]],
-  cypris:   [5.2, 1.3, 4.6, [0x2d5239, 0x476d41, 0x54844a]],
+  borovice: [6.8, 4.6, 2.6, [0x355c39, 0x4a743b, 0x76904b]],
+  smrk:     [6.5, 3, 5.9,   [0x2b4a30, 0x416541, 0x5f8050]],
+  cypris:   [5.2, 1.3, 4.6, [0x2c4a2f, 0x42643b, 0x567a45]],
   palma:    [9.4, 4, 1.4,   [0x518237, 0x78a930, 0xa9cb4d]],
   baobab:   [9.2, 3.6, 1.2, [0x4c7434, 0x6b8f3f, 0x8aa84f]],
 };
@@ -304,14 +304,15 @@ export function prusvitKorun(geo,info,dil,indexy) {
 
 export function strom(druhyTyp, detail, oblast) {
   const druh = druhStromu(oblast,Number(druhyTyp));
-  const sLianami=druhyTyp===6 || druhyTyp===17, okrasa=druhyTyp===20 || druhyTyp===21, krovi=druhyTyp===5 || druhyTyp===14 || okrasa;
+  const sLianami=druhyTyp===6 || druhyTyp===17, okrasa=druhyTyp===20 || druhyTyp===21, divoky=druhyTyp===5 || druhyTyp===22, krovi=divoky || druhyTyp===14 || okrasa;
   const alej=druhyTyp===8 || druhyTyp>=10 && druhyTyp<=13;
   const ridke=alej && oblast.snimky?.fotovegetace?.objekty.some(b=>b.prusvit);
   const sad=druh==='ovocny';
   const [v, r, h, barvy] = sLianami ? [10.1,5.3,4.7,[0x155130,0x29753a,0x87a83b]] :
     okrasa ? [.62,1,.72,druhyTyp===20 ? oblast.pas==='tropy' ? [0x1f5427,0x35742f,0x468338] : [0x2c4c25,0x42692f,0x527a39] :
-      oblast.pas==='sucho' ? [0x5b6c33,0x7b8c46,0x8d9a55] : [0x45692a,0x628b36,0x759c40]] :
-    krovi ? [.48,1.35,.86,oblast.pas==='tropy'?[0x1c4e27,0x316c2c,0x58922d]:[0x33551f,0x5d7826,0x88aa3c]] :
+      oblast.pas==='sucho' ? [0x5b6c33,0x7b8c46,0x8d9a55] : [0x42602c,0x5a7c38,0x6f9146]] :
+    krovi ? [.48,1.35,.86,oblast.pas==='tropy' ? [0x1c4e27,0x316c2c,0x58922d] : oblast.pas==='sucho' ? [0x59613a,0x77804f,0x969a68] :
+      ['more','step','savana'].includes(oblast.pas) ? [0x3c4d29,0x5c6c39,0x808c54] : [0x2f4c22,0x526e2c,0x788f42]] :
     alej ? [6.15,4.78,3.8,oblast.pas==='tropy'?[0x21562e,0x346d38,0x69923a]:[0x315e25,0x517735,0x74983a]] :
     druhy[druh];
   const body = [], odstiny = [], normaly = [], uv = [], index = [], trsy = [];
@@ -622,7 +623,7 @@ export function strom(druhyTyp, detail, oblast) {
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }
-  geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3).fill(druhyTyp===20?-2:krovi?-1:Number(geo.userData.opada)),1));
+  geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3).fill(druhyTyp===20 ? -2 : divoky ? (['more','tropy','savana','sucho'].includes(oblast.pas) ? -2.5 : -1.5) : krovi ? -1 : Number(geo.userData.opada)),1));
   geo.setIndex(index);
   return geo;
 }
@@ -678,7 +679,9 @@ export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezo
           listi=mix(listi,mix(vec3(.3,.17,.07),vec3(.55,.36,.12),trs),.8*sezona.y);
           listi=mix(listi,mix(vec3(.2,.17,.14),vec3(.36,.31,.26),trs),smoothstep(.2,.7,sezona.z));
           vec3 zeme=mix(mix(hlina,listi,daleko),vec3(.74,.78,.84),bila*(.62+.3*trs));
-          gl_FragColor=vec4(zeme*(1.-.96*noc),.9*(1.-smoothstep(.62-.12*daleko,.95-.12*daleko,okraj)));
+          // Z dálky je keř na leteckém snímku. Přidáme mu jen stíny mezi listy.
+          float jas=mix(1.,.42,daleko), kryje=mix(.9,.62*(1.-trs)*(1.-bila),daleko);
+          gl_FragColor=vec4(zeme*jas*(1.-.96*noc),kryje*(1.-smoothstep(.62-.12*daleko,.95-.12*daleko,okraj)));
         }
         ${silaVMlze}
       }`
@@ -686,13 +689,12 @@ export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezo
   const polomer = data.oblast.stromy.map(d => d === 'palma' ? 2.85 : druhy[d][1]*1.12);
   polomer[3]=druhy.ovocny[1]*1.12;
   for(const [typ,d] of Object.entries(data.oblast.dalsiStromy||{}))
-    polomer[typ]=+typ===20 || +typ===21 ? 1.5 : d==='palma' ? 2.85 : druhy[d][1]*1.12;
+    polomer[typ]=+typ>=20 && +typ<=22 ? 1.5 : d==='palma' ? 2.85 : druhy[d][1]*1.12;
   return {
     pridej(skupina, les, fotoStromy) {
       if (!les.length) return;
       const body = [], uv = [], index = [];
       for (let i=0; i<les.length; i+=7) {
-        if (les[i+5] === 2 || les[i+5] === 7) continue;
         const id=fotoStromy?.[i/7];
         const strom=id!=null && data.oblast.snimky.fotovegetace.objekty[id];
         const zahon=les[i+5]===20 || les[i+5]===21;
@@ -721,35 +723,4 @@ export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezo
     },
     zrus() { material.dispose(); },
   };
-}
-
-// Lehké, nepravidelné trsy se širšími listy u paty a světlejšími špičkami.
-export function trava(oblast,vysoka=false) {
-  const geo = new T.BufferGeometry(), body = [], odstiny = [], normaly = [], uv = [];
-  const sucho = ['savana','sucho','step'].includes(oblast.pas);
-  const od = new T.Color(sucho ? 0x796f26 : vysoka ? 0x507427 : 0x395b20);
-  const vrch = new T.Color(sucho ? 0xffdb71 : vysoka ? 0xd7d66c : 0xb9cd59);
-  const index = [];
-  for (let i=0; i<(vysoka?4:3); i++) {
-    const a=i*2.15, x=Math.cos(a), z=Math.sin(a);
-    const k=body.length/3;
-    for (const t of vysoka?[0,.56,1]:[0,1]) for (const s of [-1,1]) {
-      const bok = vysoka?[.29,-.48,.67,-.17][i]+t*t*.16:[.11,-.29,.34][i]+t*.05;
-      const delka=vysoka?[1.23,.99,.84,.83][i]*(.95+.13*t):[.58,.46,.39][i];
-      const vyska=vysoka?-.135+t*(1.12+.19*Math.sin(i*1.59)+s*.103):-.052+t*(.46+i*.027);
-      body.push(x*s*delka+z*bok,vyska,z*s*delka-x*bok);
-      const sklon=vysoka?.21+.49*t:.6;
-      normaly.push(z*sklon,Math.sqrt(1-sklon*sklon),-x*sklon);
-      od.clone().lerp(vrch,t*.79).toArray(odstiny,odstiny.length);
-      uv.push((516+t*77)/1024, (213-s*200)/1024);
-    }
-    index.push(k,k+1,k+2,k+2,k+1,k+3);
-    if(vysoka)index.push(k+2,k+3,k+4,k+4,k+3,k+5);
-  }
-  geo.setIndex(index);
-  geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3).fill(-2),1));
-  for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
-    geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
-  }
-  return geo;
 }

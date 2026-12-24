@@ -2,8 +2,8 @@
 // Deutsches Zentrum für Luft- und Raumfahrt (DLR), CC BY 4.0, síť 30 m, 1985–2015.
 // Čtvrti vyrostlé po roce 1987 dostanou novější průčelí po celém světě.
 // Rok 1985 znamená „tehdy už zastavěné“, o skutečném stáří domu nic neříká.
-import { nacti } from './snimky.js?v=0e2b0245';
-import { metry } from './prostor.js?v=0e2b0245';
+import { nacti } from './snimky.js?v=8977c18a';
+import { metry } from './prostor.js?v=8977c18a';
 
 const SLUZBA='https://geoservice.dlr.de/eoc/land/wms', N=96, R=1296;
 // Barvy legendy služby, první je rok 1985 a poslední 2015.

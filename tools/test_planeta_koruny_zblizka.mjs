@@ -7,7 +7,7 @@ import { RADY, SLOUPCE, VETVE } from '../assets/planeta/vetve-atlas.js';
 import { druhPalmy } from '../assets/planeta/kraje.js';
 
 const druhy = [['listnac', 0], ['listnac', 8], ['prales', 0], ['prales', 6], ['ovocny', 3], ['briza', 0], ['akacie', 0], ['oliva', 0], ['borovice', 0],
-  ['smrk', 0], ['cypris', 0], ['palma', 0], ['palma', 15], ['baobab', 19], ['listnac', 12], ['ker', 5], ['ker', 14], ['ker', 20], ['ker', 21]];
+  ['smrk', 0], ['cypris', 0], ['palma', 0], ['palma', 15], ['baobab', 19], ['listnac', 12], ['ker', 5], ['ker', 14], ['ker', 20], ['ker', 21], ['ker', 22]];
 const oblast = (druh, typ, pas = 'mirne', palma) => ({ pas, palma, stromy: [druh, druh], dalsiStromy: { [typ]: druh } });
 const dvojice = (druh, typ, pas, palma) => { const o = oblast(druh, typ, pas, palma), vzor = strom(typ, true, o); return [vzor, korunaZblizka(vzor, druh, typ, o), o]; };
 const meze = geo => { geo.computeBoundingBox(); return geo.boundingBox; };
@@ -52,6 +52,22 @@ test('Stejný strom vyjde pokaždé stejně a místní druhy mají vlastní list
   assert.equal(vetevKoruny('neznamy', 0, { pas: 'mirne' }), null);
   assert.equal(new Set(Object.values(VETVE)).size, Object.keys(VETVE).length);
   assert.ok(Math.max(...Object.values(VETVE)) < SLOUPCE * RADY);
+});
+
+// Nakolik je obrys shora protáhlý: druhá harmonická poloměru ve 24 směrech.
+function protazeni(geo) {
+  const p = geo.attributes.position, r = new Float32Array(24);
+  for (let i = 0; i < p.count; i++) {
+    const k = Math.floor((Math.atan2(p.getZ(i), p.getX(i)) / (2 * Math.PI) + 1) * 24) % 24;
+    r[k] = Math.max(r[k], Math.hypot(p.getX(i), p.getZ(i)));
+  }
+  let a = 0, b = 0, s = 0;
+  r.forEach((v, k) => { const u = (k + .5) * Math.PI / 12; a += v * Math.cos(2 * u); b += v * Math.sin(2 * u); s += v; });
+  return 2 * Math.hypot(a, b) / s;
+}
+test('Divoký keř má nepravidelný obrys, stříhaný okrasný je oblý', () => {
+  for (const typ of [5, 22]) assert.ok(protazeni(dvojice('ker', typ)[1]) > .1, 'divoký ' + typ);
+  for (const typ of [20, 21]) assert.ok(protazeni(dvojice('ker', typ)[1]) < .05, 'okrasný ' + typ);
 });
 
 test('Palmy mají listy podle kraje: vějíře v Kalifornii a Kambodži, datlovníky v suchu', () => {

@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=0e2b0245';
-import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=0e2b0245';
+import { omez } from './prostor.js?v=8977c18a';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=8977c18a';
 
 // Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
 // od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy
@@ -18,8 +18,9 @@ export function doplnDruhy(data,profil,kod) {
   }
   if(profil.palmyMesta && !profil.stromy.includes('palma'))druhy[4]='palma';
   if(kod.includes(10)||kod.includes(20)||kod.includes(95) || kod.includes(90) || data.nalet?.some(v=>v>65))druhy[5]='ker';
-  // Okrasné keře: stálezelený a opadavý.
+  // Okrasné keře: stálezelený a opadavý. Třetí je divoký keř z mapy korun.
   if(data.kere || kod.includes(50))druhy[20]=druhy[21]='ker';
+  if(data.kere)druhy[22]='ker';
   if(profil.prales || profil.pas==='tropy' && sirka<25 && (kod.includes(95) || data.koruna && kod.includes(10)))druhy[6]='prales';
 }
 

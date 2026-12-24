@@ -67,8 +67,8 @@ test('Přesná nula, neznámá výška a lokální vrchol nejsou totéž',()=>{
   assert.ok(misto(7,0,2));
 });
 
-test('Liány, kapradiny, kořeny i tráva mají normály a omezenou geometrii',()=>{
-  for(let i=8;i<=13;i++){
+test('Liány, kapradiny i kořeny mají normály a omezenou geometrii',()=>{
+  for(let i=8;i<=12;i++){
     const g=trsPodrostu(i,true);
     const n=g.attributes.position.count;
     assert.ok(n>0 && n%3===0 && n<6000);
@@ -81,9 +81,9 @@ test('Liány, kapradiny, kořeny i tráva mají normály a omezenou geometrii',(
 });
 
 test('Odebrání dlaždice uvolní kmen i u hrany sousední buňky, listí neblokuje',()=>{
-  const d=rovina(),k=prekazky(d);
+  const d={...rovina(),oblast:{stromy:['listnac','smrk'],dalsiStromy:{22:'ker'}}},k=prekazky(d);
   const hra=pohyb(d,[0,0],90,assert.fail);
-  k.pridej('0,0',[1,3,0,1,0,2,.1, 7.99,2.73,0,1,0,0,.7]);
+  k.pridej('0,0',[1,3,0,1,0,22,.1, 7.99,2.73,0,1,0,0,.7]);
   assert.equal(k.naraz(1,0,3),false);
   assert.equal(k.naraz(8.17,0,3),true);
   assert.equal(k.naraz(8.17,0,13),false);

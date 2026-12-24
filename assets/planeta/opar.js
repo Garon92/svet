@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=0e2b0245';
+import { vzduchKod } from './obloha.js?v=8977c18a';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -89,6 +89,17 @@ export function okrajStinu(T) {
     .replaceAll('inFrustum && shadowCoord.z <= 1.0','inFrustum && shadowCoord.z >= 0.0 && shadowCoord.z <= 1.0')
     .replaceAll('return mix( 1.0, shadow, shadowIntensity );',`vec2 okraj = min( shadowCoord.xy, 1.0 - shadowCoord.xy );
       return mix( 1.0, shadow, shadowIntensity * smoothstep( 0.0, .14, min( okraj.x, okraj.y ) ) );`)+kus.slice(k);
+}
+
+// Aby plocha nestínila sama sebe, čte se stín kousek nad ní ve směru normály. Plochy
+// kreslené z obou stran mají normálu často na druhou stranu a stín by je pokryl jemnými
+// čarami. Rozhoduje proto strana, na kterou se hráč dívá.
+export function stinLicem(T) {
+  const misto = 'vec4 shadowWorldPosition;';
+  T.ShaderChunk.shadowmap_vertex = T.ShaderChunk.shadowmap_vertex.replace(misto, `#if defined( HAS_NORMAL ) && defined( DOUBLE_SIDED )
+		if ( dot( transformedNormal, mvPosition.xyz ) > 0. ) shadowWorldNormal = - shadowWorldNormal;
+	#endif
+	${misto}`);
 }
 
 // Barvy do sedmi desetin jasu zůstávají přesně podle snímku, jen světla se

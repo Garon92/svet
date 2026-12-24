@@ -1,10 +1,10 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=0e2b0245';
-import { zaklad, obloha } from './obloha.js?v=0e2b0245';
-import { sitToku } from './spad.js?v=0e2b0245';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=0e2b0245';
-import { podilKod, HUSTOTA } from './opar.js?v=0e2b0245';
-import { lezi } from './snih.js?v=0e2b0245';
+import { generator } from './prostor.js?v=8977c18a';
+import { zaklad, obloha } from './obloha.js?v=8977c18a';
+import { sitToku } from './spad.js?v=8977c18a';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=8977c18a';
+import { podilKod, HUSTOTA } from './opar.js?v=8977c18a';
+import { lezi } from './snih.js?v=8977c18a';
 
 function sum() {
   const gen = generator('obloha');
@@ -127,7 +127,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
   svetlo.castShadow = true;
   s.add(nebe, more, okolni, svetlo, svetlo.target);
   return {
-    sun, opar, uniformy,
+    sun, opar, uniformy, svetla: { okolni, svetlo },
     // Rudá a písková krajina zbarví i vzduch nad sebou.
     krajina(barva) {
       const s = barva ? (barva[0]-barva[2])/(barva[0]+barva[1]+barva[2]) : 0;

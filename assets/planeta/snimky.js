@@ -1,8 +1,8 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=0e2b0245';
-import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=0e2b0245';
-import { lhuta, prislo } from './sit.js?v=0e2b0245';
+import { metry, omez, vBudove } from './prostor.js?v=8977c18a';
+import { STUPNE, sZalohou, slad } from './letni-mozaika.js?v=8977c18a';
+import { lhuta, prislo } from './sit.js?v=8977c18a';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -181,6 +181,22 @@ export function strechaZeSnimku(obraz,d) {
   // Snímek zachycuje i stíny. Osvětlení ve hře se mění s hodinou.
   const posun=(128-jas)*.38;
   return rgb(r/n+posun,g/n+posun,b/n+posun);
+}
+
+// Letecké snímky suchých krajů mívají nádech do tyrkysova a střechy by vyšly nazelenalé.
+// Družice tam vidí hnědou zem. Všechny střechy proto posuneme půl cesty k jejímu odstínu,
+// rozdíly mezi nimi zůstanou.
+export function odstinStrech(domy,obraz,sucho) {
+  if (!obraz || !(sucho>0)) return;
+  const strechy=domy.filter(d => d.letecky && d.krytina!=null), pomery=[[],[],[],[]];
+  for (const d of strechy) {
+    const z=strechaZeSnimku(obraz,d);
+    if (z!=null) [d.krytina,z].forEach((c,i) => { pomery[2*i].push((c>>16)/(c>>8&255)); pomery[2*i+1].push((c&255)/(c>>8&255)); });
+  }
+  if (pomery[0].length<8) return;
+  const [cervena,modra,cervenaDruzice,modraDruzice]=pomery.map(p => p.sort((a,b) => a-b)[p.length>>1]);
+  const r=1+.5*sucho*omez(cervenaDruzice/cervena-1,0,.4), b=1+.5*sucho*omez(modraDruzice/modra-1,-.35,0);
+  for (const d of strechy) d.krytina=rgb((d.krytina>>16)*r,d.krytina>>8&255,(d.krytina&255)*b);
 }
 
 export function barvaPole(odstin,c,t,snehem=true) {

@@ -2,7 +2,6 @@
 import assert from './tvrzeni.mjs';
 import { glad, radekTIFF } from '../assets/planeta/glad.js';
 import { porost, spojPorost } from '../assets/planeta/porost.js';
-import { trava } from '../assets/planeta/vegetace.js';
 
 function svet(size) {
   return { size, step:8, origin:[14.42,50.08], heights:new Float32Array(size**2).fill(20),
@@ -107,8 +106,4 @@ try {
   assert.ok(d.cover.every(v=>v===0));
   assert.equal(d.koruny,undefined);
 } finally { globalThis.fetch=sit; }
-const trs = trava({pas:'step'});
-assert.equal(trs.index.count,18);
-assert.ok(trs.attributes.position.array.every(Number.isFinite));
-assert.ok(trs.attributes.uv.array.every(v=>v>=0 && v<=1));
-console.log('Porost – GLAD TIFF, datová hranice, ESA, výšky korun, tráva a omezení sítě OK');
+console.log('Porost – GLAD TIFF, datová hranice, ESA, výšky korun a omezení sítě OK');

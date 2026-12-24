@@ -3,8 +3,8 @@
 // místech, z modelu jim zůstane kmen s větvemi. Stejný strom se vyfotí i pro pohled
 // zdálky (koruny-zdalky.js), tvar i barva tak při přechodu zůstanou.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=0e2b0245';
-import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=0e2b0245';
+import { generator } from './prostor.js?v=8977c18a';
+import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=8977c18a';
 
 // větev v atlasu, počet větviček, poloviční délka v metrech, sklon osy vzhůru, jas.
 // Jas srovná průměrnou barvu s dálkovým modelem, aby strom při přechodu nepotemněl.
@@ -31,7 +31,7 @@ const KER = ['listnac', 120, .36, .55, 1.24], OKRASA = ['ker', 130, .27, .4, 1.2
 const UROVNE = [[12, 18, 24, 11], [26, 27, 40, 16], [54, 44, 130, 32]];
 const KROK = 2.5;
 export const PROLNUTI = [7, 4];
-export const jeKer = typ => typ === 5 || typ === 9 || typ === 14 || typ === 20 || typ === 21;
+export const jeKer = typ => typ === 5 || typ === 9 || typ === 14 || typ >= 20 && typ <= 22;
 
 export function vetevKoruny(druh, typ, oblast) {
   if (typ === 20 || typ === 21) return KROVI.okrasne[oblast.pas] || OKRASA;
@@ -165,10 +165,13 @@ export function korunaZblizka(vzor, druh, typ, oblast) {
   } else if (jeKer(typ)) {
     // Výhony se od paty rozbíhají do kopule, spodní leží skoro na zemi. Uvnitř je tma.
     const okrasa = typ === 20 || typ === 21, R = r * (okrasa ? .86 : .56), H = v * (okrasa ? .9 : .82);
+    const laloky = u => okrasa ? 1 : 1 + .3 * Math.sin(2 * u + 1.3) + .17 * Math.sin(5 * u + .7);
     for (let k = 0; k < pocet; k++) {
       const cy = 1 - (k + .5) / pocet, u = k * 2.4 + los() * .7, vnitrni = k % 6 === 5, m = (vnitrni ? .55 : okrasa ? .86 : .74) + (okrasa ? .14 : .3) * los(), c = Math.sqrt(1 - cy * cy);
       O.set(Math.cos(u) * c, cy, Math.sin(u) * c);
-      Q.set(O.x * R * m, H * (.1 + .9 * cy * m), O.z * R * m);
+      // Divoký keř má výběžky a jednu stranu vyšší, sestříhaný je skoro polokoule.
+      const lalok = laloky(u), vrsek = okrasa ? 1 : 1 + .3 * Math.sin(u + 2.1) * c;
+      Q.set(O.x * R * m * lalok, H * (.1 + .9 * cy * m) * vrsek, O.z * R * m * lalok);
       nahodny(N).multiplyScalar(.5).addScaledVector(O, .8); N.y += .25; N.normalize();
       nahodny(A).multiplyScalar(.7).addScaledVector(O, okrasa ? .3 : .6); A.y += vzhuru + .35;
       A.addScaledVector(N, -A.dot(N)).normalize();
@@ -179,7 +182,7 @@ export function korunaZblizka(vzor, druh, typ, oblast) {
     if (typ !== 20) for (let k = 0; k < 16; k++) {
       const cy = 1 - (k + .5) / 17, u = k * 2.4 + los(), c = Math.sqrt(1 - cy * cy), d = .3 + .1 * los();
       O.set(Math.cos(u) * c, cy, Math.sin(u) * c);
-      Q.set(O.x * R * 1.02, H * (.12 + .92 * cy), O.z * R * 1.02);
+      Q.set(O.x * R * 1.02 * laloky(u), H * (.12 + .92 * cy) * (okrasa ? 1 : 1 + .3 * Math.sin(u + 2.1) * c), O.z * R * 1.02 * laloky(u));
       N.copy(O).addScaledVector(nahodny(S), .2).normalize();
       nahodny(A).addScaledVector(N, -A.dot(N)).normalize();
       vetvicka(d, d, 1, 0, VETVE.kvety);

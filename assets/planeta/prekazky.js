@@ -1,7 +1,7 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
-import { druhStromu } from './skladba.js?v=0e2b0245';
-import { kolizePlotu } from './oploceni.js?v=0e2b0245';
+import { druhStromu } from './skladba.js?v=8977c18a';
+import { kolizePlotu } from './oploceni.js?v=8977c18a';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 
@@ -27,7 +27,6 @@ export function prekazky(data){
     dilky.set(id,bunky);
     for(let i=0;i<les.length;i+=7){
       const typ=les[i+5];
-      if(typ===2 || typ===7) continue;
       const druh=druhStromu(data.oblast,typ);
       if(druh==='ker') continue;
       const x=les[i],z=les[i+2],s=les[i+3];

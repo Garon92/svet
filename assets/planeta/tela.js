@@ -3,8 +3,8 @@
 // místo: v Segovii věž bez katedrály, z Louvru pár pavilonů. Kde díly pokryjí
 // méně než polovinu půdorysu, nakreslíme proto i obrys. Když pokryjí víc, zbývá
 // obvykle nízké křídlo, vstupní hala nebo podnož věžáku. Ty doplníme jako nízkou část.
-import { meze, vBudove } from './prostor.js?v=0e2b0245';
-import { plocha } from './zastavba.js?v=0e2b0245';
+import { meze, vBudove } from './prostor.js?v=8977c18a';
+import { plocha } from './zastavba.js?v=8977c18a';
 
 const bunka=64, sit=16;
 // Obrys stadionu má uprostřed hřiště a to musí zůstat volné.

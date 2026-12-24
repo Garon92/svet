@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
-import { strom, podStromy, trava } from '../assets/planeta/vegetace.js';
+import { strom, podStromy } from '../assets/planeta/vegetace.js';
 import { povrch } from '../assets/planeta/prostor.js';
 
 function over(geo) {
@@ -38,20 +38,15 @@ test('Koruny i palmové listy sdílejí atlas a mají levnější vzdálenou var
   }
 });
 
-test('Trávy nejsou další koruny a na všechny kmeny stačí jeden kontaktní stín', () => {
+test('Na všechny kmeny stačí jeden kontaktní stín a leží těsně nad zemí', () => {
   const data = { oblast: { stromy: ['prales', 'palma'], pas: 'tropy' },
     size: 3, step: 20, heights: [1,2,3, 2,3,4, 3,4,5] };
   const relief = povrch(data);
-  const trsy = trava(data.oblast);
-  over(trsy);
-  assert.ok(trsy.attributes.position.count <= 18 * 3);
-  trsy.dispose();
   const skupina = new T.Group();
   const stiny = podStromy(data);
-  const travnik = [1,3,1,1,0,2,.9];
-  stiny.pridej(skupina, travnik);
+  stiny.pridej(skupina, []);
   assert.equal(skupina.children.length, 0);
-  stiny.pridej(skupina, [-5,3,-4,1,0,0,.4, 6,3,3,1,0,1,.6, ...travnik]);
+  stiny.pridej(skupina, [-5,3,-4,1,0,0,.4, 6,3,3,1,0,1,.6]);
   assert.equal(skupina.children.length, 1);
   const { geometry, material } = skupina.children[0];
   const p = geometry.attributes.position;

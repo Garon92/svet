@@ -3,22 +3,25 @@
 // sníh i barva z leteckého snímku jsou pro všechny stejné, proto se strom při přiblížení
 // nepohne ani nezmění odstín.
 import * as T from '../vendor/three-187/three.module.js';
-import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=0e2b0245';
-import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=0e2b0245';
-import { hloubkaKarty, kresbaKarty, vrcholKarty } from './koruny-zdalky.js?v=0e2b0245';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=0e2b0245';
-import { snimekKoruny } from './letecky-kresba.js?v=0e2b0245';
-import { lezici } from './snih.js?v=0e2b0245';
-import { sOparem } from './opar.js?v=0e2b0245';
+import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=8977c18a';
+import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=8977c18a';
+import { hloubkaKarty, kresbaKarty, vrcholKarty } from './koruny-zdalky.js?v=8977c18a';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=8977c18a';
+import { snimekKoruny } from './letecky-kresba.js?v=8977c18a';
+import { lezici } from './snih.js?v=8977c18a';
+import { sOparem } from './opar.js?v=8977c18a';
 
 // TRSY jsou tráva a kapradí, KOSTRA kmen s větvemi, BLIZKE větvičky a KARTA snímek stromu.
 const promenne='uniform sampler2D vetvicky; uniform vec3 sezona, blizko; uniform vec2 smerVetru, mezeKorun; uniform vec4 snih; varying vec3 mistoListu; varying float snihKoruny, opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';
 const vstupy='attribute vec4 opada, obal; attribute float zblizka; uniform float cas, vitr, prales, cervenyPodzim;\n';
 const jeKura=uv=>`${uv}.x<${(KURA/SIRKA).toFixed(5)} && ${uv}.y>${(1-KURA/VYSKA).toFixed(5)}`;
 const jeKvet=uv=>`floor(${uv}.x*${SLOUPCE}.)==${VETVE.kvety%SLOUPCE}. && floor(${uv}.y*${RADY}.)==${RADY-1-Math.floor(VETVE.kvety/SLOUPCE)}.`;
+// Květů má keř v zahradě víc než v krajině. Záporná opada je keř, zlomek .5 divoký.
 // Bílé, růžové až purpurové, fialové, červené a žluté až oranžové květy.
 const barvyKvetu=`uniform vec2 kvetouci;
-vec3 barvaKvetu(float q){
+vec3 barvaKvetu(float q, bool divoky){
+  // V krajině kvete bíle hloh a bez, žlutě kručinka a janovec, růžově šípek a vřes.
+  if(divoky) return q<.5 ? vec3(.84,.82,.7) : q<.84 ? vec3(.8,.6,.09) : vec3(.68,.36,.46);
   return q<.28 ? vec3(.89,.85,.75) : q<.52 ? mix(vec3(.72,.17,.32),vec3(.57,.006,.15),kvetouci.y)
     : q<.7 ? mix(vec3(.21,.11,.48),vec3(.64,.02,.21),kvetouci.y) : q<.86 ? vec3(.6,.014,.01) : mix(vec3(.89,.64,.1),vec3(.89,.22,.014),kvetouci.y);
 }
@@ -27,6 +30,8 @@ const rastr='fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))';
 // Podrobná a vzdálená koruna se střídají po kouscích velkých jako list, ukotvených v koruně.
 // Pravidelná mřížka bodů na obrazovce by byla na stromech ve střední vzdálenosti vidět.
 const kousek='fract(sin(dot(floor(mistoListu*9.),vec3(7.87,14.61,18.3)))*987.)';
+// Kůra má v atlasu vzdálených stromů vlastní čtvereček.
+const jeKmen='vMapUv.x>.5 && vMapUv.x<.584 && vMapUv.y>.416 && vMapUv.y<.5';
 
 // Poloha listu ve větru a tvar, kterým se strom liší od sousedů. Stejný výpočet
 // potřebuje i stínová mapa, jinak by koruna házela stín vedle sebe.
@@ -41,7 +46,7 @@ const zakladStromu=`
         float los=.5;
       #endif
       float tvar=bod.y*.29+6.283*los, vzdKmene=distance(blizko,(modelMatrix*vec4(kmen,1.)).xyz+vec3(0.,opada.x<0.?.7:5.,0.));
-      opadavost=opada.x==-1.?1.:max(0.,opada.x);
+      opadavost=opada.x<0. ? step(-1.9,opada.x) : opada.x;
       // Malá část stromů, hlavně duby a buky, drží hnědé listí do jara.
       if(los<.07 && opada.x>=0.) opadavost*=.5;
       opadavost*=opadStromu(los,sezona);`;
@@ -96,10 +101,12 @@ function vrchol(druh) { const blizke=druh==='blizke', karta=naKarte(druh); retur
       ${zakladStromu}
       ${snimekKoruny.zapis}
       // Keř stojí na snímku často ve stínu stromu vedle. Celý kvůli tomu nezčerná.
-      if(opada.x<0.) tonKoruny.rgb*=max(1.,.74/max(.05,dot(tonKoruny.rgb,vec3(.25,.65,.1))));
+      // Na světlé louce zase nesmí zářit víc než tráva kolem.
+      bool divoky=opada.x<0. && fract(-opada.x)>.25;
+      if(opada.x<0.){ float j=max(.05,dot(tonKoruny.rgb,vec3(.25,.65,.1))); tonKoruny.rgb*=clamp(j,.74,1.08)/j; }
       mistoListu=bod;
       ${karta ? `${druh==='hola' ? 'vColor.rgb=vec3(1.);' : ''}
-      kvetKarty=fract(los*7.13)>kvetouci.x*(1.-.8*sezona.y) ? vec3(-1.) : barvaKvetu(fract(los*31.7));` : `
+      kvetKarty=fract(los*7.13)>kvetouci.x*(divoky?.3:1.)*(1.-.8*sezona.y) ? vec3(-1.) : barvaKvetu(fract(los*31.7),divoky);` : `
       // Suché listy palem jsou hnědé, ať je na leteckém snímku kolem nich cokoli.
       if(color.r>color.g*1.2) tonKoruny=vec4(vec3(dot(tonKoruny.rgb,vec3(.25,.65,.1))),0.);
       // Odstín listí patří koruně. Kůra se strom od stromu liší hlavně jasem.
@@ -108,7 +115,9 @@ function vrchol(druh) { const blizke=druh==='blizke', karta=naKarte(druh); retur
       // Každý strom se na podzim zbarví jinak: žlutě, oranžově, hnědě a javory červeně.
       if(sezona.y*opadavost>.01 && ${blizke ? '!('+jeKura('uv')+')' : karta ? 'true' : '!(uv.x>.5 && uv.x<.584 && uv.y>.416 && uv.y<.5)'}) {
         float druhPodzimu=fract(los*17.31);
-        vColor.rgb*=mix(vec3(1.),druhPodzimu<cervenyPodzim ? vec3(1.02,.34,.62) : druhPodzimu<.62 ? vec3(1.02,1.12,.9) : druhPodzimu<.86 ? vec3(1.08,.76,.7) : vec3(.72,.62,.7),sezona.y*opadavost);
+        // Líska, bez i ostružiník žloutnou a hnědnou, červená svída nebo brslen je výjimka.
+        if(divoky) druhPodzimu=druhPodzimu<.12 ? 0. : .45+.6*druhPodzimu;
+        vColor.rgb*=mix(vec3(1.),druhPodzimu<cervenyPodzim ? vec3(1.02,.34,.62) : druhPodzimu<.62 ? vec3(1.02,1.12,.9) : druhPodzimu<.86 ? vec3(1.08,.76,.7) : vec3(.72,.62,.7),sezona.y*opadavost*(divoky?.62:1.));
       }
       // Z holých větví sníh brzy opadá, na jehličí a v hustém keři se udrží.
       snihKoruny=max(snih.y,leziSneh(kmen.y)*mix(.62,.14,clamp(opadavost,0.,1.)));
@@ -119,19 +128,14 @@ function vrchol(druh) { const blizke=druh==='blizke', karta=naKarte(druh); retur
         float vzd=distance(cameraPosition,(modelMatrix*vec4(kmen,1.)).xyz);
         viditelnost=1.-smoothstep(.64*dosah,dosah,vzd);
       }
-      ${druh==='trsy' ? `if(uv.x>.502 && uv.x<.582 && uv.y<.41) {
-        transformed.xz*=1.04-.33*sezona.z;
-        vColor.rgb*=mix(vec3(1.),vec3(.83,.78,.58),sezona.z);
-        transformed.y*=1.-sezona.z*.49;
-        transformed.xz+=tok*.138*vitr*max(0.,transformed.y)*sin(faze*1.63);
-      } else` : ''} {
+      {
         ${tvarStromu}
         if(prales>.5 && obal.y<=0.) vColor.rgb*=mix(vec3(1.),vec3(.69,.85,.82)+vec3(.23,.12,.17)*sin(30.*los),smoothstep(3.,11.,bod.y));
       }
-      ${druh==='trsy' ? '' : vymena(druh)}
+      ${vymena(druh)}
       ${blizke ? `if(${jeKvet('uv')}) {
-        if(fract(los*7.13)>kvetouci.x*(1.-.8*sezona.y)) transformed=vec3(0.,1.,0.);
-        vColor.rgb=barvaKvetu(fract(los*31.7))*mix(.9,1.1,fract(uv.x*37.));
+        if(fract(los*7.13)>kvetouci.x*(divoky?.3:1.)*(1.-.8*sezona.y)) transformed=vec3(0.,1.,0.);
+        vColor.rgb=barvaKvetu(fract(los*31.7),divoky)*mix(.9,1.1,fract(uv.x*37.));
       }` : ''}
     `; }
 
@@ -149,6 +153,8 @@ ${druh==='hola' ? '' : `      // Opadané a prosvítající listí chybí po cho
       diffuseColor=vec4(sampledDiffuseColor.rgb,sampledDiffuseColor.a);
       float podilKury=${druh==='hola' ? '1.' : 'smoothstep(.2,.7,karta.kura)'}, jasListu=clamp(sampledDiffuseColor.g*4.2,0.,1.);
       bool kura=podilKury>.5, kvet=kvetKarty.r>=0. && karta.kvet>.3;
+      // Dokud stojí prostorový kmen, karta ten svůj nekreslí, jinak by byly dva vedle sebe.
+      if(kura && viditelnost<.999 && length(vViewPosition)<70.) discard;
       if(kvet) diffuseColor.rgb=mix(diffuseColor.rgb,kvetKarty*(.7+.3*jasListu)/max(vColor.rgb,vec3(.01)),smoothstep(.3,.7,karta.kvet));
       diffuseColor.rgb*=mix(vec3(1.),mix(vColor.rgb,vec3(dot(vColor.rgb,vec3(.34,.5,.16))),.85)/max(vColor.rgb,vec3(.01)),podilKury);`;
 
@@ -163,7 +169,8 @@ float snihNaVetvi(float svit){
 }
 `;
 function kresba(druh) { const blizke=druh==='blizke', karta=naKarte(druh), odchod=blizke || druh==='kostra'; return `#include <map_fragment>
-      ${odchod ? `if(viditelnost>.0 && viditelnost*1.5-.5>${kousek}) discard;`
+      ${odchod ? `// Kmen zmizí naráz, karta ho mezitím celý překryje. Po kouscích by v něm byly díry.
+      if(viditelnost>.0 && ${blizke ? '' : '!('+jeKmen+') && '}viditelnost*1.5-.5>${kousek}) discard;`
         : `if(viditelnost<1. && min(1.,viditelnost*1.5)<=(length(vViewPosition)<70. ? ${kousek} : ${rastr})) discard;`}
       ${karta ? barvaKarty(druh) : blizke ? `bool kura=${jeKura('vMapUv')}, kvet=${jeKvet('vMapUv')};
       diffuseColor.rgb/=max(.12,sampledDiffuseColor.a);
@@ -171,7 +178,7 @@ function kresba(druh) { const blizke=druh==='blizke', karta=naKarte(druh), odcho
       vec2 bodyX=dFdx(vMapUv)*vec2(${SIRKA}.,${VYSKA}.), bodyY=dFdy(vMapUv)*vec2(${SIRKA}.,${VYSKA}.);
       float uroven=max(0.,.5*log2(max(dot(bodyX,bodyX),dot(bodyY,bodyY))));
       diffuseColor.a=kura ? 1. : min(1.,diffuseColor.a*(1.+.2*uroven));` : `diffuseColor.rgb/=max(.36,diffuseColor.a);
-      bool kura=vMapUv.x>.50 && vMapUv.x<.584 && vMapUv.y>.416 && vMapUv.y<.5;
+      bool kura=${jeKmen};
       const bool kvet=false;`}
       ${karta ? '' : 'float jasListu=sampledDiffuseColor.g, svitListu=clamp(diffuseColor.g*vColor.g*4.2,0.,1.);'}
       // Při průchodu korunou nesmí jediný lístek zaplnit celý výhled.
@@ -237,9 +244,9 @@ export function materialyListi(u, snimek, vzduch, prales, uspora, pas) {
   function material(druh, k) {
     const blizke=druh==='blizke', karta=naKarte(druh);
     const m=new T.MeshLambertMaterial({ map: karta ? null : blizke ? vetvickyZblizka() : atlas, alphaTest: blizke ? .38 : druh==='hola' ? 0 : karta ? .42 : .31, vertexColors: !karta, side: T.DoubleSide });
-    // Běžné stromy a tráva nepotřebují další atribut pro každý vrchol.
+    // Běžné stromy nepotřebují další atribut pro každý vrchol.
     m.defaultAttributeValues={obal:[0,0,0,0],zblizka:[0]};
-    m.alphaToCoverage=druh!=='trsy' && !uspora;
+    m.alphaToCoverage=!uspora;
     m.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,spolecne,snimek,vlastni(k));
       const zaklad=promenne+(karta ? 'varying vec3 kvetKarty; uniform float rozmerSnimku;\n' : '')+lezici('snih');
@@ -283,7 +290,7 @@ export function materialyListi(u, snimek, vzduch, prales, uspora, pas) {
   }
   const dvojice=(druh,k)=>({ material:material(druh,k), stin:stin(druh,k) });
   return {
-    trsy:material('trsy'), kostra:dvojice('kostra'), blizke:dvojice('blizke'),
+    kostra:dvojice('kostra'), blizke:dvojice('blizke'),
     karta:(k,hola)=>dvojice(hola ? 'hola' : 'karta',k),
     // Co je potřeba k vyfocení stromu.
     mapy:()=>({ atlas, vetvicky:vetve.value, zblizka:vetvickyZblizka() }),

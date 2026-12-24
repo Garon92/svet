@@ -23,7 +23,7 @@ Vektorová pláž, písek a skála se rozlišují už při čtení mapy. Při ch
 
 Teplé pobřeží se určuje pásmem, zeměpisnou šířkou, výškou nad mořem a vzdáleností od oceánu. Vyšší podíl palem se předpokládá především v suché nízké zeleni u sídel. Uvnitř souvislého lesa má větší váhu místní typ porostu. Na písku musí vyšší korunu potvrdit jemný výškový model v několika sousedních bodech. Doplňková síť zkouší úzké koruny mezi hlavními kandidáty. Používá vlastní deterministickou posloupnost pro oba stupně detailu. Konkrétní druh, přesná poloha jednotlivého kmene i proměnlivá výška bylin zůstávají odhadem.
 
-Na volných loukách se mísí nízké a vysoké trsy s klasy. Zahrady, městské trávníky a hřiště mají odlišný režim. Podrost se sdružuje podle prostorově stálé funkce i po přesunu do vedlejšího výřezu. V pralese přibývají nižší dřeviny, širokolisté rostliny a další varianta stromu. Svislé liány jsou součástí téže geometrie jako jejich větev, se stejnou délkou a úchyty v obou detailech. Přízemní popínavé detaily v dálce řídnou, jejich vrcholy se nezvedají s příchodem hráče. Kolizi mají kmeny. Trsy a nízké keře jsou průchozí.
+O výšce a druhu trávy rozhoduje [mapa trávy](planeta-porost.md#tráva-obilí-a-rákos). Podrost se sdružuje podle prostorově stálé funkce i po přesunu do vedlejšího výřezu. V pralese přibývají nižší dřeviny, širokolisté rostliny a další varianta stromu. Svislé liány jsou součástí téže geometrie jako jejich větev, se stejnou délkou a úchyty v obou detailech. Přízemní popínavé detaily v dálce řídnou, jejich vrcholy se nezvedají s příchodem hráče. Kolizi mají kmeny. Trsy a nízké keře jsou průchozí.
 
 ## Kontrola na skutečných podkladech
 

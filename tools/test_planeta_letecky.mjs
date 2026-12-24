@@ -418,6 +418,37 @@ test('Meze sněhu jsou ve výškách hry a pod sněhem je barva okolní souše',
   z.s.zrus(); led.s.zrus();
 });
 
+test('Odstín pouště se opravuje jen v suchém podnebí', () => {
+  const sila = podnebi => { const z = zkouska(); z.s.pristan(TELC); const v = z.s.svet(TELC, { oblast: { snih: 2600, podnebi } }).uniformy.suchaZem.value; z.s.zrus(); return v; };
+  assert.equal(sila({ leden: 12, cervenec: 34, srazky: 20 }), 1);
+  assert.equal(sila({ leden: -1, cervenec: 19, srazky: 530 }), 0);
+  assert.equal(sila(undefined), 0);
+  const polosucho = sila({ leden: 14, cervenec: 26, srazky: 560 });
+  assert.ok(polosucho > 0 && polosucho < 1, polosucho);
+});
+
+test('Mimo suché kraje se kvůli odstínu pouště nečte žádný snímek navíc', () => {
+  // Napodobí předzpracování: nechá větve podle toho, zda je SUCHY_KRAJ definovaný.
+  const vetev = (kod, suchy) => {
+    const plati = [true];
+    return kod.split('\n').filter(r => {
+      const m = r.trim().match(/^#(ifdef|ifndef|else|endif)\b\s*(\w*)/);
+      if (!m) return plati.every(Boolean);
+      if (m[1] === 'endif') plati.pop();
+      else if (m[1] === 'else') plati.push(!plati.pop());
+      else plati.push(m[2] === 'SUCHY_KRAJ' ? suchy === (m[1] === 'ifdef') : true);
+      return false;
+    }).join('\n');
+  };
+  const cteni = kod => kod.match(/textureLod\(/g).length;
+  for (const kod of [kresba.cteniZeme + kresba.snimekZeme, kresba.cteniStaveb + kresba.snimekStaveb]) {
+    const suchy = vetev(kod, true), vlhky = vetev(kod, false);
+    for (const k of [suchy, vlhky]) assert.equal(k.match(/Snimek doKraje\(/g).length, 1);
+    assert.ok(/suchaZem/.test(suchy) && !/suchaZem|stinPisku|hnedaZem/.test(vlhky));
+    assert.ok(cteni(suchy) - cteni(vlhky) >= 3, `${cteni(suchy)} a ${cteni(vlhky)}`);
+  }
+});
+
 test('Snímek se sněhem se při změně ročního období vymění a jiný zůstane', () => {
   let mraz = true;
   const z = zkouska({ zima: lat => { assert.equal(lat, QUEENSTOWN[1]); return mraz; } });

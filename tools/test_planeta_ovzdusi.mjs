@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { ovzdusi } from '../assets/planeta/ovzdusi.js';
-import { podilOparu, sOparem, mekkaSvetla, okrajStinu } from '../assets/planeta/opar.js';
+import { podilOparu, sOparem, mekkaSvetla, okrajStinu, stinLicem } from '../assets/planeta/opar.js';
 
 function vyrez(sous = false) {
   const scena = new T.Scene(), cas = { value: 0 };
@@ -189,6 +189,19 @@ test('Opar, voda a obloha sdílejí jednu barvu a rudá krajina ji oteplí', () 
   v.krajina([.5, .22, .1]); krok();
   assert.ok(v.opar.r - v.opar.b > pred.r - pred.b + .05, 'rudá krajina opar oteplí');
   v.zrus();
+});
+
+test('Vlastní stín se odsazuje k té straně plochy, na kterou se hráč dívá', () => {
+  const kusy = { ShaderChunk: { shadowmap_vertex: T.ShaderChunk.shadowmap_vertex } };
+  stinLicem(kusy);
+  const kod = kusy.ShaderChunk.shadowmap_vertex, otoc = kod.indexOf('shadowWorldNormal = - shadowWorldNormal');
+  // Až po výpočtu normály, před jejím prvním použitím a jen u oboustranných ploch.
+  assert.ok(otoc > kod.lastIndexOf('vec3 shadowWorldNormal = '));
+  assert.ok(otoc < kod.indexOf('shadowWorldPosition = '));
+  const podminka = kod.slice(kod.lastIndexOf('#if', otoc), kod.indexOf('#endif', otoc));
+  assert.match(podminka, /defined\( HAS_NORMAL \) && defined\( DOUBLE_SIDED \)/);
+  assert.match(podminka, /dot\( transformedNormal, mvPosition\.xyz \) > 0\./);
+  assert.equal(kod.split('#if').length, kod.split('#endif').length);
 });
 
 test('Země za dosahem stínové mapy není ve stínu, stíny u okraje a z výšky zeslábnou', () => {

@@ -118,16 +118,54 @@ Kde podrobná mapa korun chybí nebo nedorazí, dostanou jen obytné domy záhon
 Tohle je odhad a skutečné keře tam být nemusí. Pod každým keřem je záhon hlíny, aby nerostl z dlažby.
 Zblízka má keř skutečné větvičky, dál ho zastoupí [snímek](#stromy-z-dálky).
 
+Ve volné krajině platí přísnější pravidla. Keř nevyroste nad hranicí lesa ani ve stěně s větším
+sklonem než 35°. V suchém kraji ho musí potvrdit snímek a je menší, na holém písku nestojí žádný.
+V tundře sahá keř po kotníky. Divoký keř nemá pod sebou záhon, má nepravidelný obrys, málo květů
+a tlumenější barvu na podzim. Za okrasný ho hra pokládá jen u domů, v zahradách a parcích.
+Velikosti a podíly jsou odhad.
+
 Živé ploty se ukážou i tam, kde je dobrovolníci do mapy nezakreslili. Keř vyšší než tři metry
 hra vede jako strom. Pravidla kontroluje `node --test tools/test_planeta_kere.mjs`.
+
+## Tráva, obilí a rákos
+
+Tráva se skládá ze skutečných stébel. [Mapa trávy](../assets/planeta/mapa-travy.js) určí v pracovním
+vlákně pro každý metr druh, výšku, hustotu a vzdálenost od nejbližší cesty, zdi nebo koleje. Polohu
+a tvar každého stébla pak dopočítá [grafická karta](../assets/planeta/trava.js).
+
+* **Co kde roste:** rozhoduje roční úhrn srážek proti možnému výparu podle
+  [Holdridge (1967)](https://en.wikipedia.org/wiki/Holdridge_life_zones), typ pokryvu ESA WorldCover
+  a využití pozemku. Vlhká louka je zelená a po lýtka, savana po pás, v poušti rostou řídké trsy.
+  V tundře je tráva po kotníky, v mokřadu rákos s latami a na dalekém severu ostřice.
+* **U lidí je nízko:** trávník v zahradě a parku má šest centimetrů. Divoká tráva se snižuje
+  k cestám a domům a uprostřed zástavby sahá sotva po kolena.
+* **Kde neroste:** ve vodě a na pláži, na strmé skále, nad sněžnou čárou, na hřišti s vlastním povrchem
+  a na dlažbě. Nad hranicí lesa zůstává jen krátká horská tráva a ke sněhu řídne.
+* **Pole:** jak vysoko plodina stojí, řekne letecký snímek. Na zeleném poli je vzrostlá, na holé
+  hlíně teprve vzchází. Meze polí jsou proto ve hře tam, kde ve skutečnosti. Kukuřice má listy
+  a palice, slunečnice úbor. Která plodina roste na kterém poli, je odhad.
+* **Barva a světlo:** stéblo si bere odstín, stín i sníh ze snímku země pod sebou. Z trávníku tak
+  nevystupují tmavé paty a zdálky přejde tráva do povrchu bez hranice. Ze sněhu trčí suchá stébla.
+
+U nohou je 384 stébel na metr, ve třiceti metrech deset a v osmdesáti jedno nebo dvě, zato širší.
+Podle výkonu zařízení sahá tráva do 44, 74 nebo 118 metrů, v úsporném režimu do 34 metrů. Počítají
+se jen čtverce, které zasahují do záběru. Výšky a hustoty jsou odhad pro typ krajiny, neplatí pro
+konkrétní louku. Pravidla hlídá `node --test tools/test_planeta_trava.mjs`.
+
+Výpočet stébla nesmí číst nic, co se kreslí v tomtéž snímku. První verze si v něm četla mapu stínů,
+karta kvůli tomu čekala s celou scénou a tráva v nizozemském polderu stála 6,8 ms. Teď se stín čte
+až při kreslení bodu a barva země ze snímku dokončeného dřív, takže stejná louka stojí necelé 2 ms
+(Apple M1 Pro, 1500 × 844 bodů).
 
 ## Koruny, podrost a pole
 
 U kmene se rozšiřují kořeny. Z větví vyrůstají trsy listí, které se natáčejí ve větru.
 Blízko očí lístky řídnou, aby bylo možné projít pod větvemi i na svahu.
 [Podrost](../assets/planeta/podrost.js) přidává podle pokryvu mimo jiné kapradí,
-květy, kameny a houby. V poli vycházejí [brázdy a rozestupy rostlin](../assets/planeta/osev.js)
-ze stejné soustavy souřadnic. Pruhy obilí, kukuřice, řepky a rýže jsou ilustrativní.
+květy, kameny a houby. Byliny nesvítí víc než země kolem nich, kameny jsou oblé a mají barvu
+místní půdy, pod sněhem malé rostliny zmizí. V poli vycházejí
+[brázdy a rozestupy rostlin](../assets/planeta/osev.js) ze stejné soustavy souřadnic.
+Pruhy obilí, kukuřice, řepky a rýže jsou ilustrativní.
 Měsíc a polokoule mění barvu a množství listí, v zimě se stonky zkracují.
 Opadavý strom v zimě ztratí většinu lístků a zbydou holé větvičky. Sníh leží v koruně jen
 místy, tam, kde na větve vidí obloha.

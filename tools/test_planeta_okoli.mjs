@@ -82,6 +82,16 @@ test('Skály stíní dolinu, odhad městského povrchu respektuje mapovaný park
   assert.equal(k[112], 0);
 });
 
+test('Srovnání snímků s hnědou zemí se počítá jen v suchých krajích', () => {
+  const pocita = (domy, podnebi) => { const m = materialPovrchu(domy, { posun: [0, 0], pas: 'sucho', podnebi }); m.dispose(); return m.defines?.SUCHY_KRAJ === 1; };
+  for (const domy of [false, true]) {
+    assert.ok(pocita(domy, { leden: 12, cervenec: 34, srazky: 20 }), 'poušť');
+    assert.ok(pocita(domy, { leden: 14, cervenec: 26, srazky: 560 }), 'polopoušť');
+    assert.ok(!pocita(domy, { leden: 3, cervenec: 17, srazky: 800 }), 'vlhký kraj');
+    assert.ok(!pocita(domy), 'neznámé podnebí');
+  }
+});
+
 test('Rastr povrchu se sdílí, každá scéna uvolní svoji GPU texturu', () => {
   const pixely = texturaTerenu();
   assert.equal(pixely.length, 256 * 256 * 4);

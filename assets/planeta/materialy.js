@@ -55,7 +55,7 @@ float lesk=0.;
       nerovnost-=.0058*spina+.002*tmave;
       lesk=.083+zvlhceni*(.24+.52*obruba);
     } else {
-      nerovnost-=.0061*sparaChodniku;
+      nerovnost-=.0061*sparaChodniku*(1.-smoothstep(3.,9.,dal));
       diffuseColor.rgb*=1.+blizkost*(.21*detailKamene-.15*sparaChodniku);
       lesk=.044+zvlhceni*.36;
     }
@@ -98,7 +98,8 @@ float lesk=0.;
   diffuseColor.rgb=mix(diffuseColor.rgb,barvaSnehu(makroDetail.r),bila);
 #else
   // Spáry dlažby naruší pravidelnost při pohledu ze strany.
-  nerovnost-=.006*sparaZeme*dlazba;
+  // Spára užší než pár bodů obrazovky by se v reliéfu rozpadla na čárky.
+  nerovnost-=.006*sparaZeme*dlazba*reliefSpar;
   nerovnost+=.018*(makroDetail.b-.5)+.0075*(mikroDetail.r-.5);
   lesk=.012+(druhZeme==3. || druhZeme==5. ? 0. : .067)*dlazba+.11*zvlhceni;
   vec3 listi=mix(vec3(.33,.22,.11),vec3(.67,.295,.052),makroDetail.b);

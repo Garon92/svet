@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {archiv, adresar, poradi} from '../assets/planeta/archiv.js';
 import {sektory, vlastnosti, nahrad} from '../assets/planeta/overture.js';
 import {vyhled} from '../assets/planeta/meritko.js';
-import {ramec, strechaZeSnimku, barvaPole, bilaZeme, dolniSnih, zacelDiry} from '../assets/planeta/snimky.js';
+import {ramec, strechaZeSnimku, odstinStrech, barvaPole, bilaZeme, dolniSnih, zacelDiry} from '../assets/planeta/snimky.js';
 import {kamera, zasah, shoda, pouzijFotky} from '../assets/planeta/fotopruskum.js';
 import {vyrezSouboru} from '../assets/planeta/vyrezy.js';
 import {ruch} from '../assets/planeta/zivot-okoli.js';
@@ -188,4 +188,20 @@ test('Náhled přes API musí patřit konkrétnímu snímku a ověřené služb�
   for(const href of [f.assets.thumb.href+'?redirect',f.assets.thumb.href.replace(id,'0'+id.slice(1)),f.assets.thumb.href.replace('tw','tw.example.org')]){
     assert.equal(kamera({...f,assets:{thumb:{href}}},[0,0]),undefined);
   }
+});
+
+test('Nazelenalé střechy suchého kraje se posunou k hnědé, ve vlhkém zůstanou',()=>{
+  const obraz=new Uint32Array(321*321).fill(0xb48c5f), dum=(i,krytina,letecky=true)=>({p:[[0,0],[24,0],[24,24],[0,24]].map(([a,b])=>[a+40*i,b]),diry:[],x0:40*i,x1:40*i+24,z0:0,z1:24,letecky,krytina});
+  const mesto=()=>Array.from({length:12},(_,i)=>dum(i,i%3 ? 0x8c968c : 0xa0a096)).concat(dum(12,0x8c968c,false)), pomer=c=>[(c>>16)/(c>>8&255),(c&255)/(c>>8&255)];
+  const poust=mesto(), vlhko=mesto(), malo=mesto().slice(0,5), polosucho=mesto();
+  odstinStrech(poust,obraz,1); odstinStrech(vlhko,obraz,0); odstinStrech(malo,obraz,1); odstinStrech(polosucho,obraz,.5);
+  assert.deepEqual(vlhko,mesto());
+  assert.deepEqual(malo,mesto().slice(0,5),'z pár domů se odstín kraje nepozná');
+  assert.equal(poust[12].krytina,0x8c968c,'střecha s barvou z družice se neposouvá');
+  // Půl cesty mezi 0,93 a 1,29 u červené a mezi 0,93 a 0,68 u modré.
+  const [r,b]=pomer(poust[1].krytina), [r2,b2]=pomer(polosucho[1].krytina);
+  assert.ok(Math.abs(r-1.11)<.02 && Math.abs(b-.8)<.02,`${r} ${b}`);
+  assert.ok(r2>.95 && r2<r-.05 && b2<.92 && b2>b+.05,`${r2} ${b2}`);
+  assert.equal(poust[1].krytina>>8&255,0x96,'jas nese zelená složka');
+  assert.ok(pomer(poust[0].krytina)[0]>r+.05,'rozdíly mezi střechami zůstanou');
 });

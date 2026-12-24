@@ -1,8 +1,8 @@
 // Souvislá zástavba. Domy, které se dotýkají stěnami, tvoří jeden celek.
 // Uzavřený blok činžáků je široký a hustě zastavěný, panelový pás úzký.
 // Rozdíl je vidět na půdorysech kdekoli na světě, i bez údaje o stáří.
-import { meze, uvnitr } from './prostor.js?v=0e2b0245';
-import { plocha } from './zastavba.js?v=0e2b0245';
+import { meze, uvnitr } from './prostor.js?v=8977c18a';
+import { plocha } from './zastavba.js?v=8977c18a';
 
 const BUNKA=48, index=(x,z)=>x*4096+z;
 
