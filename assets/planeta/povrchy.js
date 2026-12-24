@@ -1,18 +1,18 @@
-import { N, prameny, osvetli } from './horizont.js?v=b0e06344';
-import { povetrnost, jemnyRelief } from './materialy.js?v=b0e06344';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=b0e06344';
-import { texturaTerenu } from './podlozi.js?v=b0e06344';
-import { fasada } from './fasada.js?v=b0e06344';
-import { miraVrcholu } from './mira-sten.js?v=b0e06344';
-import { sOparem } from './opar.js?v=b0e06344';
-import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=b0e06344';
-import { prazdneSnimky } from './letecky.js?v=b0e06344';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=b0e06344';
-import { druhPoleGlsl } from './slepa-pole.js?v=b0e06344';
-import { pomuckyDveri } from './dvere.js?v=b0e06344';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=b0e06344';
-import { kresbaDlazby } from './dlazba.js?v=b0e06344';
-import { lezici } from './snih.js?v=b0e06344';
+import { N, prameny, osvetli } from './horizont.js?v=ea83af42';
+import { povetrnost, jemnyRelief } from './materialy.js?v=ea83af42';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=ea83af42';
+import { texturaTerenu } from './podlozi.js?v=ea83af42';
+import { fasada } from './fasada.js?v=ea83af42';
+import { miraVrcholu } from './mira-sten.js?v=ea83af42';
+import { sOparem } from './opar.js?v=ea83af42';
+import { snimky, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=ea83af42';
+import { prazdneSnimky } from './letecky.js?v=ea83af42';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=ea83af42';
+import { druhPoleGlsl } from './slepa-pole.js?v=ea83af42';
+import { pomuckyDveri } from './dvere.js?v=ea83af42';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=ea83af42';
+import { kresbaDlazby } from './dlazba.js?v=ea83af42';
+import { lezici } from './snih.js?v=ea83af42';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -314,4 +314,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=b0e06344';
+export { strom } from './vegetace.js?v=ea83af42';

@@ -1,14 +1,14 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { smazVsechnyFotky } from './denik.js?v=b0e06344';
-import { h, sTvarem } from './dom.js?v=b0e06344';
-import { TEMATA } from './kviz.js?v=b0e06344';
-import { mluv } from './hlas.js?v=b0e06344';
+import { smazVsechnyFotky } from './denik.js?v=ea83af42';
+import { h, sTvarem } from './dom.js?v=ea83af42';
+import { TEMATA } from './kviz.js?v=ea83af42';
+import { mluv } from './hlas.js?v=ea83af42';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=b0e06344';
+} from './rodice-zaklad.js?v=ea83af42';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -284,7 +284,7 @@ export function sekceTyden(info = {}) {
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: () => stahniCsv() }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv-kvizy', onclick: () => stahniCsv(true) }, '⬇️ Kvízy po tématech (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=b0e06344').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=ea83af42').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
@@ -432,7 +432,7 @@ export function otevriSoukromi() {
             const b = e.currentTarget;
             if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = 'Opravdu smazat fotky, hlasové vzkazy a uložené články? Nejde to vrátit.'; return; }
             b.disabled = true;
-            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=b0e06344').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=b0e06344').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=ea83af42').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=ea83af42').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
             b.replaceWith(h('span', { class: 'poznamka soukromi-db-smazano' }, '✓ Smazáno'));
           },
         }, 'Smazat'))))),
@@ -441,7 +441,7 @@ export function otevriSoukromi() {
         if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = '⚠️ Opravdu smazat úplně všechno (i nastavení, fotky v deníku a uložené články)?'; return; }
         b.disabled = true;
         for (const k of vse()) try { localStorage.removeItem(k); } catch { /* nic */ }
-        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=b0e06344').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=b0e06344').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=ea83af42').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=ea83af42').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
         location.reload();
       } }, '🗑️ Smazat všechno')),
       h('h3', {}, 'Kam se glóbus připojuje'),

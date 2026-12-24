@@ -3,8 +3,8 @@
 // místo: v Segovii věž bez katedrály, z Louvru pár pavilonů. Kde díly pokryjí
 // méně než polovinu půdorysu, nakreslíme proto i obrys. Když pokryjí víc, zbývá
 // obvykle nízké křídlo, vstupní hala nebo podnož věžáku. Ty doplníme jako nízkou část.
-import { meze, vBudove } from './prostor.js?v=b0e06344';
-import { plocha } from './zastavba.js?v=b0e06344';
+import { meze, vBudove } from './prostor.js?v=ea83af42';
+import { plocha } from './zastavba.js?v=ea83af42';
 
 const bunka=64, sit=16;
 // Obrys stadionu má uprostřed hřiště a to musí zůstat volné.
@@ -185,7 +185,7 @@ export function sladTela(domy) {
   for(const [id,{d}] of hlavni) {
     const t=tela.get(id);
     t.styl=d.styl; t.omitka=d.omitka; t.barva=d.barva;
-    if(!d.zed && !t.zed) { t.arch=d.arch; t.znaky=d.znaky; t.stylOken=d.stylOken; if(d.povrch) t.povrch=d.povrch; else delete t.povrch; }
+    if(!d.zed && !t.zed) { t.arch=d.arch; t.znaky=d.znaky; t.stylOken=d.stylOken; for(const k of ['povrch','obklad']) if(d[k]) t[k]=d[k]; else delete t[k]; }
     tela.delete(id);
   }
   if(tela.size) for(const d of domy) {
@@ -197,6 +197,6 @@ export function sladTela(domy) {
     d.arch=t.arch;
     d.znaky=t.znaky;
     d.stylOken=t.stylOken;
-    if(t.povrch) d.povrch=t.povrch; else delete d.povrch;
+    for(const k of ['povrch','obklad']) if(t[k]) d[k]=t[k]; else delete d[k];
   }
 }

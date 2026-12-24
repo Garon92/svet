@@ -1,10 +1,10 @@
 // Vchodové dveře podle země a druhu domu. V Londýně mají jedno křídlo a světlík, v Tokiu hladký plech
 // se svislým madlem, v Káhiře mříž s mléčným sklem, v Pekingu bezpečnostní plech a v Timbuktu prkna
 // s cvočky. Mapa o dveřích mlčí, podíly i barvy podle zemí jsou odhad.
-import { typ } from './ctvrt.js?v=b0e06344';
-import { generator, omez } from './prostor.js?v=b0e06344';
-import { stara } from './sloh.js?v=b0e06344';
-import { svepomoc } from './slepa-pole.js?v=b0e06344';
+import { typ } from './ctvrt.js?v=ea83af42';
+import { generator, omez } from './prostor.js?v=ea83af42';
+import { stara } from './sloh.js?v=ea83af42';
+import { svepomoc } from './slepa-pole.js?v=ea83af42';
 
 // Nula nechá dvoukřídlé evropské dveře s kazetami (fasada.js).
 export const KAZETOVE = 0, KRIDLO = 1, HLADKE = 2, MRIZOVE = 3, PRKENNE = 4, PLECHOVE = 5, PANCEROVE = 6, OTEVRENE = 7;
@@ -89,6 +89,8 @@ const vlastni = new Set([typ.chram, typ.hala, typ.sklo, typ.kancelare, typ.skola
 // Dveře domu: druh, barva, polovina šířky a výška v metrech. Prázdný výsledek nechá evropské dveře.
 export function dvereDomu(d, profil, prodej = false) {
   const a = d.arch, stat = profil.stat || profil.odhadJizdy;
+  // Kůlna má úzká prkenná nebo plechová dvířka, garáž vrata přes celou stěnu.
+  if (d.kulna === 'kulna') return { druh: d.material === 'wood' ? PRKENNE : PLECHOVE, pul: .45, vyska: 1.95, barva: d.material === 'wood' ? 0x5d4733 : 0x7b817f, los: d.styl };
   if (vlastni.has(a) || d.sportovniHala || d.hospodarska || d.moderni || d.zed || d.obchodniDum || d.hrad || d.pamatka) return null;
   const los = generator(['dvere', Math.round((d.stylSekce ?? d.styl) * 1e6)]), [p, q, r] = [los(), los(), los()], chude = svepomoc(stat);
   if (prodej || a === typ.obchod) {

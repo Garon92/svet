@@ -1,19 +1,19 @@
 // Snímky z veřejného katalogu Panoramax s otevřenou licencí, směrem,
 // autorem a známým úhlem záběru. Ponecháme jen číselné údaje a zdroje.
-import { kalibruj } from './fotokalibrace.js?v=b0e06344';
-import { spojBody } from './fotobody.js?v=b0e06344';
-import { pohledyDomu } from './foto-rovina.js?v=b0e06344';
-import { fotovysky } from './fotovyska.js?v=b0e06344';
-import { barevnost } from './foto-ton.js?v=b0e06344';
-import { dolozPovrchy } from './foto-obklad.js?v=b0e06344';
-import { fotodomy, souhrnDomu } from './fotodomy.js?v=b0e06344';
-import { fotovegetace } from './fotovegetace.js?v=b0e06344';
-import { nactiDetail } from './foto-rastr.js?v=b0e06344';
-import { doplnKamery, vyberKamery } from './fotopary.js?v=b0e06344';
-import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=b0e06344';
-import { doMapy, zMapy, meze, omez, uvnitr } from './prostor.js?v=b0e06344';
-import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=b0e06344';
-import { nacti, ramec } from './snimky.js?v=b0e06344';
+import { kalibruj } from './fotokalibrace.js?v=ea83af42';
+import { spojBody } from './fotobody.js?v=ea83af42';
+import { pohledyDomu } from './foto-rovina.js?v=ea83af42';
+import { fotovysky } from './fotovyska.js?v=ea83af42';
+import { barevnost } from './foto-ton.js?v=ea83af42';
+import { dolozPovrchy } from './foto-obklad.js?v=ea83af42';
+import { fotodomy, souhrnDomu } from './fotodomy.js?v=ea83af42';
+import { fotovegetace } from './fotovegetace.js?v=ea83af42';
+import { nactiDetail } from './foto-rastr.js?v=ea83af42';
+import { doplnKamery, vyberKamery } from './fotopary.js?v=ea83af42';
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=ea83af42';
+import { doMapy, zMapy, meze, omez, uvnitr } from './prostor.js?v=ea83af42';
+import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=ea83af42';
+import { nacti, ramec } from './snimky.js?v=ea83af42';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',
@@ -330,7 +330,8 @@ function zakladniOdhady(data,fotky,profil){
     b.pruceli={roztec:m,sirka:median(typ.map(p=>p.sirka)),okoli:true,presne:false};
     okolnich++;
   }
-  if(paleta.length>=3) profil.fasady=[...profil.fasady,...paleta.slice(0,4)];
+  // Barvy z místních fotek dostanou třetinu domů, ať má paleta země jakoukoli délku.
+  if(paleta.length>=3) profil.fasady=[...profil.fasady,...Array(Math.max(1,Math.round(profil.fasady.length/7.5))).fill(paleta.slice(0,4)).flat()];
   else if(!zmeny && !vysky && !clenenych && !vyplne && !plne && !profil.ulicniZelen) return;
   Object.assign(info,{prameny,fasady:zmeny,vysky,paleta:paleta.length>=3,clenenych,vyplne,shod,okolnich});
 }

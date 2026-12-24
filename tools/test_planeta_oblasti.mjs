@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Color, ShaderLib } from '../assets/vendor/three-187/three.module.js';
 import { atlas, jeKrida, lesVTundre, najdi, oblast, vyskovaPasma } from '../assets/planeta/oblasti.js';
+import { omitkyZeme } from '../assets/planeta/omitky-zeme.js';
 import { strom, materialPovrchu } from '../assets/planeta/povrchy.js';
 import { postavDomy } from '../assets/planeta/domy.js';
 
@@ -126,10 +127,10 @@ test('Domy odpovídají kraji, nejen podnebí', () => {
     assert.equal(Number(o.valba > .25), sikme, nazev + ': podíl šikmých střech ' + o.valba);
     assert.ok(o.fasady.length >= 3 && o.strechy.length >= 3, nazev);
   }
-  // Připravené výpravy se nemění.
-  for (const [nazev, bod, valba, prvni] of [['rio', [-43.16425, -22.955], .24, 0xffe6bc], ['kochi', [76.242, 9.9655], .75, 0xfff6d8], ['naivasha', [36.4185, -.772], .45, 0xe3b78f]]) {
+  // Připravené výpravy drží podíl šikmých střech, omítky mají podle své země.
+  for (const [nazev, bod, valba, stat] of [['rio', [-43.16425, -22.955], .24, 'BRA'], ['kochi', [76.242, 9.9655], .75, 'IND'], ['naivasha', [36.4185, -.772], .45, 'KEN']]) {
     const o = oblast(bod, nazev, mapy, nazev === 'naivasha' ? 1885 : 5);
-    assert.deepEqual([o.valba, o.fasady[0]], [valba, prvni], nazev);
+    assert.deepEqual([o.valba, o.fasady], [valba, omitkyZeme(stat)], nazev);
   }
 });
 

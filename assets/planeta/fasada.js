@@ -1,12 +1,12 @@
-import { kresbaObrubniku } from './znaceni.js?v=b0e06344';
-import { povrchStrechy } from './krytina.js?v=b0e06344';
-import { okno } from './okna.js?v=b0e06344';
-import { rozmery } from './ctvrt.js?v=b0e06344';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=b0e06344';
-import { kresbaDveri } from './dvere.js?v=b0e06344';
-import { zdivo } from './ornament.js?v=b0e06344';
-import { kresbaChodniku } from './dlazba.js?v=b0e06344';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=b0e06344';
+import { kresbaObrubniku } from './znaceni.js?v=ea83af42';
+import { povrchStrechy } from './krytina.js?v=ea83af42';
+import { okno } from './okna.js?v=ea83af42';
+import { rozmery } from './ctvrt.js?v=ea83af42';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=ea83af42';
+import { kresbaDveri } from './dvere.js?v=ea83af42';
+import { zdivo } from './ornament.js?v=ea83af42';
+import { kresbaChodniku } from './dlazba.js?v=ea83af42';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=ea83af42';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -52,6 +52,9 @@ if (patro.x>=0. && dal<1640.) {
   bool zabradliOken=mod(znaky,2.)>.5, okeniceDomu=mod(floor(znaky*.5),2.)>.5, oblouky=mod(floor(znaky*.25),2.)>.5;
   bool hladky=mod(floor(znaky*.125),2.)>.5, pruhy=mod(floor(znaky*.0625),2.)>.5;
   bool hrazdeni=mod(floor(znaky*.03125),2.)>.5, kostra=znaky>63.5;
+  // Obklad obyčejného domu (stavivo-kraje.js): 1 režné cihly, 2 prkna, 3 kámen. Tvar oken zůstává podle domu.
+  float obklad=kostra ? mod(floor(znaky*.25),4.) : 0.;
+  if(obklad>.5) oblouky=hladky=pruhy=hrazdeni=kostra=false;
   float losOken=fract(losDomu*7.3), losBarev=fract(losDomu*23.7);
   float cisloPatra=naStene.y;
   float indexSkla=0.;
@@ -85,6 +88,7 @@ if (patro.x>=0. && dal<1640.) {
   // V pásu výloh nesou čísla 25 až 27 druh provozovny.
   float provozovna=pasObchodu ? druh : 0.;
   if(pasObchodu && druh>24.5)druh=0.;
+  if(obklad>.5)druh=obklad<1.5 ? 2. : obklad<2.5 ? 3. : 17.;
   bool moderni=druh==20. && sirka>.62;
   // Ozdoby kolem oken patří jen tam, kde okno je. V zemi, u dveří ani vedle průchodu není.
   int pole=kodPoli==0 || vyloha || zaber ? 0 : druhPole(klic,kodPoli);

@@ -48,6 +48,13 @@ násobí výšku buňky činitelem 0,62 × (plocha / 150 m²)^0,24, nejméně 0,
 - **Meze:** v mapě mívají patra spíš vyšší a novější domy. Skutečné poměry se proto
   mohou lišit a výška jednotlivého domu zůstává odhadem.
 
+### Barvy a stavivo stěn
+
+[Omítky zemí](../assets/planeta/omitky-zeme.js) a [podíly cihel, prken a kamene](../assets/planeta/stavivo-kraje.js)
+vycházejí ze značek `building:colour` a `building:material` v OpenStreetMap, © přispěvatelé, ODbL. Součty za země
+poskytuje [taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 23. 12. 2026. Obojí jsme ručně
+upravili a u jednotlivého domu jde o odhad, viz [Barvy a stavivo stěn](planeta-steny.md).
+
 ### Povrch ulic
 
 [Tabulka zemí](../assets/planeta/ulice-zeme.js) vychází ze značek `surface` a `sidewalk` u obytných

@@ -2,8 +2,8 @@
 // a mříže na oknech, cedule nad obchody, zašlá omítka, nádrže a satelity na střechách,
 // dráty nad chodníkem a kolik domů má v přízemí obchod. Mapa nic z toho nezná,
 // hodnoty podle zemí jsou odhad.
-import { omez } from './prostor.js?v=b0e06344';
-import { podilyUlic } from './ulice-kraje.js?v=b0e06344';
+import { omez } from './prostor.js?v=ea83af42';
+import { podilyUlic } from './ulice-kraje.js?v=ea83af42';
 
 // Pořadí hodnot. Podíly jsou v procentech.
 //   ac      okna s venkovní jednotkou klimatizace
@@ -230,7 +230,7 @@ export function bezOmitky(typ, raz, b, arch, c, v, los) {
 // tvárnice a beton. V Maroku a Uzbekistánu hlavně staré medíny.
 const zHliny = { MLI: .8, NER: .82, TCD: .8, BFA: .62, MRT: .35, SDN: .6, SDS: .6, YEM: .65, AFG: .8, ERI: .3, NGA: .42, BEN: .4, CMR: .45, SEN: .18,
   USA: .55, PAK: .3, IRN: .12, IRQ: .1, EGY: .12, MAR: .3, DZA: .14, TUN: .08, LBY: .12, UZB: .4, TKM: .35, TJK: .45, KGZ: .3, KAZ: .15, IND: .12,
-  ETH: .3, KEN: .2, UGA: .2, TZA: .25, RWA: .3, BDI: .4, SOM: .2, DJI: .05, OMN: .1, SAU: .06, SYR: .2, JOR: .04, CHN: .3,
+  ETH: .3, KEN: .2, UGA: .2, TZA: .25, RWA: .3, BDI: .4, SOM: .2, DJI: .05, OMN: .1, SAU: .06, SYR: .2, CHN: .3,
   ARE: 0, QAT: 0, KWT: 0, BHR: 0, ISR: 0, PSX: 0, PSE: 0 };
 const mediny = new Set(['MAR', 'DZA', 'TUN', 'LBY', 'IRN', 'UZB', 'TKM', 'OMN']);
 export function druhDomu(typ, profil, c, m2, v, los) {
@@ -257,7 +257,9 @@ export function druhDomu(typ, profil, c, m2, v, los) {
   if (r === 'vysocina') {
     if (v > 11) return vyber([typ.bytovy, .42], [typ.prosty, .38], [typ.novy, .2]);
     if (m2 > 270 && c?.stred) return typ.veranda;
-    return c?.husta ? vyber([typ.omitka, .4], [typ.zdeny, .3], [typ.prosty, .3]) : typ.zdeny;
+    // Z tesaného kamene staví jen část vysočiny, jinde jsou domky omítnuté.
+    const kamen = Math.min(.6, 1.2 * (profil.obklad?.kamen ?? .1));
+    return vyber([typ.zdeny, kamen], [typ.omitka, (1 - kamen) * .55], [typ.prosty, (1 - kamen) * .45]);
   }
 }
 

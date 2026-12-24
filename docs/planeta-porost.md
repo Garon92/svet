@@ -70,6 +70,34 @@ z těchto dat nelze zjistit. Výsledky ovlivňuje dostupnost jednotlivých vrste
 Regrese pro nezávislé výpadky, okraje ulic, odstíny, mezery a úzké koruny
 spouští `node --test tools/test_planeta_zelen.mjs`.
 
+## Falešné lesy nad střechami
+
+Mapa korun CHMv2 občas pokládá hustou zástavbu s plechovými a betonovými střechami za les. V Lagosu, Dháce, Akkře
+a Kalkatě pak nad domy rostla džungle, která na leteckém snímku není.
+[koruny-strechy.js](../assets/planeta/koruny-strechy.js) proto město rozdělí na čtverce 48 × 48 metrů a ověří dvě věci:
+
+1. **Vyhýbají se koruny střechám?** Skutečné stromy stojí hlavně ve dvorech a ulicích, i když střechy trochu přesahují.
+   U falešného lesa jsou koruny nad střechami stejně husté jako nad volnou zemí.
+2. **Vidí tam zeleň i jiná družice?** Pod korunami vilových čtvrtí v Atlantě má ESA WorldCover zeleň na 79 % míst,
+   v Lagosu a Akkře na žádném, v Dháce a Kalkatě na 2 %.
+
+Když neplatí ani jedno, koruny ve čtverci vynecháme. Totéž platí pro místa uvnitř falešného lesa, kde mapě domy chybí.
+Dvě výjimky chrání skutečné stromy mezi střechami:
+
+- Kde WorldCover zeleň vidí, stromy zůstanou i uprostřed falešného lesa.
+- Zůstanou i koruny, které jsou na leteckém snímku zelenější než místa bez korun. Nejdřív se ze snímku odečte závoj
+  (nejtmavší odstín každé barvy), jinak by v zamženém Lagosu vypadal jako strom každý stín. Bez této výjimky mizely
+  stromy ve dvorech v Bogotě, kde mapa kreslí bloky bez dvorů.
+
+Bez dat WorldCover se nic nemění. Letecký snímek pokrývá asi 770 metrů od místa přistání, dál rozhodují první dvě pravidla.
+
+Na výřezech 1 × 1 km klesl podíl korun v Lagosu z 21 na 2 %, v Kalkatě z 26 na 9 %, v Dháce z 19 na 5 % a v Akkře
+z 10 na 2 %. Atlanta a Hanoj zůstaly beze změny, Paříž, Kampala, Abidžan, Caracas a Dakar skoro beze změny.
+Překryv s leteckými snímky jsme prohlédli v šestnácti městech, konečnou podobu zblízka v Bogotě, Monrovii a Kalkatě.
+Občas zmizí i skutečný strom ve stínu a občas zůstane zelený plechový přístřešek.
+
+Pravidlo hlídá `node --test tools/test_planeta_koruny_strechy.mjs`.
+
 ## Keře a živé ploty
 
 Mapa korun CHMv2 má do tří set metrů od místa přistání jeden bod na metr a zná i zeleň vysokou

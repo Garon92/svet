@@ -1,14 +1,15 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=b0e06344';
-import { typ } from './ctvrt.js?v=b0e06344';
-import { omez } from './prostor.js?v=b0e06344';
+import { zed } from './ucel.js?v=ea83af42';
+import { typ } from './ctvrt.js?v=ea83af42';
+import { omez } from './prostor.js?v=ea83af42';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
-  if (d.garaz) return zed.omitka;
-  const podleStaviva={brick:zed.cihla,stone:zed.kamen,concrete:zed.beton,cement_block:zed.beton,wood:zed.drevo,timber:zed.drevo,plaster:zed.omitka}[d.material];
+  const podleStaviva={metal:zed.plech,brick:zed.cihla,stone:zed.kamen,concrete:zed.beton,cement_block:zed.beton,wood:zed.drevo,timber:zed.drevo,plaster:zed.omitka}[d.material];
   if (podleStaviva) return podleStaviva;
+  if (d.garaz) return zed.omitka;
+  if (d.obklad) return zed[d.obklad];
   if (d.hospodarska || d.arch===typ.drevo) return zed.drevo;
   if (d.arch===typ.hala) return zed.plech;
   if ([typ.cihla,typ.radovy,typ.dvorec,typ.tovarna].includes(d.arch)) return zed.cihla;
@@ -28,6 +29,14 @@ export function jeClenity(d,nej) {
   }
   return kratke>.42*obvod;
 }
+
+// Řadový dům bývá úzký a hluboký. Zadní stěna vede souběžně s průčelím a okna má,
+// i když je kratší než boky a nese štít. Slepé jsou jen stěny napříč.
+export function smerHrany(p,i) {
+  const [x,z]=p[i], [a,b]=p[(i+1)%p.length], l=Math.hypot(a-x,b-z) || 1;
+  return [(a-x)/l,(b-z)/l];
+}
+export const jePodel=(smer,ux,uz)=>!!smer && Math.abs(smer[0]*ux+smer[1]*uz)>.82;
 
 export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
   const {x,z,xx,zz,delka:L,nx,nz,i,hlavni,dvur,nej,clenity}=f;
@@ -103,10 +112,10 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
     const kratka=L<nej*(dvur ? .21 : .52);
     const bocni=kratka && !dvur && L<15.5 && !vezak;
     const konecBloku=bocni && (a===typ.bytovy && d.styl<.74 && !clenity || a===typ.radovy || a===typ.dvorec);
-    const ustupek=!prosklena && (clenity ? L<2.2 : L<2.54 || L<3.8 && nej>1.91*L);
+    const ustupek=!prosklena && (clenity ? L<2.2 : L<2.54 || !f.podelCela && L<3.8 && nej>1.91*L);
     const slepyStit=stit && (a===typ.statek || a===typ.dvorec ||
       (d.styl<.56 && !prosklena && L<.88*nej));
-    if (ustupek || slepyStit || konecBloku || (bocni && !prosklena && !clenity && d.styl<.26)) {
+    if (ustupek || !f.podelCela && (slepyStit || konecBloku || bocni && !prosklena && !clenity && d.styl<.26)) {
       f.kod=plna; return;
     }
   }

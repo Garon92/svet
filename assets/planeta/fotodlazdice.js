@@ -1,13 +1,13 @@
 // Archiv malých číselných rekonstrukcí. Vzniká mimo prohlížeč.
 // Ke klíči fotografie se ukládá autor a licence, žádný obraz ani popis bodů.
-import { zMapy, doMapy } from './prostor.js?v=b0e06344';
-import { katalog } from './fotokatalog.js?v=b0e06344';
-import { nacti } from './snimky.js?v=b0e06344';
-import { overDetaily } from './foto-detail.js?v=b0e06344';
-import { overKorunu } from './foto-objem.js?v=b0e06344';
-import { souhrnPorostu } from './fotovegetace.js?v=b0e06344';
-import { lzeOdhadnout } from './fotovyska.js?v=b0e06344';
-import { souhrnDomu } from './fotodomy.js?v=b0e06344';
+import { zMapy, doMapy } from './prostor.js?v=ea83af42';
+import { katalog } from './fotokatalog.js?v=ea83af42';
+import { nacti } from './snimky.js?v=ea83af42';
+import { overDetaily } from './foto-detail.js?v=ea83af42';
+import { overKorunu } from './foto-objem.js?v=ea83af42';
+import { souhrnPorostu } from './fotovegetace.js?v=ea83af42';
+import { lzeOdhadnout } from './fotovyska.js?v=ea83af42';
+import { souhrnDomu } from './fotodomy.js?v=ea83af42';
 
 const cm=a=>Math.round(a*100)/100;
 export function vytvorDlazdici(data,profil){

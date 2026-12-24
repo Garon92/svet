@@ -81,7 +81,7 @@ Nad vodou tě jetpack udrží ve vzduchu. V nápovědě můžeš kdykoli obnovit
 Zobrazí také rozdíl mezi zapsanou výškou domu a odhadem. Na každém místě ukazují, které
 [mapy, družicové snímky a fotografie](planeta-snimky.md) se podařilo použít.
 [Podrobné mapy okolí](planeta-podrobnosti.md), [budovy](planeta-budovy.md) a [porost](planeta-porost.md) mají podle lokality různou přesnost.
-Samostatně popisujeme [průčelí domů](planeta-pruceli.md), [okna a dveře podle zemí](planeta-okna-dvere.md), [chrámy, mešity a pagody](planeta-svatyne.md), [zdi a průchody](planeta-zdi.md) a [známé stavby světa](planeta-stavby.md).
+Samostatně popisujeme [průčelí domů](planeta-pruceli.md), [okna a dveře podle zemí](planeta-okna-dvere.md), [barvy a stavivo stěn](planeta-steny.md), [chrámy, mešity a pagody](planeta-svatyne.md), [zdi a průchody](planeta-zdi.md) a [známé stavby světa](planeta-stavby.md).
 Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra. Provoz lanovky je modelový.
 
 Tlačítko **Mapa a odhady** u názvu místa upozorní i na chybějící podklady.

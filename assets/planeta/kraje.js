@@ -2,42 +2,41 @@
 // Maroko se Samarkandem, v Cuscu stojí bílé domy s taškou a v Utahu obyčejné
 // americké domy. Styl, krytiny, omítky i dřeviny jsou odhad podle polohy.
 
+// Omítky států počítá tools/build_planeta_omitky.mjs ze značek v mapě. Tady zůstávají
+// jen kraje, které se od zbytku své země liší.
 const bila = [0xf8f4e9, 0xf1e9d8, 0xfbf8f0, 0xe9dcc3, 0xf4eddd];
 const kamenna = [0xe9dcc0, 0xdfcda8, 0xf1e8d4, 0xd8c297, 0xe6d6b5];
-const pestra = [0xf0c06a, 0xd98568, 0xf6e7cb, 0xc97560, 0x9cc3bb, 0xefcf9c];
 const vapno = [0xf7f1e3, 0xf2e6cd, 0xe8cfa6, 0xf5ead6, 0xdcb68a];
-const hlinena = [0xc99a6b, 0xb98658, 0xd7ad7e, 0xc08a5c, 0xe0bd92];
 // Sahel mimo hliněné domy: nátěr vybledlý sluncem a prachem, holý cement.
 const sahel = [0xd9c6a5, 0xcdb895, 0xe5d9c1, 0xc8a47e, 0xbdb6a8, 0xd8bd93, 0xe8dfcd, 0xb7b1a3];
 const plechove = [0xa7a6a2, 0x8f6a55, 0x9a9890, 0x8a959a, 0xb0a99c];
-// Vápenec a světlá omítka francouzských měst, na střechách břidlice, taška a zinek.
-const vapenec = [0xe8dcc0, 0xe2d3b3, 0xeee3cb, 0xd8c9a8, 0xe9dfca];
+// Na střechách francouzských měst břidlice, taška a zinek.
 const bridlicne = [0x5f636b, 0x7d8087, 0x9a5f49, 0x6b6e75];
 
-// Kód státu -> [styl, podíl šikmých střech, omítky, krytiny]. Co chybí, doplní paleta.
+// Kód státu -> [styl, podíl šikmých střech, omítky, krytiny]. Co chybí, doplní omítky země a paleta stylu.
 const zeme = {};
 function skupina(staty, ...udaje) { for (const s of staty.split(' ')) zeme[s] = udaje; }
 skupina('DZA EGY ERI DJI SOM YEM IRQ IRN AFG PAK TKM UZB TJK SAH SOL', 'suche');
-skupina('MLI NER TCD BFA MRT SDN', 'suche', .1, sahel, plechove);
-skupina('LBY TUN SAU OMN ARE QAT BHR KWT', 'suche', .04, bila);
-skupina('JOR PSX ISR SYR MLT MAR', 'suche', .08, kamenna);
+skupina('MLI NER TCD BFA MRT SDN', 'suche', .1, null, plechove);
+skupina('LBY TUN SAU OMN ARE QAT BHR KWT', 'suche', .04);
+skupina('JOR PSX ISR SYR MLT MAR', 'suche', .08);
 skupina('TUR CYP CYN LBN ITA ESP PRT GRC HRV SMR VAT', 'stredomori');
-skupina('MEX', 'kolonie', .14, pestra);
-skupina('CUB DOM PRI PAN VEN NIC HND SLV CRI', 'kolonie', .5, pestra);
-skupina('GTM COL ECU PER BOL PRY', 'kolonie', .78, vapno);
+skupina('MEX', 'kolonie', .14);
+skupina('CUB DOM PRI PAN VEN NIC HND SLV CRI', 'kolonie', .5);
+skupina('GTM COL ECU PER BOL PRY', 'kolonie', .78);
 skupina('ARG URY CHL', 'kolonie', .3);
 skupina('CZE SVK POL AUT DEU CHE HUN SVN ROU', 'stred');
 skupina('UKR BLR LTU LVA EST MDA RUS SRB BIH MKD BGR KOS MNE ALB LUX LIE', 'stred');
 skupina('ISL NOR SWE FIN ALD', 'sever');
 skupina('GBR IRL NLD BEL DNK FRO IMN JEY GGY', 'zapad', .8);
-skupina('FRA', 'zapad', .88, vapenec, bridlicne);
-skupina('KAZ KGZ KAB MNG', 'zapad', .62, [0xf2eee2, 0xe8dcc0, 0xd8e0dc, 0xe2d0ae, 0xf5f2ea]);
+skupina('FRA', 'zapad', .88, null, bridlicne);
+skupina('KAZ KGZ KAB MNG', 'zapad', .62);
 skupina('JPN KOR TWN PRK CHN', 'vychod');
 skupina('LKA IDN MYS THA VNM PHL KHM LAO MMR BRN TLS SGP', 'monzun');
 skupina('IND BGD', 'monzun', .12);
-skupina('NPL', 'monzun', .3, [0xb5694a, 0xc98a63, 0xe9dcc3, 0xd9a878, 0xc27a58]);
+skupina('NPL', 'monzun', .3);
 skupina('KEN UGA TZA RWA ETH BDI', 'vysocina');
-skupina('BTN', 'vysocina', .9, bila);
+skupina('BTN', 'vysocina', .9);
 skupina('AUS NZL NAM BWA LSO SWZ', 'zapad');
 
 // Místa slavná svou barvou: poloha, dosah v km, podíl šikmých střech, omítky,
@@ -53,7 +52,7 @@ const barevna = [
   [-89.017, 20.932, 1.5, .05, [0xf0b73a, 0xf4c65a, 0xeaa92c]],                             // Izamal
   [25.2, 37, 105, .05, [0xfcfbf6, 0xf7f4ec, 0xffffff, 0xf1ece0]],                          // Kyklady
   [2.345, 48.859, 9, .9, [0xe8dcc0, 0xe2d3b3, 0xeee3cb, 0xd8c9a8, 0xddd0b4], [0x7d858b, 0x8b9298, 0x6d7479, 0x5c6168]], // Paříž
-  [1.444, 43.603, 5, .85, [0xd99a7c, 0xcf8a6a, 0xe5b394, 0xc97f60, 0xecd3b4]],             // Toulouse
+  [1.444, 43.603, 5, .85, [0xd99a7c, 0xcf8a6a, 0xe5b394, 0xc97f60, 0xecd3b4], undefined, [0xc07a5c, 0xb56c50, 0xcb8b6c]], // Toulouse
   [7.27, 43.702, 5, .6, [0xe9a879, 0xf0c48c, 0xe58f6e, 0xf3d9a8, 0xf3ead6]],               // Nice
   [12.484, 41.897, 8, .5, [0xd9a066, 0xe0b27c, 0xcf8a5a, 0xe8c79a, 0xc97b52, 0xead9bd]],   // Řím
   [11.343, 44.494, 4, .85, [0xd08a58, 0xc97548, 0xe0a870, 0xb9623f, 0xe6c08c]],            // Bologna
@@ -68,10 +67,10 @@ const barevna = [
   [-3.19, 55.95, 6, .85, [0xa39a88, 0x958b79, 0xb3a995, 0x8b8272, 0xc2b8a4], [0x5b5f66, 0x6a6c72], [0xa39a88, 0x958b79, 0xb3a995, 0x8b8272]], // Edinburgh
   [-2.36, 51.382, 4, .85, [0xe0cb9d, 0xd8bf8c, 0xe8d7b0], [0x5b5f66, 0x6e6a68], [0xe0cb9d, 0xd8bf8c, 0xe8d7b0]], // Bath
   [9.99, 53.55, 9, .75, [0xeee9dc, 0xe3dccb, 0xf2efe6], [0x8a4a38, 0x5a5d63, 0x74514a], [0x7a4335, 0x8b4b3a, 0x6b3c32, 0x9a5a45]], // Hamburk
-  [12.58, 55.68, 6, .85, [0xc9563c, 0xe0a83e, 0x7c98a3, 0xe8dcc4, 0xb5694a, 0xefe9da]],    // Kodaň
+  [12.583, 55.68, 2.4, .85, [0xc9563c, 0xe0a83e, 0x7c98a3, 0xe8dcc4, 0xb5694a, 0xefe9da]],    // Kodaň
   [18.07, 59.327, 5, .85, [0xd99a4e, 0xe3b464, 0xc97547, 0xe8cf9b, 0xcf8d5b, 0xeadfc6]],   // Stockholm
   [30.32, 59.935, 8, .75, [0xe8cf8f, 0xd9c7a3, 0xbfcdb8, 0xe6b7a0, 0xf0e6cf, 0xb9c6cf]],   // Petrohrad
-  [35.22, 31.777, 8, .1, [0xe4d3ab, 0xdcc798, 0xece0c2, 0xe0cfa6]],                        // Jeruzalém
+  [35.22, 31.777, 8, .1, [0xe4d3ab, 0xdcc798, 0xece0c2, 0xe0cfa6], undefined, [0xcfae80, 0xc29f70, 0xd9bc90]], // Jeruzalém
   [-73.965, 40.745, 14, .06, [0xd8cdb6, 0xc9bda5, 0xb8a78c, 0xe2dac8, 0x8a6552], [0x5f6063, 0x74716d], [0x7d4636, 0x93543f, 0x6b3d31, 0xb08d6a, 0xc2a57e, 0x8a6a55]], // New York
   [-71.065, 42.356, 5, .2, [0xd8cdb6, 0xe5dccb, 0xc2b49b], [0x5f6063, 0x74716d], [0x8a4a38, 0x9c5a44, 0x7a4032, 0xa8674e]], // Boston
   [-122.437, 37.765, 8, .3, [0xe9dcc8, 0xb8c7cf, 0xd9c4a5, 0xcdb9b0, 0xa9b8a3, 0xf1ece0, 0xd7a68c]], // San Francisco
@@ -118,7 +117,7 @@ export function staveni(stat, pas, [lon, lat], nadMorem = 0) {
     // Na jihu Francie je oranžová taška, u Středozemního moře i ploché střechy.
     case 'FRA':
       if (pas === 'more') return ['stredomori'];
-      if (lat < 45.4) return ['zapad', .9, vapenec, [0xc9744f, 0xb8653f, 0xd38a62]];
+      if (lat < 45.4) return ['zapad', .9, null, [0xc9744f, 0xb8653f, 0xd38a62]];
       break;
     // Adobe patří k Novému Mexiku a teplým nížinám, ne k celému suchému západu.
     case 'USA':
@@ -141,7 +140,7 @@ export function staveni(stat, pas, [lon, lat], nadMorem = 0) {
     case 'AUS': if (tropy) return ['tropy']; break;
     case 'BRA':
       if (lat < -16 && lon > -52) return ['atlantik'];
-      if (lat < -2 && lon > -42) return ['kolonie', .8, pestra];
+      if (lat < -2 && lon > -42) return ['kolonie', .8];
       break;
     case 'ZAF': if (pas !== 'more' && !tropy) return ['zapad']; break;
     case 'MDG': return ['tropy'];
@@ -151,8 +150,7 @@ export function staveni(stat, pas, [lon, lat], nadMorem = 0) {
   if (kraj?.[0] === 'kolonie') {
     // Amazonie zůstane u dřeva a plechu, na suchém pobřeží neprší.
     if (tropy && nadMorem < 700 && lon > -77 && lon < -48 && lat < 4 && lat > -17) return ['tropy'];
-    if (sucho) return ['kolonie', .08, kraj[2]];
-    if (tropy && nadMorem < 600) return ['kolonie', kraj[1], pestra];
+    if (sucho) return ['kolonie', .08];
   }
   if (kraj) return kraj;
   if (sucho) return ['suche'];
@@ -167,9 +165,19 @@ export function barvaMesta([lon, lat]) {
 }
 
 // Odstíny režných cihel. Od Persie po Střední Asii se pálí béžové, v Nizozemsku tmavé.
+// Na východě Evropy se staví hlavně z bílých vápenopískových, v Dánsku i ze žlutých.
+const cihlyZemi = {};
+for (const [staty, barvy] of [
+  ['NLD BEL', [0x7d4f3e, 0x8e5a45, 0x6d4538, 0x9c6a50, 0x74503f, 0xa87b5c]],
+  ['RUS UKR BLR KAZ MDA LTU LVA', [0xd6d1c5, 0xcec8bb, 0xdcd8ce, 0xd0c4ae, 0xa66248, 0xb27050, 0xc6a37c]],
+  ['DNK', [0xc8ad7d, 0xa3593f, 0xd0b88b, 0x99503d, 0xb7784f, 0xc4a56f]], ['SWE FIN NOR EST', [0x9a5541, 0xc3a57a, 0xa86750, 0xb8926c, 0xcfc3aa, 0x8b5140]],
+  ['DEU', [0x7e4737, 0x8e4f3d, 0x9b5c46, 0x70412f, 0xa8694e, 0xb48a66]], ['USA CAN', [0x8b4c3a, 0x9c5b45, 0x7f4c3c, 0xa8715b, 0xb08e6d, 0xb99b7e]],
+  ['AUS NZL ZAF NAM', [0xa3593f, 0xb46b4c, 0xc7a47b, 0x8b5341, 0xceb28b, 0x9b5b46]], ['COL VEN ECU', [0xb8683f, 0xc0754b, 0xaa5d3b, 0xc7835b]],
+]) for (const s of staty.split(' ')) cihlyZemi[s] = barvy;
 export function cihlyKraje(stat, styl) {
   if (styl === 'suche') return [0xcfae80, 0xc29f70, 0xd9bc90, 0xbd9565, 0xe0c69c, 0xc9a677];
-  if (stat === 'NLD' || stat === 'BEL') return [0x7d4f3e, 0x8e5a45, 0x6d4538, 0x9c6a50, 0x74503f, 0xa87b5c];
+  const mistni = cihlyZemi[stat];
+  if (mistni) return mistni;
   return [0x8f4f3a, 0xac6749, 0x884530, 0xb98562, 0x9f4b39, 0xbc7056];
 }
 

@@ -297,7 +297,8 @@ test('Závěsná stěna, škola, kancelář, obřadní sál a dům v tropech maj
 test('Tlumení zdiva zachová vstupní hodnotu i běžné odstíny',()=>{
   assert.equal(stavebniBarva(0xafb4b1),0xafb4b1);
   const z=atributyBudovy({building:'tower',colour:'firebrick',height:'36 m'});
-  assert.equal(model(z).omitka,0xb22222);
+  // „firebrick“ je barva pálené cihly, ne svítivá červená z obrazovky.
+  assert.equal(model(z).omitka,0x97413a);
   const c=stavebniBarva(z.omitka);
   assert((c>>16)-(c&255)<110 && (c>>8&255)>75);
   assert.equal(stavebniBarva(0xff0000)>>>24,0);

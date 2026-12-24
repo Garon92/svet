@@ -1,8 +1,8 @@
 // Nepravidelná síť stromů v krajině úzký zelený lem u chodníku snadno
 // mine. Další kandidáty proto hledáme podél skutečných okrajů ulic.
-import { omez, uvnitr, generator } from './prostor.js?v=b0e06344';
-import { BYDLENI, HRISTE, zelen } from './puda.js?v=b0e06344';
-import { rozestupy } from './koruny.js?v=b0e06344';
+import { omez, uvnitr, generator } from './prostor.js?v=ea83af42';
+import { BYDLENI, HRISTE, zelen } from './puda.js?v=ea83af42';
+import { rozestupy } from './koruny.js?v=ea83af42';
 
 export function stromoradi(data,profil,{teren,strecha,uCesty,obsazeno,typ},uloz) {
   if(['tundra','led'].includes(profil.pas))return;

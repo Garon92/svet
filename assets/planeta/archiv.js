@@ -1,4 +1,4 @@
-import { vyrezSouboru } from './vyrezy.js?v=b0e06344';
+import { vyrezSouboru } from './vyrezy.js?v=ea83af42';
 // Úzká čtečka PMTiles v3 pro vektorové vrstvy s kompresí gzip.
 // https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md
 // Jediný soubor má přes 100 GB. Nikdy nečíst tělo odpovědi bez potvrzeného Range.

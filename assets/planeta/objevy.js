@@ -1,7 +1,7 @@
-import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=b0e06344';
-import { popisDomu } from './podklady.js?v=b0e06344';
+import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=ea83af42';
+import { popisDomu } from './podklady.js?v=ea83af42';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=b0e06344';
+import { vBudove, zMapy } from './prostor.js?v=ea83af42';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,

@@ -373,7 +373,8 @@ Sekce sdílejí základní vzhled, orientaci krytiny, směr vchodů podle přís
 ## Ráz čtvrti a členění oken
 
 Rok stavby, stavivo a účel z úřední evidence popisuje [samostatný dokument](planeta-pruceli.md), další vysvětluje
-[okna, dveře a slepé zdi podle zemí](planeta-okna-dvere.md).
+[okna, dveře a slepé zdi podle zemí](planeta-okna-dvere.md)
+a [barvy a stavivo stěn podle zemí](planeta-steny.md).
 
 [Čtvrť](../assets/planeta/ctvrt.js) vyhodnocujeme nad devíti sousedními buňkami po 128 m. Sledujeme přibližnou zastavěnou plochu, podíl malých domů, výškových budov, dvorů, hal a provozoven. Nejméně šest známých tvarů střech umožní přimíchat místní podíl šikmých střech do odhadu pro další domy. Funkce budovy, známé materiály a rozměry pomáhají rozlišit například nízkou usedlost, řadový dům, obchod, prosklenou kancelář, dům s verandou a městský blok s lodžiemi. Výsledný typ je výtvarný odhad. Hra z něj neurčuje adresu, stáří stavby ani název podniku.
 

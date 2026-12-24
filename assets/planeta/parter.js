@@ -1,11 +1,11 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=b0e06344';
-import { znak } from './sloh.js?v=b0e06344';
-import { vstupProdejny } from './obchodni-dum.js?v=b0e06344';
-import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=b0e06344';
-import { svepomoc } from './slepa-pole.js?v=b0e06344';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=ea83af42';
+import { znak } from './sloh.js?v=ea83af42';
+import { vstupProdejny } from './obchodni-dum.js?v=ea83af42';
+import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=ea83af42';
+import { svepomoc } from './slepa-pole.js?v=ea83af42';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
@@ -119,12 +119,12 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   const polovina=Math.min(s-krajOkna(osy,sloupec),krajOkna(osy,sloupec+1)-s);
   // Dveře podle země (dvere.js). Změřené z fotky a reprezentační vchody mají svoje.
   const stat=profil.stat || profil.odhadJizdy, dv=celo.dvere ? null : dvereDomu(d,profil,!!prodej);
-  const sirka=Math.min(polovina*.81,celo.dvere?celo.dvere.sirka*.5:kostel ? 1.34 : a===typ.hala ? 2.19 : dv?.pul ?? (vchodSklo ? 1.06 : .685));
+  const sirka=Math.min(polovina*.81,celo.dvere?celo.dvere.sirka*.5:kostel ? 1.34 : d.kulna && dv ? dv.pul : a===typ.hala ? 2.19 : dv?.pul ?? (vchodSklo ? 1.06 : .685));
   const strop=Math.min(v-.22,Math.max(2.12,h-.23),celo.dvere?.vyska??dv?.vyska??(kostel ? 4.31 : sport ? 2.85 : a===typ.hala ? 3.65 : vchodSklo ? 2.61 : 2.34));
   const ploche=dv && dv.druh!==KRIDLO, ven=Math.min(s,L-s,sirka+(ploche ? .07 : dv ? .12 : .19));
   const ram=dv?.druh===PRKENNE ? barva(0x4b3423) : dv?.druh===KRIDLO ? barva(historicky || dv.los<.7 ? 0xe9e5da : dv.barva) :
     ploche && dv.barva!=null ? barva(dv.barva) : historicky ? rimsa : a===typ.hlineny ? sokl : vchodSklo ? kov : drevo;
-  const plech=!prodej && !sport && a===typ.hala || d.hospodarska;
+  const plech=!dv && (!prodej && !sport && a===typ.hala || d.hospodarska);
   const material=plech ? -23 : kostel ? -24 : dv ? -21 : vchodSklo ? -22 : -21;
   deska(ram,s-ven,s+ven,-.22,strop+(ploche ? .06 : .09),.045,.045,.91);
   const vypln=celo.dvere?.odstin!=null?barva(celo.dvere.odstin):plech ? sokl : dv?.barva!=null ? barva(dv.barva) : vchodSklo ? kov : drevo;
@@ -156,7 +156,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
     bok(ram,t,-.06,strop,.051,.157);
     deska(ram,t-.082,t+.082,-.08,strop,.157,.157,.9);
   }
-  if (plech) return;
+  if (plech || d.hospodarska) return;
   const chude=svepomoc(stat);
   if(!kostel && !prodej && !sport && a!==typ.hlineny && chude<.7 && ven+.32<L-s && rozpocet.vyzdoba>30){
     // Malý zvonkový panel na zárubni. Bez nápisů a čísel skutečných bytů.

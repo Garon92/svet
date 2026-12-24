@@ -2,8 +2,8 @@
 // po ní jede značka a kamera ji sleduje; u důležitých míst se ukáže popisek (v režimu „Čti mi nahlas“ se přečte).
 // Trasy jsou zjednodušené (body podle měst a míst, kudy řeka teče nebo kudy zvířata táhnou).
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=b0e06344';
-import { ctiSam } from './hlas.js?v=b0e06344';
+import { h } from './dom.js?v=ea83af42';
+import { ctiSam } from './hlas.js?v=ea83af42';
 
 export const KAPKY = [
   {

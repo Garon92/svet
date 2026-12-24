@@ -1,9 +1,10 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=b0e06344';
-import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=b0e06344';
-import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=b0e06344';
-import { podilObchodu, druhDomu } from './mistni-raz.js?v=b0e06344';
+import { omez, generator } from './prostor.js?v=ea83af42';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=ea83af42';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=ea83af42';
+import { podilObchodu, druhDomu } from './mistni-raz.js?v=ea83af42';
+import { radovaCihla } from './stavivo-kraje.js?v=ea83af42';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -154,9 +155,9 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (r==='stredomori') return v>15 && !c?.stred ? typ.letovisko : typ.okenice;
   if (r==='sever' && v<=13 && !rodinny && !sluzba && !obytne.has(druh) && m2>660 && b.p.length>=8)
     return typ.ustav;
-  if (r==='sever' && v<=10 && !c?.stred && (m2<480 || rodinny) && !b.material) return typ.drevo;
+  if (r==='sever' && v<=10 && !c?.stred && (m2<480 || rodinny) && !b.material && generator(['prkna',b.id])()<(profil.obklad?.drevo ?? 1)) return typ.drevo;
   if (r==='vysocina') return smes();
-  if (b.typ==='terrace' || (['GBR','IRL','NLD','BEL'].includes(stat) && v<=13 && (c?.husta || c?.male))) return b.material ? typ.vila : typ.radovy;
+  if (b.typ==='terrace' || (['GBR','IRL','NLD','BEL'].includes(stat) && v<=13 && (c?.husta || c?.male))) return b.material || !radovaCihla(profil,b) ? c?.stred && v>8 ? typ.mestsky : typ.vila : typ.radovy;
   if (r==='stred' && !c?.husta && v<10 && !sluzba && !obytne.has(b.typ) &&
       (b.typ==='farm' || m2>75 && (c?.pokryti || 0)<.24)) return typ.statek;
   if (rodinny || (v<10 && m2<325 && !c?.husta)) return typ.vila;

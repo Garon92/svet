@@ -1,10 +1,11 @@
 // Sloh domu. Rok stavby z úřední evidence, stavivo, účel a místní zvyk vyberou
 // průčelí. Bez roku rozhodne tvar zástavby a družicový záznam, odkdy tu město
 // stojí. Je to odhad podoby, mapa u většiny domů o oknech nic neříká.
-import { generator } from './prostor.js?v=b0e06344';
+import { generator } from './prostor.js?v=ea83af42';
 
 // Příznaky putují s každým vrcholem stěny do materiálu.
 export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16,hrazdeni:32,kostra:64});
+export const OBKLADY=Object.freeze({cihla:1,drevo:2,kamen:3});
 
 // Památkově chráněný dům bez roku a slohu je skoro vždy z doby před první světovou válkou.
 export const doba=b=>b.rok || (b.pamatka ? b.sloh==='moderni' ? 1965 : 1900 : b.zastavenoOd>=1988 ? b.zastavenoOd : 0);
@@ -91,7 +92,9 @@ export function bytovyDum(typ,b,profil,c,m2,v) {
   const honosny=m2>400 && v>=18 && (patro>3.75 || !patro && los<.3);
   // Režná cihla je odhad podle země. Známé jiné stavivo nebo modrá a zelená barva ho vylučují.
   const nater=b.omitka ?? b.barva;
-  const cihla=los<(cihelne[stat] || 0) && b.zdivo!=='panel' && b.zdivo!=='kamen' && !b.material && zdena(nater)!==false;
+  // Ve Skotsku nebo v Britské Kolumbii se z cihel nestaví ani činžáky.
+  const kraj=['USA','COL'].includes(stat) ? 1 : 1.3*(profil.obklad?.cihla ?? 1);
+  const cihla=los<Math.min(cihelne[stat] || 0,kraj) && b.zdivo!=='panel' && b.zdivo!=='kamen' && !b.material && zdena(nater)!==false;
   if (!b.material && !b.zdivo && !stara(b) && !(b.rok<1970) && barvaSkla(nater)) {
     if (v>34) return typ.sklo;
     if (v>14 && !evropa) return typ.novy;
@@ -162,6 +165,8 @@ export function znakyPruceli(typ,d,b,profil) {
   if (r<(a===typ.palac ? .42 : a===typ.ustav ? .3 : a===typ.mestsky ? .16 : a===typ.hlineny ? hlineneOblouky[stat] ?? .1 : 0)) z|=znak.oblouky;
   // Zateplený panelák nemá vidět spáry, zato bývá natřený do barevných polí.
   const panel=a===typ.bytovy, natrene=panely.has(stat);
+  // Nejvyšší příznak s nenulovým číslem na místě oblouků a hladké zdi znamená obklad místo omítky.
+  if (d.obklad) return znak.kostra+4*OBKLADY[d.obklad]+(z&(znak.zabradli|znak.okenice));
   if (panel && (s<.58 || !natrene)) z|=znak.hladky;
   if (a===typ.hlineny ? stat==='YEM' : s>.5 && (!panel || natrene)) z|=znak.pruhy;
   return z;

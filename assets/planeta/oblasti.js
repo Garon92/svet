@@ -1,10 +1,12 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=b0e06344';
-import { lhuta } from './sit.js?v=b0e06344';
-import { klima, palmyMesta } from './klima.js?v=b0e06344';
-import { mistniRaz } from './mistni-raz.js?v=b0e06344';
-import { staveni, barvaMesta, cihlyKraje, dreviny, druhPalmy, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=b0e06344';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=ea83af42';
+import { lhuta } from './sit.js?v=ea83af42';
+import { klima, palmyMesta } from './klima.js?v=ea83af42';
+import { mistniRaz } from './mistni-raz.js?v=ea83af42';
+import { staveni, barvaMesta, cihlyKraje, dreviny, druhPalmy, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=ea83af42';
+import { omitkyZeme } from './omitky-zeme.js?v=ea83af42';
+import { obkladKraje } from './stavivo-kraje.js?v=ea83af42';
 
 let cteni;
 export function atlas() {
@@ -234,14 +236,18 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   }
   const pas = pasy[biom || blizkaKrajina(vrstvy.biomy, bod)] || (pasmo > 70 ? 'tundra' : pasmo > 57 ? 'sever' : pasmo < 24 ? 'tropy' : 'mirne');
   const [styl, ...mistni] = staveni(stat || odhadJizdy, pas, bod, nadMorem);
-  const [podil, omitky, krytiny, cihly = cihlyKraje(stat || odhadJizdy, styl)] = barvaMesta(bod) || [];
-  const [valba, fasady, strechy] = palety[styl].map((v, i) => [podil, omitky, krytiny][i] ?? mistni[i] ?? v);
+  const [podil, omitky, krytiny, cihlyMesta] = barvaMesta(bod) || [], cihly = cihlyMesta || cihlyKraje(stat || odhadJizdy, styl);
+  const zeme = [, omitkyZeme(stat || odhadJizdy)];
+  const [valba, fasady, strechy] = palety[styl].map((v, i) => [podil, omitky, krytiny][i] ?? mistni[i] ?? zeme[i] ?? v);
   const [zaklad, louka, les, skala, hlina] = krajiny[pas];
   const [prvni, druhy, podilDruhe] = dreviny(zaklad, pas, Number(biom), styl, bod, nadMorem);
   const podnebi = klima(vrstvy.teploty, bod, nadMorem);
-  return { bod: [lon, lat], stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && prvni === 'prales', region: styl, valba, fasady, strechy, cihly, hrazdene: podilHrazdeni(bod), vyskovyPas: !!vyskovyPas,
+  const obklad = obkladKraje(stat || odhadJizdy, bod, nadMorem, !!omitky && !cihlyMesta), raz = mistniRaz(stat || odhadJizdy, styl, podnebi, bod);
+  // V kamenném kraji zbude na holé cihly a tvárnice méně domů.
+  if (raz?.neomitka && obklad?.kamen > .3) raz.neomitka = [raz.neomitka[0] * (1 - obklad.kamen), raz.neomitka[1]];
+  return { bod: [lon, lat], stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && prvni === 'prales', region: styl, valba, fasady, strechy, cihly, obklad, hrazdene: podilHrazdeni(bod), vyskovyPas: !!vyskovyPas,
     stromy: [prvni, druhy], podilDruhe, baobaby: podilBaobabu(pas, bod, nadMorem), podnebi,
-    palmyMesta: palmyMesta(podnebi, stat || odhadJizdy, styl, nadMorem), palma: druhPalmy(pas, bod), zpevneni: zpevneni(stat || odhadJizdy, styl), raz: mistniRaz(stat || odhadJizdy, styl, podnebi, bod), louka, les, skala, hlina, hranice, snih };
+    palmyMesta: palmyMesta(podnebi, stat || odhadJizdy, styl, nadMorem), palma: druhPalmy(pas, bod), zpevneni: zpevneni(stat || odhadJizdy, styl), raz, louka, les, skala, hlina, hranice, snih };
 }
 
 // Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo severu Norska.

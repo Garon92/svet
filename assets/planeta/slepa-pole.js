@@ -7,9 +7,9 @@
 //   4    prázdné jsou celé sloupce přes všechna patra, jinak každé pole zvlášť,
 //   5–7  kolik ze zbylých šestnáctin má malé okno (koupelna, spíž, komora).
 // Geometrie i materiál čtou stejné číslo, proto musí losovat stejně. Počítá se v celých číslech.
-import { typ } from './ctvrt.js?v=b0e06344';
-import { omez } from './prostor.js?v=b0e06344';
-import { podilyUlic } from './ulice-kraje.js?v=b0e06344';
+import { typ } from './ctvrt.js?v=ea83af42';
+import { omez } from './prostor.js?v=ea83af42';
+import { podilyUlic } from './ulice-kraje.js?v=ea83af42';
 
 export const BEZNE = 0, MALE = 1, PRAZDNE = 2;
 export const NASOBEK = 128;
@@ -49,13 +49,13 @@ const mestske = new Set([typ.mestsky, typ.cihla, typ.radovy, typ.okenice, typ.by
 // Jak moc se v zemi staví svépomocí: 0 v bohaté zemi, 1 v nejchudší. Odhad podle HDP na obyvatele.
 export const svepomoc = stat => { const hdp = podilyUlic(stat)?.[6]; return hdp === undefined ? 0 : omez((.2 - hdp) / .14, 0, 1); };
 
-// zed: {delka, nej, dvur, ulicni, poli}
+// zed: {delka, nej, dvur, ulicni, poli, podelCela}
 export function kodSteny(d, zed, stat) {
   const a = d.arch;
   if (d.zed || d.kamen || d.clanek || d.hrad || d.pamatka || d.moderni || d.rada || d.obchodniDum || d.hrazdeni ||
       pravidelne.has(a) || (d.patra || d.vyska / 3.1) >= 11) return 0;
-  const { delka, nej, dvur, ulicni, poli } = zed;
-  const chude = svepomoc(stat), protejsi = delka > .7 * nej;
+  const { delka, nej, dvur, ulicni, poli, podelCela } = zed;
+  const chude = svepomoc(stat), protejsi = podelCela || delka > .7 * nej;
   if (a === typ.hlineny) {
     // Hliněný dům se do ulice skoro nedívá. Jemenské věžové domy mají okna v patrech.
     if (stat === 'YEM') return kod(ulicni || dvur ? 1 : 3, false, 2);

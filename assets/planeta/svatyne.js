@@ -1,12 +1,12 @@
 // Chrámy, mešity a svatyně podle víry a země. Víru, polohu a půdorys známe z mapy,
 // tvar je odhad podle zvyklostí kraje. Rozhodování a jeho meze popisuje docs/planeta-svatyne.md.
-import { generator, omez, meze } from './prostor.js?v=b0e06344';
-import { stavebnice } from './stavebnice.js?v=b0e06344';
-import * as asie from './svatyne-modely.js?v=b0e06344';
-import { mesita, gurudvara, kraje } from './svatyne-mesity.js?v=b0e06344';
-import { clenoveArealu, mapaUlic, brany as jeBrana } from './svatyne-arealy.js?v=b0e06344';
-import { pagoda, vezovaPagoda, pagodaZDilu, jeStihla, maPagody } from './svatyne-pagody.js?v=b0e06344';
-import { zed } from './ucel.js?v=b0e06344';
+import { generator, omez, meze } from './prostor.js?v=ea83af42';
+import { stavebnice } from './stavebnice.js?v=ea83af42';
+import * as asie from './svatyne-modely.js?v=ea83af42';
+import { mesita, gurudvara, kraje } from './svatyne-mesity.js?v=ea83af42';
+import { clenoveArealu, mapaUlic, brany as jeBrana } from './svatyne-arealy.js?v=ea83af42';
+import { pagoda, vezovaPagoda, pagodaZDilu, jeStihla, maPagody } from './svatyne-pagody.js?v=ea83af42';
+import { zed } from './ucel.js?v=ea83af42';
 
 const stavitele = { ...asie, mesita, gurudvara, pagoda };
 
@@ -247,7 +247,7 @@ export function rozdelSvatyne(domy, budovy, profil, bod, cesty = []) {
   if (palacove.length) for (const d of domy) {
     const b = podle.get(d.p);
     if (!b || b.typ || b.rodic || b.levels || b.omitka == null || d.vyska < 8 || !['model', 'vyska'].includes(d.zdroj) || clenove.has(d) && !d.podchod) continue;
-    if (palacove.some(q => q.x0 < d.x1 + 30 && q.x1 > d.x0 - 30 && q.z0 < d.z1 + 30 && q.z1 > d.z0 - 30)) { d.zed = zed.hradba; d.arch = 0; d.patra = undefined; clenove.delete(d); }
+    if (palacove.some(q => q.x0 < d.x1 + 30 && q.x1 > d.x0 - 30 && q.z0 < d.z1 + 30 && q.z1 > d.z0 - 30)) { d.zed = zed.hradba; d.arch = 0; d.patra = d.obklad = undefined; clenove.delete(d); }
   }
   // Největší stavba areálu je hlavní síň, jen před ní stojí lucerny nebo brána.
   const vudci = new Map(), stredy = new Map();
