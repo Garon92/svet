@@ -1,7 +1,7 @@
 // Světlo ulice na autech a lidech ze skutečných modelů: stín domů, zastínění
 // ulicí a lampy ze stejné mapy obrysů, jakou osvětlujeme domy. Auto pod
 // řidičem přechází mezi výřezy mapy, hodnoty si proto bere z právě kreslené krajiny.
-import { prameny } from './horizont.js?v=ea83af42';
+import { prameny } from './horizont.js?v=0e2b0245';
 
 const zdroje=['siluety','datumVysky','zakryti','detailSvetla','slunce','oparOblohy','noc'];
 let okoli=null, vychozi=null;

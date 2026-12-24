@@ -1,34 +1,34 @@
-import { napoveda } from './ovladani.js?v=ea83af42';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=ea83af42';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=ea83af42';
+import { napoveda } from './ovladani.js?v=0e2b0245';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=0e2b0245';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=0e2b0245';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=ea83af42';
-import { nastup, pobliz } from './rizeni.js?v=ea83af42';
-import { interier } from './kabina.js?v=ea83af42';
-import { modelRidice } from './zivot-ridic.js?v=ea83af42';
-import { zaZady } from './zivot-modely.js?v=ea83af42';
-import { zdrojeModelu } from './zivot-nahrada.js?v=ea83af42';
-import { panel } from './panel.js?v=ea83af42';
-import { mapaPuvodu } from './puvod.js?v=ea83af42';
-import { srazky } from './srazky.js?v=ea83af42';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=ea83af42';
-import { muzeSnezit } from './snih.js?v=ea83af42';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=ea83af42';
-import { ozvuceni } from './zvuky.js?v=ea83af42';
-import { zacatek } from './cesta.js?v=ea83af42';
-import { proud } from './proud.js?v=ea83af42';
-import { letecky } from './letecky.js?v=ea83af42';
-import { ORTOFOTA } from './ortofota.js?v=ea83af42';
-import { mekkaSvetla, okrajStinu } from './opar.js?v=ea83af42';
-import { sestup, DOBA } from './sestup.js?v=ea83af42';
-import { presnaHloubka } from './presna-hloubka.js?v=ea83af42';
-import { rozliseni, JEMNE } from './rozliseni.js?v=ea83af42';
-import { vytvorCestovatele } from './cestovatel.js?v=ea83af42';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=ea83af42';
-import { polarniNazev } from './ulice.js?v=ea83af42';
-import { evidence } from './evidence.js?v=ea83af42';
+import { tipNaZvire } from './zivot.js?v=0e2b0245';
+import { nastup, pobliz } from './rizeni.js?v=0e2b0245';
+import { interier } from './kabina.js?v=0e2b0245';
+import { modelRidice } from './zivot-ridic.js?v=0e2b0245';
+import { zaZady } from './zivot-modely.js?v=0e2b0245';
+import { zdrojeModelu } from './zivot-nahrada.js?v=0e2b0245';
+import { panel } from './panel.js?v=0e2b0245';
+import { mapaPuvodu } from './puvod.js?v=0e2b0245';
+import { srazky } from './srazky.js?v=0e2b0245';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=0e2b0245';
+import { muzeSnezit } from './snih.js?v=0e2b0245';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=0e2b0245';
+import { ozvuceni } from './zvuky.js?v=0e2b0245';
+import { zacatek } from './cesta.js?v=0e2b0245';
+import { proud } from './proud.js?v=0e2b0245';
+import { letecky } from './letecky.js?v=0e2b0245';
+import { ORTOFOTA } from './ortofota.js?v=0e2b0245';
+import { mekkaSvetla, okrajStinu } from './opar.js?v=0e2b0245';
+import { sestup, DOBA } from './sestup.js?v=0e2b0245';
+import { presnaHloubka } from './presna-hloubka.js?v=0e2b0245';
+import { rozliseni, JEMNE } from './rozliseni.js?v=0e2b0245';
+import { vytvorCestovatele } from './cestovatel.js?v=0e2b0245';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=0e2b0245';
+import { polarniNazev } from './ulice.js?v=0e2b0245';
+import { evidence } from './evidence.js?v=0e2b0245';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=ea83af42';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=0e2b0245';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -123,7 +123,7 @@ export function otevri(api) {
   // Skutečné snímky krajiny z letadel a družic.
   const snimkyZeme = letecky({ uspora, internet: api.internet,
     zima: lat => sezona(lat, stav.obdobi, new Date().getUTCMonth()).zima > .4 });
-  const cesta = proud({ uspora, internet: api.internet, letecky: snimkyZeme, pocasi: den.stav, oznam: ui.rekni, zmena, chyba });
+  const cesta = proud({ uspora, internet: api.internet, letecky: snimkyZeme, grafika: () => grafika, pocasi: den.stav, oznam: ui.rekni, zmena, chyba });
   // Základní měření je dostupné i bez vývojářských nástrojů v panelu Data.
   d.mereni = merit;
   merit.letecky = snimkyZeme.stav;

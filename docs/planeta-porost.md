@@ -116,7 +116,7 @@ V zimě proto část keřů zůstane zelená a z ostatních jsou jen větvičky.
 
 Kde podrobná mapa korun chybí nebo nedorazí, dostanou jen obytné domy záhony podél zdí mimo vchody.
 Tohle je odhad a skutečné keře tam být nemusí. Pod každým keřem je záhon hlíny, aby nerostl z dlažby.
-Zblízka má keř 27 trsů listí, od padesáti metrů jen deset.
+Zblízka má keř skutečné větvičky, dál ho zastoupí [snímek](#stromy-z-dálky).
 
 Živé ploty se ukážou i tam, kde je dobrovolníci do mapy nezakreslili. Keř vyšší než tři metry
 hra vede jako strom. Pravidla kontroluje `node --test tools/test_planeta_kere.mjs`.
@@ -129,14 +129,37 @@ Blízko očí lístky řídnou, aby bylo možné projít pod větvemi i na svahu
 květy, kameny a houby. V poli vycházejí [brázdy a rozestupy rostlin](../assets/planeta/osev.js)
 ze stejné soustavy souřadnic. Pruhy obilí, kukuřice, řepky a rýže jsou ilustrativní.
 Měsíc a polokoule mění barvu a množství listí, v zimě se stonky zkracují.
-Opadavý strom v zimě ztratí většinu lístků a zbylé trsy mají barvu holých větviček.
-Tahle barva i sníh se kreslí až přes vlastní zeleň stromu.
+Opadavý strom v zimě ztratí většinu lístků a zbydou holé větvičky. Sníh leží v koruně jen
+místy, tam, kde na větve vidí obloha.
 V tropech a suchých oblastech hra nepoužívá středoevropský cyklus opadávání.
 
 Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo severu Norska. Kde les
 pokrývá aspoň desetinu souše, vyrostou skutečné stromy: v Evropě hlavně břízy, jinde
 jehličnany. Vysoký smrk zůstane smrkem. Dřív ho hra v tajze nahrazovala břízou,
 protože její model je vyšší.
+
+## Stromy z dálky
+
+Strom u hráče má kmen a [větvičky s listy](../assets/planeta/koruny-zblizka.js), několik tisíc
+trojúhelníků. Tisíce takových stromů by hra nenakreslila a dřívější hrubé trsy vypadaly jako
+vystřižené z papíru. [Vzdálené stromy](../assets/planeta/koruny-zdalky.js) proto nesou snímky
+těch blízkých:
+
+* Po přistání se každý druh jednou vyfotí z osmi stran a ze tří výšek (5°, 40° a 76°). Snímek
+  drží barvu, průhlednost, sklon listů a hloubku. Světlo, vítr, roční období a sníh se počítají
+  až ve scéně.
+* Karta stromu se natáčí ke kameře a vybírá nejbližší snímek. Mezi dvěma stranami se prolne jen
+  v prostřední čtvrtině úhlu, jinde je vidět jediný ostrý. Hloubka posouvá větve proti sobě.
+* Karta je ořezaná podle obrysu koruny. Prázdné rohy by stály víc než strom sám.
+* Opadavé druhy mají druhou sadu snímků bez listí. Vyfotí se, až přijde zima.
+* Jeden druh zabere asi 10 MB paměti grafiky, keř čtvrtinu, v úsporném režimu je to čtyřikrát méně.
+
+Hranice mezi blízkým stromem a kartou se měří i do výšky, takže stromy pod letícím hráčem mají
+listí stejně jako stromy v dálce. Na podzim má každý strom vlastní barvu. Červených je nejvíc
+na východě Severní Ameriky a ve východní Asii, v Evropě převládá žlutá. Podíly jsou odhad.
+
+Obrys, výběr snímku i přechody hlídají `tools/test_planeta_koruny_zdalky.mjs`
+a `tools/test_planeta_koruny_zblizka.mjs`.
 
 ## Přenos a odolnost
 

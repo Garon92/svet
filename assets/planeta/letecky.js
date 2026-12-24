@@ -5,9 +5,9 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=ea83af42';
-import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=ea83af42';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=ea83af42';
+import { doMapy } from './prostor.js?v=0e2b0245';
+import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista } from './letecky-mapa.js?v=0e2b0245';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=0e2b0245';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;

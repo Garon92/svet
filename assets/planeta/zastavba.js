@@ -1,18 +1,18 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=ea83af42';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=0e2b0245';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=ea83af42';
-import { bezOmitky } from './mistni-raz.js?v=ea83af42';
-import { lzeZastresit } from './domy.js?v=ea83af42';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=ea83af42';
-import { sikmyPrurez } from './strechy.js?v=ea83af42';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=ea83af42';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=ea83af42';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=ea83af42';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=ea83af42';
-import { kodOken } from './okna-zeme.js?v=ea83af42';
-import { barvaZMapy } from './barvy-mapy.js?v=ea83af42';
-import { jeKulna, vzhledKulny } from './kulny.js?v=ea83af42';
-import { obkladDomu } from './stavivo-kraje.js?v=ea83af42';
+import { meze, omez, generator, vBudove } from './prostor.js?v=0e2b0245';
+import { bezOmitky } from './mistni-raz.js?v=0e2b0245';
+import { lzeZastresit } from './domy.js?v=0e2b0245';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=0e2b0245';
+import { sikmyPrurez } from './strechy.js?v=0e2b0245';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=0e2b0245';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=0e2b0245';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=0e2b0245';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=0e2b0245';
+import { kodOken } from './okna-zeme.js?v=0e2b0245';
+import { barvaZMapy } from './barvy-mapy.js?v=0e2b0245';
+import { jeKulna, vzhledKulny } from './kulny.js?v=0e2b0245';
+import { obkladDomu } from './stavivo-kraje.js?v=0e2b0245';
 
 function cislo(h, max) {
   if(typeof h==='number') return h>0 && h<max ? h : 0;

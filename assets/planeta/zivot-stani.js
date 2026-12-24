@@ -1,7 +1,7 @@
 // Jediný rozvrh pro pruhy na asfaltu i parkování aut. Skutečný je obrys
 // plochy a případné uličky, rozměry jednotlivých stání odhaduje hra.
-import { meze, vBudove, omez } from './prostor.js?v=ea83af42';
-import { jeSypky } from './ulice-data.js?v=ea83af42';
+import { meze, vBudove, omez } from './prostor.js?v=0e2b0245';
+import { jeSypky } from './ulice-data.js?v=0e2b0245';
 
 const sirka=2.64, delka=5.2;
 export function navrhStani(parkoviste,roads) {

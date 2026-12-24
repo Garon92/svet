@@ -1,7 +1,7 @@
 // Zpracování jedné hrany v metrech. Obrazová data slouží jen v průběhu
 // měření, zapsané parametry musí být odvoditelné ze dvou různých kamer.
-import { krok, promitni, jas, vzorek } from './foto-rovina.js?v=ea83af42';
-import { omez } from './prostor.js?v=ea83af42';
+import { krok, promitni, jas, vzorek } from './foto-rovina.js?v=0e2b0245';
+import { omez } from './prostor.js?v=0e2b0245';
 
 const cm=x=>Math.round(x*100)/100;
 const median=a=>a.sort((x,y)=>x-y)[a.length>>1];

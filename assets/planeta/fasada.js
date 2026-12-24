@@ -1,12 +1,12 @@
-import { kresbaObrubniku } from './znaceni.js?v=ea83af42';
-import { povrchStrechy } from './krytina.js?v=ea83af42';
-import { okno } from './okna.js?v=ea83af42';
-import { rozmery } from './ctvrt.js?v=ea83af42';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=ea83af42';
-import { kresbaDveri } from './dvere.js?v=ea83af42';
-import { zdivo } from './ornament.js?v=ea83af42';
-import { kresbaChodniku } from './dlazba.js?v=ea83af42';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=ea83af42';
+import { kresbaObrubniku } from './znaceni.js?v=0e2b0245';
+import { povrchStrechy } from './krytina.js?v=0e2b0245';
+import { okno } from './okna.js?v=0e2b0245';
+import { rozmery } from './ctvrt.js?v=0e2b0245';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=0e2b0245';
+import { kresbaDveri } from './dvere.js?v=0e2b0245';
+import { zdivo } from './ornament.js?v=0e2b0245';
+import { kresbaChodniku } from './dlazba.js?v=0e2b0245';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=0e2b0245';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)

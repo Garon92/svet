@@ -1,8 +1,8 @@
 // Společné vyrovnání kamer a 3D bodů. Optimalizujeme polohu a azimut
 // narovnaných kamer. Náklon už určila kalibrace podle delších svislic.
 // Souřadnice Y je zde, na rozdíl od předávaných fotobodů, nad počátkem mapy.
-import { omez } from './prostor.js?v=ea83af42';
-import { paprsek, zpresniBod } from './foto-paprsek.js?v=ea83af42';
+import { omez } from './prostor.js?v=0e2b0245';
+import { paprsek, zpresniBod } from './foto-paprsek.js?v=0e2b0245';
 
 const pi=Math.PI;
 const cm=x=>Math.round(x*1000)/1000;

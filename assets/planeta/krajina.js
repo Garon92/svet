@@ -1,28 +1,29 @@
-import { prekazky } from './prekazky.js?v=ea83af42';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=ea83af42';
-import { detaily } from './podrost.js?v=ea83af42';
-import { podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=ea83af42';
-import { materialyListi } from './listi.js?v=ea83af42';
-import { blizkeKoruny, korunaZblizka } from './koruny-zblizka.js?v=ea83af42';
-import { druhStromu } from './skladba.js?v=ea83af42';
-import { obzor } from './obzor.js?v=ea83af42';
-import { zivot } from './zivot.js?v=ea83af42';
-import { pobrezi } from './pobrezi.js?v=ea83af42';
-import { zareLamp } from './osvetleni.js?v=ea83af42';
-import { dratyNadUlici } from './dratovi.js?v=ea83af42';
-import { atrakce } from './atrakce.js?v=ea83af42';
-import { tramvaje } from './tramvaj.js?v=ea83af42';
-import { lanovka } from './lanovka.js?v=ea83af42';
+import { prekazky } from './prekazky.js?v=0e2b0245';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=0e2b0245';
+import { detaily } from './podrost.js?v=0e2b0245';
+import { podStromy, prusvitKorun, sousedniKoruny, trava } from './vegetace.js?v=0e2b0245';
+import { materialyListi } from './listi.js?v=0e2b0245';
+import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=0e2b0245';
+import { snimkyDruhu } from './koruny-zdalky.js?v=0e2b0245';
+import { druhStromu } from './skladba.js?v=0e2b0245';
+import { obzor } from './obzor.js?v=0e2b0245';
+import { zivot } from './zivot.js?v=0e2b0245';
+import { pobrezi } from './pobrezi.js?v=0e2b0245';
+import { zareLamp } from './osvetleni.js?v=0e2b0245';
+import { dratyNadUlici } from './dratovi.js?v=0e2b0245';
+import { atrakce } from './atrakce.js?v=0e2b0245';
+import { tramvaje } from './tramvaj.js?v=0e2b0245';
+import { lanovka } from './lanovka.js?v=0e2b0245';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=ea83af42';
-import { sOparem } from './opar.js?v=ea83af42';
-import { postavPamatky } from './pamatky.js?v=ea83af42';
-import { postavModel } from './pamatky-modely.js?v=ea83af42';
-import { materialSvatyn } from './svatyne-kresba.js?v=ea83af42';
-import { DIL, klic } from './prostor.js?v=ea83af42';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=0e2b0245';
+import { sOparem } from './opar.js?v=0e2b0245';
+import { postavPamatky } from './pamatky.js?v=0e2b0245';
+import { postavModel } from './pamatky-modely.js?v=0e2b0245';
+import { materialSvatyn } from './svatyne-kresba.js?v=0e2b0245';
+import { DIL, klic } from './prostor.js?v=0e2b0245';
 
-import { ovzdusi } from './ovzdusi.js?v=ea83af42';
-import { vodopady } from './vodopady-kresba.js?v=ea83af42';
+import { ovzdusi } from './ovzdusi.js?v=0e2b0245';
+import { vodopady } from './vodopady-kresba.js?v=0e2b0245';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -39,7 +40,7 @@ function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material
   return m;
 }
 
-export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
+export function krajina(s, worker, zaklad, lokalita, uspora, letecky, grafika) {
   const cas = { value: 0 };
   const scena = new T.Group();
   s.add(scena);
@@ -68,23 +69,9 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   relief.userData.druh = 'teren';
   scena.add(relief, obzor(T, zaklad.data, zaklad.teren, uspora, osvetleni.uniformy, snimek.uniformy, vzduch.uniformy));
   postavPamatky(T, scena, zaklad.data.pamatky, (t, m) => postavModel(t, m, osvetleni.uniformy.pocasiZeme));
-  const druhy = [false, true].flatMap((detail) => [false, true].map((p) => strom(p, detail, zaklad.data.oblast)));
-  druhy.push(trava(zaklad.data.oblast));
-  const sad=zaklad.data.oblast.sady && zaklad.data.oblast.pas==='mirne';
-  const modely=[[0,2],[1,3],[4,4]];
-  modely[7]=[druhy.length,druhy.length];
-  druhy.push(trava(zaklad.data.oblast,true));
-  const typyNavic=Object.keys(zaklad.data.oblast.dalsiStromy||{}).map(Number);
-  if(sad)typyNavic.push(3);
-  for(const typ of typyNavic) {
-    modely[typ]=[druhy.length,druhy.length+1];
-    for(const detail of [false,true]) druhy.push(strom(typ,detail,zaklad.data.oblast));
-  }
-  const kapradi=zaklad.data.oblast.pas==='tropy' && modely[5];
-  if(kapradi){
-    modely[9]=[druhy.length,druhy.length];
-    druhy.push(strom(5,true,{...zaklad.data.oblast,kapradi:true}));
-  }
+  // Tráva má vlastní síť, stromy a keře se připraví, až když je první díl potřebuje.
+  const travy={2:trava(zaklad.data.oblast),7:trava(zaklad.data.oblast,true)}, stromy=new Map();
+  const kapradi=zaklad.data.oblast.pas==='tropy' && !!zaklad.data.oblast.dalsiStromy?.[5];
   const dosah={value:dosahPatra(uspora?1:2)};
   const vitr = { value: 1 }, smerVetru={value:new T.Vector2(1,0)};
   const sezona=osvetleni.uniformy.sezona, snih=osvetleni.uniformy.pocasiZeme;
@@ -92,8 +79,8 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky) {
   let uroven=uspora ? 1 : 2;
   const kmeny=prekazky(zaklad.data);
   const podrost = podStromy(zaklad.data,noc,dosah,sezona,snih);
-  const blizko={value:new T.Vector4()};
-  const listi=materialyListi({cas,vitr,smerVetru,dosah,sezona,snih,blizko},snimek.uniformy,vzduch.uniformy,zaklad.data.oblast.prales,uspora,zaklad.data.oblast.pas);
+  const blizko={value:new T.Vector3()}, mezeKorun={value:new T.Vector2()};
+  const listi=materialyListi({cas,vitr,smerVetru,dosah,sezona,snih,blizko,mezeKorun,cervenyPodzim:{value:cervenyPodzim(zaklad.data.origin)}},snimek.uniformy,vzduch.uniformy,zaklad.data.oblast.prales,uspora,zaklad.data.oblast.pas);
   // Kontaktní stín pomáhá při dosedání i na zařízení bez dynamických stínů.
   const stin = new T.Mesh(new T.PlaneGeometry(1.75, 1.35).rotateX(-Math.PI / 2), new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { sila: { value: .4 } },
@@ -111,18 +98,33 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
   }));
   scena.add(stin);
   const kresli = new Map(), ceka = new Map(), obnovaFotky = new Set();
-  // Nejbližší stromy dostanou koruny z větviček. Vzdálený model u nich nechá jen kmen.
-  const zblizka=new Map();
-  if(listi.blizke) for(const [typ,d] of modely.entries()) {
-    const vzor=d && druhy[d[1]], geo=vzor?.userData.tvar && korunaZblizka(vzor,druhStromu(zaklad.data.oblast,typ),typ,zaklad.data.oblast);
-    if(!geo) continue;
-    // Kůra má v atlasu vlastní políčko, vše ostatní je listí, které blízká koruna nahradí.
-    const {uv}=vzor.attributes, list=new Float32Array(uv.count);
-    for(let i=0;i<uv.count;i++) list[i]=uv.getX(i)>.5 && uv.getX(i)<.584 && uv.getY(i)>.416 && uv.getY(i)<.5 ? 0 : 1;
-    vzor.setAttribute('zblizka',new T.BufferAttribute(list,1));
-    zblizka.set(typ,geo);
+  const koruny=blizkeKoruny(scena,[],listi,blizko,mezeKorun);
+  const hole=new Set();
+  let zimaKorun=false;
+  // Prostorový model stojí u hráče, jinde ho zastoupí jeho snímek na kartě.
+  function strom_(typ) {
+    let d=stromy.get(typ);
+    if(d) return d;
+    const oblast=typ===9 ? {...zaklad.data.oblast,kapradi:true} : zaklad.data.oblast, model=strom(typ===9 ? 5 : typ,true,oblast);
+    const zblizka=model.userData.tvar && korunaZblizka(model,druhStromu(oblast,typ),typ,oblast);
+    if(zblizka) {
+      // Kůra má v atlasu vlastní políčko, vše ostatní je listí, které nahradí větvičky.
+      const {uv}=model.attributes, list=new Float32Array(uv.count);
+      for(let i=0;i<uv.count;i++) list[i]=uv.getX(i)>.5 && uv.getX(i)<.584 && uv.getY(i)>.416 && uv.getY(i)<.5 ? 0 : 1;
+      model.setAttribute('zblizka',new T.BufferAttribute(list,1));
+    }
+    d={model,...snimkyDruhu(grafika,listi,model,zblizka,(jeKer(typ) ? 128 : 256)>>(uspora ? 1 : 0))};
+    stromy.set(typ,d);
+    koruny.pridej(typ,{kostra:model,vetvicky:zblizka});
+    return d;
   }
-  const koruny=zblizka.size ? blizkeKoruny(scena,zblizka,listi.blizke,listi.stinBlizkych,blizko) : null;
+  // Ťuknutí na strom hledá prostorový model, karta je jen plocha.
+  const naModel=model=>function(paprsek,zasahy) {
+    const karta=this.geometry;
+    this.geometry=model;
+    T.InstancedMesh.prototype.raycast.call(this,paprsek,zasahy);
+    this.geometry=karta;
+  };
   let zmenaDilu=0;
   let oblast = new Map(), posledni = '';
   const dalsi = () => {
@@ -139,6 +141,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     if (!stary) return;
     for (const m of stary.skupina.children) {
       if (m.isInstancedMesh) {
+        hole.delete(m);
         if(m.userData.vlastniKoruna)m.geometry.dispose();
         m.dispose();
       }
@@ -177,9 +180,9 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
       const p = new T.Object3D(), c = new T.Color();
       const nizke=[];
       for (const {typ,male,x,z,indexy} of rozdelPatra(d.les,kapradi,d.detail)) {
-        const model=modely[typ][+!!d.detail];
-        const vlastni=!male && prusvitKorun(druhy[model],zaklad.data.oblast.snimky?.fotovegetace,d,indexy);
-        const m = new T.InstancedMesh(vlastni||druhy[model], listi.daleke, indexy.length);
+        const druh=travy[typ] ? null : strom_(typ);
+        const vlastni=druh && !male && prusvitKorun(druh.karta,zaklad.data.oblast.snimky?.fotovegetace,d,indexy);
+        const m = new T.InstancedMesh(vlastni||druh?.karta||travy[typ], druh ? druh.listi.material : listi.trsy, indexy.length);
         m.userData.typ=typ;
         if(vlastni)m.userData.vlastniKoruna=true;
         let n=0;
@@ -208,19 +211,26 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
           const stin=typ===2 && zaklad.data.oblast.pas==='tropy'?.61:1;
           m.setColorAt(n++, c.setRGB(.66 + f * .61, .73 + f * .38, 1.1 - f * .45).multiplyScalar(stin));
         }
-        m.castShadow = d.detail && !male;
-        m.customDepthMaterial = listi.stinDalekych;
-        if(male)nizke.push({m,x,z});
-        if(d.detail && (typ===20 || typ===21)) {
-          // Od šedesáti metrů stačí keři třetina trsů, polohy zůstávají společné.
-          const dal=new T.InstancedMesh(druhy[modely[typ][0]],listi.daleke,m.count);
-          dal.instanceMatrix=m.instanceMatrix; dal.instanceColor=m.instanceColor;
-          dal.raycast=()=>{};
-          nizke.at(-1).dal=dal;
-          skupina.add(dal);
+        if(druh) {
+          m.castShadow = d.detail && !male;
+          m.customDepthMaterial = druh.listi.stin;
+        }
+        const nizka=male && {m,x,z};
+        if(male)nizke.push(nizka);
+        if(druh?.opada) {
+          // Bez listí má strom jiné snímky. Vrchol ukáže vždy jen jednu z obou karet.
+          const h=new T.InstancedMesh(m.geometry,druh.hola.material,m.count);
+          h.instanceMatrix=m.instanceMatrix; h.instanceColor=m.instanceColor;
+          h.castShadow=m.castShadow; h.customDepthMaterial=druh.hola.stin;
+          h.raycast=()=>{};
+          h.visible=zimaKorun;
+          if(zimaKorun) druh.vyfotHolou();
+          hole.add(h);
+          if(nizka) nizka.h=h;
+          skupina.add(h);
         }
         if (typ === 2 || typ === 7 || typ === 20 || typ === 21) m.raycast = () => {};
-        else m.userData.druh = 'strom';
+        else { m.userData.druh = 'strom'; m.raycast=naModel(druh.model); }
         skupina.add(m);
       }
       scena.add(skupina);
@@ -246,13 +256,18 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     if(znovu) { nizkeX=p.x; nizkeZ=p.z; nizkeMez=mez; }
     for(const dil of kresli.values()) {
       dil.animace?.(cas.value,p);
-      if(znovu) for(const {m,x,z,dal} of dil.nizke) {
-        const v=(x-p.x)**2+(z-p.z)**2;
-        m.visible=v<=(dal ? 9200 : mez);
-        if(dal) dal.visible=!m.visible && v<=mez;
+      if(znovu) for(const {m,h,x,z} of dil.nizke) {
+        m.visible=(x-p.x)**2+(z-p.z)**2<=mez;
+        if(h) h.visible=m.visible && zimaKorun;
       }
     }
-    koruny?.krok(kamera,pocatek,kresli.values(),uroven,zmenaDilu);
+    if(stav.rok.zima>0!==zimaKorun) {
+      zimaKorun=!zimaKorun;
+      if(zimaKorun) for(const d of stromy.values()) if(d.opada) d.vyfotHolou();
+      for(const h of hole) h.visible=zimaKorun;
+      nizkeX=NaN;
+    }
+    koruny.krok(kamera,pocatek,kresli.values(),uroven,zmenaDilu);
     vitr.value = stav.vitr;
     noc.value = 1 - stav.den;
     if(svetla) svetla.visible=noc.value>.015;
@@ -302,9 +317,10 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
       okoliBot.zrus();
       obyvatele.zrus();
       vzduch.zrus();
-      for (const g of druhy) g.dispose();
+      for (const g of Object.values(travy)) g.dispose();
+      for (const d of stromy.values()) { d.model.dispose(); d.zrus(); }
       scena.traverse((m) => { if (m.isInstancedMesh) m.dispose(); m.geometry?.dispose(); m.material?.dispose(); });
-      koruny?.zrus();
+      koruny.zrus();
       listi.zrus();
       podrost.zrus();
       domy.dispose();

@@ -1,8 +1,8 @@
 // Mapa někdy zná jen horní část stavby: věžák od 16. metru výš nebo horní patro
 // Angkor Vatu. Bez spodku by visel ve vzduchu. Díl, který se ničeho nedotýká, proto
 // sáhne až na nejbližší střechu pod sebou, nebo dostane podnož až na zem.
-import { meze, uvnitr } from './prostor.js?v=ea83af42';
-import { plocha } from './zastavba.js?v=ea83af42';
+import { meze, uvnitr } from './prostor.js?v=0e2b0245';
+import { plocha } from './zastavba.js?v=0e2b0245';
 
 const bunka = 48, dosah = .8;
 const vrsek = b => b.vyskaOSM || b.h || (b.levels > 0 ? b.levels * 3.2 : 5);

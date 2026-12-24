@@ -1,9 +1,10 @@
-// Koruny zblízka. V dálce stačí stromu pár velkých trsů, u hráče by ale vypadaly jako
+// Koruny zblízka. Prostorový model stromu má pár velkých trsů, u hráče by vypadaly jako
 // tahy štětcem. Nejbližší stromy proto dostanou stovky větviček s listy na stejných
-// místech, kde má vzdálený model trsy. Tvar i barva tak při přechodu zůstanou.
+// místech, z modelu jim zůstane kmen s větvemi. Stejný strom se vyfotí i pro pohled
+// zdálky (koruny-zdalky.js), tvar i barva tak při přechodu zůstanou.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=ea83af42';
-import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=ea83af42';
+import { generator } from './prostor.js?v=0e2b0245';
+import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=0e2b0245';
 
 // větev v atlasu, počet větviček, poloviční délka v metrech, sklon osy vzhůru, jas.
 // Jas srovná průměrnou barvu s dálkovým modelem, aby strom při přechodu nepotemněl.
@@ -25,12 +26,12 @@ const KER = ['listnac', 120, .36, .55, 1.24], OKRASA = ['ker', 130, .27, .4, 1.2
   volne: { tropy: ['tropy', 130, .34, .4, 1.02], sucho: ['uzke', 110, .34, .6, 1.22], more: ['uzke', 130, .34, .6, 1.24], step: ['drobne', 110, .34, .6, 1.24] },
   okrasne: { tropy: ['tropy', 120, .27, .35, 1.05], sucho: ['uzke', 120, .28, .5, 1.22] },
 };
-// Největší počet a dosah podle úrovně detailu, zvlášť pro stromy a pro keře.
-// Prolnutí se vzdáleným modelem zabere posledních pár metrů.
-const UROVNE = [[0, 0, 0, 0], [26, 27, 40, 16], [54, 44, 130, 32]];
+// Kolik stromů a do jaké dálky je prostorových, potom totéž pro keře. Prolnutí se
+// snímkem stromu zabere posledních pár metrů.
+const UROVNE = [[12, 18, 24, 11], [26, 27, 40, 16], [54, 44, 130, 32]];
 const KROK = 2.5;
 export const PROLNUTI = [7, 4];
-export const jeKer = typ => typ === 5 || typ === 14 || typ === 20 || typ === 21;
+export const jeKer = typ => typ === 5 || typ === 9 || typ === 14 || typ === 20 || typ === 21;
 
 export function vetevKoruny(druh, typ, oblast) {
   if (typ === 20 || typ === 21) return KROVI.okrasne[oblast.pas] || OKRASA;
@@ -262,6 +263,10 @@ export function korunaZblizka(vzor, druh, typ, oblast) {
 // Obojí je odhad podle krajiny.
 export const kvetouci = pas => ({ tropy: [.42, 1], more: [.42, 1], savana: [.24, 1], sucho: [.24, 1], mirne: [.3, 0], hory: [.16, 0] }[pas] || [.1, 0]);
 
+// Podíl stromů, které na podzim zčervenají. Javory a duby východu Severní Ameriky
+// a východní Asie jsou jimi proslulé, v Evropě převládá žlutá. Podíly jsou odhad.
+export const cervenyPodzim = ([lon, lat]) => lon > -100 && lon < -55 && lat > 30 && lat < 52 ? .42 : lon > 108 && lon < 147 && lat > 27 && lat < 47 ? .36 : .08;
+
 // Atlas se kreslí jednou a sdílí ho i sousední výřez při přeletu.
 let podklad, pocetAtlasu = 0;
 export function atlasVetvi() {
@@ -277,30 +282,42 @@ export function atlasVetvi() {
   return textura;
 }
 
-// Který strom je zblízka, se přepočítá po pár krocích. Vzdálenost, od níž se kreslí
-// vzdálený model, nese společná veličina blizko: x, z kamery, dosah stromů a dosah keřů.
-export function blizkeKoruny(scena, modely, material, stin, blizko) {
+// Které stromy jsou prostorové, se přepočítá po pár krocích. Kamera a dosah jdou do
+// společných veličin, podle nich se strom ve vrcholech střídá se svým snímkem.
+// Druh má kostru z modelu a větvičky, kapradina jen kostru.
+export function blizkeKoruny(scena, druhy, latky, blizko, meze) {
   const site = new Map();
-  let x0 = NaN, z0 = NaN, mira = [0, 0], verze = -1;
-  for (const [typ, geo] of modely) {
-    const n = UROVNE.at(-1)[jeKer(typ) ? 2 : 0], m = new T.InstancedMesh(geo, material, n);
-    for (const [jmeno, pole] of [['opada', new Float32Array(n * 4)], ['obal', new Float32Array(n * 4)]]) geo.setAttribute(jmeno, new T.InstancedBufferAttribute(pole, 4));
-    m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+  let x0 = NaN, y0 = NaN, z0 = NaN, mira = [0, 0], verze = -1, bylaUroven = -1;
+  function sit(geo, { material, stin }, typ, n, spolecna) {
+    // Pole patří jen této síti, vrcholy sdílí s modelem.
+    const g = new T.BufferGeometry();
+    g.index = geo.index;
+    Object.assign(g.attributes, geo.attributes);
+    for (const jmeno of ['opada', 'obal']) g.setAttribute(jmeno, spolecna?.geometry.attributes[jmeno] || new T.InstancedBufferAttribute(new Float32Array(n * 4), 4));
+    const m = new T.InstancedMesh(g, material, n);
+    if (spolecna) { m.instanceMatrix = spolecna.instanceMatrix; m.instanceColor = spolecna.instanceColor; }
+    else m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3);
     m.count = 0;
     m.visible = m.frustumCulled = false;
-    m.castShadow = true;
-    m.receiveShadow = true;
+    m.castShadow = m.receiveShadow = true;
     m.customDepthMaterial = stin;
     m.raycast = () => {};
     m.userData.druh = 'koruny';
     scena.add(m);
-    site.set(typ, m);
+    return m;
   }
+  function pridej(typ, { kostra, vetvicky }) {
+    if (site.has(typ)) return;
+    const n = UROVNE.at(-1)[jeKer(typ) ? 2 : 0], k = sit(kostra, latky.kostra, typ, n);
+    site.set(typ, { kostra: k, vetvicky: vetvicky ? sit(vetvicky, latky.blizke, typ, n, k) : null });
+    verze = -1;
+  }
+  for (const [typ, d] of druhy) pridej(typ, d);
   function vyber(kamera, dily, uroven) {
-    const meze = UROVNE[uroven], blizke = [[], []];
-    if (meze[0]) for (const { detail, skupina } of dily) if (detail) for (const m of skupina.children) {
+    const dosahy = UROVNE[uroven], blizke = [[], []];
+    for (const { detail, skupina } of dily) if (detail) for (const m of skupina.children) {
       if (!site.has(m.userData.typ)) continue;
-      const e = m.instanceMatrix.array, ker = +jeKer(m.userData.typ), dosah = meze[2 * ker + 1] + KROK;
+      const e = m.instanceMatrix.array, ker = +jeKer(m.userData.typ), dosah = dosahy[2 * ker + 1] + KROK;
       for (let i = 0; i < m.count; i++) {
         const d = Math.hypot(e[16 * i + 12] - kamera.x, e[16 * i + 13] + (ker ? .7 : 5) - kamera.y, e[16 * i + 14] - kamera.z);
         if (d < dosah) blizke[ker].push({ m, i, d });
@@ -308,13 +325,13 @@ export function blizkeKoruny(scena, modely, material, stin, blizko) {
     }
     // Je-li jich víc, než se vejde, zkrátí se dosah. Prolnutí pak začne blíž.
     mira = blizke.map((s, ker) => {
-      const kolik = meze[2 * ker], dosah = meze[2 * ker + 1];
+      const kolik = dosahy[2 * ker], dosah = dosahy[2 * ker + 1];
       s.sort((a, b) => a.d - b.d);
       return s.length > kolik ? Math.max(0, Math.min(dosah, s[kolik].d - KROK)) : dosah;
     });
-    for (const m of site.values()) m.count = 0;
-    for (const { m, i } of [...blizke[0].slice(0, meze[0]), ...blizke[1].slice(0, meze[2])]) {
-      const cil = site.get(m.userData.typ), k = cil.count++, { opada, obal } = m.geometry.attributes, c = cil.geometry.attributes;
+    for (const { kostra } of site.values()) kostra.count = 0;
+    for (const { m, i } of [...blizke[0].slice(0, dosahy[0]), ...blizke[1].slice(0, dosahy[2])]) {
+      const { kostra: cil } = site.get(m.userData.typ), k = cil.count++, { opada, obal } = m.geometry.attributes, c = cil.geometry.attributes;
       cil.instanceMatrix.array.set(m.instanceMatrix.array.subarray(16 * i, 16 * i + 16), 16 * k);
       cil.instanceColor.array.set(m.instanceColor.array.subarray(3 * i, 3 * i + 3), 3 * k);
       // Strom změřený z fotky nese vlastní tvar a průsvit.
@@ -323,22 +340,26 @@ export function blizkeKoruny(scena, modely, material, stin, blizko) {
         c.obal.array[4 * k + q] = obal ? obal.array[4 * i + q] : 0;
       }
     }
-    for (const m of site.values()) {
+    for (const { kostra: m, vetvicky } of site.values()) {
       m.visible = m.count > 0;
       if (m.count) for (const a of [m.instanceMatrix, m.instanceColor, m.geometry.attributes.opada, m.geometry.attributes.obal]) a.needsUpdate = true;
+      if (vetvicky) { vetvicky.count = m.count; vetvicky.visible = m.visible; }
     }
   }
+  const vsechny = () => [...site.values()].flatMap(({ kostra, vetvicky }) => vetvicky ? [kostra, vetvicky] : [kostra]);
   return {
+    pridej,
     // Kamera je v souřadnicích výřezu, počátek posunu odečte materiál s celou scénou.
     krok(kamera, pocatek, dily, uroven, zmena) {
-      const posun = Math.hypot(kamera.x - x0, kamera.z - z0);
-      if (!(posun < KROK) || zmena !== verze) {
-        x0 = kamera.x; z0 = kamera.z; verze = zmena;
+      const posun = Math.hypot(kamera.x - x0, kamera.y - y0, kamera.z - z0);
+      if (!(posun < KROK) || zmena !== verze || uroven !== bylaUroven) {
+        x0 = kamera.x; y0 = kamera.y; z0 = kamera.z; verze = zmena; bylaUroven = uroven;
         vyber(kamera, dily, uroven);
       }
-      blizko.value.set(kamera.x - pocatek.x, kamera.z - pocatek.z, ...mira);
+      blizko.value.set(kamera.x - pocatek.x, kamera.y - pocatek.y, kamera.z - pocatek.z);
+      meze.value.set(...mira);
     },
-    pocet: () => [...site.values()].reduce((s, m) => s + m.count, 0),
-    zrus() { for (const m of site.values()) { m.geometry.dispose(); m.dispose(); m.removeFromParent(); } },
+    pocet: () => [...site.values()].reduce((s, { kostra, vetvicky }) => s + (vetvicky?.visible ? vetvicky.count : 0), 0),
+    zrus() { for (const m of vsechny()) { m.geometry.dispose(); m.dispose(); m.removeFromParent(); } },
   };
 }

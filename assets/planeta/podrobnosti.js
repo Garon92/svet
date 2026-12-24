@@ -1,18 +1,18 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=ea83af42';
-import { ceskeBudovy } from './rso.js?v=ea83af42';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=ea83af42';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=ea83af42';
-import { openBuildings } from './open-buildings.js?v=ea83af42';
-import { evidenceBudov, evidenceMista, pouzijEvidenci } from './evidence.js?v=ea83af42';
-import { stariMesta } from './stari-mesta.js?v=ea83af42';
-import { chm } from './chm.js?v=ea83af42';
-import { gem15 } from './gem.js?v=ea83af42';
-import { atlas, najdi } from './oblasti.js?v=ea83af42';
-import { meze, vBudove } from './prostor.js?v=ea83af42';
-import { plocha } from './zastavba.js?v=ea83af42';
-import { srovnejPodklady } from './vodni-plochy.js?v=ea83af42';
-import { lhuta } from './sit.js?v=ea83af42';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=0e2b0245';
+import { ceskeBudovy } from './rso.js?v=0e2b0245';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=0e2b0245';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=0e2b0245';
+import { openBuildings } from './open-buildings.js?v=0e2b0245';
+import { evidenceBudov, evidenceMista, pouzijEvidenci } from './evidence.js?v=0e2b0245';
+import { stariMesta } from './stari-mesta.js?v=0e2b0245';
+import { chm } from './chm.js?v=0e2b0245';
+import { gem15 } from './gem.js?v=0e2b0245';
+import { atlas, najdi } from './oblasti.js?v=0e2b0245';
+import { meze, vBudove } from './prostor.js?v=0e2b0245';
+import { plocha } from './zastavba.js?v=0e2b0245';
+import { srovnejPodklady } from './vodni-plochy.js?v=0e2b0245';
+import { lhuta } from './sit.js?v=0e2b0245';
 
 const vrstvy = new WeakMap();
 

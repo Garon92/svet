@@ -1,11 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=ea83af42';
-import { krajina } from './krajina.js?v=ea83af42';
-import { pohyb } from './pohyb.js?v=ea83af42';
-import { vBudove } from './prostor.js?v=ea83af42';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=ea83af42';
+import { pametFotografii } from './foto-pamet.js?v=0e2b0245';
+import { krajina } from './krajina.js?v=0e2b0245';
+import { pohyb } from './pohyb.js?v=0e2b0245';
+import { vBudove } from './prostor.js?v=0e2b0245';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=0e2b0245';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
@@ -19,7 +19,7 @@ async function mapaOdpovida() {
   } catch { return false; }
 }
 
-export function proud({ uspora, internet, letecky, pocasi, oznam, zmena, chyba }) {
+export function proud({ uspora, internet, letecky, grafika, pocasi, oznam, zmena, chyba }) {
   let aktivni, dalsi, nahrada, odklad = 0, kandidat, od = 0;
 
   function zahod(a) {
@@ -61,7 +61,7 @@ export function proud({ uspora, internet, letecky, pocasi, oznam, zmena, chyba }
         }
         a.zaklad = z;
         a.data = z.data;
-        a.svet = krajina(a.scena, w, z, m.id, uspora, letecky);
+        a.svet = krajina(a.scena, w, z, m.id, uspora, letecky, grafika());
         const bod = navazat ? mistniBod(aktivni.m, aktivni.fyzika.p, m) : m.start || z.data.spawn;
         a.bod = bod;
         a.fyzika = pohyb(z.data, bod, m.smer, oznam, pocasi);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { strom } from '../assets/planeta/vegetace.js';
-import { blizkeKoruny, jeKer, korunaZblizka, kvetouci, vetevKoruny } from '../assets/planeta/koruny-zblizka.js';
+import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka, kvetouci, vetevKoruny } from '../assets/planeta/koruny-zblizka.js';
 import { RADY, SLOUPCE, VETVE } from '../assets/planeta/vetve-atlas.js';
 import { druhPalmy } from '../assets/planeta/kraje.js';
 
@@ -81,32 +81,66 @@ function porost(typy) {
   return { skupina, modely };
 }
 
+const latky = { kostra: { material: new T.MeshBasicMaterial(), stin: new T.MeshDepthMaterial() }, blizke: { material: new T.MeshBasicMaterial(), stin: new T.MeshDepthMaterial() } };
+const najdi = (scena, material) => scena.children.filter(m => m.material === material);
+
 test('Zblízka se kreslí jen nejbližší stromy a dosah se v hustém lese zkrátí', () => {
   const les = [], kere = [[3, 0], [20, 0], [70, 0]];
   for (let x = -60; x <= 60; x += 4) for (let z = -60; z <= 60; z += 4) les.push([x, z]);
-  const { skupina, modely } = porost([[0, les], [5, kere]]), scena = new T.Scene(), blizko = { value: new T.Vector4() };
-  const koruny = blizkeKoruny(scena, modely, new T.MeshBasicMaterial(), new T.MeshDepthMaterial(), blizko), dily = [{ detail: 2, skupina }], kde = new T.Vector3(0, 2, 0), pocatek = new T.Vector3();
+  const { skupina, modely } = porost([[0, les], [5, kere]]), scena = new T.Scene(), blizko = { value: new T.Vector3() }, meze = { value: new T.Vector2() };
+  const koruny = blizkeKoruny(scena, [...modely].map(([typ, geo]) => [typ, { kostra: geo, vetvicky: geo }]), latky, blizko, meze);
+  const dily = [{ detail: 2, skupina }], kde = new T.Vector3(0, 5, 0), pocatek = new T.Vector3();
   koruny.krok(kde, pocatek, dily, 2, 1);
-  const stromy = scena.children.find(m => m.count > 5), ker = scena.children.find(m => m !== stromy);
+  const kmeny = najdi(scena, latky.kostra.material), stromy = kmeny.find(m => m.count > 5), ker = kmeny.find(m => m !== stromy);
   assert.equal(stromy.count, 54);
   assert.equal(ker.count, 2);
+  // Větvičky stojí na stejných kmenech, polohy ani barvy se nekopírují dvakrát.
+  const vetve = najdi(scena, latky.blizke.material);
+  assert.deepEqual(vetve.map(m => m.count).sort(), [2, 54]);
+  assert.ok(vetve.every(v => v.visible && kmeny.some(k => k.instanceMatrix === v.instanceMatrix && k.instanceColor === v.instanceColor && k.geometry.attributes.opada === v.geometry.attributes.opada)));
   const mat = new T.Matrix4(), vzdalenosti = [];
   for (let i = 0; i < stromy.count; i++) { stromy.getMatrixAt(i, mat); vzdalenosti.push(Math.hypot(mat.elements[12], mat.elements[14])); }
   const ostatni = les.map(([x, z]) => Math.hypot(x, z)).sort((a, b) => a - b);
-  // Za dosahem už stojí vzdálený model. Žádný strom nesmí zůstat bez koruny.
+  // Za dosahem už stojí karta. Žádný strom nesmí zůstat bez koruny.
   assert.ok(Math.max(...vzdalenosti) <= ostatni[54] + 1e-6);
-  assert.ok(blizko.value.z > 5 && blizko.value.z < ostatni[54], `dosah ${blizko.value.z}`);
-  assert.equal(blizko.value.w, 32);
-  // Malý krok nic nepřepočítá, úroveň bez detailu koruny vypne.
+  assert.ok(meze.value.x > 5 && meze.value.x < ostatni[54], `dosah ${meze.value.x}`);
+  assert.equal(meze.value.y, 32);
+  // Malý krok nic nepřepočítá, nižší úroveň ukáže méně stromů blíž u kamery.
   const pred = stromy.instanceMatrix.version;
-  koruny.krok(kde.set(1, 2, 0), pocatek.set(10, 0, 4), dily, 2, 1);
+  koruny.krok(kde.set(1, 5, 0), pocatek.set(10, 0, 4), dily, 2, 1);
   assert.equal(stromy.instanceMatrix.version, pred);
-  assert.deepEqual([blizko.value.x, blizko.value.y], [-9, -4]);
+  assert.deepEqual(blizko.value.toArray(), [-9, 5, -4]);
+  const drive = meze.value.x;
   koruny.krok(kde, pocatek, dily, 0, 2);
-  assert.equal(koruny.pocet(), 0);
-  assert.ok(blizko.value.z <= 0 && blizko.value.w <= 0);
+  assert.ok(koruny.pocet() > 0 && koruny.pocet() < 20 && meze.value.x < drive);
   koruny.krok(kde, pocatek, [], 2, 3);
   assert.equal(koruny.pocet(), 0);
   koruny.zrus();
   assert.equal(scena.children.length, 0);
+});
+
+test('Nad lesem se vzdálenost měří i do výšky, stromy pod letícím hráčem kreslí karty', () => {
+  const { skupina, modely } = porost([[0, [[0, 0], [4, 0], [30, 0]]]]), scena = new T.Scene(), blizko = { value: new T.Vector3() }, meze = { value: new T.Vector2() };
+  const koruny = blizkeKoruny(scena, [...modely].map(([typ, geo]) => [typ, { kostra: geo, vetvicky: null }]), latky, blizko, meze), dily = [{ detail: 2, skupina }], pocatek = new T.Vector3();
+  const pocet = () => najdi(scena, latky.kostra.material).reduce((s, m) => s + m.count, 0);
+  koruny.krok(new T.Vector3(0, 5, 0), pocatek, dily, 2, 1);
+  assert.equal(pocet(), 3);
+  // Shader porovnává stejnou vzdálenost se stejným dosahem, jinak by strom zmizel úplně.
+  koruny.krok(new T.Vector3(0, 5 + 40, 0), pocatek, dily, 2, 1);
+  assert.equal(pocet(), 2);
+  assert.ok(Math.hypot(30, 40) > meze.value.x);
+  koruny.krok(new T.Vector3(0, 80, 0), pocatek, dily, 2, 1);
+  assert.equal(pocet(), 0);
+  // Druh bez větviček, třeba kapradí, má jen kostru.
+  assert.equal(najdi(scena, latky.blizke.material).length, 0);
+  // Nový druh přibude, až ho krajina potřebuje, a stejný se nepřidá podruhé.
+  const geo = new T.BufferGeometry();
+  koruny.pridej(1, { kostra: geo, vetvicky: geo }); koruny.pridej(1, { kostra: geo, vetvicky: geo });
+  assert.equal(scena.children.length, 3);
+  koruny.zrus();
+});
+
+test('Červené podzimní koruny převládají jen tam, kde je mají ve skutečnosti', () => {
+  assert.ok(cervenyPodzim([-72.8, 44.3]) > .3 && cervenyPodzim([135.78, 35]) > .3);
+  assert.ok(cervenyPodzim([14.4, 50.1]) < .15 && cervenyPodzim([-120, 45]) < .15);
 });

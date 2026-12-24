@@ -1,11 +1,11 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { dosahPatra } from './patro-lesa.js?v=ea83af42';
-import { druhStromu } from './skladba.js?v=ea83af42';
-import { mlhaStinu, silaVMlze } from './opar.js?v=ea83af42';
-import { generator, povrch } from './prostor.js?v=ea83af42';
-import { lezici } from './snih.js?v=ea83af42';
+import { dosahPatra } from './patro-lesa.js?v=0e2b0245';
+import { druhStromu } from './skladba.js?v=0e2b0245';
+import { mlhaStinu, silaVMlze } from './opar.js?v=0e2b0245';
+import { generator, povrch } from './prostor.js?v=0e2b0245';
+import { lezici } from './snih.js?v=0e2b0245';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -187,9 +187,6 @@ export function vetvicky() {
   t.wrapS=t.wrapT=T.RepeatWrapping;
   return t;
 }
-// Holý strom: zblízka větvičky, od čtyřiceti do osmdesáti metrů přejdou do řídkých
-// šedohnědých trsů. Tenké čárky by tam jen zrnily. Přechod drží jednotlivé trsy
-// pohromadě podle místa v koruně, obrazovkový rastr by v dálce tvořil tečky.
 // V mírné zimě opadá jen část druhů, ostatní zůstanou zelené. Sezóna nese podíl
 // opadavých, vybraný strom proto projde celým podzimem i zimou.
 export const opadKoruny=`
@@ -199,13 +196,15 @@ float opadStromu(float los, vec3 sezona){
 }
 `;
 export const zimniKoruna=`
-bool bezListi=opadavost*sezona.z>.58 && vMapUv.y>.5;
-float shluk=fract(sin(dot(floor(mistoListu*1.9),vec3(12.99,78.23,37.72)))*4375.5);
-bool holaKoruna=bezListi && smoothstep(38.,82.,vzdListu)<=shluk*.98+.01;
+bool bezListi=opadavost*sezona.z>.58 && vMapUv.y>.5, holaKoruna=bezListi;
 if(holaKoruna){
-  diffuseColor.a=texture2D(vetvicky,vMapUv*2.).a;
-  if(diffuseColor.a<.3) discard;
-  diffuseColor.a=1.;
+  // Větvička tenčí než bod obrazovky se do něj promítne jen zčásti. Bez zesílení by se
+  // koruna ve třiceti metrech rozpadla na tečky. Trs viděný skoro z hrany naopak zmizí,
+  // slil by se v prkno.
+  vec2 naBod=vMapUv*2.*vec2(textureSize(vetvicky,0)), vx=dFdx(naBod), vy=dFdy(naBod);
+  float uroven=log2(max(1.,abs(vx.x*vy.y-vx.y*vy.x)/max(1e-3,max(length(vx),length(vy)))));
+  float zHrany=abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)));
+  diffuseColor.a=min(1.,texture2D(vetvicky,vMapUv*2.).a*(1.+.62*uroven))*smoothstep(.08,.34,zHrany);
 }`;
 
 // Bezindexové opakování vrcholů by výrazně zdražilo zejména palmové listy.
