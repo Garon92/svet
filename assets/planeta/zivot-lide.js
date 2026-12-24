@@ -1,9 +1,9 @@
 // Jednotkou je metr. Siluetu oděvu a končetin tvoří proměnlivé průřezy.
 // Kloub označuje část, která se bude otáčet kolem společného bodu.
-import { omez } from './prostor.js?v=2d26f6f2';
-import { snezi } from './zivot-teplota.js?v=2d26f6f2';
-export { teplotaProOdev } from './zivot-teplota.js?v=2d26f6f2';
-import { postoj } from './kroky.js?v=2d26f6f2';
+import { omez } from './prostor.js?v=0a9ba09c';
+import { snezi } from './zivot-teplota.js?v=0a9ba09c';
+export { teplotaProOdev } from './zivot-teplota.js?v=0a9ba09c';
+import { postoj } from './kroky.js?v=0a9ba09c';
 
 const plet=-1, triko=-2, vlasy=-8, kalhoty=-9, doplnek=-10, spodniRukav=-24, nohavice=-25;
 const tmava=0x202c38, bila=0xf5eddc, kuze=0x7d4428, zip=0x99a6a8;

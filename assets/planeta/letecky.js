@@ -5,10 +5,10 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=2d26f6f2';
-import { dlazdice, umisteni, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista, kotvaUlic } from './letecky-mapa.js?v=2d26f6f2';
-import { suchoKraje } from './mapa-travy.js?v=2d26f6f2';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=2d26f6f2';
+import { doMapy } from './prostor.js?v=0a9ba09c';
+import { dlazdice, umisteni, naDlazdicich, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista, kotvaUlic } from './letecky-mapa.js?v=0a9ba09c';
+import { suchoKraje } from './mapa-travy.js?v=0a9ba09c';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=0a9ba09c';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -143,8 +143,9 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       const zdroje = vse.filter(id => nejvic(id)>=(m===okoli ? m.z-1 : m.z));
       if(!zdroje.length) { m.pole[i] = {x,y,od:0,prazdna:true}; continue; }
       // Bez spojení zůstane místo prázdné a hra se zeptá až po dalším posunu.
-      m.pole[i] = smi ? {x,y,od:0,ceka:true} : {x,y,od:0,prazdna:true,chyba:performance.now()};
-      if(smi) nove.push({uroven:m.nazev,z:m.z,x,y,zdroje,okraj,blok:[sudy(x,roh[0]),sudy(y,roh[1])]});
+      const dotaz = {uroven:m.nazev,z:m.z,x,y,zdroje,okraj,blok:[sudy(x,roh[0]),sudy(y,roh[1])]};
+      m.pole[i] = smi ? {x,y,od:0,ceka:true,dotaz} : {x,y,od:0,prazdna:true,chyba:performance.now()};
+      if(smi) nove.push(dotaz);
     }
     if(!nove.length) return;
     stav.ceka += nove.length;
@@ -198,6 +199,8 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
     stav.ceka--; stav.bajtu += bajty;
     if(!p || p.x!==x || p.y!==y) { obraz?.close(); return; }
     p.ceka = false;
+    // Oprava hotové dlaždice se nepovedla, stará zůstane.
+    if(!obraz && p.od) return;
     p.jas = svetlost;
     p.sito = sito;
     p.zdroje = zdroje;
@@ -353,6 +356,17 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
         else { zalozMozaiky(origin,[0,0]); for(const s of svety) spoj(s); }
       }
       pozadej(origin);
+    },
+    // Místa, kde ve hře stojí letadlo. Dlaždice, na kterých je vyfocené, se složí znovu bez něj.
+    zalep(origin,mista) {
+      if(!prace || !vyrez || !mista.length) return;
+      prace.postMessage({zaplaty:{origin,mista}},mista.map(z=>z.rgba.buffer));
+      for(const m of mozaiky()) {
+        const ramy = mista.map(({x0,z0,krok,w,h}) => naDlazdicich(origin,m.z,[x0,z0,x0+w*krok,z0+h*krok]));
+        const znovu = m.pole.filter(p => p && !p.prazdna && ramy.some(([a,b,c,d]) => a<p.x+1 && c>p.x && b<p.y+1 && d>p.y));
+        stav.ceka += znovu.length;
+        if(znovu.length) prace.postMessage({dlazdice:znovu.map(p => p.dotaz)});
+      }
     },
     svet(origin,{waterLevel=0,oblast,barvaUlic}={},teren) {
       const s = { origin, ulice:barvaUlic, vyrez:umisteni(origin,15,SIRE), odSnehu:dolniSnih(origin[1])-waterLevel };

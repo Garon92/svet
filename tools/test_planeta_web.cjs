@@ -55,6 +55,13 @@ const assert = require('node:assert/strict');
     await klik('.zp-info');
     assert.match(await page.locator('.zp-obsah').innerText(), /Hra doplnila/);
     await klik('.zp-konec');
+    // Esc zavře kartu i několikrát po sobě a hra přitom běží dál.
+    for (let i = 0; !dotyk && i < 4; i++) {
+      await page.keyboard.press('KeyP');
+      await page.waitForFunction(() => document.querySelector('.zp-okno')?.hidden === false);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.querySelector('.zp-okno')?.hidden);
+    }
     if (dotyk) {
       // Podržení virtuální páčky. Souběžně se dá pravým prstem zapnout jetpack.
       const r = await page.locator('.zp-palec').boundingBox();

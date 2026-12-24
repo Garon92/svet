@@ -1,7 +1,7 @@
 // Letecké snímky úřadů, které je dovolují zobrazit zdarma, bez klíče a s uvedením
 // zdroje. Podmínky a stav služeb popisuje docs/planeta-zdroje.md. Bez prohlížeče,
 // výběr zdroje ověřuje tools/test_planeta_ortofota.mjs.
-import { UZEMI } from './ortofota-uzemi.js?v=2d26f6f2';
+import { UZEMI } from './ortofota-uzemi.js?v=0a9ba09c';
 
 // Kde se území překrývají, má přednost dřívější zdroj, proto stojí města před
 // státem. Adresa s {x} a {y} vede na hotové dlaždice, s {box} na mapový server,
@@ -48,7 +48,7 @@ export const ORTOFOTA = {
     url:wms('https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C?','IMAGES_DOP_20_RGB') },
   'de-by': { kredit:'© Bayerische Vermessungsverwaltung', nazev:'DOP20 Bayern', licence:CC, odkaz:'https://www.geodaten.bayern.de/',
     url:wms('https://geoservices.bayern.de/od/wms/dop/v1/dop20?','by_dop20c') },
-  'de-he': { kredit:'© HVBG', nazev:'DOP20 Hessen', licence:'volné užití, § 18 HVGG', odkaz:'https://gds.hessen.de/',
+  'de-he': { kredit:'© HVBG', nazev:'DOP20 Hessen', licence:'volné užití, § 18 HVGG', odkaz:'https://gds.hessen.de/', stiny:true,
     url:wms('https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?','he_dop_rgb') },
   'de-hh': { kredit:'© FHH, LGV', nazev:'DOP Hamburg', licence:DL, odkaz:'https://geoportal-hamburg.de/',
     url:wms('https://geodienste.hamburg.de/wms_dop_zeitreihe_unbelaubt?','dop_zeitreihe_unbelaubt') },

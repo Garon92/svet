@@ -212,7 +212,7 @@ test('Úpravu snímku si říká zdroj sám', () => {
   const po = (id, ...c) => { const d = Uint8ClampedArray.from([...c, 255]); pripravSnimek(d, ORTOFOTA[id]); return [...d]; };
   assert.deepEqual(po('cz', 21, 39, 66), [21, 39, 66, 255]);
   // Ulice mezi mrakodrapy není černomodrá.
-  for (const id of ['us-nyc', 'br-sp', 'au-nsw', 'au-qld', 'esri']) { const [r, g, b] = po(id, 21, 39, 66); assert.ok(g > 55 && b - r < 30, id + ' ' + [r, g, b]); }
+  for (const id of ['us-nyc', 'br-sp', 'au-nsw', 'au-qld', 'de-he', 'esri']) { const [r, g, b] = po(id, 21, 39, 66); assert.ok(g > 55 && b - r < 30, id + ' ' + [r, g, b]); }
   // Faerská louka má na snímku křiklavou barvu. Jas zůstane, zelená taky.
   const louka = po('fo', 150, 190, 20);
   assert.ok(louka[1] - louka[2] > 80 && louka[1] - louka[2] < 110 && Math.abs(.3 * louka[0] + .59 * louka[1] + .11 * louka[2] - 159) < 1.5, 'louka ' + louka);
@@ -223,6 +223,10 @@ test('Stíny z družice zesvětlají bez nádechu, listí a bazén si barvu nech
   const rozpeti = c => Math.max(...c) - Math.min(...c);
   const asfalt = bod(38, 52, 58);
   assert.ok(asfalt[1] > 70 && asfalt[1] < 100 && rozpeti(asfalt) < 9, 'asfalt ' + asfalt);
+  // Stíny mezi mrakodrapy ve Frankfurtu a v New Yorku.
+  for (const c of [[8, 28, 58], [21, 44, 67], [26, 41, 68]]) { const stin = bod(...c); assert.ok(stin[1] > 45 && rozpeti(stin) < 9, 'hluboký stín ' + stin); }
+  const plech = bod(40, 80, 150);
+  assert.ok(plech[2] - plech[0] > 75, 'modrá střecha ' + plech);
   const dlazba = bod(140, 158, 156);
   assert.ok(rozpeti(dlazba) < 9 && Math.abs(dlazba[1] - 152) < 9, 'dlažba ' + dlazba);
   const listi = bod(48, 74, 40);

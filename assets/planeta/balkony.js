@@ -3,7 +3,7 @@
 // s posunutými souřadnicemi, takže má vlastní okna i klimatizace. Zábradlí, markýzy a zasklení leží
 // v rovině průčelí před ní. Funguje to zblízka i z dálky a nestojí to žádné trojúhelníky.
 // Které domy balkony mají, rozhoduje balkony-zeme.js.
-import { omez } from './prostor.js?v=2d26f6f2';
+import { omez } from './prostor.js?v=0a9ba09c';
 
 // Kód do jednoho bajtu (mira-sten.js): druh + 1, polí na byt, průběžný, plný parapet, první byt o pole užší.
 export const kodBalkonu = b => b ? b.druh + 1 | omez(b.poli, 2, 5) - 2 << 3 | (b.vcelku ? 32 : 0) | (b.plny ? 64 : 0) | (b.posun ? 128 : 0) : 0;

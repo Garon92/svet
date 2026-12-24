@@ -3,7 +3,7 @@
 // Rozsah ±800 m zahrnuje i okraj výřezu při načítání další části světa.
 export const N = 641;
 export const KROK = 2.5;
-export function obrysOkoli(teren, strecha, lampy=[]) {
+export function obrysOkoli(teren, strecha, lampy=[], reflektory=[]) {
   const zaklad=Math.floor(teren(0,0))-4096, body=new Uint8Array(N*N*4);
   for(let j=0;j<N;j++) for(let i=0;i<N;i++) {
     const x=(i-(N-1)/2)*KROK,z=(j-(N-1)/2)*KROK;
@@ -24,6 +24,14 @@ export function obrysOkoli(teren, strecha, lampy=[]) {
         const jas=255*Math.max(0,1-r2/138)**2/(1+r2/25);
         body[a]=Math.min(255,body[a]+Math.round(jas));
       }
+    }
+  }
+  // Reflektor z vysokého stožáru osvítí plochu daleko kolem sebe.
+  for(const [x,z,dosah,sila] of reflektory){
+    const u=x/KROK+(N-1)/2,v=z/KROK+(N-1)/2,R=dosah/KROK;
+    for(let j=Math.max(0,Math.ceil(v-R));j<=Math.min(N-1,v+R);j++) for(let i=Math.max(0,Math.ceil(u-R));i<=Math.min(N-1,u+R);i++){
+      const a=4*(i+j*N)+3;
+      body[a]=Math.min(255,body[a]+Math.round(sila*Math.max(0,1-((i-u)**2+(j-v)**2)/(R*R))**1.5));
     }
   }
   return {body,zaklad};

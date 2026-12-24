@@ -4,7 +4,6 @@ import assert from './tvrzeni.mjs';
 import { ASFALT, BETON } from '../assets/planeta/dlazba.js';
 import { SEKANA } from '../assets/planeta/puda.js';
 import { sitStrech } from '../assets/planeta/chybejici-domy.js';
-import { najdiLetadla, vypln } from '../assets/planeta/letadla-snimek.js';
 import { cekaciMista, kresliLetiste, odstinDrahy, rozlozLetiste, BARVA, POVRCH_DRAHY } from '../assets/planeta/letiste-kresba.js';
 import {
   DRAHA, LETOVA, PLOCHA, POJEZD, STOJANKA, TRAVNIK, bezPorostu, cislaDrahy, druhPlochy, druhyBunek, jeZpevnena, oznacLetiste,
@@ -278,26 +277,4 @@ test('Na betonu letiště se nedokreslují chybějící domy', () => {
   const vse = strech(null), bez = strech({ plochy: [{ druh: 'aerodrome', p: areal }] }), heliport = strech({ plochy: [{ druh: 'helipad', p: areal }] });
   blizko((vse - bez) * 2 * 64, 2000 * 1000, 60000, 'vynechaná plocha');
   assert.equal(heliport, vse);
-});
-
-test('Hledač najde na snímku letadlo i s kurzem, prázdný beton ani autobus ho nesplete', () => {
-  // Trup, šípová křídla a ocas letadla dlouhého 37 m s přídí v bodě x, z.
-  const kresli = (obraz, x, z, smer, dily, barva) => {
-    const c = Math.cos(smer), s = Math.sin(smer);
-    for (const p of dily) vypln([p.map(([u, v]) => [N / 2 + (x + u * c - v * s) / KROK - .5, N / 2 + (z + u * s + v * c) / KROK - .5])], N, N, k => { for (let q = 0; q < 3; q++) obraz.rgba[4 * k + q] = barva[q]; });
-  };
-  const letadlo = [[[0, -.8], [0, .8], [-3, 2], [-30, 2], [-37, .6], [-37, -.6], [-30, -2], [-3, -2]], ...[-1, 1].map(s => [[-12, 1.8 * s], [-20, 17.5 * s], [-22.5, 17.5 * s], [-20, 1.8 * s]]), ...[-1, 1].map(s => [[-31, s], [-35, 6.2 * s], [-37, 6.2 * s], [-36, s]])];
-  const letiste = { plochy: [{ p: obdelnik(-400, -300, 400, 300) }] }, obraz = snimek(() => SEDY);
-  assert.equal(najdiLetadla(obraz, letiste, []).length, 0);
-  kresli(obraz, 100, -200, 0, [obdelnik(-12, -1.4, 0, 1.4)], BILA);
-  kresli(obraz, -120, 40, 2.2, letadlo, BILA);
-  const nalez = najdiLetadla(obraz, letiste, []);
-  assert.equal(nalez.length, 1);
-  const [n] = nalez;
-  blizko(n.x, -120, 4, 'příď x'); blizko(n.z, 40, 4, 'příď z');
-  assert(Math.cos(n.smer - 2.2) > .985, 'kurz ' + n.smer);
-  blizko(n.rozpeti, 35, 7, 'rozpětí');
-  // Mimo letištní plochu se nehledá, dům zakryje všechno pod sebou.
-  assert.equal(najdiLetadla(obraz, { plochy: [{ p: obdelnik(200, 200, 300, 300) }] }, []).length, 0);
-  assert.equal(najdiLetadla(obraz, letiste, [obdelnik(-160, 0, -80, 60)]).length, 0);
 });

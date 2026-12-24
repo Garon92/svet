@@ -1,5 +1,5 @@
 // Jak se stavba jmenuje na kartě a co k ní říct. Účel zná mapa, nebo ho hra odhadla.
-import { FOLIE } from './sklenik.js?v=2d26f6f2';
+import { FOLIE } from './sklenik.js?v=0a9ba09c';
 
 const druhy = {
   sklenik: ['Skleník', 'Sklem projde slunce dovnitř a teplo zůstane uvnitř. Zelenina a květiny tu rostou i v zimě.'],
@@ -83,3 +83,24 @@ export const puvodUcelu = d => ({
   zona: ' Účel stavby hra odhadla podle plochy v mapě, na které stojí.',
   hala: ' Účel stavby v mapě chybí. Hra ho odhadla podle rozměrů, okolí a leteckého snímku.',
 })[d.odhadUcelu] || '';
+
+// Co jezdí kolem letadel na stojánce.
+const vozy = {
+  tahac: ['Tahač vozíků', 'Táhne za sebou vláček vozíků s kufry od haly k letadlu a zase zpátky.'],
+  vozik: ['Vozík na kufry', 'Kufry cestujících tu jedou pod stříškou, aby na ně nepršelo.'],
+  kontejner: ['Kontejner do letadla', 'Velká letadla vozí kufry v kontejnerech. Jedna hrana je šikmá, aby se kontejner vešel do kulatého břicha.'],
+  pas: ['Nakládací pás', 'Kufry po něm jedou rovnou do břicha letadla.'],
+  nakladac: ['Nakladač', 'Plošina zvedne celý kontejner s kufry až k nákladovým dveřím.'],
+  catering: ['Vůz s jídlem', 'Celá skříň se zvedne ke dveřím a posádka si převezme jídlo a pití na cestu.'],
+  cisterna: ['Cisterna s palivem', 'Palivo se vozí hlavně v křídlech. Do běžného letadla se ho vejde asi 24 tisíc litrů, to je skoro 500 plných nádrží auta.'],
+  zdroj: ['Zdroj proudu', 'Dává letadlu elektřinu, když neběží motory. Uvnitř se díky němu svítí.'],
+  schody: ['Schody k letadlu', 'Přijedou až ke dveřím letadla, které stojí daleko od nástupního mostu.'],
+  vytlacovac: ['Tahač letadel', 'Letadlo běžně necouvá. Od haly ho odtlačí tenhle nízký a těžký tahač.'],
+  autobus: ['Letištní autobus', 'Vozí cestující k letadlům, která stojí daleko od haly.'],
+  kuzel: ['Oranžový kužel', 'Hlídá konec křídla nebo motor, aby do nich nikdo nenarazil.'],
+  klin: ['Klín pod kolo', 'Drží kolo na místě, aby se letadlo samo nerozjelo.'],
+};
+export function popisVozu(druh) {
+  const [nazev, popis] = vozy[druh] || ['Letištní technika', 'Pomáhá připravit letadlo na další let.'];
+  return { nazev, popis, puvod: 'Tuhle techniku sem postavila hra. Skutečná se po letišti pořád přesouvá.' };
+}

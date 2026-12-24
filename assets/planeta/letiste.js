@@ -1,10 +1,10 @@
 // Letiště. Osy drah, pojezdové dráhy, odbavovací plochy a východy k letadlům jsou z mapy,
 // šířka dráhy a její práh z leteckého snímku. Podrobnosti v docs/planeta-letiste.md.
 import { clipPolyline, clipPolygon, classifyRings } from '../vendor/vektor/vektor.js';
-import { omez } from './prostor.js?v=2d26f6f2';
-import { SEKANA } from './puda.js?v=2d26f6f2';
-import { ASFALT, BETON } from './dlazba.js?v=2d26f6f2';
-import { podelCary, vypln } from './letadla-snimek.js?v=2d26f6f2';
+import { omez } from './prostor.js?v=0a9ba09c';
+import { SEKANA } from './puda.js?v=0a9ba09c';
+import { ASFALT, BETON } from './dlazba.js?v=0a9ba09c';
+import { podelCary, vypln } from './letadla-snimek.js?v=0a9ba09c';
 
 const R = 1280;
 export const PLOCHA = 102;
@@ -559,8 +559,8 @@ export function oznacLetiste(data) {
     // Kdo hledal obrysy domů na snímcích počítačem, měl za střechy i letadla a vozíky na ploše.
     if (b.vida && (pod === DRAHA || pod === POJEZD || pod === STOJANKA && m2 < 900 && venku > .8)) { pocty.omyly++; continue; }
     const typ = BEZNE.has(b.typ) || !b.typ, bran = m2 > 60 || typ ? uBran(okraj) : 0, v = b.vyskaOSM || b.h || 5;
-    // Nástupní mosty kreslí hra sama podle letadel, z mapy by zůstaly jen krabičky.
-    if (typ && bran && m2 < 150 && v < 9 && !b.spodek) { l.mostu = (l.mostu || 0) + 1; continue; }
+    // Drobné obrysy u bran jsou chodby k nástupním mostům, kreslí je nastupni-mosty.js.
+    if (typ && bran && m2 < 150 && v < 9 && !b.spodek) { if (!b.vida) (l.krabice ||= []).push(b); continue; }
     zbyva.push(b);
     b.letiste = true;
     if (b.typ === 'control_tower' || (typ || ['tower', 'observation_tower'].includes(b.typ)) && v > 20 && m2 < 420 && v > 1.25 * Math.sqrt(m2)) { b.typ = 'control_tower'; pocty.veze++; continue; }

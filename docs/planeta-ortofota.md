@@ -92,8 +92,9 @@ z registru a hra se vrátí k družici.
 - Místo chybějící dlaždice posílá služba vždy stejný obrázek s nápisem o 2 521 bajtech. Hra ho zahodí,
   pro okolí hráče zkusí ještě jednou hrubší úroveň a jinak nechá družici.
 - Snímky pocházejí většinou z družic. Stíny mají skoro černé a asfalt do modrozelena, proto je hra
-  zesvětlí a nádech ubere. Zeleň, tašky a bazény si barvu nechají. Totéž dělá v New Yorku, São Paulu, Sydney
-  a Brisbane, kde leží velká část ulic ve stínu mrakodrapů. Faerským snímkům jen ubere sytost.
+  zesvětlí a nádech ubere. Zeleň, tašky, modré plechy a bazény si barvu nechají. Totéž dělá v New Yorku,
+  São Paulu, Sydney, Brisbane a Hesensku, kde leží velká část ulic ve stínu mrakodrapů. Hluboký stín je tam
+  na snímku sytě modrý, ve hře je proto skoro šedý. Faerským snímkům jen ubere sytost.
 - Barvy jsou vyvážené po celém světě, k družicovému snímku se proto přizpůsobují jen málo.
 - Po celém světě zůstává slabý zelený nádech. Ve 33 městech vyšel asfalt o 6 až 35 % zelenější, než jaký je,
   zatímco snímky českého a italského úřadu jsou neutrální. Hra proto po přistání změří barvu zpevněných ulic

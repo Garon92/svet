@@ -74,11 +74,12 @@ export function stozar(x,y,z,h,dx,dz,bod,barva){
 // vidět zdroj světla. Celá síť má jediný průchod a respektuje zakrytí.
 export function zareLamp(T,scena,lampy,noc,letiste) {
   if(!lampy?.length && !letiste?.length) return;
-  const barvy=[[1,.92,.74],[.12,1,.42],[1,.13,.08],[.14,.36,1]];
+  const barvy=[[1,.92,.74],[.12,1,.42],[1,.13,.08],[.14,.36,1],[1,.9,.7]];
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute([...(lampy||[]).flatMap(([x,z,y,h,,dx=0,dz=0])=>[x+dx,y+h-((dx||dz) ? .16 : .47),z+dz]),...(letiste||[]).flatMap(([x,y,z])=>[x,y,z])],3));
-  // Lampy svítí teple. Návěstidla mají bílou, zelenou, červenou a modrou a jsou menší.
-  g.setAttribute('barvaSvetla',new T.Float32BufferAttribute([...(lampy||[]).flatMap(()=>[1,.774,.42,1]),...(letiste||[]).flatMap(([,,,druh])=>[...barvy[druh],.42])],4));
+  // Lampy svítí teple. Návěstidla mají bílou, zelenou, červenou a modrou a jsou menší,
+  // reflektory nad stojánkou naopak větší.
+  g.setAttribute('barvaSvetla',new T.Float32BufferAttribute([...(lampy||[]).flatMap(()=>[1,.774,.42,1]),...(letiste||[]).flatMap(([,,,druh])=>[...barvy[druh],druh===4?1.7:.42])],4));
   const m=new T.ShaderMaterial({
     transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{noc},
     vertexShader:`

@@ -2,9 +2,9 @@
 // i nízkou zeleň. Část jejích nízkých hodnot ale leží na střechách a autech, proto musí
 // souhlasit i letecký snímek a místo nesmí být dům ani okraj vysoké koruny.
 // Kde podrobná mapa není, vysadíme jen záhony u zdí obytných domů. To je odhad.
-import { DIL, generator, omez } from './prostor.js?v=2d26f6f2';
-import { zelen } from './puda.js?v=2d26f6f2';
-import { vlaha } from './mapa-travy.js?v=2d26f6f2';
+import { DIL, generator, omez } from './prostor.js?v=0a9ba09c';
+import { zelen } from './puda.js?v=0a9ba09c';
+import { vlaha } from './mapa-travy.js?v=0a9ba09c';
 
 export const STALEZELENY=20, OPADAVY=21;
 const KROK=1.3, DOSAH=2*DIL, NEJVIC=1900;

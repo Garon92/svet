@@ -1,7 +1,9 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
-import { druhStromu } from './skladba.js?v=2d26f6f2';
-import { kolizePlotu } from './oploceni.js?v=2d26f6f2';
+import { druhStromu } from './skladba.js?v=0a9ba09c';
+import { kolizePlotu } from './oploceni.js?v=0a9ba09c';
+import { kolizeLetadla } from './letadlo-tvar.js?v=0a9ba09c';
+import { povrch } from './prostor.js?v=0a9ba09c';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 
@@ -49,6 +51,18 @@ export function prekazky(data){
     const p={x:q.x,z:q.z,r:q.r,y:q.y,h:d.min-q.y}, k=bunka(q.x,q.z);
     if(!okoli.has(k)) okoli.set(k,new Set());
     okoli.get(k).add(p);
+  }
+
+  if(data.letadla?.mista.length || data.letiste?.pevne?.length) {
+    const teren=povrch(data);
+    for(const p of [...(data.letadla?.mista || []).flatMap(a=>kolizeLetadla(a,teren)),...(data.letiste?.pevne || [])]) {
+      const presah=p.r+.4;
+      for(let i=Math.floor((p.x-presah)/8);i<=Math.floor((p.x+presah)/8);i++) for(let j=Math.floor((p.z-presah)/8);j<=Math.floor((p.z+presah)/8);j++) {
+        const k=i*65536+j;
+        if(!okoli.has(k)) okoli.set(k,new Set());
+        okoli.get(k).add(p);
+      }
+    }
   }
 
   function naraz(x,z,y,r=.265,odX,odZ){

@@ -3,10 +3,10 @@
 // Letecké snímky: úřady ze seznamu v ortofota.js.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=2d26f6f2';
-import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=2d26f6f2';
-import { vynechPrazdne, pripravSnimek, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=2d26f6f2';
-import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic } from './ortofota.js?v=2d26f6f2';
+import { nacti, zacelDiry } from './snimky.js?v=0a9ba09c';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=0a9ba09c';
+import { vynechPrazdne, zalepDlazdici, pripravSnimek, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=0a9ba09c';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic } from './ortofota.js?v=0a9ba09c';
 
 const TERRASCOPE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
   '&styles=&crs=EPSG:3857&time=2021-01-01&layers=esa-worldcover-';
@@ -34,6 +34,9 @@ function dalsi() {
 // použije sousední zdroj nebo družici a na každou dlaždici nečeká devět vteřin.
 // Druhé pokusy se nepočítají, ty se u pár vadných dlaždic sejdou za sebou.
 const selhani = {}, klid = {};
+// Dokud se neví, která letadla na letišti stojí, zůstanou stažené soubory v paměti. Opravená
+// dlaždice se pak složí znovu bez dalšího stahování.
+const pamet = new Map(), zaplaty = [];
 // Nad otevřeným mořem nemá snímek ani celosvětový zdroj. Po osmi prázdných dlaždicích
 // výřezu za sebou se hra půl minuty neptá ani na podrobnější.
 let prazdnych = 0, more = 0;
@@ -46,7 +49,9 @@ function soubor(id,url,limit,{znovu,uroven}) {
       if(svet && more>performance.now()) return ne(bezSnimku());
       const konec = new AbortController(), cas = setTimeout(()=>konec.abort(),9000);
       try {
-        const blob = await nacti(url,konec.signal,limit,ORTOFOTA[id].typ || 'image/');
+        const blob = pamet.get(url) || await nacti(url,konec.signal,limit,ORTOFOTA[id].typ || 'image/');
+        pamet.set(url,blob);
+        if(pamet.size>220) pamet.delete(pamet.keys().next().value);
         selhani[id] = 0;
         if(jePrazdna(id,blob)) {
           if(uroven==='vyrez' && ++prazdnych>7) { more = performance.now()+30000; prazdnych = 0; }
@@ -111,6 +116,7 @@ async function dlazdice(u) {
     if(!pryc) break;
   }
   if(!body) return {bajty,chyba,mimo:!chyba};
+  for(const z of zaplaty) zalepDlazdici(body.data,u,z.origin,z.mista);
   const cely = u.uroven==='vyrez', jas = cely ? jasObrazu(body.data) : 0, sito = cely ? sitoDlazdice(body.data) : undefined;
   return {sito,obraz:await createImageBitmap(body,{premultiplyAlpha:'none'}),jas,bajty,zdroje,zvetseni:2**(Math.max(0,u.z-nejvic(zdroje[0]))+navic)};
 }
@@ -268,6 +274,7 @@ async function vymen(u,hlavni,voda) {
 }
 
 self.onmessage = ({data}) => {
+  if(data.zaplaty) { zaplaty.push(data.zaplaty); zaplaty.splice(0,zaplaty.length-6); }
   data.druzice?.forEach(u=>{ zadano[u.uroven] = u.klic; druzice(u); });
   data.dlazdice?.forEach(hotova);
 };

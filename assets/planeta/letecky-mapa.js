@@ -1,7 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=2d26f6f2';
-export { dolniSnih } from './snimky.js?v=2d26f6f2';
+import { metry } from './prostor.js?v=0a9ba09c';
+export { dolniSnih } from './snimky.js?v=0a9ba09c';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -51,6 +51,29 @@ export function okno([x,y],n,hrana,stare) {
     }
     return Math.floor(v/hrana)*hrana-okraj;
   });
+}
+
+// Která místa mapy překrývá obdélník v místních metrech: levý horní a pravý dolní roh v dlaždicích.
+export function naDlazdicich(origin,z,[x0,z0,x1,z1]) {
+  const {zaklad,misto:[a,b,m,q]} = umisteni(origin,z,1);
+  return [zaklad[0]+a+x0*m,zaklad[1]+b+z0*m+z0*z0*q,zaklad[0]+a+x1*m,zaklad[1]+b+z1*m+z1*z1*q];
+}
+// Přelepí dlaždici záplatami. Záplata je obrázek v místních metrech, krytí má ve čtvrtém kanálu.
+export function zalepDlazdici(rgba,{z,x,y},origin,zaplaty) {
+  const {zaklad,misto:[a,b,m,q]} = umisteni(origin,z,1);
+  for(const {x0,z0,krok,w,h,rgba:p} of zaplaty) {
+    const [l,n,r,d] = naDlazdicich(origin,z,[x0,z0,x0+(w-1)*krok,z0+(h-1)*krok]);
+    if(l>x+1 || r<x || n>y+1 || d<y) continue;
+    const i0 = Math.max(0,Math.ceil((l-x)*256-.5)), i1 = Math.min(255,Math.floor((r-x)*256-.5)), j1 = Math.min(255,Math.floor((d-y)*256-.5));
+    for(let j=Math.max(0,Math.ceil((n-y)*256-.5));j<=j1;j++) {
+      const t = y+(j+.5)/256-zaklad[1]-b, v = Math.min(h-1.001,Math.max(0,((t-(t/m)**2*q)/m-z0)/krok)), J = Math.floor(v), f = v-J;
+      for(let i=i0;i<=i1;i++) {
+        const u = Math.min(w-1.001,Math.max(0,((x+(i+.5)/256-zaklad[0]-a)/m-x0)/krok)), I = Math.floor(u), g = u-I, k = 4*(J*w+I), s = 4*(j*256+i);
+        const smes = c => (p[k+c]*(1-g)+p[k+4+c]*g)*(1-f)+(p[k+4*w+c]*(1-g)+p[k+4*w+4+c]*g)*f, kryje = smes(3)/255;
+        if(kryje>.004) for(let c=0;c<3;c++) rgba[s+c] += (smes(c)-rgba[s+c])*kryje;
+      }
+    }
+  }
 }
 
 // Od středu ven, nejbližší okolí je na obrazovce největší.
@@ -146,7 +169,10 @@ export function zjemniStiny(rgba) {
     // Slabý modrozelený nádech mívá asfalt i dlažba na slunci. Bazén nebo
     // tyrkysová střecha jsou mnohem sytější a barvu si nechají.
     const chladny = r<=Math.min(g,b) ? Math.max(0,Math.min(1,(.42-(Math.max(g,b)-r)/Math.max(1,g,b))/.16)) : 0;
-    const sytost = (1-t*(.72-.4*listi))*(1-.7*chladny*(1-listi));
+    // Hluboký stín, do kterého svítí jen obloha, bývá na snímku sytě modrý a na zemi by vypadal
+    // jako nátěr. Modrá střecha na slunci je mnohem světlejší.
+    const modry = Math.max(0,Math.min(1,(62-l)/22))*Math.max(0,Math.min(1,((b-r)/Math.max(1,b)-.3)/.4))*(1-listi);
+    const sytost = (1-t*(.72-.4*listi))*(1-.7*chladny*(1-listi))*(1-.85*modry);
     rgba[i] = cil+(r*k-cil)*sytost; rgba[i+1] = cil+(g*k-cil)*sytost; rgba[i+2] = cil+(b*k-cil)*sytost;
   }
 }

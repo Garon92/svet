@@ -1,8 +1,8 @@
-import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=2d26f6f2';
-import { popisDomu } from './podklady.js?v=2d26f6f2';
-import { popisStavby } from './stavby-popisy.js?v=2d26f6f2';
+import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=0a9ba09c';
+import { popisDomu } from './podklady.js?v=0a9ba09c';
+import { popisStavby, popisVozu } from './stavby-popisy.js?v=0a9ba09c';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=2d26f6f2';
+import { vBudove, zMapy } from './prostor.js?v=0a9ba09c';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -161,6 +161,10 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       popis: 'Piloti podle něj poznají, odkud fouká. Letadla nejradši vzlétají i přistávají proti větru.', puvod: 'Rukávy stojí na každém letišti. Přesné místo hra odhadla.' }
       : predmet.typ === 'heliport' ? { id: 'heliport', nazev: 'Přistávací plocha pro vrtulníky', popis: 'Písmeno H je z anglického slova helicopter, tedy vrtulník.',
         puvod: 'Místo je v mapě, kruh s písmenem namalovala hra.' }
+      : predmet.typ === 'most' ? { id: 'nastupnimost', nazev: 'Nástupní most', popis: 'Tunel na kolech, kterým cestující přejdou z haly rovnou do letadla. Umí se natáhnout, zkrátit, zvednout i otočit.',
+        puvod: predmet.odhad ? 'V mapě tu nástupní most není. Hra ho dokreslila, protože u haly stojí letadlo.' : 'Místo nástupního mostu je v mapě, jeho podobu doplnila hra.' }
+      : predmet.typ === 'stozar' ? { id: 'stozar', nazev: 'Stožár s reflektory', popis: 'V noci osvítí celou plochu, aby lidé kolem letadel dobře viděli.', puvod: 'Místo stožáru hra odhadla.' }
+      : predmet.typ === 'vuz' ? { id: 'technika', ...popisVozu(predmet.vuz) }
       : { id: 'cedule', nazev: 'Cedule u dráhy', popis: 'Červená cedule znamená stop. Pilot tu čeká, dokud mu věž nedovolí vjet na dráhu ' + predmet.text + '.',
         puvod: 'Označení dráhy je z mapy. Místo cedule hra odhadla podle předpisů pro letiště.' };
     if (predmet?.druh === 'plot' && predmet.malba) return {id:'oploceni',nazev:'Zeď pro pouliční umění',

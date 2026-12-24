@@ -1,7 +1,7 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu, zdrojVysek } from './podklady.js?v=2d26f6f2';
-import { ORTOFOTA } from './ortofota.js?v=2d26f6f2';
-import { evidence } from './evidence.js?v=2d26f6f2';
+import { stavPodkladu, zdrojVysek } from './podklady.js?v=0a9ba09c';
+import { ORTOFOTA } from './ortofota.js?v=0a9ba09c';
+import { evidence } from './evidence.js?v=0a9ba09c';
 const JEMNOST = 3; // bodů minimapy na jedno políčko terénu (8 m)
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
@@ -132,6 +132,8 @@ export function panel(d, akce, misto, hrat, signal) {
   const zkratky = { KeyZ:'hlas', KeyN:'okoli', KeyE:'auto', KeyU:'ulice', KeyC:'cisty', KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
   const pohyb = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'Space'];
   d.addEventListener('keydown', (e) => {
+    // Chrome u opakovaného Esc událost cancel někdy vynechá a zavřel by místo karty celou hru.
+    if (e.key === 'Escape' && !okno.hidden) { e.preventDefault(); e.stopPropagation(); zavri(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || !hrat()) return;
     if (!okno.hidden) {
       if(e.code==='KeyH' && !e.repeat && okno.querySelector('.zp-navod')) {

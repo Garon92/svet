@@ -1,11 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=2d26f6f2';
-import { krajina } from './krajina.js?v=2d26f6f2';
-import { pohyb } from './pohyb.js?v=2d26f6f2';
-import { vBudove } from './prostor.js?v=2d26f6f2';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=2d26f6f2';
+import { pametFotografii } from './foto-pamet.js?v=0a9ba09c';
+import { krajina } from './krajina.js?v=0a9ba09c';
+import { pohyb } from './pohyb.js?v=0a9ba09c';
+import { vBudove } from './prostor.js?v=0a9ba09c';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=0a9ba09c';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
@@ -49,6 +49,7 @@ export function proud({ uspora, internet, letecky, grafika, pocasi, oznam, zmena
         if (a.zavreno) return;
         if (z.druh === 'chyba') return selhani(m.id === 'online' ? z.chyba : 'Chybí mapová data. Zkus to znovu s připojením k internetu.');
         if (z.druh === 'dil') return a.svet.pridej(z);
+        if (z.druh === 'zaplaty') return letecky.zalep(m.origin, z.zaplaty);
         if(z.druh==='fotopamet'||z.druh==='upresneni'){
           if(internet())fotografie.uloz(z.zaznam,performance.now());
           else{fotografie.smaz();return}
@@ -76,7 +77,7 @@ export function proud({ uspora, internet, letecky, grafika, pocasi, oznam, zmena
       if(!online)fotografie.smaz();
       const fotoPamet=online && m.id==='online' && !navigator.connection?.saveData ?
         fotografie.najdi(m.origin,performance.now()) : undefined;
-      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, obkres: navazat && !dostavba ? aktivni?.data?.obkres : undefined, uspora, soused:navazat && !dostavba, internet:online, letecky:letecky.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka,
+      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, fotoPamet, obkres: navazat && !dostavba ? aktivni?.data?.obkres : undefined, letadla: navazat && !dostavba ? aktivni?.data?.letadla : undefined, uspora, soused:navazat && !dostavba, internet:online, letecky:letecky.aktivni(m.origin), okraje, puvod: m.puvod, mrizka: m.mrizka,
         dopad: m.id==='online' && (!navazat || dostavba) && !m.start && !m.klic ? { smer:m.smer || 0 } : null });
     } catch { queueMicrotask(() => selhani('Prohlížeč neumí připravit mapu na pozadí.')); }
     return a;

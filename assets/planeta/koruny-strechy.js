@@ -2,7 +2,7 @@
 // Akkře, Dháce nebo Kalkatě. Skutečné koruny se střechám vyhýbají, nebo pod nimi družicová mapa
 // pokryvu vidí zeleň (vilové čtvrti v Atlantě). Kde neplatí ani jedno, zůstanou jen stromy,
 // které jsou na leteckém snímku zelenější než okolí.
-import { meze, vBudove } from './prostor.js?v=2d26f6f2';
+import { meze, vBudove } from './prostor.js?v=0a9ba09c';
 
 const KROK = 4, DILEK = 12, zelene = new Set([10, 20, 30, 40, 41, 90, 95]);
 const ZEM = 1, KORUNA = 2;

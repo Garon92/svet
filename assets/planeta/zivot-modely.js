@@ -1,7 +1,7 @@
-import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=2d26f6f2';
-import { autobus, dodavka } from './zivot-autobusy.js?v=2d26f6f2';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=2d26f6f2';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=2d26f6f2';
+import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=0a9ba09c';
+import { autobus, dodavka } from './zivot-autobusy.js?v=0a9ba09c';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=0a9ba09c';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=0a9ba09c';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.

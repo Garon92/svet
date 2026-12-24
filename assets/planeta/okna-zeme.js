@@ -1,9 +1,9 @@
 // Jak je rozdělené okno a z čeho má rám. V Londýně se křídlo vysouvá nahoru, v Tokiu a v Limě
 // jezdí do strany, v Keni drží sklo mřížka z ocelových profilů, v Karibiku se naklápějí skleněné
 // lamely a v Sahelu zavírá okno plechová okenice. Mapa o oknech mlčí, podíly podle zemí jsou odhad.
-import { typ, DRUHU_OKEN as DRUHU } from './ctvrt.js?v=2d26f6f2';
-import { generator } from './prostor.js?v=2d26f6f2';
-import { stara } from './sloh.js?v=2d26f6f2';
+import { typ, DRUHU_OKEN as DRUHU } from './ctvrt.js?v=0a9ba09c';
+import { generator } from './prostor.js?v=0a9ba09c';
+import { stara } from './sloh.js?v=0a9ba09c';
 
 // Pořadí podílů v tabulce: podle domu (dvě křídla s nadsvětlíkem), posuvné, výsuvné, křídla
 // s příčkami, skleněné lamely, ocelová mřížka, jednodílné, dvoukřídlé, plné okenice.
