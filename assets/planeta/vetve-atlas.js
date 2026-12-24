@@ -1,7 +1,7 @@
 // Větvičky s listy pro koruny zblízka. Každá buňka nese jednu větev, patu má dole
 // uprostřed. Kreslíme jen jas a drobný posun odstínu, barvu dodá druh stromu.
 // Obrázek vznikne při prvním použití a nic se kvůli němu nestahuje.
-import { generator } from './prostor.js?v=49441c89';
+import { generator } from './prostor.js?v=15fba436';
 
 export const VETVE = { listnac: 0, siroke: 1, drobne: 2, uzke: 3, tropy: 4, smrk: 5, borovice: 6, akacie: 7, palma: 8, vejir: 9, ker: 10, kvety: 11 };
 const B = 512;

@@ -1,11 +1,11 @@
 // Rekonstrukce detailů. Vstupy jsou vyrovnané kamery a místní výšky.
 // Popisy malých výřezů, pixely ani stopy bodů se z workeru neodesílají.
-import { omez, povrch } from './prostor.js?v=49441c89';
-import { opakovany, zeleny } from './foto-textura.js?v=49441c89';
-import { prekryv } from './fotopary.js?v=49441c89';
-import { vyrovnejSvazek } from './foto-svazek.js?v=49441c89';
-import { hustsi } from './foto-hloubka.js?v=49441c89';
-import { paprsek, protni, doKamery, chybaBodu, zpresniBod } from './foto-paprsek.js?v=49441c89';
+import { omez, povrch } from './prostor.js?v=15fba436';
+import { opakovany, zeleny } from './foto-textura.js?v=15fba436';
+import { prekryv } from './fotopary.js?v=15fba436';
+import { vyrovnejSvazek } from './foto-svazek.js?v=15fba436';
+import { hustsi } from './foto-hloubka.js?v=15fba436';
+import { paprsek, protni, doKamery, chybaBodu, zpresniBod } from './foto-paprsek.js?v=15fba436';
 export { paprsek, protni, doKamery, zpresniBod };
 
 function silaRohu(jas,o,w,krok){

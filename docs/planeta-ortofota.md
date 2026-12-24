@@ -87,12 +87,18 @@ Snímky Esri World Imagery zobrazuje glóbus od začátku a autor webu je povoli
 přitom počítá s účtem ArcGIS, který web nemá. Kdyby Esri přístup omezila, stačí zdroj vyřadit
 z registru a hra se vrátí k družici.
 
-- Stojí až za úřady, ale před metrovými snímky USA, které jsou hrubší.
+- Stojí až za úřady. Přednost má jen před třemi: snímky USA mají metrové body, tchajwanské mají přes město
+  nápis služby a argentinské jsou v Buenos Aires skoro černé. Ty hra použije, až když celosvětový snímek chybí.
 - Místo chybějící dlaždice posílá služba vždy stejný obrázek s nápisem o 2 521 bajtech. Hra ho zahodí,
   pro okolí hráče zkusí ještě jednou hrubší úroveň a jinak nechá družici.
 - Snímky pocházejí většinou z družic. Stíny mají skoro černé a asfalt do modrozelena, proto je hra
-  zesvětlí a nádech ubere. Zeleň, tašky a bazény si barvu nechají.
+  zesvětlí a nádech ubere. Zeleň, tašky a bazény si barvu nechají. Totéž dělá v New Yorku, São Paulu, Sydney
+  a Brisbane, kde leží velká část ulic ve stínu mrakodrapů. Faerským snímkům jen ubere sytost.
 - Barvy jsou vyvážené po celém světě, k družicovému snímku se proto přizpůsobují jen málo.
+- Po celém světě zůstává slabý zelený nádech. Ve 33 městech vyšel asfalt o 6 až 35 % zelenější, než jaký je,
+  zatímco snímky českého a italského úřadu jsou neutrální. Hra proto po přistání změří barvu zpevněných ulic
+  a nádech odečte ze země, střech i trávníků. V bílé skoro není, korekce proto ve světlých tónech slábne.
+  Hliněné ulice zůstanou hnědé. Kde ulice nejsou, barvy se nemění. Stejně se oteplí snímky do modra, třeba v New Yorku.
 
 Evropská [mozaika s rozlišením 2 m](https://land.copernicus.eu/en/products/european-image-mosaic/very-high-resolution-image-mosaic-2021-true-colour-2m)
 má omezené užití. Sbírka [OpenAerialMap](https://openaerialmap.org/legal) pokrývá jen jednotlivá místa.

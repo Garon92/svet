@@ -107,7 +107,7 @@ const assert=require('node:assert/strict');
         const mat=new T.ShaderMaterial({uniforms:{
           snimekVnitrni:{value:jedna([...druzice,255])},mistoVnitrni:{value:new T.Vector4(.5,.5,1e-4,0)},silaDruzice:{value:new T.Vector2(sila,0)},
           snimekVyrezu:{value:jedna(orto?[...orto.map(q=>q/255),1]:[0,0,0,0],T.FloatType)},platnostVyrezu:{value:jedna([255,255,255,255])},
-          mistoVyrezu:{value:new T.Vector4(4,4,1e-3,0)},oknoVyrezu:{value:new T.Vector4(0,0,8,8)},silaSnimku:{value:orto?silaOrto:0},jasMista:{value:1},ladeniSnimku:{value:new T.Vector3(1,1,1)}},
+          mistoVyrezu:{value:new T.Vector4(4,4,1e-3,0)},oknoVyrezu:{value:new T.Vector4(0,0,8,8)},silaSnimku:{value:orto?silaOrto:0},jasMista:{value:1},ladeniSnimku:{value:new T.Vector3(1,1,1)},kotvaSnimku:{value:new T.Vector3(1,1,1)}},
           vertexShader:snimekKoruny.vrchol+'void main(){tonKoruny=barvaKoruny(vec2(0.));gl_Position=vec4(position.xy,0.,1.);}',
           fragmentShader:'varying vec4 tonKoruny;void main(){gl_FragColor=tonKoruny;}',depthTest:false,blending:T.NoBlending});
         const s=new T.Scene(); s.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { doMapy } from '../assets/planeta/prostor.js';
-import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vynechPrazdne, sladOdstin, oznacVodu, KRYTI_VODY, sitoDruzice, sitoDlazdice, porovnej, ladeniMista, jenOdstin, odstinVyrezu, barvaSouse, jasObrazu, expozice, dolniSnih, jasPovrchu } from '../assets/planeta/letecky-mapa.js';
+import { dlazdice, umisteni, umisteniObrazu, ctverecDruzice, okno, poradi, vynechPrazdne, sladOdstin, oznacVodu, KRYTI_VODY, sitoDruzice, sitoDlazdice, porovnej, ladeniMista, jenOdstin, odstinVyrezu, barvaSouse, jasObrazu, expozice, dolniSnih, jasPovrchu, barvaUlic, kotvaUlic, SVETLA } from '../assets/planeta/letecky-mapa.js';
 import { spolecnyNaklon, nakloneneStrechy } from '../assets/planeta/naklon-strech.js';
 import * as kresba from '../assets/planeta/letecky-kresba.js';
 import { letecky, prazdneSnimky } from '../assets/planeta/letecky.js';
@@ -119,6 +119,56 @@ test('Odstín cizího snímku se srovná násobky v lineárním prostoru', () =>
   assert.ok(Math.abs(lin(o[1]) / lin(100) - 1.5) < .02 && Math.abs(lin(o[2]) / lin(100) - .5) < .02);
   assert.equal(o[5], 255, 'přesvětlené místo nepřeteče');
   assert.deepEqual([...o.slice(8)], [0, 0, 0, 0], 'průhledné místo zůstane prázdné');
+});
+
+const linearne = v => v / 255 < .04045 ? v / 3294.6 : ((v / 255 + .055) / 1.055) ** 2.4;
+const zelenost = ([r, g, b]) => 2 * g / (r + b);
+// Kříž dvou ulic na snímku 400 × 400 bodů, vedle nich střechy.
+const mesto = (ulice, strecha = [150, 150, 150]) => {
+  const n = 400, rgba = new Uint8ClampedArray(n * n * 4), o = { rgba, n, krok:1.5, dx:0, dz:0 };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) rgba.set([...(Math.abs(i - 200) < 6 || Math.abs(j - 200) < 6 ? ulice : strecha), 255], 4 * (j * n + i));
+  return o;
+};
+const cesty = (b = {}) => [-4, 0, 4].flatMap(d => [{ trida:'primary', p:[[-280, d], [280, d]], ...b }, { trida:'secondary', p:[[d, -280], [d, 280]], ...b }]);
+
+test('Barva ulic se měří jen na zpevněných ulicích a z dostatku bodů', () => {
+  const o = mesto([100, 112, 98]), c = barvaUlic(o, cesty());
+  [100, 112, 98].forEach((v, i) => assert.ok(Math.abs(c[i] - linearne(v)) < 1e-4));
+  for (const b of [{ most:true }, { tunel:true }, { vrstva:-1 }, { povrch:'unpaved' }, { trida:'track' }, { trida:'path' }]) assert.equal(barvaUlic(o, cesty(b)), null, JSON.stringify(b));
+  assert.equal(barvaUlic(o, [{ trida:'primary', p:[[0, 0], [60, 0]] }]), null);
+  assert.equal(barvaUlic(o, []), null); assert.equal(barvaUlic(o, undefined), null);
+  // Vedlejší ulice pomohou, jen když hlavních není dost.
+  const vedlejsi = { trida:'minor', p:[[-280, 90], [280, 90]] };
+  assert.deepEqual(barvaUlic(o, [...cesty(), vedlejsi, vedlejsi]), c);
+  assert.ok(barvaUlic(o, [cesty()[0], vedlejsi, { ...vedlejsi, p:[[-280, -90], [280, -90]] }]));
+  // Koruny nad ulicí, stíny ani bílá auta barvu asfaltu neposunou.
+  for (let i = 0; i < 400; i++) if (i % 10 < 7) for (let j = 194; j < 207; j++) { o.rgba.set(i % 10 ? [70, 100, 55, 255] : [20, 24, 22, 255], 4 * (j * 400 + i)); o.rgba.set([250, 250, 250, 255], 4 * (i * 400 + j)); }
+  barvaUlic(o, cesty()).forEach((v, i) => assert.ok(Math.abs(v / c[i] - 1) < .01));
+});
+
+test('Asfalt vyjde po ukotvení šedý, hlína zůstane teplá a bílá střecha bílá', () => {
+  const pouzij = (ulice, strecha, ladeni = [1, 1, 1]) => { const o = mesto(ulice, strecha), k = kotvaUlic(ladeni, barvaUlic(o, cesty())); sladOdstin(o.rgba, ladeni, k);
+    const cti = (x, y) => [0, 1, 2].map(i => linearne(o.rgba[4 * (y * 400 + x) + i])); return { k, ulice:cti(200, 100), strecha:cti(20, 20) }; };
+  const jas = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;
+  // Nádech, jaký mají snímky Esri v Káhiře: ulice o 14 % do zelena, bílé střechy skoro vůbec.
+  const kahira = pouzij([104, 111, 102], [235, 237, 233]);
+  assert.ok(Math.abs(zelenost(kahira.ulice) - 1) < .02, zelenost(kahira.ulice).toFixed(3));
+  assert.ok(Math.abs(jas(kahira.ulice) / jas([104, 111, 102].map(linearne)) - 1) < .02, 'jas ulice zůstane');
+  assert.ok(zelenost(kahira.strecha) > .995 && zelenost(kahira.strecha) < 1.035, 'bílá střecha nezrůžoví');
+  // Hliněná ulice se jen zbaví zelené, do šeda ani do modra se neposune.
+  const hlina = pouzij([150, 126, 92], [150, 150, 150]);
+  assert.ok(hlina.ulice[0] / hlina.ulice[2] > 2.4 && hlina.ulice[0] / hlina.ulice[2] < 3);
+  // Neutrální snímek zůstane bod po bodu stejný.
+  const praha = pouzij([113, 113, 114], [160, 120, 100]);
+  assert.deepEqual(praha.k, [1, 1, 1]); assert.deepEqual(kotvaUlic([1, 1, 1], null), [1, 1, 1]);
+  // Modrý snímek se oteplí, ale nejvýš k šedé.
+  const modra = pouzij([92, 104, 122], [150, 150, 150]), pred = linearne(92) / linearne(122), po = modra.ulice[0] / modra.ulice[2];
+  assert.ok(po > pred * 1.3 && po < 1);
+  // Nesmyslný vstup barvy nerozhodí.
+  for (const u of [[.01, .3, .01], [.3, .01, .3], [.02, .05, .6]]) for (const v of kotvaUlic([1, 1, 1], u)) assert.ok(v >= .6 && v <= 1.6);
+  // Materiál počítá totéž co příprava střech.
+  assert.ok(kresba.snimky.includes(`c*=ladeniSnimku; return c*mix(kotvaSnimku,vec3(1.),min(${SVETLA.toFixed(2)}*c,1.));`));
+  assert.ok(prazdneSnimky().kotvaSnimku.value.toArray().every(v => v === 1));
 });
 
 test('Tmavé místo dostane delší expozici, světlé zůstane podle snímku', () => {
@@ -286,6 +336,29 @@ test('Letecký snímek i družice se žádají po celém světě, za polárním 
   assert.deepEqual([...new Set(uspora.zaznam.dlazdice.map(d => d.uroven))], ['vyrez']);
   assert.equal(uspora.zaznam.druzice[0].bodu, 512);
   for (const z of [doma, venku, led, uspora]) z.s.zrus();
+});
+
+test('Barva místních ulic platí i za městem a při novém přistání se zapomene', () => {
+  const z = zkouska(), kahira = [31.25, 30.06], vedle = [31.26, 30.06], teren = {};
+  const kotva = () => z.s.stav.ladeni.slice(3), ulice = [.1384, .1589, .1329];
+  z.s.pristan(kahira);
+  const mesto = z.s.svet(kahira, { barvaUlic: ulice }, teren), pole = z.s.svet(vedle, { barvaUlic: null }, teren);
+  for (const d of z.zaznam.dlazdice.slice()) z.doruc(d);
+  for (let i = 0; i < 400; i++) z.krok(kahira, .05);
+  const cil = kotvaUlic([1, 1, 1], ulice);
+  kotva().forEach((v, i) => assert.ok(Math.abs(v - cil[i]) < .02, kotva() + ' / ' + cil));
+  assert.ok(cil[1] < .97 && cil[0] > 1.08);
+  assert.deepEqual(mesto.uniformy.kotvaSnimku.value.toArray().map(v => +v.toFixed(2)), kotva());
+  for (let i = 0; i < 400; i++) z.krok(vedle, .05);
+  kotva().forEach((v, i) => assert.ok(Math.abs(v - cil[i]) < .02, 'v polích ' + kotva()));
+  assert.deepEqual(pole.uniformy.kotvaSnimku.value.toArray().map(v => +v.toFixed(2)), kotva());
+  z.s.zrus();
+  const jinde = zkouska();
+  jinde.s.pristan(ULURU); jinde.s.svet(ULURU, {}, teren);
+  for (const d of jinde.zaznam.dlazdice.slice()) jinde.doruc(d);
+  for (let i = 0; i < 100; i++) jinde.krok(ULURU, .05);
+  assert.deepEqual(jinde.s.stav.ladeni.slice(3), [1, 1, 1]);
+  jinde.s.zrus();
 });
 
 test('Bez internetu, při zákazu a při úspoře dat neodejde žádný dotaz', () => {

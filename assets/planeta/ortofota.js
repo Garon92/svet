@@ -1,7 +1,7 @@
 // Letecké snímky úřadů, které je dovolují zobrazit zdarma, bez klíče a s uvedením
 // zdroje. Podmínky a stav služeb popisuje docs/planeta-zdroje.md. Bez prohlížeče,
 // výběr zdroje ověřuje tools/test_planeta_ortofota.mjs.
-import { UZEMI } from './ortofota-uzemi.js?v=49441c89';
+import { UZEMI } from './ortofota-uzemi.js?v=15fba436';
 
 // Kde se území překrývají, má přednost dřívější zdroj, proto stojí města před
 // státem. Adresa s {x} a {y} vede na hotové dlaždice, s {box} na mapový server,
@@ -15,9 +15,10 @@ import { UZEMI } from './ortofota-uzemi.js?v=49441c89';
 //   mimo      obdélníky [západ, jih, východ, sever], kde je snímek pod mraky
 //             nebo v cizích barvách a družice je lepší
 //   svet      kryje celou Zemi, stojí až za úřady
-//   hruby     nejvýš metrové podrobnosti, lepší je i celosvětový zdroj
+//   zaloha    celosvětový zdroj je lepší: hrubé body, vodoznak nebo skoro černý snímek
 //   prazdna   velikost souboru, který služba posílá místo chybějícího snímku
-//   stiny     z družic bývají stíny černomodré, hra je zesvětlí
+//   stiny     z družic a mezi mrakodrapy bývají stíny černomodré, hra je zesvětlí
+//   sytost    křiklavým barvám kolik sytosti nechat
 const CC = 'CC BY 4.0', DL = 'dl-de/by-2-0', NULA = 'dl-de/zero-2-0';
 const wms = (sluzba,vrstva) => `${sluzba}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${vrstva}&STYLES=&CRS=EPSG:3857` +
   '&BBOX={box}&WIDTH={bodu}&HEIGHT={bodu}&FORMAT=image/jpeg&BGCOLOR=0x000000';
@@ -88,36 +89,36 @@ export const ORTOFOTA = {
     url:'https://tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/{z}/{x}/{-y}.png' },
   'fi-hel': { kredit:'© Helsingin kaupunki', nazev:'Orthophotographs of Helsinki, Helsinki Region Infoshare', licence:CC, odkaz:'https://hri.fi/data/en_GB/dataset/helsingin-ortoilmakuvat',
     url:wms('https://kartta.hel.fi/ws/geoserver/avoindata/wms?','avoindata:Ortoilmakuva') },
-  fo: { kredit:'© Umhvørvisstovan', nazev:'Myndakort, Faroese Environment Agency', licence:'free data terms', odkaz:'https://foroyakort.fo/um-foeroyakort/terms-and-conditions-in-english', bila:true,
+  fo: { kredit:'© Umhvørvisstovan', nazev:'Myndakort, Faroese Environment Agency', licence:'free data terms', odkaz:'https://foroyakort.fo/um-foeroyakort/terms-and-conditions-in-english', bila:true, sytost:.6,
     url:arcgis('https://gis.us.fo/arcgis/rest/services/myndakort/myndakort_fotm/MapServer/export') },
-  'us-nyc': { kredit:'© City of New York', nazev:'NYC Orthos 2024, NYC OTI', licence:CC, odkaz:'https://maps.nyc.gov/tiles/', typ:'image/jpeg',
+  'us-nyc': { kredit:'© City of New York', nazev:'NYC Orthos 2024, NYC OTI', licence:CC, odkaz:'https://maps.nyc.gov/tiles/', typ:'image/jpeg', stiny:true,
     url:'https://tiles.arcgis.com/tiles/yG5s3afENB5iO9fj/arcgis/rest/services/NYC_Orthos_2024/MapServer/tile/{z}/{y}/{x}' },
   'us-dc': { kredit:'© DC GIS', nazev:'Orthophoto 2023, Open Data DC', licence:CC, odkaz:'https://opendata.dc.gov/',
     url:arcgis('https://imagery.dcgis.dc.gov/dcgis/rest/services/Ortho/Ortho_2023/ImageServer/exportImage') },
   'us-ma': { kredit:'MassGIS', nazev:'2021 Aerial Imagery', licence:'volné užití', odkaz:'https://www.mass.gov/orgs/massgis-bureau-of-geographic-information', typ:'image/jpeg',
     url:'https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2021/MapServer/tile/{z}/{y}/{x}' },
-  us: { kredit:'USGS', nazev:'The National Map, Orthoimagery', licence:'public domain', odkaz:'https://www.usgs.gov/programs/national-geospatial-program/national-map', nejvic:16, bila:true, hruby:true,
+  us: { kredit:'USGS', nazev:'The National Map, Orthoimagery', licence:'public domain', odkaz:'https://www.usgs.gov/programs/national-geospatial-program/national-map', nejvic:16, bila:true, zaloha:true,
     mimo:[[-155.396,19.427,-155.148,20.096],[-155.98,19.01,-155.78,19.23],[-156.64,20.82,-156.52,20.98]],
     url:'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}' },
   'ca-tor': { kredit:'City of Toronto', nazev:'Orthoimagery', licence:'Open Government Licence – Toronto', odkaz:'https://open.toronto.ca/open-data-licence/',
     url:'https://gis.toronto.ca/arcgis/rest/services/basemap/cot_ortho/MapServer/tile/{z}/{y}/{x}' },
   jp: { kredit:'地理院タイル (GSI Japan)', nazev:'Seamless aerial photo', licence:'PDL 1.0', odkaz:'https://maps.gsi.go.jp/development/ichiran.html',
     url:'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg' },
-  tw: { kredit:'© 內政部國土測繪中心 (NLSC)', nazev:'正射影像', licence:'NLSC terms', odkaz:'https://maps.nlsc.gov.tw/pro/use_clause.jsp',
+  tw: { kredit:'© 內政部國土測繪中心 (NLSC)', nazev:'正射影像', licence:'NLSC terms', odkaz:'https://maps.nlsc.gov.tw/pro/use_clause.jsp', zaloha:true,
     url:'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}' },
   'au-act': { kredit:'© Australian Capital Territory and Metromaps', nazev:'ACT Aerial Imagery', licence:CC, odkaz:'https://actmapi-actgov.opendata.arcgis.com/', typ:'image/jpeg',
     url:'https://tiles.arcgis.com/tiles/E5n4f1VY84i0xSjy/arcgis/rest/services/ACT_Aerial_Imagery_Current_3857/MapServer/tile/{z}/{y}/{x}' },
-  'au-nsw': { kredit:'© State of New South Wales', nazev:'NSW Imagery, Spatial Services', licence:'CC BY', odkaz:'https://data.nsw.gov.au/data/dataset/nsw-imagery',
+  'au-nsw': { kredit:'© State of New South Wales', nazev:'NSW Imagery, Spatial Services', licence:'CC BY', odkaz:'https://data.nsw.gov.au/data/dataset/nsw-imagery', stiny:true,
     url:'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/{z}/{y}/{x}' },
-  'au-qld': { kredit:'© State of Queensland, © Planet Labs', nazev:'Latest State Program', licence:'CC BY-NC', odkaz:'https://qldglobe.information.qld.gov.au/',
+  'au-qld': { kredit:'© State of Queensland, © Planet Labs', nazev:'Latest State Program', licence:'CC BY-NC', odkaz:'https://qldglobe.information.qld.gov.au/', stiny:true,
     url:'https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/tile/{z}/{y}/{x}' },
   uy: { kredit:'IDE Uruguay / AGESIC', nazev:'Ortofotos 2019', licence:'Licencia de Datos Abiertos', odkaz:'https://catalogodatos.gub.uy/dataset/ide-ortofotos-urbano',
     url:wms('https://mapas.ide.uy/geoserver-raster/ortofotos/ows?','ORTOFOTOS_2019') },
   'br-rio': { kredit:'© Instituto Pereira Passos', nazev:'Mosaico 2024, PCRJ', licence:CC, odkaz:'https://www.data.rio/', bila:true,
     url:arcgis('https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/exportImage') },
-  'br-sp': { kredit:'GeoSampa – PMSP', nazev:'Ortofoto 2020', licence:'CC BY-SA 4.0', odkaz:'https://geosampa.prefeitura.sp.gov.br/', bila:true,
+  'br-sp': { kredit:'GeoSampa – PMSP', nazev:'Ortofoto 2020', licence:'CC BY-SA 4.0', odkaz:'https://geosampa.prefeitura.sp.gov.br/', bila:true, stiny:true,
     url:wms('https://raster.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wms?','geoportal:ORTO_RGB_2020') },
-  ar: { kredit:'© Instituto Geográfico Nacional', nazev:'Mosaicos de vuelos', licence:'Ley 27.275', odkaz:'https://www.ign.gob.ar/',
+  ar: { kredit:'© Instituto Geográfico Nacional', nazev:'Mosaicos de vuelos', licence:'Ley 27.275', odkaz:'https://www.ign.gob.ar/', zaloha:true,
     url:wms('https://imagenes.ign.gob.ar/geoserver/ows?','mosaicos_vuelos') },
   // Tytéž snímky, jaké ukazuje glóbus.
   esri: { kredit:'© Esri, Maxar, Earthstar Geographics', nazev:'World Imagery', licence:'podmínky Esri', odkaz:'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9', svet:true, prazdna:2521, stiny:true,
@@ -167,8 +168,8 @@ export function zdrojeMista([lon,lat]) {
     if(km>-2*OKRAJ) okraj = true;
     (km<=0 ? uvnitr : vedle).push([km,id]);
   }
-  const zdroje = [...uvnitr,...vedle.sort((a,b)=>a[0]-b[0])].map(([,id])=>id), hruby = id => ORTOFOTA[id].hruby;
-  return { zdroje:[...zdroje.filter(id=>!hruby(id)),...lat>-60 && lat<84 ? SVET : [],...zdroje.filter(hruby)], okraj };
+  const zdroje = [...uvnitr,...vedle.sort((a,b)=>a[0]-b[0])].map(([,id])=>id), zaloha = id => ORTOFOTA[id].zaloha;
+  return { zdroje:[...zdroje.filter(id=>!zaloha(id)),...lat>-60 && lat<84 ? SVET : [],...zdroje.filter(zaloha)], okraj };
 }
 
 const RAD = Math.PI/180;

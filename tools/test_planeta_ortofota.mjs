@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { after, test } from 'node:test';
 import { ORTOFOTA, adresa, mapovy, nejvic, stredDlazdice, zdrojeMista } from '../assets/planeta/ortofota.js';
 import { UZEMI } from '../assets/planeta/ortofota-uzemi.js';
-import { dlazdice, zjemniStiny } from '../assets/planeta/letecky-mapa.js';
+import { dlazdice, pripravSnimek, zjemniStiny } from '../assets/planeta/letecky-mapa.js';
 
 const seznam = JSON.parse(await readFile(new URL('./planeta-ortofota.json', import.meta.url), 'utf8'));
 
@@ -35,13 +35,15 @@ test('Místo najde svůj úřad a mimo pokrytá území celosvětový zdroj', ()
     fr: [2.2945, 48.8584], nl: [4.8922, 52.3731], 'be-vl': [3.2247, 51.2089], 'be-wa': [4.8671, 50.4611],
     es: [-3.7038, 40.4168], pt: [-9.1393, 38.7077], it22: [11.2558, 43.7731], it23: [12.4922, 41.8902], it24: [12.3388, 45.4341],
     si: [14.0938, 46.3625], 'us-nyc': [-73.9857, 40.7484], jp: [135.7681, 35.0116],
-    'au-act': [149.1245, -35.3082], 'au-nsw': [151.2153, -33.8568], 'br-rio': [-43.2104, -22.9519], ar: [-68.303, -54.8019],
+    'au-act': [149.1245, -35.3082], 'au-nsw': [151.2153, -33.8568], 'br-rio': [-43.2104, -22.9519],
   };
   for (const [id, bod] of Object.entries(kde)) assert.equal(zdrojeMista(bod).zdroje[0], id, id);
   // Ostrovy a zámoří patří ke svému státu, enklávy mají snímek země kolem.
   assert.equal(zdrojeMista([55.7089, -21.2434]).zdroje[0], 'fr', 'Réunion');
   assert.equal(zdrojeMista([-16.6424, 28.2724]).zdroje[0], 'es', 'Teide');
-  // Metrové snímky USA jsou hrubší než celosvětové, zůstávají jako záloha.
+  // Metrové snímky USA jsou hrubší než celosvětové, tchajwanské mají vodoznak a argentinské bývají skoro černé. Zůstávají jako záloha.
+  assert.deepEqual(zdrojeMista([-58.4, -34.61]).zdroje, ['esri', 'ar'], 'Buenos Aires');
+  assert.deepEqual(zdrojeMista([121.5, 25.037]).zdroje, ['esri', 'tw'], 'Tchaj-pej');
   assert.deepEqual(zdrojeMista([-155.2872, 19.4215]).zdroje, ['esri', 'us'], 'Havaj');
   assert.deepEqual(zdrojeMista([-112.1129, 36.1069]).zdroje, ['esri', 'us'], 'Grand Canyon');
   assert.equal(zdrojeMista([12.4534, 41.9022]).zdroje[0], 'it23', 'Vatikán');
@@ -203,6 +205,16 @@ test('Celosvětový zdroj pozná místo bez snímku a okolí hráče vezme z hru
   // Kde není ani ta, zůstane místo družici a nic se neopakuje.
   [d] = await posli([{ uroven: 'okoli', z: 17, x: 710, y: 811, zdroje: ['esri'], okraj: false, blok: [710, 810] }], prazdna);
   assert.deepEqual([d.chyba, !!d.obraz, dotazy.length], [false, false, 2]);
+});
+
+test('Úpravu snímku si říká zdroj sám', () => {
+  const po = (id, ...c) => { const d = Uint8ClampedArray.from([...c, 255]); pripravSnimek(d, ORTOFOTA[id]); return [...d]; };
+  assert.deepEqual(po('cz', 21, 39, 66), [21, 39, 66, 255]);
+  // Ulice mezi mrakodrapy není černomodrá.
+  for (const id of ['us-nyc', 'br-sp', 'au-nsw', 'au-qld', 'esri']) { const [r, g, b] = po(id, 21, 39, 66); assert.ok(g > 55 && b - r < 30, id + ' ' + [r, g, b]); }
+  // Faerská louka má na snímku křiklavou barvu. Jas zůstane, zelená taky.
+  const louka = po('fo', 150, 190, 20);
+  assert.ok(louka[1] - louka[2] > 80 && louka[1] - louka[2] < 110 && Math.abs(.3 * louka[0] + .59 * louka[1] + .11 * louka[2] - 159) < 1.5, 'louka ' + louka);
 });
 
 test('Stíny z družice zesvětlají bez nádechu, listí a bazén si barvu nechají', () => {

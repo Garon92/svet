@@ -1,12 +1,12 @@
 // Doplní domy, které mapa nemá. Připraví snímek celého výřezu, rozdělí ho mezi
 // pomocná vlákna a z obdélníků udělá stavby. Kde domy chybí, rozhoduje chybejici-domy.js.
-import { BODU, BUNKA, KROK, POLOMER, kdeChybi, naDomy, porovnej, prekladiste, rozdel, sitStrech, volnaMista, vyrizni } from './chybejici-domy.js?v=49441c89';
-import { dlazdice, umisteni } from './letecky-mapa.js?v=49441c89';
-import { bezPrekryvu, obkresli } from './obkres-strech.js?v=49441c89';
-import { ORTOFOTA, adresa, jePrazdna } from './ortofota.js?v=49441c89';
-import { lhuta } from './sit.js?v=49441c89';
-import { nacti } from './snimky.js?v=49441c89';
-import { zvyk } from './parcely.js?v=49441c89';
+import { BODU, BUNKA, KROK, POLOMER, kdeChybi, naDomy, porovnej, prekladiste, rozdel, sitStrech, volnaMista, vyrizni } from './chybejici-domy.js?v=15fba436';
+import { dlazdice, umisteni } from './letecky-mapa.js?v=15fba436';
+import { bezPrekryvu, obkresli } from './obkres-strech.js?v=15fba436';
+import { ORTOFOTA, adresa, jePrazdna } from './ortofota.js?v=15fba436';
+import { lhuta } from './sit.js?v=15fba436';
+import { nacti } from './snimky.js?v=15fba436';
+import { zvyk } from './parcely.js?v=15fba436';
 
 const Z = 16, NEJVIC = 18000, VEDLE = 8;
 

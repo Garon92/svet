@@ -3,10 +3,10 @@
 // Letecké snímky: úřady ze seznamu v ortofota.js.
 // Sentinel-2: © ESA WorldCover 2021, upravená data Copernicus, CC BY 4.0.
 // Záloha a letní krajina: EOxCloudless 2016 © EOX, CC BY 4.0.
-import { nacti, zacelDiry } from './snimky.js?v=49441c89';
-import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=49441c89';
-import { vynechPrazdne, zjemniStiny, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=49441c89';
-import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic } from './ortofota.js?v=49441c89';
+import { nacti, zacelDiry } from './snimky.js?v=15fba436';
+import { MERCATOR, sZalohou, doCasu, slad, podilSnehu, doplnLeto, podilDer, doplnDiry } from './letni-mozaika.js?v=15fba436';
+import { vynechPrazdne, pripravSnimek, barvaSouse, jasObrazu, sitoDruzice, sitoDlazdice, oznacVodu, barvaJezer } from './letecky-mapa.js?v=15fba436';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic } from './ortofota.js?v=15fba436';
 
 const TERRASCOPE = 'https://titiler.terrascope.be/wms?service=WMS&request=GetMap&version=1.3.0' +
   '&styles=&crs=EPSG:3857&time=2021-01-01&layers=esa-worldcover-';
@@ -102,7 +102,7 @@ async function dlazdice(u) {
     const novy = platno.getImageData(0,0,256,256);
     let pryc = vynechPrazdne(novy.data,256,ORTOFOTA[id].bila);
     if(pryc>.995) continue;
-    if(ORTOFOTA[id].stiny) zjemniStiny(novy.data);
+    pripravSnimek(novy.data,ORTOFOTA[id]);
     // Na hranici doplní chybějící část snímku soused.
     if(body) for(let i=0;i<body.data.length;i+=4) { if(!body.data[i+3]) for(let k=0;k<4;k++) body.data[i+k] = novy.data[i+k]; }
     else body = novy;

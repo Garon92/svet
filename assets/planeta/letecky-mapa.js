@@ -1,7 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=49441c89';
-export { dolniSnih } from './snimky.js?v=49441c89';
+import { metry } from './prostor.js?v=15fba436';
+export { dolniSnih } from './snimky.js?v=15fba436';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -151,6 +151,15 @@ export function zjemniStiny(rgba) {
   }
 }
 
+// Úpravy, které potřebují jen některé zdroje. Jejich popis je v ortofota.js.
+export function pripravSnimek(rgba,{stiny,sytost}) {
+  if(stiny) zjemniStiny(rgba);
+  if(sytost) for(let i=0;i<rgba.length;i+=4) {
+    const l = .3*rgba[i]+.59*rgba[i+1]+.11*rgba[i+2];
+    for(let k=i;k<i+3;k++) rgba[k] = l+(rgba[k]-l)*sytost;
+  }
+}
+
 // Průměrný jas snímku v lineárním prostoru. Vychází z každého třináctého bodu.
 const linearni = Float32Array.from({length:256},(_,i)=>i<11 ? i/3294.6 : ((i/255+.055)/1.055)**2.4);
 export function jasObrazu(rgba) {
@@ -241,9 +250,55 @@ export function odstinVyrezu({rgba,n,krok,dx,dz},rgb) {
   }
   return pocet<24 ? null : jenOdstin(ladeniMista({o,s}));
 }
+// Asfalt je šedý na celém světě, a přesto na snímcích Esri vychází do zelena (měřeno v 33 městech)
+// a na některých místních snímcích do modra. Podle zpevněných ulic se dá nádech změřit.
+// Vrací střední barvu ulic v lineárním prostoru, nebo null, když jich je málo.
+const HLAVNI = new Set(['motorway','trunk','primary','secondary','tertiary']);
+export function barvaUlic({rgba,n,krok,dx,dz},cesty=[]) {
+  const hlavni = [], male = [], videl = new Set();
+  for(const c of cesty || []) {
+    const kam = HLAVNI.has(c.trida) ? hlavni : c.trida==='minor' ? male : null;
+    if(!kam || !c.p || c.most || c.tunel || c.vrstva<0 || c.povrch==='unpaved') continue;
+    for(let i=1;i<c.p.length;i++) {
+      const [x0,z0] = c.p[i-1], ux = c.p[i][0]-x0, uz = c.p[i][1]-z0, l = Math.hypot(ux,uz);
+      for(let t=2;t<l-2;t+=2.5) {
+        const a = Math.floor(n/2+(x0+ux*t/l+dx)/krok), b = Math.floor(n/2+(z0+uz*t/l+dz)/krok), o = b*n+a;
+        if(a<0 || b<0 || a>=n || b>=n || videl.has(o)) continue;
+        videl.add(o);
+        const r = rgba[4*o], g = rgba[4*o+1], m = rgba[4*o+2], s = r+g+m;
+        // Stín, bílá auta a listí nad ulicí o barvě asfaltu nic neřeknou.
+        if(rgba[4*o+3]<200 || s<150 || s>620 || Math.min(g-r,g-m)>14) continue;
+        kam.push([linearni[r],linearni[g],linearni[m]]);
+      }
+    }
+  }
+  const vse = hlavni.length>=300 ? hlavni : hlavni.concat(male);
+  if(vse.length<300) return null;
+  // Nejzelenější třetina bývá pod stromy.
+  const zelenost = ([r,g,b]) => g/(r+b);
+  const vzorky = vse.sort((a,b)=>zelenost(a)-zelenost(b)).slice(0,Math.ceil(vse.length*.7));
+  return [0,1,2].map(k => { const s = vzorky.map(v=>v[k]).sort((a,b)=>a-b); return s[s.length>>1]; });
+}
+// Nádech je nejsilnější ve stínu a v šedi, bílá střecha ho skoro nemá (změřeno na střechách a ulicích
+// 32 měst: v šedi 15 %, v bílé 3 %). Vrací proto násobky pro tmavé tóny, se světlem slábnou k jedné.
+// Asfalt po nich nevyjde zelený ani modrý, jas mu zůstane. Hliněné a cihlové ulice zůstanou teplé.
+// Žlutohnědá hlína odráží zelené o pár procent víc než šedá (barvy půd podle Munsella), cíl je proto o kus výš.
+export const SVETLA = 1.25;
+export function kotvaUlic(ladeni,ulice) {
+  if(!ulice) return [1,1,1];
+  const meze = (v,a,b) => Math.min(b,Math.max(a,v));
+  const c = ulice.map((v,i)=>v*ladeni[i]), teplo = c[0]/c[2], m = teplo<.95 ? Math.min(1.25,Math.sqrt(.95/teplo)) : 1;
+  const cil = 1+.05*meze((teplo-1.3)/.7,0,1);
+  const k = [m,meze(cil*(c[0]*m+c[2]/m)/2/c[1],.8,1),1/m], jas = svetlost(c)/svetlost(c.map((v,i)=>v*k[i]));
+  return k.map((v,i) => { const s = Math.min(.8,SVETLA*c[i]); return meze((v*jas-s)/(1-s),.6,1.6); });
+}
 const obrazovkove = v => 255*(v<.0031308 ? 12.92*v : 1.055*v**(1/2.4)-.055);
-export function sladOdstin(rgba,ladeni) {
-  const [r,g,b] = ladeni.map(k => Uint8ClampedArray.from(linearni,v => obrazovkove(Math.min(1,v*k))));
+export function sladOdstin(rgba,ladeni,kotva=[1,1,1]) {
+  // Stejný výpočet má bezNadechu v letecky-kresba.js.
+  const [r,g,b] = ladeni.map((k,i) => Uint8ClampedArray.from(linearni,v => {
+    const c = v*k;
+    return obrazovkove(Math.min(1,c*(kotva[i]+(1-kotva[i])*Math.min(1,SVETLA*c))));
+  }));
   for(let i=0;i<rgba.length;i+=4) { rgba[i] = r[rgba[i]]; rgba[i+1] = g[rgba[i+1]]; rgba[i+2] = b[rgba[i+2]]; }
 }
 // Letecké snímky polí a lesů bývají exponované na světlé střechy. Tmavé místo

@@ -3,7 +3,7 @@
 // Zdálky i shora mají proto stejný obrys, větve a stíny jako zblízka a stojí zlomek
 // toho, co prostorový model.
 import * as T from '../vendor/three-187/three.module.js';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=49441c89';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=15fba436';
 
 export const STRAN = 8, SKLONY = [5, 40, 76];
 // Okraj buňky zůstane prázdný, menší úrovně textury by jinak přenesly kus vedlejšího snímku.

@@ -1,12 +1,12 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=49441c89';
-import { lhuta } from './sit.js?v=49441c89';
-import { klima, palmyMesta } from './klima.js?v=49441c89';
-import { mistniRaz } from './mistni-raz.js?v=49441c89';
-import { staveni, barvaMesta, cihlyKraje, dreviny, druhPalmy, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=49441c89';
-import { omitkyZeme } from './omitky-zeme.js?v=49441c89';
-import { obkladKraje } from './stavivo-kraje.js?v=49441c89';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=15fba436';
+import { lhuta } from './sit.js?v=15fba436';
+import { klima, palmyMesta } from './klima.js?v=15fba436';
+import { mistniRaz } from './mistni-raz.js?v=15fba436';
+import { staveni, barvaMesta, cihlyKraje, dreviny, druhPalmy, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=15fba436';
+import { omitkyZeme } from './omitky-zeme.js?v=15fba436';
+import { obkladKraje } from './stavivo-kraje.js?v=15fba436';
 
 let cteni;
 export function atlas() {

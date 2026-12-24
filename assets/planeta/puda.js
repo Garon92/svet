@@ -1,10 +1,10 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=49441c89';
-import { vBudove, omez } from './prostor.js?v=49441c89';
-import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=49441c89';
-import { dlazdice, okno, poradi, zjemniStiny } from './letecky-mapa.js?v=49441c89';
-import { lhuta } from './sit.js?v=49441c89';
+import { nacti, rastr, ramec } from './snimky.js?v=15fba436';
+import { vBudove, omez } from './prostor.js?v=15fba436';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=15fba436';
+import { dlazdice, okno, poradi, pripravSnimek } from './letecky-mapa.js?v=15fba436';
+import { lhuta } from './sit.js?v=15fba436';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8;
 export function vyuziti(vrstva,trida,druh) {
@@ -60,7 +60,7 @@ export async function ortofoto(bod) {
     const rgba=server ? await rastr(await nacti(server.replace('{box}',box).replaceAll('{bodu}',BODU),cas.signal,980000,'image/jpeg'),BODU,BODU,true) :
       await zDlazdic(id,bod,[x,y],Math.min(17,nejvic(id)),cas.signal);
     if(!rgba) return;
-    if(zdroj.stiny) zjemniStiny(rgba);
+    pripravSnimek(rgba,zdroj);
     const vzorek=(x,z)=>{
       const i=Math.floor(BODU/2+(x+r.dx)/KROK),j=Math.floor(BODU/2+(z+r.dz)/KROK);
       if(i<0||j<0||i>=BODU||j>=BODU) return;

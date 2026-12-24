@@ -1,13 +1,18 @@
-import { taskaZeSnimku } from './krytina.js?v=49441c89';
+import { taskaZeSnimku } from './krytina.js?v=15fba436';
+import { SVETLA } from './letecky-mapa.js?v=15fba436';
 
+// Ladění snímku podle družice a barvy zdejších ulic (kotvaUlic v letecky-mapa.js). Nádech
+// ve světlech slábne, bílá střecha zůstane bílá.
+const nadech = `uniform vec3 ladeniSnimku, kotvaSnimku;
+vec3 bezNadechu(vec3 c){ c*=ladeniSnimku; return c*mix(kotvaSnimku,vec3(1.),min(${SVETLA.toFixed(2)}*c,1.)); }
+`;
 // Shader skutečných snímků. Souřadnice jsou metry od středu výřezu, stejné
 // jako u půdorysů. Barva je v lineárním prostoru a před osvětlením.
 export const snimky = `
 uniform sampler2D snimekVyrezu, snimekOkoli, snimekDetailu, platnostVyrezu, platnostOkoli, platnostDetailu;
 uniform vec4 mistoVyrezu, mistoOkoli, mistoDetailu, oknoVyrezu, oknoOkoli, oknoDetailu;
 uniform float silaSnimku, jasMista;
-uniform vec3 ladeniSnimku;
-struct Snimek { vec3 ostre, tlumene; float vaha, bod; };
+${nadech}struct Snimek { vec3 ostre, tlumene; float vaha, bod; };
 // Mozaika má n × n dlaždic po 256 bodech. Průhledná místa jsou nulová
 // ve všech kanálech, podíl barvy a krytí proto vrátí barvu bez tmavého lemu.
 // Derivace počítáme předem, odběr pak smí stát i ve větvi podle vzdálenosti.
@@ -57,7 +62,7 @@ Snimek snimekMista(vec2 b, float zblizka, float hruba){
   ctiMozaiku(s,snimekOkoli,platnostOkoli,6.,mistoOkoli,oknoOkoli,b,bx,by,.36,zblizka);
   ctiMozaiku(s,snimekVyrezu,platnostVyrezu,8.,mistoVyrezu,oknoVyrezu,b,bx,by,.3,hruba);
   srovnej(s);
-  s.ostre*=jasMista*ladeniSnimku; s.tlumene*=jasMista*ladeniSnimku;
+  s.ostre=bezNadechu(s.ostre)*jasMista; s.tlumene=bezNadechu(s.tlumene)*jasMista;
   s.ostre+=zeStinu(s.ostre); s.tlumene+=zeStinu(s.tlumene);
   s.vaha*=silaSnimku;
   return s;
@@ -127,12 +132,12 @@ Snimek doKraje(Snimek s, vec2 b, float zem, float pole){
   float bodu=log2(256.*mistoVyrezu.z);
   vec4 plocha=textureLod(snimekVyrezu,t/8.,max(0.,bodu+3.6));
   if(plocha.a<.3) return s;
-  vec3 barva=plocha.rgb/plocha.a*ladeniSnimku;
+  vec3 barva=bezNadechu(plocha.rgb/plocha.a);
   vec3 h=hnedaZem(b,barva,mix(.84,.97,zem));
   h.z*=1.-pole;
   if(zem>.5){
     vec4 kolem=textureLod(snimekVyrezu,t/8.,max(0.,bodu+6.9));
-    vec3 okoli=kolem.rgb/max(.02,kolem.a)*ladeniSnimku;
+    vec3 okoli=bezNadechu(kolem.rgb/max(.02,kolem.a));
     float w=stinPisku(barva,okoli)*smoothstep(.2,.4,kolem.a);
     s.ostre=vOdstinu(hnedsi(bezTyrkysu(s.ostre),h),okoli,w);
     s.tlumene=vOdstinu(hnedsi(bezTyrkysu(s.tlumene),h),okoli,w);
@@ -339,8 +344,7 @@ uniform sampler2D snimekVyrezu, platnostVyrezu, snimekVnitrni;
 uniform vec4 mistoVyrezu, oknoVyrezu, mistoVnitrni;
 uniform vec2 silaDruzice;
 uniform float silaSnimku, jasMista;
-uniform vec3 ladeniSnimku;
-varying vec4 tonKoruny;
+${nadech}varying vec4 tonKoruny;
 // Bod družice má dvanáct metrů, je to průměr korun, mezer i stínů. Jas proto
 // trochu zvedneme a modrou, kterou zesiluje opar, bereme jen zčásti.
 vec4 korunaZDruzice(vec2 b){
@@ -362,7 +366,7 @@ vec4 barvaKoruny(vec2 b){
     float v=silaSnimku*smoothstep(.75,1.,textureLod(platnostVyrezu,clamp(t,oknoVyrezu.xy+.5,oknoVyrezu.zw-.5)/8.,0.).r);
     vec4 c=textureLod(snimekVyrezu,t/8.,1.);
     v*=smoothstep(.5,.97,c.a);
-    c.rgb*=ladeniSnimku*jasMista/max(.02,c.a);
+    c.rgb=bezNadechu(c.rgb/max(.02,c.a))*jasMista;
     // Kde snímek ukazuje střechu nebo cestu, je kmen vedle. Tam jen ztlumíme jas.
     float zelen=smoothstep(-.03,.035,(c.g-max(c.r,c.b))/max(.02,c.r+c.g+c.b));
     vec3 podil=clamp(c.rgb/vec3(.107,.16,.052),.3,2.6);
@@ -392,8 +396,7 @@ export const barvaVody = `
 uniform sampler2D snimekVyrezu, platnostVyrezu;
 uniform vec4 mistoVyrezu, oknoVyrezu;
 uniform float silaSnimku;
-uniform vec3 ladeniSnimku;
-${druzice}
+${nadech}${druzice}
 vec4 barvaVody(vec2 b, float hloubka){
   vec4 c=vec4(0.);
   float siroka=0.;
@@ -426,14 +429,13 @@ export const snimekObzoru = {
 uniform sampler2D snimekVyrezu;
 uniform vec4 mistoVyrezu;
 uniform float silaSnimku;
-uniform vec3 ladeniSnimku;
-varying vec3 ziskDruzice;
+${nadech}varying vec3 ziskDruzice;
 ${druzice}
 vec4 pomerSnimku(vec2 b){
   vec2 t=naObraze(mistoVyrezu,b)/8.;
   vec4 o=textureLod(snimekVyrezu,t,7.), d=textureLod(snimekVnitrni,naObraze(mistoVnitrni,b),5.);
   if(o.a<.5 || d.a<.5) return vec4(0.);
-  return vec4(clamp(o.rgb*ladeniSnimku/o.a/max(vec3(.012),odrazivost(d)),.45,2.2),1.);
+  return vec4(clamp(bezNadechu(o.rgb/o.a)/max(vec3(.012),odrazivost(d)),.45,2.2),1.);
 }
 `,
   zapis: `
@@ -491,7 +493,7 @@ float hladina=0., bezSnehu=0.;
   vec2 b=hora.xz;
   Snimek o=Snimek(vec3(0.),vec3(0.),0.,0.);
   if(silaSnimku>.004) { ctiMozaiku(o,snimekVyrezu,platnostVyrezu,8.,mistoVyrezu,oknoVyrezu,b,dFdx(b),dFdy(b),.34,0.); srovnej(o); }
-  krajina=vec4(mix(krajina.rgb,o.ostre*jasMista*ladeniSnimku,krajina.a>0.?o.vaha*silaSnimku*(1.-zMapy):1.),max(krajina.a,o.vaha*silaSnimku));
+  krajina=vec4(mix(krajina.rgb,bezNadechu(o.ostre)*jasMista,krajina.a>0.?o.vaha*silaSnimku*(1.-zMapy):1.),max(krajina.a,o.vaha*silaSnimku));
   bezSnehu*=1.-o.vaha*silaSnimku;
   krajina.rgb=mix(krajina.rgb,hlubinaMore,hladina*max(podMorem,max(uMore,hluboka)*more.y)*(1.-smoothstep(.012,.05,dot(krajina.rgb,vec3(.2126,.7152,.0722)))));
   krajina=vec4(mix(krajina.rgb,hlubinaMore,otevrene),max(krajina.a,otevrene));
