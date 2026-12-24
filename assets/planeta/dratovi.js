@@ -1,7 +1,7 @@
 // Sloupy a dráty nad ulicemi. V Japonsku, Indii, Vietnamu, Latinské Americe nebo na
 // předměstích USA vede proud nad zemí, v evropských městech pod chodníkem. Mapa vede
 // jen velká vedení, proto podíl ulic a podobu sloupů odhadujeme podle země.
-import { generator, omez } from './prostor.js?v=ca992a1f';
+import { generator, klicMista, omez } from './prostor.js?v=91dc935f';
 
 const drevene = new Set('USA CAN AUS NZL GBR IRL NOR SWE FIN EST LVA LTU RUS UKR BLR KEN UGA TZA RWA BDI GHA NGA ETH MDG ZMB ZWE MWI MOZ CMR'.split(' '));
 // Kde se na sloupech hromadí svazky telefonních a internetových kabelů.
@@ -9,6 +9,8 @@ const svazky = new Set('THA VNM IND PHL NPL BGD PAK LKA KHM IDN LAO MMR BRA MEX 
 const vychodni = new Set(['JPN', 'KOR', 'TWN', 'CHN']);
 const rozlehle = new Set(['USA', 'CAN', 'AUS', 'NZL']);
 const bezSloupu = new Set(['motorway', 'trunk', 'track', 'path', 'footway', 'pedestrian', 'steps', 'cycleway']);
+// Víc sloupů nemá ani hustá čtvrť v Tokiu nebo v Dillí.
+const NEJVIC = 7000;
 // Výška, rozestup, odstup od kraje vozovky a tloušťka u paty a u vrcholu.
 const rozmery = { japonsky:[10.4, 30, .52, .17, .1], dreveny:[9.9, 40, .75, .15, .1], betonovy:[8.7, 34, .5, .14, .08] };
 export const druhSloupu = stat => stat === 'JPN' || stat === 'TWN' || stat === 'KOR' ? 'japonsky' : drevene.has(stat) ? 'dreveny' : 'betonovy';
@@ -49,7 +51,7 @@ export function natahniDraty(ctverce, data, profil, { teren, strecha, uCesty, vP
     if (L < 8 || L > krok * 1.75 || a.sousede?.has(b)) return;
     for (const t of [.2, .4, .6, .8]) if (strecha(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) > Math.min(a.y, b.y) + H - 4.6) return;
     (a.sousede ??= new Set()).add(b); (b.sousede ??= new Set()).add(a);
-    const s = Math.sign(a.nx * b.nx + a.nz * b.nz) || 1, los = generator(['kabel', Math.round(a.x * 3), Math.round(b.z * 3)]), p = L * L * .00042;
+    const s = Math.sign(a.nx * b.nx + a.nz * b.nz) || 1, los = generator(['kabel', klicMista(data, a.x, a.z), klicMista(data, b.x, b.z)]), p = L * L * .00042;
     const drat = (k, dolu, r, vic = 1) => natahni(a, b, k, k * s, H - dolu, H - dolu, p * vic, r);
     if (druh === 'japonsky') {
       for (const k of [-.75, 0, .75]) drat(k, .12, .009);
@@ -64,9 +66,11 @@ export function natahniDraty(ctverce, data, profil, { teren, strecha, uCesty, vP
 
   for (const { useky, vyska } of trasy.values()) {
     useky.sort((a, b) => a.delka - b.delka);
-    const [prvni] = useky, posledni = useky.at(-1), od = prvni.delka, konec = posledni.delka + posledni.len;
-    if (konec - od < 20 || sloupy.length > 2600) continue;
-    const los = generator(['draty', Math.round(prvni.x * 2), Math.round(prvni.z * 2)]);
+    // Rozestupy počítá celá čára z mapy, ne její kus uvnitř výřezu.
+    const [prvni] = useky, posledni = useky.at(-1), cela = prvni.trasa.usek?.[1];
+    const od = cela ? 0 : prvni.delka, konec = cela || posledni.delka + posledni.len;
+    if (konec - od < 20 || sloupy.length > NEJVIC) continue;
+    const los = generator(['draty', ...(prvni.trasa.kotva || [klicMista(data, prvni.x, prvni.z)])]);
     let podil = podilUlic(profil, stat, prvni.w, vyska / useky.length);
     if (prvni.trida === 'service') podil *= .5;
     if (los() > podil) continue;
@@ -75,6 +79,7 @@ export function natahniDraty(ctverce, data, profil, { teren, strecha, uCesty, vP
     let predchozi;
     for (let k = 0; k <= kusu; k++) {
       let sloup;
+      if (od + 12 + k * rozestup < prvni.delka || od - 4 + k * rozestup > posledni.delka + posledni.len) { predchozi = null; continue; }
       for (const posun of [0, 2.5, -2.5, 5, -5, 8, -8]) {
         const d = od + 4 + k * rozestup + posun, u = useky.find(u => d >= u.delka && d < u.delka + u.len);
         if (!u) continue;
@@ -85,7 +90,7 @@ export function natahniDraty(ctverce, data, profil, { teren, strecha, uCesty, vP
         const y = teren(x, z), pole = dil(x, z);
         if (!(y > .05) || uCesty(x, z, .12, u) || strecha(x, z) > y + .1 || vPlose(data.bezStromu, x, z) ||
             pole.lampy?.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < 1.4)) continue;
-        const n = pocty.get(pole) || 0;
+        const n = pocty.get(pole) || 0, los = generator(['sloup', klicMista(data, x, z)]);
         if (n >= 70) continue;
         pocty.set(pole, n + 1);
         sloup = { x, z, y, h:H, ux, uz, nx:-uz * s0, nz:ux * s0, druh, trafo:druh !== 'betonovy' ? los() < .3 : los() < .14, odstin:los() };

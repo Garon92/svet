@@ -1,10 +1,10 @@
 // Úřední evidence budov: rok dokončení, účel, stavivo, počet podlaží a bytů.
 // Podle nich dům dostane průčelí své doby. Bez evidence rozhoduje mapa a okolí.
 // Posílá se jen zaokrouhlený výřez, adresy ani čísla budov hra nežádá.
-import { nacti } from './snimky.js?v=ca992a1f';
-import { metry, zMapy, uvnitr } from './prostor.js?v=ca992a1f';
-import { tridaRSO, bodyDomu, shoda, pouzijRSO } from './rso.js?v=ca992a1f';
-import { plocha } from './zastavba.js?v=ca992a1f';
+import { nacti } from './snimky.js?v=91dc935f';
+import { metry, zMapy, uvnitr } from './prostor.js?v=91dc935f';
+import { tridaRSO, bodyDomu, shoda, pouzijRSO } from './rso.js?v=91dc935f';
+import { plocha } from './zastavba.js?v=91dc935f';
 
 const ctverec=([lon,lat],r)=>{
   const x=Math.round(lon*250)/250, y=Math.round(lat*250)/250, a=r/metry(lat), b=r/111320;
@@ -185,7 +185,8 @@ export function pouzijEvidenci({buildings,meta},{evidence:body,evidenceZdroj:zdr
   for (const [b,z] of bodyDomu(buildings,body)) {
     const patra=shoda(z,p=>p.patra), typ=shoda(z,p=>p.typ), m2=plocha(b.p);
     const puvodni={rso:b.rso,rsoPatra:b.rsoPatra}, okap=stredni(z.map(p=>p.okap).filter(Boolean));
-    b.rok=stredni(z.map(p=>p.rok).filter(Boolean)) || undefined;
+    const rok=stredni(z.map(p=>p.rok).filter(Boolean));
+    if (rok) { b.rok=rok; delete b.rokZMapy; }
     b.zdivo=shoda(z,p=>p.zdivo);
     b.bytu=z.reduce((s,p)=>s+(p.bytu || 0),0) || undefined;
     for (const k of ['palac','loft']) if (z.some(p=>p[k])) b[k]=true;

@@ -3,15 +3,15 @@
 // pro každý zdroj a na zařízení si nenecháváme adresy ani jména. Jméno
 // si pamatujeme jen u vodopádů.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove, zMapy } from './prostor.js?v=ca992a1f';
-import { atributyBudovy, plocha } from './zastavba.js?v=ca992a1f';
-import { regionOSM, servery } from './osm-budovy.js?v=ca992a1f';
-import { najdi } from './oblasti.js?v=ca992a1f';
-import { nacti } from './snimky.js?v=ca992a1f';
-import { zarizeni, pripojMista } from './mista-data.js?v=ca992a1f';
-import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=ca992a1f';
-import { jmenoMista, omezVybaveni } from './ulice.js?v=ca992a1f';
-import { lhuta } from './sit.js?v=ca992a1f';
+import { metry, meze, vBudove, zMapy } from './prostor.js?v=91dc935f';
+import { atributyBudovy, plocha } from './zastavba.js?v=91dc935f';
+import { regionOSM, servery } from './osm-budovy.js?v=91dc935f';
+import { najdi } from './oblasti.js?v=91dc935f';
+import { nacti } from './snimky.js?v=91dc935f';
+import { zarizeni, pripojMista } from './mista-data.js?v=91dc935f';
+import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=91dc935f';
+import { jmenoMista, omezVybaveni } from './ulice.js?v=91dc935f';
+import { lhuta } from './sit.js?v=91dc935f';
 
 const sport=new Set(['pitch','track','stadium','sports_centre','sports_hall','ice_rink','playground','tennis','marina']);
 const hranice=new Set(['school','kindergarten','industrial','cemetery','allotments','garden','orchard']);
@@ -266,17 +266,24 @@ function doplnSloh(domy,zaznamy){
   return pocet;
 }
 
-// Dlaždice Shortbread rozlišuje parkoviště jako plochu. Použijeme jen
-// nejbližší výřez úrovně 14. Tvar z podrobného výřezu dostane přednost.
+// Dlaždice Shortbread znají parkoviště jako plochu, k ulicím šířku, pruhy a povrch. Strana
+// dlaždice úrovně 14 měří jeden až dva a půl kilometru, celý výřez jich potřebuje pár.
+// První je ta s místem přistání. Tvar z podrobného výřezu dostane přednost.
+const OKOLI=1150;
 export function dlazdiceStani([x,y]) {
-  const n=16384, r=Math.PI/180, u=n*(x+180)/360;
-  const i=Math.floor(u),j=Math.floor(n*(1-Math.asinh(Math.tan(y*r))/Math.PI)/2);
-  if(i<0||j<0||i>=n||j>=n) return;
-  const sirka=360*metry(y)/n;
-  const sour=(a,b)=>[(i+a-u)*sirka,111320*(y-Math.atan(Math.sinh(Math.PI*(1-2*(b+j)/n)))/r)];
-  return {url:'https://tiles.versatiles.org/tiles/osm-vector/14/'+i+'/'+j,sour};
+  const n=16384, r=Math.PI/180, u=n*(x+180)/360, v=n*(1-Math.asinh(Math.tan(y*r))/Math.PI)/2;
+  if(!(v>=0 && v<n)) return [];
+  const sirka=360*metry(y)/n, d=OKOLI/sirka, seznam=[];
+  for(let i=Math.floor(u-d);i<=u+d;i++) for(let j=Math.max(0,Math.floor(v-d));j<=v+d && j<n;j++) {
+    const sour=(a,b)=>[(i+a-u)*sirka,111320*(y-Math.atan(Math.sinh(Math.PI*(1-2*(b+j)/n)))/r)];
+    const [a,b]=sour(0,0),[c,e]=sour(1,1);
+    seznam.push({url:'https://tiles.versatiles.org/tiles/osm-vector/14/'+(i+n)%n+'/'+j,sour,
+      box:[Math.max(a,site[0]),Math.max(b,site[1]),Math.min(c,site[2]),Math.min(e,site[3])],cena:Math.hypot(i+.5-u,j+.5-v)});
+  }
+  // Za polárním kruhem jsou dlaždice kilometrové, tam stačí devět nejbližších.
+  return seznam.sort((a,b)=>a.cena-b.cena).slice(0,9);
 }
-export function staniVT(buf,sour) {
+export function staniVT(buf,sour,box=site) {
   const layers=new VectorTile(new PbfReader(new Uint8Array(buf))).layers;
   const seznam=[];
   for(const [v,typ] of [[layers.land,'playground'],[layers.sites,'parking']]){
@@ -289,7 +296,7 @@ export function staniVT(buf,sour) {
       if(f.type!==3 || !areal && t.kind!==typ || t.layer<0 || t.indoor===true || t.location==='underground' ||
          !areal && typ==='parking' && t.parking && !['surface','street_side','layby'].includes(t.parking))continue;
       for(const poly of classifyRings(f.loadGeometry())){
-        const b=obrys(areal?'instituce':typ,poly.map(p=>clipPolygon(p.map(bod),site)),{vt:true,druh:areal?t.kind:undefined});
+        const b=obrys(areal?'instituce':typ,poly.map(p=>clipPolygon(p.map(bod),box)),{vt:true,druh:areal?t.kind:undefined});
         if(b) seznam.push(b);
       }
     }
@@ -303,7 +310,7 @@ export function staniVT(buf,sour) {
     if(!detail && !obchod) continue;
     for(const a of f.loadGeometry().flat()){
       const [x,z]=sour(a.x/uzly.extent,a.y/uzly.extent);
-      if(poloha(x,z,site))seznam.push(detail?{...detail,x,z}:{typ:'obchod',x,z,druh:t.shop});
+      if(poloha(x,z,box))seznam.push(detail?{...detail,x,z}:{typ:'obchod',x,z,druh:t.shop});
     }
   }
   const linie=layers.streets;
@@ -318,14 +325,15 @@ export function staniVT(buf,sour) {
       for(const q of f.loadGeometry()){
         if(q.length<2 || q.length>14)continue;
         const p=q.map(a=>sour(a.x/linie.extent,a.y/linie.extent));
-        if(p.every(a=>poloha(...a,site)))seznam.push({typ:'pruchod',p,druh:t.kind,vt:true,w:t.kind==='pedestrian'?2.8:1.75});
+        // Průchod přes hranu mají obě dlaždice, platí ta, ve které leží jeho střed.
+        if(p.every(a=>poloha(...a,site)) && poloha(...stred(meze(p)),box))seznam.push({typ:'pruchod',p,druh:t.kind,vt:true,w:t.kind==='pedestrian'?2.8:1.75});
       }
     }
     const cesta=podrobnostCesty(t);
     if(!cesta)continue;
     const bod=a=>sour(a.x/linie.extent,a.y/linie.extent);
     for(const q of f.loadGeometry()) if(q.length<480)
-      for(const p of clipPolyline(q.map(bod),site)) if(p.length>1)seznam.push({...cesta,p,vt:true});
+      for(const p of clipPolyline(q.map(bod),box)) if(p.length>1)seznam.push({...cesta,p,vt:true});
   }
   return seznam;
 }
@@ -347,28 +355,34 @@ function postupne(pokusy,ticho=1600) {
   });
 }
 
-export async function podrobneArealy(bod,atlas,okraje=true) {
-  const cas=lhuta(3050);
+export async function podrobneArealy(bod,atlas,okraje=true,soused=false) {
+  const cas=lhuta(soused ? 6000 : 3050);
   const metriky={};
   async function dotaz(url,limit,typ,klic,cti){
     if(!url) return [];
     const blob=await nacti(url,cas.signal,limit,typ,klic!=='sportEsri'?'origin':'no-referrer');
     const pole=await cti(blob);
-    metriky[klic]=pole.length;
+    metriky[klic]=(metriky[klic]||0)+pole.length;
     return pole;
   }
   try {
-    const d=dlazdiceStani(bod);
     const vysledky=await Promise.allSettled([
       okraje && urlOkraje(bod) && postupne(SERVERY_OSM.map(s=>()=>dotaz(urlOkraje(bod,s),1120000,'application/json','detailyOSM',
         async b=>okrajeOSM(bod,JSON.parse(await b.text()))))),
       (async()=>dotaz(urlSport(bod,najdi((await atlas)?.staty,bod)),650000,'application/json','sportEsri',
         async b=>sportEsri(bod,JSON.parse(await b.text()))))(),
-      d && dotaz(d.url,1250000,'application/vnd.mapbox-vector-tile','versatiles',async b=>staniVT(await b.arrayBuffer(),d.sour))
+      ...dlazdiceStani(bod).map(d=>dotaz(d.url,1250000,'application/vnd.mapbox-vector-tile','versatiles',
+        async b=>staniVT(await b.arrayBuffer(),d.sour,d.box)))
     ]);
     return {pole:vysledky.flatMap(v=>v.value||[]),metriky};
   } catch { return; }
   finally {cas.konec();}
+}
+
+// Leží střed jednoho obrysu uvnitř druhého? Ve městě jich je přes tisíc, většinu vyřadí obálka.
+function prekryv(a,b) {
+  const lezi=(a,[x,z])=>x>=a.x0 && x<=a.x1 && z>=a.z0 && z<=a.z1 && vBudove(a,x,z);
+  return lezi(a,stred(b)) || lezi(b,stred(a));
 }
 
 export function pripojArealy(data,navic) {
@@ -399,8 +413,7 @@ export function pripojArealy(data,navic) {
     else if(typ==='plot') ploty.push(b);
     else if(typ==='strana'||typ==='chodnik') chodniky.push(b);
     else if(typ==='parking') {
-      if(b.vt && !park.some(a=>vBudove(a,...stred(b)) || vBudove(b,...stred(a))) &&
-        !garaze.some(a=>vBudove(a,...stred(b)) || vBudove(b,...stred(a))))park.push(b);
+      if(b.vt && !park.some(a=>prekryv(a,b)) && !garaze.some(a=>prekryv(a,b)))park.push(b);
     } else if(['kotviste','molo','trajekt','pristav','marina','linka'].includes(typ)) pristavy.push({typ,p,diry:b.diry,plocha:!!b.plocha});
     else if(hranice.has(typ)) hranicePozemku.push(b);
     else if(sport.has(typ)){
@@ -422,7 +435,7 @@ export function pripojArealy(data,navic) {
   const blizko=b=>Math.hypot(...stred(b));
   const serad=a=>a.sort((u,v)=>blizko(u)-blizko(v));
   Object.assign(data,{pristavy:pristavy.slice(0,600),vstupy,haly,chodniky,branky,ploty,
-    parkoviste:serad(park.filter(p=>!p.zavreno)).slice(0,430),hriste:serad(hriste).slice(0,340),hranicePozemku:serad(hranicePozemku).slice(0,320)});
+    parkoviste:serad(park.filter(p=>!p.zavreno)).slice(0,1500),hriste:serad(hriste).slice(0,500),hranicePozemku:serad(hranicePozemku).slice(0,320)});
   priradVozovky(data,vozovky);
   pripojMista(data,mista);
   omezVybaveni(data.vybaveni);

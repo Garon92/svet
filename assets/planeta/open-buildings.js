@@ -1,9 +1,9 @@
 // Google Open Buildings Temporal v1, 2023, obsahuje upravená data
 // Copernicus Sentinel-2. ODbL 1.0, viz docs/planeta-podrobnosti.md.
 // Manifesty i dlaždice čteme po částech přímo z Google Cloud Storage.
-import { rozbalBlok } from './komprese.js?v=ca992a1f';
-import { metry } from './prostor.js?v=ca992a1f';
-import { vyrezSouboru } from './vyrezy.js?v=ca992a1f';
+import { rozbalBlok } from './komprese.js?v=91dc935f';
+import { metry } from './prostor.js?v=91dc935f';
+import { vyrezSouboru } from './vyrezy.js?v=91dc935f';
 
 const GCS='https://storage.googleapis.com/download/storage/v1/b/open-buildings-temporal-data/o/';
 const adresa = klic=>GCS+encodeURIComponent('v1/'+klic)+'?alt=media';
@@ -171,12 +171,14 @@ async function nactiBlok({url,body,a,c,rozsahy},cast) {
 
 const splnene = vysledky=>vysledky.flatMap(q=>q.value || []);
 
+// Bloky kolem hráče mají přednost, zbytek výřezu se stahuje až po nich, aby se o linku nedělily.
+const PREDNOST=2350000, CELKEM=8600000;
 export async function openBuildings(origin,signal) {
   const [lon,lat]=origin;
   if (lat>38 || lat< -57 || lon< -119 || lon>142 || typeof DecompressionStream==='undefined') return;
   let plan=0, bajty=0;
   async function cast(url,od,n) {
-    if (signal.aborted || plan+n>2350000) throw new Error('Velký výřez Open Buildings');
+    if (signal.aborted || plan+n>CELKEM) throw new Error('Velký výřez Open Buildings');
     plan+=n;
     const {data}=await vyrezSouboru(url,od,n,signal,true);
     bajty+=data.byteLength;
@@ -185,14 +187,17 @@ export async function openBuildings(origin,signal) {
   const seznam=await skupiny(origin,signal);
   const tiffy=splnene(await Promise.allSettled(seznam.map(s=>soubory(origin,s,cast))));
   tiffy.sort((a,b)=>a.cena-b.cena);
-  const dlazdice=splnene(await Promise.allSettled(tiffy.slice(0,3).map(t=>bloky(t,cast))));
-  const prace=[];
-  for (const b of dlazdice.sort((a,b)=>a.cena-b.cena)) {
-    if (plan+b.rozsahy[0][1]+b.rozsahy[1][1]>2350000) continue;
-    prace.push(nactiBlok(b,cast));
-    if (prace.length>=3) break;
+  const dlazdice=splnene(await Promise.allSettled(tiffy.slice(0,4).map(t=>bloky(t,cast))));
+  const vrstvy=[], zbyva=dlazdice.sort((a,b)=>a.cena-b.cena);
+  for (const limit of [PREDNOST,CELKEM]) {
+    const prace=[];
+    for (let i=0;i<zbyva.length && !signal.aborted;) {
+      const [v,s]=zbyva[i].rozsahy;
+      if (plan+v[1]+s[1]>limit) { i++; continue; }
+      prace.push(nactiBlok(zbyva.splice(i,1)[0],cast));
+    }
+    vrstvy.push(...splnene(await Promise.allSettled(prace)));
   }
-  const vrstvy=splnene(await Promise.allSettled(prace));
   if (!vrstvy.length) return;
   function budova(x,z) {
     for (const vzorek of vrstvy) {

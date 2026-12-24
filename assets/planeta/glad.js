@@ -1,6 +1,6 @@
 // University of Maryland GLAD, Potapov et al. (2022), CC BY 4.0.
 // Pouze konkrétní formát GLCLU v2 (2020). Rozložení a převod tříd v docs/planeta-porost.md.
-import { doMapy } from './prostor.js?v=ca992a1f';
+import { doMapy } from './prostor.js?v=91dc935f';
 
 const URL_GLAD = 'https://storage.googleapis.com/earthenginepartners-hansen/GLCLU2000-2020/v2/2020/';
 const SIRKA = 40000, VELIKOSTI = 230, POZICE = VELIKOSTI + SIRKA * 4;

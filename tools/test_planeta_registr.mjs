@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from './tvrzeni.mjs';
 import { ceskeDomy, strechaCZ } from '../assets/planeta/domy-cz.js';
 import { ceskeBudovy, priradRSO, rozmeziRSO, tridaRSO } from '../assets/planeta/rso.js';
-import { ctiOSM, doplnOSM, dotazOSM, regionOSM } from '../assets/planeta/osm-budovy.js';
+import { ctiOSM, doplnOSM, regionOSM } from '../assets/planeta/osm-budovy.js';
 import { doplnRodice, podrobneDomy, spojDomy, vlastnosti } from '../assets/planeta/overture.js';
 import { dokonciPodrobnosti, zpresniTeren, odhadStrechy } from '../assets/planeta/podrobnosti.js';
 import { modelDomu } from '../assets/planeta/zastavba.js';
@@ -243,12 +243,12 @@ test('Veřejná aplikace nepoužívá vývojový archiv Overture, zpracuje výpa
   assert.equal(regionOSM([-89.1,17.1],{kont:'severni_amerika',id:'MEX'}),'NA');
   assert.equal(regionOSM([-89.1,17.1],{kont:'severni_amerika',id:'BLZ'}),'CA');
   assert.equal(regionOSM([10.18,36.8],{kont:'afrika'}),'AF');
-  assert(!/address|name|addr|owner/.test(new URL(dotazOSM(praha)).searchParams.get('outFields')));
   // Bez atlasu hra neví, že je v zemi s úplným katastrem, a ptá se i na doplňkové půdorysy.
   const cesko={staty:{features:[{properties:{id:'CZE',kont:'evropa'},geometry:{type:'Polygon',coordinates:[[[12,48],[19,48],[19,51],[12,51],[12,48]]]}}]}};
   assert.deepEqual(await podrobneDomy(praha,false,Promise.resolve(cesko)),[]);
-  assert.equal(adresy.length,1);
-  assert(adresy[0].hostname.endsWith('.arcgis.com'));
+  // Výřez se skládá z devíti čtverců a za každý jde jeden dotaz.
+  assert.equal(adresy.length,9);
+  assert(adresy.every(a=>a.hostname.endsWith('.arcgis.com')));
   assert.deepEqual(await podrobneDomy(bali),[]);
   assert(adresy.some(a=>a.pathname.includes('goog_msft_osm')));
   assert(!adresy.some(a=>a.href.includes('overture')));

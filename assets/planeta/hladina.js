@@ -1,6 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=ca992a1f';
-import { barvaSnehu } from './snih.js?v=ca992a1f';
+import { barvaVody } from './letecky-kresba.js?v=91dc935f';
+import { barvaSnehu } from './snih.js?v=91dc935f';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {

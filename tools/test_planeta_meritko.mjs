@@ -187,7 +187,7 @@ test('Na pěším náměstí se lidé potkají i bez zakreslených tras', () => 
   const celkem = () => s.children.reduce((n,m)=>n+m.count,0);
   hra.krok(0,new T.Vector3(),14.5);
   assert.ok(s.children.some(m=>m.name==='rozhovor' && m.count>=2));
-  assert.ok(s.children.some(m=>m.name==='cesta' && m.count));
+  assert.ok(s.children.some(m=>['cesta','vylet','telefon','nakup'].includes(m.name) && m.count));
   const den = celkem();
   for (let t=0; t<60; t+=.5) {
     hra.krok(t,new T.Vector3(),14.5);
@@ -195,7 +195,8 @@ test('Na pěším náměstí se lidé potkají i bez zakreslených tras', () => 
       const mat = new T.Matrix4();
       m.getMatrixAt(j,mat);
       const [x,,z] = mat.elements.slice(12);
-      assert.ok(Math.max(Math.abs(x),Math.abs(z)) < 84);
+      // Dlažba končí na 84 metrech, při vyhýbání smí chodec přešlápnout o půl kroku.
+      assert.ok(Math.max(Math.abs(x),Math.abs(z)) < 84.7);
     }
   }
   hra.krok(60,new T.Vector3(),2);

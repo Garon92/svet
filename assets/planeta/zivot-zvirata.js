@@ -1,8 +1,8 @@
 // Nejde o výskyt hlášený pozorovateli. Profil z atlasu vybere možné
 // druhy, místní pokryv a terén omezí místa, kam je hra může doplnit.
-import { generator, omez } from './prostor.js?v=ca992a1f';
-import { pokryv, povrchCesty } from './meritko.js?v=ca992a1f';
-import { prekazky } from './prekazky.js?v=ca992a1f';
+import { generator, omez, klicBunky } from './prostor.js?v=91dc935f';
+import { pokryv, povrchCesty } from './meritko.js?v=91dc935f';
+import { prekazky } from './prekazky.js?v=91dc935f';
 
 const druhy={
   tukan:['Tukan','Všimni si dlouhého barevného zobáku. Při přeletu pod korunami se otevřou krátká zakulacená křídla.'],
@@ -252,33 +252,37 @@ export function prirodaKolem(data,teren,budova,lokalita) {
   const typy=lokalita==='online' ? mozneDruhy(data) : [];
   const cesty=povrchCesty(data);
   const {naraz:kmen,kmen:vyhledej}=prekazky(data);
-  const [sx,sz]=data.spawn || [0,0], ulozene=new Map();
+  // Síť buněk začíná uprostřed prvního světa a pokračuje i do sousedních. Buňku s místem
+  // přistání hráč uvidí jako první, zvířata se proto usadí kolem něj.
+  const [sx,sz]=data.spawn || [0,0], ulozene=new Map(), [px,pz]=data.posunSveta || [0,0], prvniSvet=!px && !pz;
   function pobliz(x,z,lide,smer=0) {
     for(const typ of typy) {
       const krok=velikost[typ], dosah=vzdalenost[typ]+56+krok*.5;
-      for(let a=Math.ceil((x-dosah-sx)/krok);a<=(x+dosah-sx)/krok;a++)
-        for(let b=Math.ceil((z-dosah-sz)/krok);b<=(z+dosah-sz)/krok;b++) {
+      const domaX=Math.round(sx/krok), domaZ=Math.round(sz/krok);
+      for(let a=Math.ceil((x-dosah+px)/krok);a<=(x+dosah+px)/krok;a++)
+        for(let b=Math.ceil((z-dosah+pz)/krok);b<=(z+dosah+pz)/krok;b++) {
           const k=typ+' '+a+' '+b;
           if(!ulozene.has(k)) {
-            const nahoda=generator([data.origin,'zvirata',k]);
+            const doma=prvniSvet && a===domaX && b===domaZ, X=doma ? sx : a*krok-px, Z=doma ? sz : b*krok-pz;
+            const nahoda=generator(['zvirata',typ,klicBunky(data,a*krok-px,b*krok-pz,krok)]);
             const ptak=typ==='holub' || typ==='pevec';
             const n=typ==='racekMorsky' ? 19 : hrad(typ) || typ==='tapir' ? 13 : typ==='kapybara' ? 18 : typ==='kachna' ? 32 :
-              typ==='liska' ? 13 : ptak ? (!a && !b ? 46 : 10) : 4;
-            let oblast=typ==='holub' && !a && !b ? mostovka(data,cesty,budova,sx,sz,smer) : null;
+              typ==='liska' ? 13 : ptak ? (doma ? 46 : 10) : 4;
+            let oblast=typ==='holub' && doma ? mostovka(data,cesty,budova,sx,sz,smer) : null;
             for(let i=0;i<n && !oblast;i++) {
               // Podrost u výchozího bodu se dá prohlédnout i bez letu.
               // Platí pro něj stejné podmínky výšky a pokryvu.
-              const rozsah=!a && !b && (typ==='morfo' || typ==='motyl') && !i ? 9 : krok*.84;
-              let u=sx+a*krok+(nahoda()-.5)*rozsah, v=sz+b*krok+(nahoda()-.5)*rozsah;
+              const rozsah=doma && (typ==='morfo' || typ==='motyl') && !i ? 9 : krok*.84;
+              let u=X+(nahoda()-.5)*rozsah, v=Z+(nahoda()-.5)*rozsah;
               // Jen při prvním načtení výchozí buňky upřednostníme u ptáků
               // volné místo na dohled. Při otočení kamery už hejno nepřesouváme.
-              if(!a && !b && i<9 && (hrad(typ)||typ==='tapir')) {
+              if(doma && i<9 && (hrad(typ)||typ==='tapir')) {
                 const r=(typ==='tapir'?14:typ==='malpa'?10.5:6.4)+nahoda()*3.4;
                 const azimut=smer+(typ==='malpa'?-.36:typ==='tapir'?.48:.062)+(nahoda()-.5)*.49;
                 u=sx+r*Math.sin(azimut);
                 v=sz-r*Math.cos(azimut);
               }
-              if(ptak && !a && !b && i<39) {
+              if(ptak && doma && i<39) {
                 const r=typ==='pevec' && i<15 ? 4.25+nahoda()*2.13 : 5.1+nahoda()*(i<15 ? 4.3 : 12.2);
                 const azimut=smer+(i<15 ? (.5-nahoda())*(typ==='pevec' ? .81 : 1.25) : i*2.4);
                 u=sx+r*Math.sin(azimut);
@@ -291,7 +295,7 @@ export function prirodaKolem(data,teren,budova,lokalita) {
             if(oblast) {
               oblast.kmen=kmen;
               oblast.vyhledej=vyhledej;
-              oblast.vychozi=!a && !b;
+              oblast.vychozi=doma;
             }
             ulozene.set(k,oblast ? skupina(typ,oblast,teren,budova,nahoda) : []);
           }

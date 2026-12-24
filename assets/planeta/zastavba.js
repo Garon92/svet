@@ -1,20 +1,21 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=ca992a1f';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=91dc935f';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=ca992a1f';
-import { bezOmitky } from './mistni-raz.js?v=ca992a1f';
-import { lzeZastresit } from './domy.js?v=ca992a1f';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=ca992a1f';
-import { sikmyPrurez } from './strechy.js?v=ca992a1f';
-import { podSklem, vyskaSkleniku } from './sklenik.js?v=ca992a1f';
-import { oznacUcel } from './stavby-popisy.js?v=ca992a1f';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=ca992a1f';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=ca992a1f';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=ca992a1f';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=ca992a1f';
-import { kodOken } from './okna-zeme.js?v=ca992a1f';
-import { barvaZMapy } from './barvy-mapy.js?v=ca992a1f';
-import { jeKulna, vzhledKulny } from './kulny.js?v=ca992a1f';
-import { obkladDomu } from './stavivo-kraje.js?v=ca992a1f';
+import { meze, omez, generator, vBudove } from './prostor.js?v=91dc935f';
+import { bezOmitky } from './mistni-raz.js?v=91dc935f';
+import { lzeZastresit } from './domy.js?v=91dc935f';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=91dc935f';
+import { sikmyPrurez } from './strechy.js?v=91dc935f';
+import { podSklem, vyskaSkleniku } from './sklenik.js?v=91dc935f';
+import { oznacUcel } from './stavby-popisy.js?v=91dc935f';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=91dc935f';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=91dc935f';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=91dc935f';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=91dc935f';
+import { kodOken } from './okna-zeme.js?v=91dc935f';
+import { barvaZMapy } from './barvy-mapy.js?v=91dc935f';
+import { jeKulna, vzhledKulny } from './kulny.js?v=91dc935f';
+import { obkladDomu } from './stavivo-kraje.js?v=91dc935f';
+import { druhStavby, smisenyDum, rokStavby, stavivo, tvarStrechy } from './znacky-domu.js?v=91dc935f';
 
 function cislo(h, max) {
   if(typeof h==='number') return h>0 && h<max ? h : 0;
@@ -51,10 +52,14 @@ export function atributyBudovy(t) {
   const spodek = cislo(t.min_height ?? t.render_min_height,1200);
   const info = { h: vyska || model };
   const druh=t.building && t.building!=='yes' ? t.building : t.class;
-  for (const [k,v] of [['typ',druh],['subtype',t.subtype],['tvar',t['roof:shape']],
-      ['material',t['building:material']],['materialStrechy',t['roof:material']]]) {
+  for (const [k,v] of [['typ',druhStavby(druh)],['subtype',t.subtype],['tvar',tvarStrechy(t['roof:shape'])],
+      ['material',stavivo(t['building:material'])],['materialStrechy',t['roof:material']]]) {
     if (typeof v==='string' && /^[a-z_-]{2,43}$/.test(v)) info[k]=v;
   }
+  if (smisenyDum(druh)) info.sObchodem=true;
+  const rok=rokStavby(t.start_date);
+  if (rok) { info.rok=rok; info.rokZMapy=true; }
+  if (+t['roof:levels']>0 && +t['roof:levels']<9) info.podkrovi=true;
   const hreben=cislo(t['roof:height'],250);
   if (hreben) info.vyskaStrechy=hreben;
   if (['along','across'].includes(t['roof:orientation'])) info.orientaceStrechy=t['roof:orientation'];
@@ -440,7 +445,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const mestsky=arch===typ.palac || arch===typ.mestsky;
   const odhadSklonu = !panel && !skolniKridlo && lzeOdhadnout && !b.obchodniDum && (!nakupy || sklon>=1.65) && !clanek && !b.tvar && !spodek && !celek?.pavilon &&
     v<(mestsky ? sklon>=1.65 ? 62 : 36 : 27) && rozpeti<96 && m2<(mestsky && b.diry ? 6500 : 4700) &&
-    (sklon==null || sklon>=.7 && sklon<1.65 ? nahoda()<sklonStrechy(arch,mistni,profil,v,kostra) : sklon>=1.65);
+    (sklon==null || sklon>=.7 && sklon<1.65 ? b.podkrovi || nahoda()<sklonStrechy(arch,mistni,profil,v,kostra) : sklon>=1.65);
   const stit = !b.kamen && !b.greenhouse && v>=2.6 && rozpeti>=(sikma && b.vyskaStrechy>0 ? .23 : 1.8) &&
     pocetVrcholu(b)<=(b.hrad ? 200 : 144) && (sikma || odhadSklonu);
   let hreben=0;
@@ -510,7 +515,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (b.kulna) d.kulna=b.kulna;
   if (b.letiste && b.typ==='hangar' && povrch===zed.svetlik) d.hangar=true;
   if (b.letiste && b.typ==='control_tower') d.ridiciVez=true;
-  if (b.rok) d.rok=b.rok;
+  if (b.rok) { d.rok=b.rok; if (b.rokZMapy) d.rokZMapy=true; }
   if (interval) d.rozsahPater=rozsah;
   if (spodek) d.podchod = true;
   if (b.diry?.length) d.diry = b.diry;

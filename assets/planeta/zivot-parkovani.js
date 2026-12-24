@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=ca992a1f';
-import { pokryv } from './meritko.js?v=ca992a1f';
+import { generator, omez, klicMista } from './prostor.js?v=91dc935f';
+import { pokryv } from './meritko.js?v=91dc935f';
 
 export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
@@ -61,8 +61,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
     // levou (-1) a pravou (+1) stranu na směr zdejších bodů.
     const [leva,prava]=usek.parkovani || [0,0];
     if(leva<0 && prava<0) return;
-    const rng = generator([data.origin,'parkovani',usek.id,p[0]]);
-    const odhad = jednosmerka ? jednosmerka*(vlevo ? -1 : 1) : rng()<.5 ? -1 : 1;
+    const odhad = jednosmerka ? jednosmerka*(vlevo ? -1 : 1) : (usek.los ?? generator(['strana',usek.id,p[0]])())*997%1<.5 ? -1 : 1;
     const strana=leva===prava?odhad:leva>prava?-1:1;
     // Na úzké obousměrné silnici lze stát jen mimo chodník. Jinak vyčleníme
     // pás 2,16 m u obrubníku a jízdní dráhy posuneme do zbývajícího prostoru.
@@ -78,13 +77,15 @@ export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
       if (delka<7) continue;
       const tx=(p[i][0]-u)/delka, tz=(p[i][1]-v)/delka;
       for (const s of obe ? [-1,1] : [strana]) {
+        const rng = generator(['u obrubníku',klicMista(data,u,v),s]);
         const smer = jednosmerka || (vlevo ? -s : s), dx=tx*smer, dz=tz*smer;
         for (let d=3.35+2.5*rng(); d<delka-3; d+=6.15+.62*rng()) {
+          const obsazeni=rng(), barva=rng();
           if (trasa.s[i-1]+d<8 || trasa.delka-trasa.s[i-1]-d<8) continue;
           if (zebry.some(k=>Math.abs(k-trasa.s[i-1]-d)<6.4)) continue;
           const x=u+tx*d-tz*bok*s, z=v+tz*d+tx*bok*s;
           const dolozeno=(s<0?leva:prava)>0;
-          if (rng() > motory*(.13+.65*intenzita(x,z))*(dolozeno ? 1.24 : zaliv ? .68 : 1)) continue;
+          if (obsazeni > motory*(.13+.65*intenzita(x,z))*(dolozeno ? 1.24 : zaliv ? .68 : 1)) continue;
           if (!vObci(x,z,usek,i,tx,tz) || pokryv(data,x,z)===102) continue;
           if (zaliv && [10,20,40,41,70,80,90,95,101].includes(pokryv(data,x,z))) continue;
           const y=teren(x,z);
@@ -102,7 +103,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
             trasa.prujezd = w - (obe ? 4.32 : 2.16);
           }
           lide.push({ typ:zaliv && !krajnice ? 'zaliv' : 'stani', stoji:true, auto:true, trasa, x,z,dx,dz,
-            ujeto:0, krok:0, velikost:1, barva:rng(), pricny:Math.atan(pricny) });
+            ujeto:0, krok:0, velikost:1, barva, pricny:Math.atan(pricny) });
           prekazka(x,z,5.78);
         }
       }
@@ -115,7 +116,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
 export function naParkovisti(data,teren,budova,intenzita,motory=1) {
   const skupiny=new Map();
   for(const {x,z,dx,dz} of data.stani||[]) {
-    const nahoda=generator(['stani',data.origin,x,z]);
+    const nahoda=generator(['stani',klicMista(data,x,z)]);
     const ruch=intenzita(x,z);
     if(nahoda()>(.3+.7*motory)*(.31+.46*ruch)) continue;
     if(data.spawn && Math.hypot(data.spawn[0]-x,data.spawn[1]-z)<3.15) continue;

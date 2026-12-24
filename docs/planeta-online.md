@@ -202,7 +202,7 @@ tvary oken, krytinu, lampy a vzhled dlažby vymýšlí hra.
 
 [Pouliční vybavení](../assets/planeta/mobiliar.js) vychází z bodů vrstvy `poi`.
 Používáme jen sloupky, zastávky autobusu, koše a stojany na kola. Rozměry a orientace
-jsou odhad. Rozpočet je 1 200 bodů na výřez, nejvýš 96 v blízkém dílu. Hra vynechá
+jsou odhad. Rozpočet je 3 000 bodů na výřez, nejvýš 96 v blízkém dílu. Hra vynechá
 duplicitní prvky stejného typu do metru, body uvnitř budov a ty pod vodou.
 Při klepnutí do scény používá číslo zasaženého trojúhelníku ve sloučené síti.
 Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.

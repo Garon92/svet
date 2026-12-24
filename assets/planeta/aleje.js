@@ -1,8 +1,8 @@
 // Nepravidelná síť stromů v krajině úzký zelený lem u chodníku snadno
 // mine. Další kandidáty proto hledáme podél skutečných okrajů ulic.
-import { omez, generator, vPlose } from './prostor.js?v=ca992a1f';
-import { BYDLENI, HRISTE, zelen } from './puda.js?v=ca992a1f';
-import { rozestupy } from './koruny.js?v=ca992a1f';
+import { omez, generator, klicMista, losBodu, vPlose } from './prostor.js?v=91dc935f';
+import { BYDLENI, HRISTE, zelen } from './puda.js?v=91dc935f';
+import { rozestupy } from './koruny.js?v=91dc935f';
 
 export function stromoradi(data,profil,{teren,strecha,uCesty,obsazeno,typ},uloz) {
   if(['tundra','led'].includes(profil.pas))return;
@@ -76,7 +76,7 @@ export function stromoradi(data,profil,{teren,strecha,uCesty,obsazeno,typ},uloz)
     if(t.most || t.koleje || t.tunel || t.povrch==='unpaved' || t.zakaz ||
        t.trida==='motorway' || t.trida==='track' || t.podtrida==='parking_aisle' ||
        t.w<3.1 || t.trida==='path' && t.podtrida!=='pedestrian')continue;
-    const rng=generator(['stromoradi',t.id||0]);
+    const rng=generator(['stromoradi',...(t.kotva || [klicMista(data,...t.p[0])])]);
     const krok=t.w>=7?10.2:8.45;
     let s=krok*(.25+rng()*.49);
     for(let i=1;i<t.p.length;i++) {
@@ -90,14 +90,14 @@ export function stromoradi(data,profil,{teren,strecha,uCesty,obsazeno,typ},uloz)
   // Náměstí a pěší zóny mají často jen plošný obrys bez jediné
   // osy cesty. Na dlažbě vyžadujeme sousední nenulové výšky koruny.
   if(koruna){
-    const rng=generator(['stromy-na-dlazbe',data.origin]);
+    const [posunI,posunJ]=(data.posunSveta||[0,0]).map(v=>v/step);
     for(let k=0;k<data.kod.length;k++) {
       const dlazba=data.kod[k]===102;
       if(!dlazba && data.kod[k]!==30 && data.kod[k]!==50)continue;
       if(data.uziti?.[k]===HRISTE)continue;
       const x=(k%n-(n-1)/2)*step,z=(Math.floor(k/n)-(n-1)/2)*step;
       for(const dx of [-2,2])for(const dz of [-2,2]){
-        const a=x+dx,b=z+dz,y=koruna(a,b);
+        const a=x+dx,b=z+dz,y=koruna(a,b), i=2*(k%n+posunI)+(dx>0), j=2*(Math.floor(k/n)+posunJ)+(dz>0);
         if(!(y>=(dlazba?3:5)) || Math.max(Math.abs(a),Math.abs(b))>1277)continue;
         const h=teren(a,b);
         if(zakaz(a,b,h))continue;
@@ -110,7 +110,7 @@ export function stromoradi(data,profil,{teren,strecha,uCesty,obsazeno,typ},uloz)
         if(opora<2 || !dlazba && opora<3 && v<10)continue;
         if(!dlazba && koruna(a+4,b)>v+1 || !dlazba && koruna(a,b+4)>v+1)continue;
         if(!misto(a,b,omez(v*.31,2.85,4.2)))continue;
-        if(uloz(a,h,b,omez(v*1.09,4.8,20),rng()*6.28,rng())===false)continue;
+        if(uloz(a,h,b,omez(v*1.09,4.8,20),losBodu(i,j,5)*6.28,losBodu(i,j,6))===false)continue;
         pocet++;zKorun++;
       }
     }

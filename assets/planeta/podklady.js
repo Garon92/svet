@@ -1,5 +1,5 @@
-import { puvodUcelu } from './stavby-popisy.js?v=ca992a1f';
-import { omez, vBudove } from './prostor.js?v=ca992a1f';
+import { puvodUcelu } from './stavby-popisy.js?v=91dc935f';
+import { omez, vBudove } from './prostor.js?v=91dc935f';
 
 // Pokrytí dat není měření přesnosti. Ani všechny načtené dlaždice nezaručí,
 // že mapa obsahuje každou cestu nebo že je na ní správná výška domu.
@@ -45,7 +45,7 @@ export function popisDomu(d) {
     d.zdroj === 'okoli' ? 'Hra odhadla výšku podle okolních domů.' :
     d.zdroj === 'ghsl' ? 'Hra odhadla výšku podle průměru okolní zástavby v mapě GHS-BUILT-H.' :
     d.zdroj === 'model' ? 'Výška je odhad z modelu v mapové dlaždici.' : 'Výšku odhadla hra.') +
-    (d.rok && !d.hrad ? ' Podle evidence pochází z roku ' + d.rok + '.' : '') + puvodUcelu(d);
+    (d.rok && !d.hrad ? (d.rokZMapy ? ' Podle OpenStreetMap' : ' Podle evidence') + ' pochází z roku ' + d.rok + '.' : '') + puvodUcelu(d);
 }
 
 // Zahrneme i část dlouhého domu u hráče, i když je střed budovy daleko.

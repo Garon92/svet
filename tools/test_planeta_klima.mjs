@@ -100,7 +100,7 @@ test('Povrch dvorů odpovídá kraji, blok má společnou dlažbu a samostatný 
   // Sousedé v souvislé zástavbě se o dlažbu dělí, jinde ve městě bývá jiná.
   const radek=(arch,krok)=>Array.from({length:60},(_,i)=>druhDvora(dum(10+krok*i,10,(i*.618)%1,arch),z));
   assert.equal(new Set(radek(typ.omitka,0)).size,1);
-  assert.equal(new Set([6,18,30,42,54,66,78].map(x=>druhDvora(dum(x,6,x/80),z))).size,1);
+  assert.equal(new Set([-36,-24,-12,0,12,24,36].map(x=>druhDvora(dum(x,6,x/80+.5),z))).size,1);
   assert.ok(new Set(radek(typ.omitka,90)).size>=3);
   assert.ok(new Set(radek(typ.vila,0)).size>=3);
   assert.equal(kde(-200,-200),z.namesti);

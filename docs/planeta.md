@@ -174,6 +174,13 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   hráčem končilo po 430 metrech a stíny i podrobné údaje o domech tam už nesahaly. Krátké prolnutí lze
   vypnout omezením animací. Opuštěný svět se uvolní až půl sekundy po výměně. Nový od něj převezme
   přeložené shadery, jinak by se obraz na třetinu sekundy zastavil.
+- Po výměně má kolem hráče zůstat všechno, kde bylo. Veškerá náhoda se proto odvíjí
+  od [místa na Zemi](../assets/planeta/prostor.js), ne od středu výřezu ani od pořadí v mapě: podle ní stojí lampy, sloupy
+  s dráty, zaparkovaná auta, keře i zvířata. Stromy, keře a byliny blízko hráče [převezme nový svět](../assets/planeta/porost-souseda.js)
+  od starého, protože jejich druh a korunu zpřesňuje letecká fotka oříznutá pokaždé jinak. Údaje o domech a ulicích
+  se stahují pro celý výřez, takže dům na okraji ví o své výšce totéž jako dům uprostřed. Hlídá to
+  [zkouška souseda](../tools/test_planeta_soused.mjs). Jedoucí auta a chodci na dlouhých ulicích po výměně poskočí,
+  protože ulici zkracuje okraj výřezu pokaždé jinde.
   [Obzor](../assets/planeta/obzor.js) navazuje na okraj podrobné sítě. Za dosahem stažených
   výšek se poslední známý okraj protahuje do oparu.
 - [Regionální podoba krajiny a zástavby](planeta-oblasti.md) se mění podle biomu, výšky,

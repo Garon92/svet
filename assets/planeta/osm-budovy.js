@@ -1,19 +1,24 @@
-// Jediný výřez veřejných OpenStreetMap Buildings, Esri, ODbL 1.0.
+// Veřejné OpenStreetMap Buildings, Esri, ODbL 1.0.
 // Používáme jen typ a stavební atributy, bez adres, názvů a ID osob.
 // https://www.esri.com/arcgis-blog/products/arcgis-living-atlas/mapping/live-openstreetmap-data-in-arcgis
 import { PbfReader } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove } from './prostor.js?v=ca992a1f';
-import { nacti } from './snimky.js?v=ca992a1f';
-import { atributyBudovy, plocha } from './zastavba.js?v=ca992a1f';
+import { metry, meze, vBudove } from './prostor.js?v=91dc935f';
+import { nacti } from './snimky.js?v=91dc935f';
+import { atributyBudovy, plocha } from './zastavba.js?v=91dc935f';
 
 const amerika='services6.arcgis.com/Do88DoK2xjTUCXd1';
 const evropa='services-eu1.arcgis.com/zci5bUiJ8olAal7N';
 const asie='services-ap1.arcgis.com/iA7fZQOnjY9D67Zx';
 export const servery={NA:amerika,CA:amerika,SA:amerika,EU:evropa,AF:evropa,AS:asie,AU:asie};
-const zaklad='building,building_levels,height,building_material,building_colour,roof_shape,building_min_level,amenity';
-const navic=',man_made,historic,min_height,roof_colour,roof_height,roof_direction,roof_orientation';
+const zaklad='building,building_levels,height,building_material,building_colour,roof_shape,building_min_level,amenity,start_date';
+const navic=',man_made,historic,min_height,roof_colour,roof_height,roof_direction,roof_orientation,roof_levels';
+// Většina domů v mapě nemá kromě obrysu žádný údaj. Bez nich se do odpovědi vejde celý výřez.
+const znamo="building NOT IN ('yes','building')"+['building_levels','height','building_material','building_colour','roof_shape','start_date']
+  .map(k=>` OR ${k} IS NOT NULL`).join('');
 const posvatne=new Set(['church','mosque','chapel','shrine','cathedral','temple','synagogue','religious']);
 const ucel=new Set(['university','college','kindergarten','library','hospital','school','theatre','cinema','townhall']);
+const uzitecne=znamo+` OR amenity IN (${['place_of_worship',...ucel].map(k=>`'${k}'`).join(',')})`;
+const uzitecneNavic=" OR roof_colour IS NOT NULL OR roof_levels IS NOT NULL OR man_made='tower' OR historic IN ('monument','castle')";
 
 // Volíme jen jeden server. Atlas zpřesní hranice zejména v Karibiku
 // a kolem Středozemního moře. Regionální výřezy se místy překrývají.
@@ -38,16 +43,25 @@ export function regionOSM([lon,lat],stat) {
   return 'AS';
 }
 
-export function dotazOSM(origin,oblast=regionOSM(origin)) {
-  if (!oblast) return;
-  const [x,y]=origin.map(v=>Math.round(v*250)/250);
-  const a=560/metry(y), b=560/111320;
-  if (x-a< -180 || x+a>180) return;
-  const geometry=[x-a,y-b,x+a,y+b].map(v=>v.toFixed(5)).join(',');
-  const vrstva=oblast==='EU' ? 'OpenStreetMap_Buildings_for_Europe' : 'OSM_'+oblast+'_Buildings';
-  const outFields=zaklad+(['EU','NA'].includes(oblast) ? navic : '');
-  const q=new URLSearchParams({geometry,geometryType:'esriGeometryEnvelope',inSR:'4326',outSR:'4326',
-    outFields,geometryPrecision:'6',returnGeometry:'true',resultRecordCount:'2000',f:'pbf'});
+// Devět čtverců o straně 1024 m kolem zaokrouhleného místa přistání pokryje celý výřez.
+// O tolik jsou od sebe i sousední světy, takže další z nich najde většinu odpovědí v mezipaměti.
+const STRANA=1024;
+export function ctverceOSM(puvod,[a,b]=[0,0]) {
+  const [x,y]=puvod.map(v=>Math.round(v*250)/250), dx=STRANA/metry(puvod[1]), dy=STRANA/111320, seznam=[];
+  for (const [i,j] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]) {
+    let w=x+(a+i-.5)*dx;
+    w-=360*Math.round((w+dx/2)/360);
+    const n=y-(b+j-.5)*dy;
+    if (w>=-180 && w+dx<=180 && n<90 && n-dy>-90) seznam.push([w,n-dy,w+dx,n]);
+  }
+  return seznam;
+}
+
+export function dotazOSM(ctverec,oblast) {
+  const bohaty=['EU','NA'].includes(oblast), vrstva=oblast==='EU' ? 'OpenStreetMap_Buildings_for_Europe' : 'OSM_'+oblast+'_Buildings';
+  const q=new URLSearchParams({geometry:ctverec.map(v=>v.toFixed(5)).join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',outSR:'4326',
+    where:uzitecne+(bohaty ? uzitecneNavic : ''),outFields:zaklad+(bohaty ? navic : ''),
+    geometryPrecision:'6',returnGeometry:'true',resultType:'tile',f:'pbf'});
   return 'https://'+servery[oblast]+'/arcgis/rest/services/'+vrstva+'/FeatureServer/0/query?'+q;
 }
 
@@ -86,11 +100,12 @@ function jmeno(k,d,p) {
 function vysledek(k,d,p) {
   if(k===7) d.typ=p.readVarint();
   else if(k===8) d.sr=p.readMessage((k,d,p)=>{if(k===1) d.kod=p.readVarint();},{}).kod;
-  else if(k===10 || k===11) { if(p.readBoolean()) d.navic=true; }
+  else if(k===9) d.dalsi=p.readBoolean();
+  else if(k===10 || k===11) { if(p.readBoolean()) d.jineRozmery=true; }
   else if(k===12) d.xy=p.readMessage(prevod,{});
   else if(k===13) d.pole.push(p.readMessage(jmeno,{}).n);
   else if(k===15) {
-    if (d.prvky.length>=2000) throw new Error('Velký počet staveb');
+    if (d.prvky.length>=5000) throw new Error('Velký počet staveb');
     d.prvky.push(p.readMessage(prvek,{i:0,pole:d.pole,t:Object.create(null)}));
   }
 }
@@ -99,7 +114,8 @@ function prevedAtributy(t) {
   const b=atributyBudovy({building:t.building,'building:levels':t.building_levels,
     height:t.height,min_height:t.min_height,'building:colour':t.building_colour,
     'building:material':t.building_material,'roof:shape':t.roof_shape,'roof:height':t.roof_height,
-    'roof:colour':t.roof_colour,'roof:direction':t.roof_direction,'roof:orientation':t.roof_orientation});
+    'roof:colour':t.roof_colour,'roof:direction':t.roof_direction,'roof:orientation':t.roof_orientation,
+    'roof:levels':t.roof_levels,start_date:t.start_date});
   const od=Number(t.building_min_level);
   if (!b.spodek && Number.isInteger(od) && od>0 && od<Math.min(300,b.levels || 300)) b.spodek=od*3;
   if (!b.typ || b.typ==='building') {
@@ -117,33 +133,43 @@ export function ctiOSM(buffer,[lon,lat]) {
     if (k===1) d.verze=p.readString();
     else if(k===2) p.readMessage((k,d,p)=>{ if(k===1) p.readMessage(vysledek,d); },d);
   },{pole:[],prvky:[]});
-  if (d.verze || d.typ!==3 || d.sr!==4326 || d.navic || !d.xy || !d.pole.includes('building')) return [];
+  if (d.verze || d.typ!==3 || d.sr!==4326 || d.jineRozmery || !d.xy || !d.pole.includes('building')) return [];
   const {krok,posun,zdola}=d.xy;
   const m=metry(lat), vystup=[];
   for(const {g,t} of d.prvky) {
     if (!g?.delky?.length || !g.body || g.delky[0]<4 || g.delky[0]>1000 || g.delky[0]*2>g.body.length) continue;
     const udaje=prevedAtributy(t);
-    if (!udaje.typ && !udaje.h && !udaje.levels && !udaje.tvar && udaje.omitka==null && udaje.barvaStrechy==null) continue;
+    if (!udaje.typ && !udaje.h && !udaje.levels && !udaje.tvar && !udaje.material && !udaje.rok && !udaje.podkrovi &&
+      udaje.omitka==null && udaje.barvaStrechy==null) continue;
     // Pro hledání shodného půdorysu stačí vnější prstenec. Do hry se
     // nekopíruje, zachováme přesné dvory a části z vektorové mapy.
     const p=[];
     let u=0,v=0;
+    // Přes 180. poledník má soused souřadnice o celou otočku jinde.
+    const od=posun[1]-lon, otocka=360*Math.round((od+g.body[0]*krok[1])/360);
     for (let i=0;i<g.delky[0]*2;i+=2) {
       u+=g.body[i]; v+=g.body[i+1];
-      p.push([(posun[1]+u*krok[1]-lon)*m,(lat-posun[2]+(zdola ? -1 : 1)*v*krok[2])*111320]);
+      p.push([(od-otocka+u*krok[1])*m,(lat-posun[2]+(zdola ? -1 : 1)*v*krok[2])*111320]);
     }
     const box=meze(p), m2=plocha(p);
     if (m2>4 && m2<160000 && box.x0> -1750 && box.x1<1750 && box.z0> -1750 && box.z1<1750)
       vystup.push({p,udaje,...box,m2});
   }
-  return vystup;
+  return Object.assign(vystup,{dalsi:!!d.dalsi});
 }
 
-export async function budovyOSM(origin,signal,oblast) {
-  const url=dotazOSM(origin,oblast);
-  if (!url) return;
-  const blob=await nacti(url,signal,850000,'application/x-protobuf');
-  return ctiOSM(await blob.arrayBuffer(),origin);
+export async function budovyOSM(origin,signal,oblast,puvod=origin,mrizka) {
+  async function stahni(ctverec,znovu) {
+    const blob=await nacti(dotazOSM(ctverec,oblast),signal,1400000,'application/x-protobuf');
+    const prvky=ctiOSM(await blob.arrayBuffer(),origin);
+    if (!prvky.dalsi || znovu) return prvky;
+    // Do jedné odpovědi se vejdou čtyři tisíce domů. Hustší čtverec se rozdělí na čtvrtiny.
+    const [w,s,e,n]=ctverec, x=(w+e)/2, y=(s+n)/2;
+    const casti=await Promise.allSettled([[w,s,x,y],[x,s,e,y],[w,y,x,n],[x,y,e,n]].map(c=>stahni(c,true)));
+    return casti.every(c=>c.value) ? casti.flatMap(c=>c.value) : prvky.concat(casti.flatMap(c=>c.value || []));
+  }
+  const casti=await Promise.allSettled(ctverceOSM(puvod,mrizka).map(c=>stahni(c)));
+  return casti.flatMap(c=>c.value || []);
 }
 
 const bunka=n=>Math.floor(n/40), klic=(x,z)=>x+z*256;
@@ -188,9 +214,10 @@ export function doplnOSM(domy,prvky) {
     }
     if (!nalez) continue;
     let pouzito=false;
-    for (const k of ['typ','tvar','vyskaStrechy','smerStrechy','orientaceStrechy','material','omitka','barvaStrechy']) {
+    for (const k of ['typ','tvar','vyskaStrechy','smerStrechy','orientaceStrechy','material','omitka','barvaStrechy','podkrovi','sObchodem']) {
       if (nalez[k]!=null && (b[k]==null || k==='typ' && b[k]==='building' || k==='material' && b.kodStaviva!=null)) { b[k]=nalez[k]; pouzito=true; }
     }
+    if (nalez.rok && !b.rok) { b.rok=nalez.rok; b.rokZMapy=pouzito=true; }
     if (posvatne.has(b.typ)) b.subtype='religious';
     if (b.typ==='greenhouse') b.greenhouse=true;
     if (nalez.mereni && !b.mereni && !b.vyskaOSM && b.zdroj!=='vyska' && nej>.60) {

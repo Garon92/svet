@@ -1,10 +1,10 @@
 // Poloha mola nebo kotviště pochází z mapy. Jednotlivé lodě, jejich
 // rozměry, obsazení stání i pohyb na hladině jsou odhady hry.
-import { generator, indexBudov, meze, omez, povrch, uvnitr } from './prostor.js?v=ca992a1f';
-import { hloubkaVody } from './spad.js?v=ca992a1f';
-import { vlnky } from './zivot-plaz.js?v=ca992a1f';
-import { naTrase, vodniLinky, blizkoVody, doplnKotviste, naMori } from './zivot-plavba.js?v=ca992a1f';
-import { stavebnice } from './zivot-modely.js?v=ca992a1f';
+import { generator, indexBudov, meze, omez, povrch, uvnitr, klicMista } from './prostor.js?v=91dc935f';
+import { hloubkaVody } from './spad.js?v=91dc935f';
+import { vlnky } from './zivot-plaz.js?v=91dc935f';
+import { naTrase, vodniLinky, blizkoVody, doplnKotviste, naMori } from './zivot-plavba.js?v=91dc935f';
+import { stavebnice } from './zivot-modely.js?v=91dc935f';
 
 // Délka, šířka, výška boku nad hladinou a barva trupu.
 const typy={
@@ -109,7 +109,7 @@ export function rozmisteniLodi(data) {
   // U značky přívozu vyhradíme nejprve dlouhou stranu mola pro jednu
   // loď. Bez vhodné vody se odhad nepřesouvá do jiné části zálivu.
   for(const cil of cile) {
-    const [x,z]=cil.p[0], rng=generator(['privoz',data.origin,x,z]);
+    const [x,z]=cil.p[0], rng=generator(['privoz',klicMista(data,x,z)]);
     if(cil.typ==='kotviste') {
       blizkoVody(x,z,17,rng,(u,v,dx,dz)=>zkus('plachetnice',u,v,dx,dz,.8+.28*rng(),rng));
       continue;
@@ -148,7 +148,7 @@ export function rozmisteniLodi(data) {
     const {x,z,dx,dz,l}=t;
     const marina=pobliz(x+l*dx/2,z+l*dz/2,'marina');
     const pristav=pobliz(x+l*dx/2,z+l*dz/2,'pristav');
-    const rng=generator(['molo',data.origin,x,z]);
+    const rng=generator(['molo',klicMista(data,x,z)]);
     if(!marina && !pristav && rng()>.78) continue;
     if(pristav && !marina && l>79 && rng()<.62) {
       const meritko=.82+.17*rng();

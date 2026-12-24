@@ -1,9 +1,9 @@
 // Jediný rozvrh pro pruhy na asfaltu i parkování aut. Skutečný je obrys
 // plochy a případné uličky, rozměry jednotlivých stání odhaduje hra.
-import { meze, vBudove, omez } from './prostor.js?v=ca992a1f';
-import { jeSypky } from './ulice-data.js?v=ca992a1f';
+import { meze, vBudove, omez } from './prostor.js?v=91dc935f';
+import { jeSypky } from './ulice-data.js?v=91dc935f';
 
-const sirka=2.64, delka=5.2;
+const sirka=2.64, delka=5.2, NEJVIC=12000;
 export function navrhStani(parkoviste,roads) {
   if(!parkoviste?.length) return [];
   const site=new Map(), stani=[], klic=(x,z)=>Math.floor(x/16)*65536+Math.floor(z/16);
@@ -46,7 +46,7 @@ export function navrhStani(parkoviste,roads) {
   }
   for(const plocha of parkoviste) {
     const {p}=plocha;
-    if(stani.length>=5500) break;
+    if(stani.length>=NEJVIC) break;
     if(!p?.length) continue;
     const {x0,z0,x1,z1}=meze(p);
     if(Math.min(x1-x0,z1-z0)<sirka || Math.max(x1-x0,z1-z0)>1700) continue;
@@ -64,14 +64,14 @@ export function navrhStani(parkoviste,roads) {
       stani.push(staniVozu);
     }
     function radek(x,z,a,b,l,strana,odstup,prijezd=false) {
-      if(stani.length>=5500) return;
+      if(stani.length>=NEJVIC) return;
       const n=Math.floor((l-.5)/sirka);
       const dx=-b*strana,dz=a*strana;
       for(let i=0;i<n;i++) {
         const d=(l-n*sirka)/2+(i+.5)*sirka;
         const u=x+a*d+dx*odstup,v=z+b*d+dz*odstup;
         misto(u,v,dx,dz,prijezd);
-        if(stani.length>=5500) return;
+        if(stani.length>=NEJVIC) return;
       }
     }
     const ulicky=new Set(),ulice=new Set();
@@ -118,7 +118,7 @@ export function navrhStani(parkoviste,roads) {
           for(let d=zac+3.1;d<konec-3;d+=6.2) {
             const x=a*d-b*stred,z=b*d+a*stred;
             misto(x,z,a,b,true);
-            if(stani.length>=5500) return stani;
+            if(stani.length>=NEJVIC) return stani;
           }
         }
       }

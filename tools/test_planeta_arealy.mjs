@@ -64,8 +64,25 @@ test('Výřezy používají společné zaokrouhlení, nepřekročí datovou hran
   blizko((u-x)*metry(50.088),2200,2);
   blizko((v-z)*111320,2200,2);
   assert(!/name|address|phone|email/i.test(dotaz.get('outFields')));
-  assert.equal(dlazdiceStani(blizky).url,dlazdiceStani(puvod).url);
-  assert.equal(dlazdiceStani([0,-88]),undefined);
+  assert.deepEqual(dlazdiceStani(blizky).map(d=>d.url),dlazdiceStani(puvod).map(d=>d.url));
+  assert.deepEqual(dlazdiceStani([0,-88]),[]);
+});
+
+test('Podrobnosti ulic a parkovišť se načtou pro celý výřez a dlaždice se nepřekrývají',()=>{
+  for(const [lon,lat] of [puvod,[139.65,35.646],[18.07,59.33],[36.825,-1.284],[179.9995,-17.8],[-179.9995,66]]) {
+    const dlazdice=dlazdiceStani([lon,lat]);
+    assert(dlazdice.length>=1 && dlazdice.length<=9,String(dlazdice.length));
+    assert.equal(new Set(dlazdice.map(d=>d.url)).size,dlazdice.length);
+    assert(dlazdice.every(d=>/\/14\/\d+\/\d+$/.test(d.url)));
+    // Místo přistání leží v první dlaždici, každý další bod výřezu právě v jedné.
+    const v=(d,x,z)=>x>=d.box[0] && z>=d.box[1] && x<d.box[2] && z<d.box[3];
+    assert(v(dlazdice[0],0,0));
+    const dosah=lat>62 ? 900 : 1150;
+    for(let x=-1140;x<1150;x+=190) for(let z=-1140;z<1150;z+=190) {
+      const kolik=dlazdice.filter(d=>v(d,x,z)).length;
+      assert(kolik===1 || !kolik && Math.max(Math.abs(x),Math.abs(z))>dosah,[lat,x,z,kolik].join(' '));
+    }
+  }
 });
 
 test('Esri zachová pootočené obrysy i otvory, odliší halu a zahodí jiné vlastnosti',()=>{
@@ -151,13 +168,20 @@ test('Shortbread odliší parkování od školního areálu a zachová osy i mě
   assert.deepEqual(staniVT(vzorekVT('other'),prevod),[]);
 });
 
+test('Každá dlaždice přispěje jen tím, co leží uvnitř ní',()=>{
+  const prevod=(a,b)=>[a*100-20,b*100-30];
+  const [a]=staniVT(vzorekVT('parking'),prevod,[-1280,-1280,5,1280]),[b]=staniVT(vzorekVT('parking'),prevod,[5,-1280,1280,1280]);
+  assert.deepEqual([meze(a.p),meze(b.p)],[{x0:-10,z0:-20,x1:5,z1:-5},{x0:5,z0:-20,x1:15,z1:-5}]);
+  assert.deepEqual(staniVT(vzorekVT('parking'),prevod,[40,-1280,1280,1280]),[]);
+});
+
 test('Chyba dvou podkladů nevyřadí třetí a žádný dotaz neposílá cookies',async t=>{
   const volani=[];
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     volani.push({url,options});
     if(url===urlSport(puvod)) return Response.json({features:[{properties:{leisure:'pitch',sport:'soccer'},
       geometry:{type:'Polygon',coordinates:[uzavri(obdelnik(100,67)).map(gps)]}}]});
-    if(url===dlazdiceStani(puvod).url) return new Response('nečitelná dlaždice',{status:503});
+    if(url===dlazdiceStani(puvod)[0].url) return new Response('nečitelná dlaždice',{status:503});
     throw new Error('Zkušební výpadek');
   });
   const a=await podrobneArealy(puvod,Promise.resolve({}));

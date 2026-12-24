@@ -1,13 +1,13 @@
 // Výchozí vrstvou je OpenFreeMap s doplňkovými údaji OSM a VIDA.
 // Prohlížení konkrétního vydání Overture je pouze pro místní vývoj.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=ca992a1f';
-import { vyberSektory, plocha } from './zastavba.js?v=ca992a1f';
-import { metry, meze } from './prostor.js?v=ca992a1f';
-import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=ca992a1f';
-import { budovyVIDA, doplnVIDA } from './vida.js?v=ca992a1f';
-import { najdi } from './oblasti.js?v=ca992a1f';
-import { lhuta } from './sit.js?v=ca992a1f';
+import { archiv } from './archiv.js?v=91dc935f';
+import { vyberSektory, plocha } from './zastavba.js?v=91dc935f';
+import { metry, meze } from './prostor.js?v=91dc935f';
+import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=91dc935f';
+import { budovyVIDA, doplnVIDA } from './vida.js?v=91dc935f';
+import { najdi } from './oblasti.js?v=91dc935f';
+import { lhuta } from './sit.js?v=91dc935f';
 
 export const VYDANI = '2026-12-16.0';
 const URL_BUDOV = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/' + VYDANI + '/buildings.pmtiles';
@@ -170,7 +170,7 @@ export async function statMista(origin,vrstvy) {
 const Z_KATASTRU=new Set(['CZE','SVK','POL','AUT','CHE','LIE','FRA','MCO','NLD','BEL','LUX','DNK','NOR','FIN','EST','LTU','SVN','SRB']);
 export const uplnaMapa=stat=>Z_KATASTRU.has(stat);
 
-export async function podrobneDomy(origin,pruzkumPMTiles=false,vrstvy) {
+export async function podrobneDomy(origin,pruzkumPMTiles=false,vrstvy,{puvod,mrizka,soused}={}) {
   const nav=globalThis.navigator;
   if(nav?.onLine===false || nav?.connection?.saveData || Math.abs(origin[1])>=84) return [];
   if(pruzkumPMTiles) {
@@ -179,10 +179,10 @@ export async function podrobneDomy(origin,pruzkumPMTiles=false,vrstvy) {
   }
   const stat=vrstvy ? await statMista(origin,vrstvy) : undefined, oblast=regionOSM(origin,stat);
   if(!oblast) return [];
-  const cas=lhuta(3100);
+  const cas=lhuta(soused ? 6000 : 3100);
   try {
     const [osm,vida]=await Promise.allSettled([
-      budovyOSM(origin,cas.signal,oblast),
+      budovyOSM(origin,cas.signal,oblast,puvod,mrizka),
       !uplnaMapa(stat?.id) && budovyVIDA(sektory(origin),cas.signal),
     ]);
     if(!osm.value?.length && !vida.value?.length) return [];

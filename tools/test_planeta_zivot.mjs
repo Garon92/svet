@@ -36,17 +36,22 @@ for (const [id, druh] of [['rio', 'racek'], ['kochi', 'volavka'], ['naivasha', '
   assert.ok(zacatek.some((o) => o.typ === druh));
   assert.ok(zacatek.some((o) => o.typ === 'foto'));
   if (id === 'naivasha') assert.ok(zacatek.some((o) => o.typ === 'hroch'));
-  if (id === 'kochi') assert.ok(zacatek.some((o) => o.typ === 'riksa'));
   hra.krok(2, kamera, 14.5);
   assert.notDeepEqual(pripraveno(scena), zacatek);
   hra.krok(1, kamera, 2);
   assert.ok(pripraveno(scena).length < zacatek.length);
   assert.ok(!pripraveno(scena).some((o) => ['nakup', 'beh', 'foto'].includes(o.typ)));
+  const typy = new Set();
   for (let t = 0; t < 300; t++) {
     kamera.set(980 * Math.sin(t / 22), 66, 980 * Math.cos(t / 22));
     hra.krok(t, kamera, t % 24);
-    for (const { x, z } of pripraveno(scena)) assert.ok(Math.hypot(x - kamera.x, z - kamera.z) < 188.01);
+    for (const { x, z, typ } of pripraveno(scena)) {
+      assert.ok(Math.hypot(x - kamera.x, z - kamera.z) < 188.01);
+      typy.add(typ);
+    }
   }
+  // Rikša nemusí stát zrovna u místa přistání, ale někde ve městě jezdit musí.
+  if (id === 'kochi') assert.ok(typy.has('riksa'));
   // Tatáž chvíle dává stejné pozice i po odletu na opačný okraj.
   kamera.set(data.spawn[0], 0, data.spawn[1]);
   hra.krok(1, kamera, 14.5);

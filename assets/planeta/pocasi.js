@@ -1,7 +1,7 @@
-import { teplotaOkoli } from './zivot-teplota.js?v=ca992a1f';
-import { generator, omez } from './prostor.js?v=ca992a1f';
-import { sezona, smerSlunce } from './obdobi.js?v=ca992a1f';
-import { pokryvka, lezi, zamrzlo } from './snih.js?v=ca992a1f';
+import { teplotaOkoli } from './zivot-teplota.js?v=91dc935f';
+import { generator, omez } from './prostor.js?v=91dc935f';
+import { sezona, smerSlunce } from './obdobi.js?v=91dc935f';
+import { pokryvka, lezi, zamrzlo } from './snih.js?v=91dc935f';
 export const podoby = { auto: 'Proměnlivo', jasno: 'Slunce', oblacno: 'Oblačno', dest: 'Déšť', snih: 'Sníh', mlha: 'Mlha' };
 export const casNaHodinach = (hodina) => [Math.floor(hodina), Math.floor(hodina * 60) % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const hladce = (a, b, x) => {
@@ -34,7 +34,7 @@ export function ovzdusi() {
     const obdobi = Math.floor(stav.cas / 80);
     if (etapa !== obdobi || zmena && obdobi>0) {
       etapa = obdobi;
-      const sance = generator([data.origin, etapa])();
+      const sance = generator([data.origin?.map(Math.round), etapa])();
       const sucho = data.oblast?.region === 'suche' || data.oblast?.pas === 'sucho';
       aktualni = etapa % 2 ? 'oblacno' : sance < (sucho ? .07 : .53) ? 'dest' : !sucho && sance < .66 ? 'mlha' : 'jasno';
     }

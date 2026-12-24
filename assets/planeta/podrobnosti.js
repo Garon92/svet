@@ -1,18 +1,18 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=ca992a1f';
-import { ceskeBudovy } from './rso.js?v=ca992a1f';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=ca992a1f';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=ca992a1f';
-import { openBuildings } from './open-buildings.js?v=ca992a1f';
-import { evidenceBudov, evidenceMista, pouzijEvidenci } from './evidence.js?v=ca992a1f';
-import { stariMesta } from './stari-mesta.js?v=ca992a1f';
-import { chm } from './chm.js?v=ca992a1f';
-import { gem15 } from './gem.js?v=ca992a1f';
-import { atlas, najdi } from './oblasti.js?v=ca992a1f';
-import { meze, vBudove } from './prostor.js?v=ca992a1f';
-import { plocha } from './zastavba.js?v=ca992a1f';
-import { srovnejPodklady } from './vodni-plochy.js?v=ca992a1f';
-import { lhuta } from './sit.js?v=ca992a1f';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=91dc935f';
+import { ceskeBudovy } from './rso.js?v=91dc935f';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=91dc935f';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=91dc935f';
+import { openBuildings } from './open-buildings.js?v=91dc935f';
+import { evidenceBudov, evidenceMista, pouzijEvidenci } from './evidence.js?v=91dc935f';
+import { stariMesta } from './stari-mesta.js?v=91dc935f';
+import { chm } from './chm.js?v=91dc935f';
+import { gem15 } from './gem.js?v=91dc935f';
+import { atlas, najdi } from './oblasti.js?v=91dc935f';
+import { meze, vBudove } from './prostor.js?v=91dc935f';
+import { plocha } from './zastavba.js?v=91dc935f';
+import { srovnejPodklady } from './vodni-plochy.js?v=91dc935f';
+import { lhuta } from './sit.js?v=91dc935f';
 
 const vrstvy = new WeakMap();
 
@@ -55,13 +55,14 @@ async function stariZastavby(origin,signal) {
   if (poblizku) return stariMesta(origin,signal);
 }
 
-export async function podrobnosti(origin, uspora=false, jenKoruny=false, mereni=false) {
+export async function podrobnosti(origin, uspora=false, jenKoruny=false, mereni=false, soused=false) {
   const nav=globalThis.navigator;
   if (nav?.onLine===false || nav?.connection?.saveData) return;
   // Údaje poskytují jen některé prohlížeče. Nehlášený údaj výkon neomezí.
   uspora ||= nav?.deviceMemory<=2 || nav?.hardwareConcurrency<=2 ||
     ['slow-2g','2g'].includes(nav?.connection?.effectiveType);
-  const cas=lhuta(3300);
+  // Soused se chystá osm vteřin předem, na pomalejší data může počkat.
+  const cas=lhuta(soused ? 6000 : 3300);
   try {
     const cesko=oblastCZ(origin);
     const vysledky=await Promise.allSettled([

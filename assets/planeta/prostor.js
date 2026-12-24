@@ -1,4 +1,4 @@
-import { vyskaStrechy } from './strechy.js?v=ca992a1f';
+import { vyskaStrechy } from './strechy.js?v=91dc935f';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;
@@ -175,6 +175,36 @@ export function indexBudov(budovy) {
   };
   indexy.set(budovy,strecha);
   return strecha;
+}
+
+// Klíč místa na Zemi, stejný ve všech výřezech, ve kterých leží. Náhoda podle něj vybere
+// i po přeletu do sousedního světa tytéž dráty, auto na parkovišti nebo lidi u výlohy.
+export function klicMista({ origin = [0, 0] }, x, z, metru = 1) {
+  const [lon, lat] = doMapy(origin, x, z), k = 111320 / metru;
+  return Math.round(lon * k * Math.cos(Math.round(lat) * RAD)) + ',' + Math.round(lat * k);
+}
+// Totéž pro místo v pravidelné síti světa. Sousední světy mají síť společnou, jen o celé
+// buňky posunutou, proto stačí střed prvního světa a pořadí buňky od něj.
+export function klicBunky({ origin = [0, 0], prvniStred = origin, posunSveta = [0, 0] }, x, z, krok) {
+  return [...prvniStred, Math.round((x + posunSveta[0]) / krok), Math.round((z + posunSveta[1]) / krok)].join();
+}
+// Vzdálenost bodu od začátku lomené čáry a její celá délka. Čára useknutá okrajem
+// výřezu tak ví, kde by pokračovala, a lampy i čáry na silnici se v dalším světě neposunou.
+export function kdeNaCare(cara, [x, z]) {
+  let delka = 0, nej = Infinity, kde = 0;
+  for (let i = 1; i < cara.length; i++) {
+    const [a, b] = cara[i - 1], dx = cara[i][0] - a, dz = cara[i][1] - b, l = Math.hypot(dx, dz);
+    const t = l && omez(((x - a) * dx + (z - b) * dz) / l, 0, l), d = l && (a + dx * t / l - x) ** 2 + (b + dz * t / l - z) ** 2;
+    if (l && d < nej - 1e-6) { nej = d; kde = delka + t; }
+    delka += l;
+  }
+  return [kde, delka];
+}
+// Číslo od nuly do jedné pro bod celočíselné sítě.
+export function losBodu(i, j, k = 0) {
+  let h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263) ^ Math.imul(k, 1274126177);
+  h = Math.imul(h ^ h >>> 13, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
 }
 
 export function generator(s) {

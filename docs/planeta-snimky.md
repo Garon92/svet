@@ -350,7 +350,7 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 | Doplněk výřezu | Strop požadavků na data | Lhůta |
 | --- | ---: | ---: |
 | Overture při místním vývoji | 3,6 MB | 4,25 s |
-| OpenStreetMap Buildings od Esri | 850 kB | 3,1 s |
+| OpenStreetMap Buildings od Esri | 850 kB na každý z devíti čtverců | 3,1 s |
 | VIDA | 3,2 MB | 3,1 s |
 | GHS-BUILT-S, podíl střech | asi 1,1 MB na řádek bloků, obvykle jeden nebo dva | 2,6 s |
 | Esri World Imagery pro obkreslení domů | nejvýš 64 dlaždic do 240 kB | 2,6 s |

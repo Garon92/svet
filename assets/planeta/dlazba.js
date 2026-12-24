@@ -1,12 +1,12 @@
 // Povrch zpevněné země mezi domy. Každý pozemek má jeden druh podle nejbližšího
 // domu, hranice tak vedou středem mezi sousedy. Poměr druhů určuje kraj světa.
-import { omez, generator } from './prostor.js?v=ca992a1f';
-import { typ } from './ctvrt.js?v=ca992a1f';
+import { omez, generator, klicMista } from './prostor.js?v=91dc935f';
+import { typ } from './ctvrt.js?v=91dc935f';
 
 export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7, BETON = 8;
 const N = 512, DOSAH = 9;
 
-export function druhDvora(d, { dvory }, hlina = 0) {
+export function druhDvora(d, { dvory }, hlina = 0, data = {}) {
   // U hliněné ulice není vydlážděný ani dvůr, občas je vysypaný štěrkem.
   if (hlina > .5) return d.styl * 613.7 % 1 < .9 ? HLINA : STERK;
   // Haly a obchodní domy obklopuje asfalt nebo beton, k chatám vede štěrk a hlína.
@@ -14,14 +14,14 @@ export function druhDvora(d, { dvory }, hlina = 0) {
   const vahy = provoz ? dvory.map((v, i) => i === ASFALT || i === DESKY ? 2.4 * v : i === STERK || i === CIHLY ? .5 * v : .7 * v) : dvory;
   // Vjezd k samostatnému domu má každý jiný. V souvislé zástavbě je dlažba společná pro celý blok.
   const sam = [typ.statek, typ.vila, typ.bungalov, typ.veranda, typ.drevo].includes(d.arch);
-  const los = sam ? d.styl * 977.13 % 1 : generator(['dvur', Math.floor((d.x0 + d.x1) / 168), Math.floor((d.z0 + d.z1) / 168)])();
+  const los = sam ? d.styl * 977.13 % 1 : generator(['dvur', klicMista(data, (d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2, 84)])();
   let zbyva = los * vahy.reduce((a, b) => a + b, 0);
   return Math.max(0, vahy.findIndex(v => (zbyva -= v) < 0));
 }
 
 // Druhy po dvou metrech, stejná mřížka jako u masky zahrad. Volné plochy daleko
 // od domů mají druh obvyklý v kraji, náměstí jeden společný pro celé okolí.
-export function mapaDlazby(domy, zpevneni, namesti, hlina) {
+export function mapaDlazby(domy, zpevneni, namesti, hlina, data) {
   const druhy = new Uint8Array(N * N).fill(hlina?.celkem > .5 ? HLINA : zpevneni.volno), dal = new Uint8Array(N * N).fill(255);
   let fronta = [];
   const zasad = (x, z, druh) => {
@@ -31,7 +31,7 @@ export function mapaDlazby(domy, zpevneni, namesti, hlina) {
   };
   for (const d of domy) {
     if (d.x1 < -520 || d.x0 > 520 || d.z1 < -520 || d.z0 > 520 || d.podchod && !d.pruchod) continue;
-    const druh = druhDvora(d, zpevneni, hlina?.((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2)), { p } = d;
+    const druh = druhDvora(d, zpevneni, hlina?.((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2), data), { p } = d;
     for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
       const [x, z] = p[j], [u, v] = p[i], n = Math.max(1, Math.ceil(Math.hypot(u - x, v - z) / 2));
       for (let k = 0; k < n; k++) zasad(x + (u - x) * k / n, z + (v - z) * k / n, druh);

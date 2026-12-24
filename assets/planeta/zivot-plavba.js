@@ -1,4 +1,4 @@
-import { generator, meze, vBudove } from './prostor.js?v=ca992a1f';
+import { generator, meze, vBudove, klicBunky, klicMista } from './prostor.js?v=91dc935f';
 
 // Přívoz zachovává orientaci a střídá směr stejně jako obousměrná
 // převozní loď. Plachetnice na volné vodě objíždí celý ověřený oblouk.
@@ -39,7 +39,7 @@ export function vodniLinky(linky,data,zkus,lode,zapis,hustaSit) {
   let kontrol=0;
   for(const {x,z,dx,dz,l} of osy.slice(0,120)) {
     if(lode.length>=5 || kontrol>1900) break;
-    const rng=generator(['linka',data.origin,x,z]);
+    const rng=generator(['linka',klicMista(data,x,z)]);
     const mala=hustaSit ? rng()<.78 : l<440 && rng()<.58;
     const typ=mala?'linkova':'trajekt',meritko=(mala?.92:.72)+rng()*(mala?.14:.23);
     let od=-1,delka=0,stred;
@@ -77,7 +77,7 @@ export function blizkoVody(x,z,dosah,rng,vyzkousej) {
 export function doplnKotviste(okoli,data,hloubka,zkus,lode) {
   for(const a of okoli) {
     const marina=a.typ==='marina';
-    const [x,z]=a.p[0],rng=generator(['kotveni',data.origin,x,z]);
+    const [x,z]=a.p[0],rng=generator(['kotveni',klicMista(data,x,z)]);
     if(!a.plocha || a.p.length<3) {
       if(lode.some(o=>Math.hypot(o.x-x,o.z-z)<48 && !o.draha)) continue;
       blizkoVody(x,z,96,rng,(u,v,dx,dz)=>{
@@ -154,7 +154,7 @@ export function naMori(data,hloubka,zkus,lode,zapis) {
     const pristav=body.some(([u,v])=>(x-u)**2+(z-v)**2<154**2);
     const plaz=kod[k]===101 || kod[k-2]===101 || kod[k+2]===101 || kod[k-2*size]===101 || kod[k+2*size]===101;
     if(!pristav && !osidleni(x,z)) continue;
-    const rng=generator(['pobrezi',data.origin,k]);
+    const rng=generator(['pobrezi',klicBunky(data,x,z,step)]);
     kandidati.push({x,z,rng,pristav,plaz,cena:rng()*(pristav?.81:plaz?1:1.75)});
   }
   kandidati.sort((a,b)=>a.cena-b.cena);

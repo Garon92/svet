@@ -70,7 +70,7 @@ const klic=(x,z)=>Math.floor(x/24)*256+Math.floor(z/24);
 export function priradVozovky(data,zdroje){
   if(!data.roads?.length || !zdroje.length)return;
   const sit=new Map();
-  let rozpocet=78000;
+  let rozpocet=240000;
   for(const a of zdroje){
     if(rozpocet<=0) break;
     useky(a.p,(x,z,dx,dz,d)=>{
@@ -85,7 +85,7 @@ export function priradVozovky(data,zdroje){
       }
     });
   }
-  let ovlivneno=0,sirky=0,stani=0,prace=1800000;
+  let ovlivneno=0,sirky=0,stani=0,prace=5000000;
   for(const t of data.roads) {
     if(t.most || t.koleje || !t.p)continue;
     if(prace<=0)break;

@@ -1,6 +1,6 @@
 // Osa hrací plochy vychází z obrysu, včetně hřišť pootočených vůči síti.
-import { meze, uvnitr, vBudove, omez } from './prostor.js?v=ca992a1f';
-import { plocha } from './zastavba.js?v=ca992a1f';
+import { meze, uvnitr, vBudove, omez } from './prostor.js?v=91dc935f';
+import { plocha } from './zastavba.js?v=91dc935f';
 
 export function osy(p) {
   let nej=Infinity, osa;

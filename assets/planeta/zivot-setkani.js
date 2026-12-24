@@ -1,7 +1,7 @@
 // Kamarádi i rodiny sdílejí cíl a odchod. Doprovod se zařadí až po
 // vykreslení vedoucího, takže ani při plném limitu nezůstane dítě samo.
-import { generator, omez } from './prostor.js?v=ca992a1f';
-import { pokryv } from './meritko.js?v=ca992a1f';
+import { generator, omez, klicMista } from './prostor.js?v=91dc935f';
+import { pokryv } from './meritko.js?v=91dc935f';
 const odstupy=[.777,.522,.247,.037,-.321,-.619];
 
 export function spolecnost(o) {
@@ -128,7 +128,7 @@ export function uVyloh(data,cesta,budova,zem,intenzita) {
     const s=Math.sign(plocha);
     const obsazeno=[];
     for(const obchod of d.obchody.slice(0,5)) {
-      const nahoda=generator([data.origin,'vylohy',obchod.x,obchod.z]);
+      const nahoda=generator(['vylohy',klicMista(data,obchod.x,obchod.z)]);
       if(nahoda()>.29+.63*intenzita(obchod.x,obchod.z)) continue;
       let cena=Infinity,vstup;
       for(let i=0;i<p.length;i++) {

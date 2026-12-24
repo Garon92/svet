@@ -1,4 +1,5 @@
-import { ULICE_ZEMI } from './ulice-zeme.js?v=ca992a1f';
+import { losBodu } from './prostor.js?v=91dc935f';
+import { ULICE_ZEMI } from './ulice-zeme.js?v=91dc935f';
 
 // Povrch ulic, u kterých ho mapa neuvádí. Rozhodují sousední ulice se známým povrchem, a kde
 // žádné nejsou, podíl nezpevněných ulic v zemi a hustota zástavby: v centrech bývá asfalt i tam,
@@ -16,11 +17,6 @@ const DOSAH = 300, VAHA_ZEME = 1, USTUP = 5.1, HUSTOTA = 1.25, HLAVNI = 2.1;
 const logit = p => Math.log(p / (1 - p)), sigma = x => 1 / (1 + Math.exp(-x));
 const klic = (x, z, B) => Math.floor(x / B) * 4096 + Math.floor(z / B);
 
-function hash(a, b, c) {
-  let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c, 1274126177);
-  h = Math.imul(h ^ h >>> 13, 1274126177);
-  return ((h ^ h >>> 16) >>> 0) / 4294967296;
-}
 // Podíl nezpevněných ulic podle země a zástavby, bez místních důkazů. Hustota je objem domů
 // na metr čtvereční okolí.
 export const podilNezpevnenych = (zeme, hustota, hl) =>
@@ -62,8 +58,8 @@ function losy(t, [lon, lat]) {
   }
   const a = Math.round(u * 512), b = Math.round(v * 512), c = Math.floor(u * 8), d = Math.floor(v * 8);
   return {
-    sam: n => hash(a, b, n),
-    ctvrt(n) { const s = .5 * (hash(a, b, n) + hash(c, d, n + 50)); return s < .5 ? 2 * s * s : 1 - 2 * (1 - s) ** 2; }
+    sam: n => losBodu(a, b, n),
+    ctvrt(n) { const s = .5 * (losBodu(a, b, n) + losBodu(c, d, n + 50)); return s < .5 ? 2 * s * s : 1 - 2 * (1 - s) ** 2; }
   };
 }
 

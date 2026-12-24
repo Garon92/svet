@@ -33,7 +33,7 @@ test('Pevná barva z dlaždice je kód staviva, ne nátěr',()=>{
   assert.deepEqual(atributyBudovy({colour:'#5a81a1',render_height:12}),{h:12,omitka:0x5a81a1});
   // Přesnější údaj z mapy má přednost, kód se za nátěr nevydává ani pak.
   const oceli=atributyBudovy({colour:'#b7b1a6','building:material':'steel'});
-  assert.deepEqual([oceli.material,oceli.omitka,oceli.kodStaviva],['steel',undefined,undefined]);
+  assert.deepEqual([oceli.material,oceli.omitka,oceli.kodStaviva],['metal',undefined,undefined]);
   assert.equal(atributyBudovy({colour:'#5a81a0','building:colour':'#ffffff'}).omitka,0xffffff);
 });
 

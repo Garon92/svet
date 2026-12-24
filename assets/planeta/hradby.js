@@ -1,9 +1,9 @@
 // Městské hradby a dlouhé zdi. Mapa vede takovou zeď jako jeden dlouhý dům, takže měla
 // rovný vršek a dole ve svahu vyrostla do desítek metrů (Hladová zeď na Petříně).
 // Tady se rozdělí na kusy, které kopírují terén, a v místě cest dostane brány.
-import { meze, omez, vBudove, uvnitr, generator } from './prostor.js?v=ca992a1f';
-import { plocha } from './zastavba.js?v=ca992a1f';
-import { zed } from './ucel.js?v=ca992a1f';
+import { meze, omez, vBudove, uvnitr, generator, klicMista } from './prostor.js?v=91dc935f';
+import { plocha } from './zastavba.js?v=91dc935f';
+import { zed } from './ucel.js?v=91dc935f';
 
 const OKRAJ=1276, NEJVIC=1100;
 
@@ -256,7 +256,7 @@ export function postavHradby(budovy,data,profil,teren) {
   const znacky=new Map();
   const vlastni=data.pamatky?.some(p=>p.id==='velkaZed') ? [] : mapa;
   for(const [i,h] of vlastni.entries()) {
-    const los=generator(['hradba',Math.round(h.p[0][0]/40),Math.round(h.p[0][1]/40)])();
+    const los=generator(['hradba',klicMista(data,...h.p[0],40)])();
     const q=h.plocha ? pas(h) : null;
     const vychozi=h.zricenina ? 2.3+1.3*los : h.operna ? 4.5 : h.historicka ? 7 : 4.6;
     const w=q ? q.w : h.sirka || naTloustku(h.vyska || vychozi);
@@ -306,7 +306,7 @@ export function postavHradby(budovy,data,profil,teren) {
     if(teren(x,z)<=.05) continue;
     for(const {p,cesta} of brany(k.p,cesty(m),k.w)) {
       let h=k.h, spodek=0;
-      if(k.zricenina) h=Math.max(.5,h*(.72+.5*generator(['zub',Math.round(p[0][0]*3),Math.round(p[0][1]*3)])()));
+      if(k.zricenina) h=Math.max(.5,h*(.72+.5*generator(['zub',klicMista(data,...p[0])])()));
       if(cesta) {
         if(cesta.siroka || h<cesta.vyska+.75 || k.zricenina) { pocet++; continue; }
         spodek=cesta.vyska;

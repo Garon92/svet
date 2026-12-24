@@ -1,26 +1,26 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=ca992a1f';
+import { doplnRelief, doplnVodu, pridejKry } from './relief.js?v=91dc935f';
 
-import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=ca992a1f';
+import { nejblizsiPopis, jmenaStaveb, vybaveniUlic, omezVybaveni } from './ulice.js?v=91dc935f';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=ca992a1f';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=ca992a1f';
-import { slepSvy } from './svy-dlazdic.js?v=ca992a1f';
-import { doplnTela } from './tela.js?v=ca992a1f';
-import { typZony } from './provoz.js?v=ca992a1f';
-import { uvnitr } from './prostor.js?v=ca992a1f';
-import { zaznamenejBreh } from './brehy.js?v=ca992a1f';
-import { rozlisHladiny } from './vodni-plochy.js?v=ca992a1f';
-import { vyuziti } from './puda.js?v=ca992a1f';
-import { cestaZMapy } from './ulice.js?v=ca992a1f';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=91dc935f';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=91dc935f';
+import { slepSvy } from './svy-dlazdic.js?v=91dc935f';
+import { doplnTela } from './tela.js?v=91dc935f';
+import { typZony } from './provoz.js?v=91dc935f';
+import { uvnitr, kdeNaCare } from './prostor.js?v=91dc935f';
+import { zaznamenejBreh } from './brehy.js?v=91dc935f';
+import { rozlisHladiny } from './vodni-plochy.js?v=91dc935f';
+import { vyuziti } from './puda.js?v=91dc935f';
+import { cestaZMapy } from './ulice.js?v=91dc935f';
 
-import { zDlazdice } from './arealy-data.js?v=ca992a1f';
-import { vedeni } from './vedeni.js?v=ca992a1f';
-import { zapisLetiste, pridejLetiste } from './letiste.js?v=ca992a1f';
-import { lhuta, prislo } from './sit.js?v=ca992a1f';
-import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=ca992a1f';
-import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=ca992a1f';
+import { zDlazdice } from './arealy-data.js?v=91dc935f';
+import { vedeni } from './vedeni.js?v=91dc935f';
+import { zapisLetiste, pridejLetiste } from './letiste.js?v=91dc935f';
+import { lhuta, prislo } from './sit.js?v=91dc935f';
+import { tridaMereni, mapterhorn, mapzen, bezSchodu } from './vyskopis.js?v=91dc935f';
+import { ctiVrcholy, vrcholyAtlasu, vrcholyObzoru } from './vrcholy.js?v=91dc935f';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const R = 1280, STEP = 8, N = 2 * R / STEP + 1;
@@ -386,9 +386,9 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
         if(trida==='service' && ['driveway','alley'].includes(t.service)) cesta.podtrida=t.service;
         if(t.width>.5 && t.width<=30) cesta.sirkaZMapy=true;
         for (const linie of f.loadGeometry()) {
-          // Začátek celé čáry v síti dlaždic. Prvním bodem ulice bývá okraj výřezu, ten se mění.
-          const kotva = [x + linie[0].x / vrstva.extent, j + linie[0].y / vrstva.extent];
-          for (const p of clipPolyline(linie.map(bod), box)) if (p.length > 1) data.roads.push({ id, ...cesta, kotva, p });
+          // Oba konce celé čáry v síti dlaždic. Prvním bodem ulice bývá okraj výřezu, ten se mění.
+          const kotva = [linie[0], linie.at(-1)].flatMap(q => [x + q.x / vrstva.extent, j + q.y / vrstva.extent]), osa = linie.map(bod);
+          for (const p of clipPolyline(osa, box)) if (p.length > 1) data.roads.push({ id, ...cesta, kotva, usek:kdeNaCare(osa, p[0]), p });
         }
         continue;
       }
@@ -602,12 +602,12 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=ca992a1f';
-import { usadMore } from './geoid.js?v=ca992a1f';
-import { srovnejMore } from './okolni-more.js?v=ca992a1f';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=91dc935f';
+import { usadMore } from './geoid.js?v=91dc935f';
+import { srovnejMore } from './okolni-more.js?v=91dc935f';
 export { srovnejMore };
 
-export async function online(origin, internet = true) {
+export async function online(origin, internet = true, soused = false) {
   const [lon, lat] = origin;
   if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90) {
     throw new Error('Neplatné souřadnice přistání.');
@@ -641,7 +641,7 @@ export async function online(origin, internet = true) {
     const { vzorky, mereni, zdroj } = await teren;
     zeZalohy = zdroj === 'mapzen';
     // Družicový terén doplní jen místa bez národního měření.
-    jemne = podrobnosti(origin, false, false, mereni);
+    jemne = podrobnosti(origin, false, false, mereni, soused);
     obzor = dohled(data).catch(() => {});
     data.heights = vzorky(N, STEP);
     data.dalka = vzorky(161, 64);

@@ -1,9 +1,9 @@
 // Po sloučení fotografií ještě může přibýt nábřeží, upravený terén
 // nebo vybavení ulice. Teprve tady se potvrdí místo pro každý kmen.
-import { omez, vPlose } from './prostor.js?v=ca992a1f';
-import { souhrnPorostu } from './fotovegetace.js?v=ca992a1f';
-import { podilPalem } from './skladba.js?v=ca992a1f';
-import { HRISTE, SAD, LES } from './puda.js?v=ca992a1f';
+import { omez, vPlose } from './prostor.js?v=91dc935f';
+import { souhrnPorostu } from './fotovegetace.js?v=91dc935f';
+import { podilPalem } from './skladba.js?v=91dc935f';
+import { HRISTE, SAD, LES } from './puda.js?v=91dc935f';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const podily=[.16,.33,.49,.63];
@@ -65,7 +65,7 @@ export function rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ}
     for(const [i,{x,z,h}] of kusy.entries()){
       const pole=dil(x,z);
       const t=b.koruna3d;
-      const odhad=.23+.57*(.5+.5*Math.sin(5.1*x+1.79*z));
+      const odhad=.23+.57*(.5+.5*Math.sin(5.1*(x+(data.posunSveta?.[0]||0))+1.79*(z+(data.posunSveta?.[1]||0))));
       const f=t?.ton==null?odhad:omez(.28*odhad+.72*(.41+.72*t.ton),.17,.9);
       (pole.fotoStromy??=[]).push({x,z,h,druh,poradi,f,u:b.uhel??t?.uhel??(i+f)*7});
       for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if((dx*dx+dz*dz)*4<=(sirka+.65)**2)

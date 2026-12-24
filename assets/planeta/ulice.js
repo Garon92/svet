@@ -157,9 +157,9 @@ export function vybaveniUlic(poi, bod, box) {
 
 export function omezVybaveni(body) {
   const cena = (p) => (p.x ** 2 + p.z ** 2) / (p.druh === 'bus' ? 3 : 1);
-  if (body.length > 1200) {
+  if (body.length > 3000) {
     body.sort((a, b) => cena(a) - cena(b));
-    body.length = 1200;
+    body.length = 3000;
   }
 }
 

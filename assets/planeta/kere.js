@@ -2,12 +2,13 @@
 // i nízkou zeleň. Část jejích nízkých hodnot ale leží na střechách a autech, proto musí
 // souhlasit i letecký snímek a místo nesmí být dům ani okraj vysoké koruny.
 // Kde podrobná mapa není, vysadíme jen záhony u zdí obytných domů. To je odhad.
-import { DIL, generator, omez } from './prostor.js?v=ca992a1f';
-import { zelen } from './puda.js?v=ca992a1f';
-import { vlaha } from './mapa-travy.js?v=ca992a1f';
+import { DIL, generator, losBodu, omez } from './prostor.js?v=91dc935f';
+import { zelen } from './puda.js?v=91dc935f';
+import { vlaha } from './mapa-travy.js?v=91dc935f';
 
 export const STALEZELENY=20, OPADAVY=21;
-const KROK=1.3, DOSAH=2*DIL, NEJVIC=1900;
+// Síť musí beze zbytku pokrýt vzdálenost sousedních světů, 1024 m.
+const KROK=1.28, DOSAH=3*DIL, NEJVIC=1900;
 const kolem=[[1,0],[.71,.71],[0,1],[-.71,.71],[-1,0],[-.71,-.71],[0,-1],[.71,-.71]];
 
 const uZdi=[[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]];
@@ -32,7 +33,7 @@ export function najdiKere(data,{strecha,teren,klic,profil={}}) {
   // má navíc zlatý písek stejný poměr barev jako suchá tráva, tam věříme jen zelené.
   const mezVysky=(profil.hranice ?? Infinity)-(data.waterLevel || 0), such=vlaha(profil.podnebi)<.35;
   const {vyska:vzrust}=vzrustKeru(profil);
-  const N=Math.floor(DOSAH/KROK);
+  const N=Math.round(DOSAH/KROK), [posunI,posunJ]=(data.posunSveta||[0,0]).map(v=>Math.round(v/KROK));
   for(let j=-N;j<N;j++) for(let i=-N;i<N;i++) {
     const x=(i+.5)*KROK, z=(j+.5)*KROK, v=ker(x,z);
     if(!(v>=1 && v<=3)) continue;
@@ -52,17 +53,17 @@ export function najdiKere(data,{strecha,teren,klic,profil={}}) {
       const o=orto(x+a,z+b), s=such && o!=null && (o>>8&255)<=(o>>16) ? 0 : zelen(o);
       if(s!=null && !(s<=g)) { g=s; c=o; }
     }
-    mista.push([x,z,v,g,c,vedle]);
+    mista.push([x,z,v,g,c,vedle,i+posunI,j+posunJ]);
     if(g!=null) zelene.push(g);
   }
   // Některé snímky vznikly brzy na jaře, bez listí. Ty o zeleni nic neřeknou. V horkém pásu
   // listí neopadá: co tam na snímku není zelené, bývá zídka, stan nebo hromada písku.
   zelene.sort((a,b)=>a-b);
   const plati=zelene.length>40 && (Math.abs(data.origin[1])<32 || zelene[Math.floor(zelene.length*.6)]>.42);
-  const dily=new Map(), rng=generator(['kere',Math.round(data.origin[0]*500),Math.round(data.origin[1]*500)]);
+  const dily=new Map();
   let pocet=0;
-  for(const [x,z,v,g,c,vedle] of mista) {
-    const nahoda=rng(), u=rng(), w=rng();
+  for(const [x,z,v,g,c,vedle,i,j] of mista) {
+    const nahoda=losBodu(i,j,1), u=losBodu(i,j,2), w=losBodu(i,j,3);
     if(plati && !(g>.42)) continue;
     // Husté místo nepotřebuje keř v každém poli sítě, úzký živý plot ano.
     if(nahoda>(vedle>6 ? .55 : .97)) continue;
@@ -72,7 +73,7 @@ export function najdiKere(data,{strecha,teren,klic,profil={}}) {
     if(d.length>=5*NEJVIC) continue;
     const tmavy=omez((118-svetlost(c))/70,0,1);
     d.push(x+(u-.5)*.8,z+(w-.5)*.8,(v===1 ? .75+.5*u : v===2 ? 1.45+.75*u : 2.15+.8*u)*(profil.pas==='tundra' ? vzrust : 1),
-      w<.22+.5*tmavy ? STALEZELENY : OPADAVY,omez(.75-.55*tmavy+.4*(rng()-.5),0,1));
+      w<.22+.5*tmavy ? STALEZELENY : OPADAVY,omez(.75-.55*tmavy+.4*(losBodu(i,j,4)-.5),0,1));
     pocet++;
   }
   if(data.meta) data.meta.kere=pocet;
@@ -86,7 +87,7 @@ export function zahonyUDomu(domy,{ker,teren,volno}) {
     if(!(d.bytovy || d.rodinny || d.stit) || d.zed || d.clanek || d.podchod || d.prodejna || d.vyska<2.6 || v.length>=5*600) continue;
     const sx=(d.x0+d.x1)/2, sz=(d.z0+d.z1)/2;
     if(ker?.(sx,sz)!=null || ker?.(d.x1+4,sz)!=null) continue;
-    const rng=generator(['zahon',Math.round(sx*2),Math.round(sz*2)]), p=d.p;
+    const rng=generator(['zahon',d.styl]), p=d.p;
     let o=0;
     for(let i=0,j=p.length-1;i<p.length;j=i++) o+=(p[j][0]*p[i][1]-p[i][0]*p[j][1]);
     const smer=Math.sign(o) || 1, stale=rng()<.45;

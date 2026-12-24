@@ -1,8 +1,8 @@
 // Pobřeží hledáme u pásu pláže, který mapa označuje přímo, nebo
 // který vyšel z podkladů o pobřeží. Samotná mělká voda nestačí.
-import { generator, omez, vBudove } from './prostor.js?v=ca992a1f';
-import { pokryv, povrchCesty } from './meritko.js?v=ca992a1f';
-import { snezi } from './zivot-teplota.js?v=ca992a1f';
+import { generator, omez, vBudove, klicBunky, klicMista } from './prostor.js?v=91dc935f';
+import { pokryv, povrchCesty } from './meritko.js?v=91dc935f';
+import { snezi } from './zivot-teplota.js?v=91dc935f';
 
 const popisy={
   plaz:['Po písku','Někdo se raději prochází po břehu. Poznáš, kde začíná mokrý písek?'],
@@ -61,7 +61,7 @@ export function lideNaPlazi(data,teren,budova,areal,cesta,voda,intenzita) {
       else a=f;
     }
     const x=u+nx*b,z=v+nz*b;
-    const rng=generator(['plaz',data.origin,k]);
+    const rng=generator(['plaz',klicBunky(data,u,v,step)]);
     const ruch=Math.max(intenzita(u,v),intenzita(u-67*nx,v-67*nz));
     if(rng()>.22+.7*ruch || obsazeno(x,z,18+9*rng()) || !pisek(u,v) || !volno(x,z)) continue;
     let souvisle=true;
@@ -172,7 +172,7 @@ export function naMole(data,teren,budova,areal,cesta,voda) {
     const k=d(0)>d(1)?0:1, delka=d(k),sirka=d(1-k);
     if(delka<32 || sirka<1.98 || sirka>9.2) continue;
     const [x,z]=stred[k],dx=(stred[k+2][0]-x)/delka,dz=(stred[k+2][1]-z)/delka;
-    const rng=generator(['prochazka',data.origin,x,z]);
+    const rng=generator(['prochazka',klicMista(data,x,z)]);
     if(rng()>.39+delka*.0026) continue;
     const bod=(t,b=0)=>[x+dx*t-dz*b,z+dz*t+dx*b];
     const [a,b]=bod(delka*.5);

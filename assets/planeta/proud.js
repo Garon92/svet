@@ -1,11 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=ca992a1f';
-import { krajina } from './krajina.js?v=ca992a1f';
-import { pohyb } from './pohyb.js?v=ca992a1f';
-import { vBudove } from './prostor.js?v=ca992a1f';
-import { soused, mistniBod, predpoved, prenes, prechod, zmerRychlost } from './cesta.js?v=ca992a1f';
+import { pametFotografii } from './foto-pamet.js?v=91dc935f';
+import { krajina } from './krajina.js?v=91dc935f';
+import { pohyb } from './pohyb.js?v=91dc935f';
+import { DIL, vBudove } from './prostor.js?v=91dc935f';
+import { soused, mistniBod, predpoved, prenes, prechod, zmerRychlost } from './cesta.js?v=91dc935f';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
@@ -76,7 +76,13 @@ export function proud({ uspora, internet, letecky, grafika, pocasi, oznam, zmena
         }
         a.zaklad = z;
         a.data = z.data;
-        a.svet = krajina(a.scena, w, z, m.id, uspora, letecky, grafika());
+        // Po výměně světů už soused není, od té doby si nový svět nové díly osadí sám.
+        const porost = navazat && !dostavba ? ({ x, z, detail }) => {
+          if (!aktivni?.svet || aktivni === a) return;
+          const [i, j] = m.mrizka.map((v, k) => 4 * (v - aktivni.m.mrizka[k])), p = aktivni.svet.porost(x + i, z + j, detail);
+          return p && { ...p, posun: [i * DIL, j * DIL] };
+        } : undefined;
+        a.svet = krajina(a.scena, w, z, m.id, uspora, letecky, grafika(), porost);
         const bod = navazat ? mistniBod(aktivni.m, aktivni.fyzika.p, m) : m.start || z.data.spawn;
         a.bod = bod;
         a.fyzika = pohyb(z.data, bod, m.smer, oznam, pocasi);

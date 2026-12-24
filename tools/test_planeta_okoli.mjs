@@ -58,9 +58,9 @@ test('Vybavení na hranici dlaždic se neopakuje a má omezený rozpočet', () =
     prvek(1, { class: 'waste_basket', indoor: 1 }, [6, 8]));
   assert.deepEqual(vybaveniUlic(v, p => p, [0, 0, 13, 15]), [{ x: 8, z: 8, druh: 'bus' }]);
   assert.deepEqual(vybaveniUlic(v, p => p, [13, 0, 19, 15]), [{ x: 13, z: 10, druh: 'bollard' }]);
-  const body = Array.from({length: 2400}, (_, i) => ({x: 2399-i, z: 0, druh: 'bollard'}));
+  const body = Array.from({length: 4000}, (_, i) => ({x: 3999-i, z: 0, druh: 'bollard'}));
   omezVybaveni(body);
-  assert.equal(body.length, 1200);
+  assert.equal(body.length, 3000);
   assert.equal(body[0].x, 0);
 });
 

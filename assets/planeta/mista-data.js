@@ -46,7 +46,7 @@ export function pripojMista(data,mista){
   for(const a of mista){
     const {x,z,druh,h}=a;
     if(!Number.isFinite(x+z) || Math.max(Math.abs(x),Math.abs(z))>=1230)continue;
-    if(druh==='lampa'){if(lampy.length<430)lampy.push({x,z,h});continue;}
+    if(druh==='lampa'){if(lampy.length<2400)lampy.push({x,z,h});continue;}
     const r=['kolo','pout','trh','benzin'].includes(druh)?24:druh==='majak'?10:1.55;
     const k=Math.floor(x/24)*256+Math.floor(z/24);
     let nalezen;
@@ -62,6 +62,6 @@ export function pripojMista(data,mista){
     }else pole.push(a);
   }
   pole.sort((a,b)=>a.x*a.x+a.z*a.z-b.x*b.x-b.z*b.z);
-  data.mista=pole.slice(0,850);
+  data.mista=pole.slice(0,1800);
   data.lampy=lampy;
 }

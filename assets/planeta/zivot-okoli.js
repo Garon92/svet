@@ -1,7 +1,7 @@
 // Počítáme místní intenzitu činnosti z mapy, nikoli počet skutečných lidí.
 // Sto metrů je dost pro jednu stranu bloku, mírné vyhlazení přidá i okolní ulice.
-import { pokryv, povrchCesty } from './meritko.js?v=ca992a1f';
-import { generator, omez } from './prostor.js?v=ca992a1f';
+import { pokryv, povrchCesty } from './meritko.js?v=91dc935f';
+import { generator, omez, klicBunky } from './prostor.js?v=91dc935f';
 
 export function ruch(data) {
   const N = 32, D = 100;
@@ -77,9 +77,9 @@ export function namesti(data, intenzita, budova, teren, cesta) {
   }
   for (let k=0; k<kod.length; k++) {
     if (kod[k] !== 102 || letiste?.[k]) continue;
-    const rng = generator([data.origin,'namesti',k]);
-    const x = step*(k%size-stred+.68*(rng()-.5));
-    const z = step*(Math.floor(k/size)-stred+.68*(rng()-.5));
+    const X = step*(k%size-stred), Z = step*(Math.floor(k/size)-stred);
+    const rng = generator(['namesti',klicBunky(data,X,Z,step)]);
+    const x = X+.68*step*(rng()-.5), z = Z+.68*step*(rng()-.5);
     const ruch = intenzita(x,z);
     if (rng() > .47*ruch*ruch || !volno(x,z)) continue;
     const lide = [], smer = 2*Math.PI*rng(), rozvrh = rng();

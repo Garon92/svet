@@ -1,7 +1,7 @@
 // Jedna ulice může v mapě končit na hraně dlaždice nebo uprostřed
 // křižovatky. Pro pohyb spojíme pouze odpovídající konce jejích os.
 // Původní polylinie (i fyzika, dlažba a mosty v mapě) se nemění.
-import { generator, omez } from './prostor.js?v=ca992a1f';
+import { generator, omez, klicMista } from './prostor.js?v=91dc935f';
 
 const klic=(x,z)=>Math.floor(x)*65536+Math.floor(z);
 function konec(silnice,i) {
@@ -28,6 +28,9 @@ function souhlas(a,b) {
   return tam===odtud;
 }
 
+// Ulice si nese číslo podle svých mapových čar. Po spojení vyhraje nejmenší z nich, takže
+// i ulice useknutá okrajem jiného výřezu dostane skoro vždy totéž a s ním stejná auta i lidi.
+const losUlice=u=>generator(['ulice',u.id,...(u.kotva || u.p[0])])();
 function spoj(casti) {
   const puvod=casti[0].silnice, p=[], vysky=[], zebry={}, kraje={};
   let prechod=false, most=false;
@@ -47,7 +50,7 @@ function spoj(casti) {
       p.push(u.p[obracene ? i-1 : i]);
     }
   }
-  return {...puvod,p,most,kraje:Object.keys(kraje).length ? kraje : undefined,
+  return {...puvod,los:Math.min(...casti.map(k=>losUlice(k.silnice))),p,most,kraje:Object.keys(kraje).length ? kraje : undefined,
     parkovani:puvod.parkovani && casti[0].i ? [...puvod.parkovani].reverse() : puvod.parkovani,
     usekyMostu:most ? vysky : undefined,
     jednosmerka:(puvod.jednosmerka||0)*(casti[0].i ? -1 : 1),zebry:prechod ? zebry : undefined};
@@ -85,7 +88,7 @@ export function spojTrasy(trasy) {
   for(const u of trasy) {
     if(hotovo.has(u)) continue;
     const dvojice=konce.get(u);
-    if(!dvojice) { vysledek.push(u); continue; }
+    if(!dvojice) { vysledek.push({...u,los:losUlice(u)}); continue; }
     hotovo.add(u);
     const casti=[dvojice[0]];
     for(const kraj of dvojice) {
@@ -99,7 +102,11 @@ export function spojTrasy(trasy) {
         else casti.unshift(konec);
       }
     }
-    vysledek.push(casti.length>1 ? spoj(casti) : u);
+    if(casti.length<2) { vysledek.push({...u,los:losUlice(u)}); continue; }
+    // Směr spojené ulice nesmí záviset na tom, který její kus přišel z mapy první.
+    const cil=konce.get(casti.at(-1).silnice)[1-casti.at(-1).i], dx=cil.x-casti[0].x;
+    if(dx<0 || !dx && cil.z<casti[0].z) casti.reverse().forEach((k,i,a)=>{ a[i]=konce.get(k.silnice)[1-k.i]; });
+    vysledek.push(spoj(casti));
   }
   return vysledek;
 }
@@ -117,7 +124,7 @@ export function presUlici(data,usek,lide,cesta,teren,budova,intenzita) {
     for(const r of zebry[i]) {
       const x=a+dx*r, z=b+dz*r, okraj=w*.5+.84;
       const odkud=r>delka-r ? -1 : 1, usec=odkud<0 ? r : delka-r;
-      const rng=generator([data.origin,'zebra',x,z]), ruch=intenzita(x,z);
+      const rng=generator(['zebra',klicMista(data,x,z)]), ruch=intenzita(x,z);
       const od=rng()<.5 ? 1 : -1;
       const bod=(t,strana)=>[x+dx*t*odkud-dz*okraj*strana,z+dz*t*odkud+dx*okraj*strana];
       function volno(x,z) {

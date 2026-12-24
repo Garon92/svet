@@ -1,7 +1,7 @@
 // Síně, chodby a brány bez značky uvnitř chrámových a palácových areálů východní Asie.
 // Do areálu nevede ulice pro auta. Podle toho jej jde odlišit od obyčejných domů,
 // které u malé svatyně stojí hned za zdí a mají vlastní vchod z ulice.
-import { omez } from './prostor.js?v=ca992a1f';
+import { omez } from './prostor.js?v=91dc935f';
 
 const proAuta = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'residential', 'unclassified', 'living_street']);
 const bezUcelu = new Set([undefined, null, '', 'yes', 'gate', 'gatehouse', 'city_gate', 'pavilion', 'hall', 'corridor', 'historic', 'roof']);

@@ -2,8 +2,8 @@
 // jak se kde staví. Aténský činžák má balkon přes celé průčelí v každém patře a k němu
 // markýzu, korejský zasklenou lodžii, dillíský mříž. V New Yorku dům balkon většinou nemá.
 // Jak se balkon nakreslí, je v balkony.js.
-import { typ } from './ctvrt.js?v=ca992a1f';
-import { omez, generator } from './prostor.js?v=ca992a1f';
+import { typ } from './ctvrt.js?v=91dc935f';
+import { omez, generator } from './prostor.js?v=91dc935f';
 
 // [domů s balkony, z nich průběžné, zasklené, s mříží, s markýzou nebo závěsem], v procentech.
 export const ZEME = {
