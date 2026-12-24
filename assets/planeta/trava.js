@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { DIL, klic, povrch } from './prostor.js?v=32f0e40e';
-import { BLOK, DILKU, VRCH } from './mapa-travy.js?v=32f0e40e';
-import { sOparem } from './opar.js?v=32f0e40e';
+import { DIL, klic, povrch } from './prostor.js?v=c98750fb';
+import { BLOK, DILKU, VRCH } from './mapa-travy.js?v=c98750fb';
+import { sOparem } from './opar.js?v=c98750fb';
 
 // Tráva ze skutečných stébel. Kde a jaká roste, řekne mapa z pracovního vlákna
 // (mapa-travy.js), polohu a tvar každého stébla si dopočítá až grafická karta. Barvu,
@@ -88,6 +88,7 @@ uniform vec2 posun, smerVetru;
 uniform float cas, vitr, bodu, dosah, hustota, stredVysek, krokVysek, tropy;
 varying vec3 vViewPosition, vBarva, vSlunce;
 varying vec4 vStin;
+varying float vSvit;
 
 uint promichej(uint v){ v=v*747796405u+2891336453u; v=((v>>((v>>28u)+4u))^v)*277803737u; return (v>>22u)^v; }
 vec4 los(uint v){ v=promichej(v); return vec4(uvec4(v,v>>8u,v>>16u,v>>24u)&255u)/255.; }
@@ -134,7 +135,7 @@ vec4 mistoStinu(vec3 p){ return vec4(0.); }
 // Totéž co hustotaStebel().
 float stebelNaMetr(float d){ return hustota*${NEJVIC}./(1.+pow(d/3.9,1.5)*(1.+d/40.)); }
 
-void nic(){ gl_Position=vec4(0.,0.,2.,1.); vViewPosition=vBarva=vSlunce=vec3(0.); vStin=vec4(0.); }
+void nic(){ gl_Position=vec4(0.,0.,2.,1.); vViewPosition=vBarva=vSlunce=vec3(0.); vStin=vec4(0.); vSvit=0.; }
 
 // Kukuřice a slunečnice jsou složené z několika dílů: stonku, listů a laty nebo okvětí.
 // Vrátí polohu rohu vůči patě rostliny, podíl délky dílu a jeho druh:
@@ -422,7 +423,8 @@ void main(){
   float dopad=mix(max(0.,dot(n,kSvetlu)),.3+.75*abs(dot(celem,kSvetlu)),(vysoka?.7:.42)*(1.-dalka));
   float proti=typDilu>1.5?0.:pow(max(0.,-dot(kOku,kSvetlu)),3.)*kde*(1.-.5*dalka);
   vBarva=barva*svetloZeme.rgb*mix(vysoka?.6:.78,1.08,kde);
-  vSlunce=barva*slunce*barvaZeme.a*(dopad+vec3(1.25,1.15,.45)*proti*.85);
+  vSvit=barvaZeme.a;
+  vSlunce=barva*slunce*(dopad+vec3(1.25,1.15,.45)*proti*.85);
 
   vec4 mvPosition=modelViewMatrix*vec4(p,1.);
   vViewPosition=-mvPosition.xyz;
@@ -435,14 +437,15 @@ const kresba = `
 #include <logdepthbuf_pars_fragment>
 varying vec3 vViewPosition, vBarva, vSlunce;
 varying vec4 vStin;
+varying float vSvit;
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
   uniform highp sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
 #endif
 void main(){
   #include <logdepthbuf_fragment>
-  float stin=1.;
+  float stin=vSvit;
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-    if(vStin.w>.001) stin=mix(1.,texture(directionalShadowMap[0],vStin.xyz),vStin.w);
+    if(vStin.w>.001) stin=mix(vSvit,texture(directionalShadowMap[0],vStin.xyz),vStin.w);
   #endif
   gl_FragColor=vec4(vBarva+vSlunce*stin,1.);
   #include <tonemapping_fragment>

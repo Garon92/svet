@@ -1,7 +1,7 @@
 // Sloh domu. Rok stavby z úřední evidence, stavivo, účel a místní zvyk vyberou
 // průčelí. Bez roku rozhodne tvar zástavby a družicový záznam, odkdy tu město
 // stojí. Je to odhad podoby, mapa u většiny domů o oknech nic neříká.
-import { generator } from './prostor.js?v=32f0e40e';
+import { generator } from './prostor.js?v=c98750fb';
 
 // Příznaky putují s každým vrcholem stěny do materiálu.
 export const znak=Object.freeze({zabradli:1,okenice:2,oblouky:4,hladky:8,pruhy:16,hrazdeni:32,kostra:64});

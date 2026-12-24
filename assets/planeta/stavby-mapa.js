@@ -1,8 +1,8 @@
 // Rok, sloh, účel, střecha a počet pater známých staveb celého světa. Soubory sestavuje
 // tools/build_planeta_stavby.py z OpenStreetMap a Wikidat. Leží přímo u hry,
 // takže nezávisí na serverech dobrovolníků.
-import { uzemi } from './stavby-uzemi.js?v=32f0e40e';
-import { zMapy, meze, vBudove } from './prostor.js?v=32f0e40e';
+import { uzemi } from './stavby-uzemi.js?v=c98750fb';
+import { zMapy, meze, vBudove } from './prostor.js?v=c98750fb';
 
 const KROK=1e-5, MEZ=1290, bunka=64;
 // Pořadí určuje build_planeta_stavby.py.

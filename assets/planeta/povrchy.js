@@ -1,19 +1,20 @@
-import { N, prameny, osvetli } from './horizont.js?v=32f0e40e';
-import { povetrnost, jemnyRelief } from './materialy.js?v=32f0e40e';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=32f0e40e';
-import { texturaTerenu } from './podlozi.js?v=32f0e40e';
-import { fasada } from './fasada.js?v=32f0e40e';
-import { miraVrcholu } from './mira-sten.js?v=32f0e40e';
-import { sOparem } from './opar.js?v=32f0e40e';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=32f0e40e';
-import { prazdneSnimky } from './letecky.js?v=32f0e40e';
-import { suchoKraje } from './mapa-travy.js?v=32f0e40e';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=32f0e40e';
-import { druhPoleGlsl } from './slepa-pole.js?v=32f0e40e';
-import { pomuckyDveri } from './dvere.js?v=32f0e40e';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=32f0e40e';
-import { kresbaDlazby } from './dlazba.js?v=32f0e40e';
-import { lezici } from './snih.js?v=32f0e40e';
+import { bezStinu } from './dlouhe-stiny.js?v=c98750fb';
+import { N, prameny, osvetli, predSvetly } from './horizont.js?v=c98750fb';
+import { povetrnost, jemnyRelief } from './materialy.js?v=c98750fb';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=c98750fb';
+import { texturaTerenu } from './podlozi.js?v=c98750fb';
+import { fasada } from './fasada.js?v=c98750fb';
+import { miraVrcholu } from './mira-sten.js?v=c98750fb';
+import { sOparem } from './opar.js?v=c98750fb';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=c98750fb';
+import { prazdneSnimky } from './letecky.js?v=c98750fb';
+import { suchoKraje } from './mapa-travy.js?v=c98750fb';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=c98750fb';
+import { druhPoleGlsl } from './slepa-pole.js?v=c98750fb';
+import { pomuckyDveri } from './dvere.js?v=c98750fb';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=c98750fb';
+import { kresbaDlazby } from './dlazba.js?v=c98750fb';
+import { lezici } from './snih.js?v=c98750fb';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -181,7 +182,7 @@ poprasek = mix(poprasek,max(smoothstep(.18,.79,pocasiZeme.y+.41*skvrny),lezici*m
 diffuseColor.rgb = mix(diffuseColor.rgb,barvaSnehu(stred.r),poprasek*.92);
 `;
 
-export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
+export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek, stiny=bezStinu()) {
   const n=zahrady?512:1;
   // Červený kanál drží zahrady, zelený druh zpevněné země.
   const mapa=new T.DataTexture(zahrady || new Uint8Array([128,0,0,0]),n,n,T.RGFormat);
@@ -204,7 +205,7 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady, snimek) {
     slunce:{value:vzduch.sun}, oparOblohy:{value:vzduch.opar}, casPovrchu:cas,
     svetlomety:{value:new T.Vector4(0,0,0,0)},osaVozu:{value:new T.Vector4()},
     pocasiZeme:{value:new T.Vector4(0,0,99999,0)}, zamrz:vzduch.uniformy?.zamrz || {value:new T.Vector4()}, sezona:{value:new T.Vector3()},
-    zakryti:{value:0}, detailSvetla:{value:uspora ? 0 : 1}, ...snimek
+    zakryti:{value:0}, detailSvetla:{value:uspora ? 0 : 1}, ...stiny, ...snimek
   };
   return {
     uniformy, vzduch:vzduch.uniformy,
@@ -302,6 +303,8 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
       uniform float krida, vzorChodniku;
       ${sum}
       ${prameny}
+      #define DALEKE_SVETLO dalekeSvetlo
+      float dalekeSvetlo=1.;
       ${domy ? cteniStaveb+kresbaNapisu+krabice+druhPoleGlsl+pomuckyDveri : cteniZeme+kresbaSkal}
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
@@ -336,6 +339,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
     `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n ${jemnyRelief}
  ${normalySkenu}
  ${stinyFota}`)
+      .replace('#include <lights_lambert_fragment>',`${predSvetly}\n #include <lights_lambert_fragment>`)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>\n ${osvetli}`);
     if(shora) {
       shader.uniforms.shora=shora;
@@ -348,4 +352,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
   return mat;
 }
 
-export { strom } from './vegetace.js?v=32f0e40e';
+export { strom } from './vegetace.js?v=c98750fb';

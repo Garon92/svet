@@ -3,7 +3,7 @@
 // Zdálky i shora mají proto stejný obrys, větve a stíny jako zblízka a stojí zlomek
 // toho, co prostorový model.
 import * as T from '../vendor/three-187/three.module.js';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=32f0e40e';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=c98750fb';
 
 export const STRAN = 8, SKLONY = [5, 40, 76];
 // Okraj buňky zůstane prázdný, menší úrovně textury by jinak přenesly kus vedlejšího snímku.
@@ -207,14 +207,14 @@ void main(){
   u=uv; b=color; n=vec3(dot(normal,x),dot(normal,y),dot(normal,z));
 }`;
 // Do prvního obrázku jde vlastní barva a krytí, do druhého sklon listí, druh povrchu
-// (kůra 0, list 0,5, květ 1) a výška nad středem stromu směrem k fotoaparátu.
+// (kůra 0, holá větvička 0,25, list 0,5, květ 1) a výška nad středem stromu směrem k fotoaparátu.
 const kresbaFotky = `
 layout(location=0) out vec4 barva; layout(location=1) out vec4 povrch;
 in vec2 u; in vec3 b, n; in float h;
 uniform sampler2D mapa, vetvicky; uniform float listi;
 void main(){
   vec4 t=texture(mapa,u);
-  bool kura, kvet=false;
+  bool kura, kvet=false, vetvicka=false;
   vec3 c;
 #ifdef VETVICKY
   kura=u.x<${cislo(KURA / SIRKA)} && u.y>${cislo(1 - KURA / VYSKA)};
@@ -230,14 +230,14 @@ void main(){
     if(listi<0.) {
       if(u.y<.5 || texture(vetvicky,u*2.).a<.3) discard;
       c=vec3(.112,.09,.074)*(.82+.4*t.g);
-      kura=true;
+      vetvicka=true;
     } else if(listi<.5 || t.a<.31) discard;
   }
 #endif
   vec3 k=normalize(n);
   if(k.z<0.) k.xy=normalize(k.xy+1e-5);
   barva=vec4(c,1.);
-  povrch=vec4(k.xy*.5+.5,kvet ? 1. : kura ? 0. : .5,h*.5+.5);
+  povrch=vec4(k.xy*.5+.5,kvet ? 1. : vetvicka ? .25 : kura ? 0. : .5,h*.5+.5);
 }`;
 // Fotí se ve dvojnásobném rozlišení. Místa zapuštěná za sousedními větvemi ztmavnou, víc
 // pod převisem, protože světlo jde shora. Povrch stačí poloviční, prázdné body u okraje

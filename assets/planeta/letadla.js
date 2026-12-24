@@ -1,11 +1,11 @@
 // Zaparkovaná letadla. Tvar je z letadlo-tvar.js, okna, dveře, spáry i nátěr kreslí shader
 // podle místa na trupu, a tak drží ostré hrany zblízka a z dálky se neslijí v tečky.
-import { povrch } from './prostor.js?v=32f0e40e';
-import { mlhaStinu, silaVMlze } from './opar.js?v=32f0e40e';
-import { pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=32f0e40e';
-import { prameny } from './horizont.js?v=32f0e40e';
-import { TYPY, pudorys, tvarLetadla } from './letadlo-tvar.js?v=32f0e40e';
-import { nater } from './letadla-natery.js?v=32f0e40e';
+import { povrch } from './prostor.js?v=c98750fb';
+import { mlhaStinu, silaVMlze } from './opar.js?v=c98750fb';
+import { pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, zdroje, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=c98750fb';
+import { prameny } from './horizont.js?v=c98750fb';
+import { TYPY, pudorys, tvarLetadla } from './letadlo-tvar.js?v=c98750fb';
+import { nater } from './letadla-natery.js?v=c98750fb';
 
 const POPISY = {
   uzky: ['Dopravní letadlo', 'V řadě sedí tři a tři lidé a mezi nimi vede jedna ulička. Dohromady se jich vejde kolem 180.'],
@@ -388,7 +388,7 @@ export function stinyLetadel(T, letadla, teren, svetla, svetlo) {
     geo.userData.letadla = vse;
     const mat = new T.ShaderMaterial({ ...mlhaStinu(T), transparent: true, depthWrite: false, vertexShader: VRCHOL_STINU, fragmentShader: STIN });
     Object.assign(mat.uniforms, tvarStinu(T, TYPY[typ]), { zMapa: mapa, zMapaSila: sila, zPocatek: { value: new T.Vector3() } });
-    for (const j of ['siluety', 'datumVysky', 'zakryti', 'detailSvetla', 'slunce', 'oparOblohy', 'noc']) mat.uniforms[j] = svetla[j];
+    for (const j of zdroje) mat.uniforms[j] = svetla[j];
     const sit = new T.Mesh(geo, mat);
     sit.onBeforeRender = (g, s) => mat.uniforms.zPocatek.value.copy(s.position).negate();
     sit.frustumCulled = false;
@@ -458,7 +458,7 @@ const VRCHOL_STINU = `
     // Slunce v osách letadla: doprava, nahoru, dozadu.
     vec3 k=slunce.y<0. ? -slunce : slunce;
     paprsek=vec3(-k.x*kurz.y+k.z*kurz.x,k.y,-k.x*kurz.x-k.z*kurz.y);
-    zastineno=slunce.y>.02 && zakryti<.98 && length(mvPosition.xyz)<532. ? stinOkoli(svet.xyz+zPocatek,vec3(0.,1.,0.)) : 0.;
+    zastineno=length(mvPosition.xyz)<900. ? dlouhyStin(svet.xyz+zPocatek,vec3(0.),0.) : 0.;
     gl_Position=projectionMatrix*mvPosition;
     #include <logdepthbuf_vertex>
     #ifdef USE_LOGARITHMIC_DEPTH_BUFFER

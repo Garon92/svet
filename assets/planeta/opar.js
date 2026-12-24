@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=32f0e40e';
+import { vzduchKod } from './obloha.js?v=c98750fb';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -81,14 +81,20 @@ export const hladkyStin = `vec2 mista = shadowCoord.xy * shadowMapSize + .5, roh
 
 // Stínová mapa kryje 64 m kolem hráče. S obráceným hloubkovým bufferem by
 // jádro vše za jejím dosahem bralo jako stín, pod letícím hráčem by tak ležel
-// tmavý čtverec. U okraje mapy stíny plynule zeslábnou.
+// tmavý čtverec. U okraje mapy stíny plynule zeslábnou, v ulicích je vystřídá dlouhý stín.
 export function okrajStinu(T) {
   const kus = T.ShaderChunk.shadowmap_pars_fragment, k = kus.indexOf('float getSunShadow(');
   T.ShaderChunk.shadowmap_pars_fragment = kus.slice(0,k)
     .replace(/vec2 radius = shadowRadius \* texelSize;[\s\S]*?\) \* 0\.2;/, hladkyStin)
     .replaceAll('inFrustum && shadowCoord.z <= 1.0','inFrustum && shadowCoord.z >= 0.0 && shadowCoord.z <= 1.0')
     .replaceAll('return mix( 1.0, shadow, shadowIntensity );',`vec2 okraj = min( shadowCoord.xy, 1.0 - shadowCoord.xy );
-      return mix( 1.0, shadow, shadowIntensity * smoothstep( 0.0, .14, min( okraj.x, okraj.y ) ) );`)+kus.slice(k);
+      float blizko = shadowIntensity * smoothstep( 0.0, .14, min( okraj.x, okraj.y ) );
+      #ifdef DALEKE_SVETLO
+        blizkyStin = true;
+        return mix( DALEKE_SVETLO, shadow, blizko );
+      #else
+        return mix( 1.0, shadow, blizko );
+      #endif`)+kus.slice(k);
 }
 
 // Aby plocha nestínila sama sebe, čte se stín kousek nad ní ve směru normály. Plochy

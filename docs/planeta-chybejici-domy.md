@@ -43,9 +43,10 @@ stojí další, 0,45 až 0,7. Dokreslují se čtverce od 0,42, a to jen když ji
 Do té doby se nic nestahuje, zkouší se na snímku, který hra už má. Dál od hráče než 1 150 m se zbytek
 nedokresluje.
 
-Ve 21 místech s úplnou mapou jsme nechali jen automatické půdorysy. Druhý krok se spustil v sedmi z nich
-a na skutečném domě tam leželo v mediánu 77 % obkreslené plochy: v Džakartě 92 %, v Hanoji 84 %, nejhůř
-v Ulánbátaru 35 % a ve filipínském Tarlacu 43 %. Přistání v Dillí a v Cali se prodloužilo asi o 1,3 s
+Ve 22 místech s úplnou mapou jsme nechali jen automatické půdorysy. Druhý krok se spustil v osmi z nich
+a na skutečném domě tam leželo v mediánu 72 % obkreslené plochy: v přístavní části Džakarty 92 %, v Hanoji 84 %,
+nejhůř v Lagosu 29 %, v Ulánbátaru 35 % a ve filipínském Tarlacu 43 %. V Lagosu je nejspíš neúplná
+i srovnávací mapa, na zmapovaném domě tam leží jen 48 % automatických půdorysů. Přistání v Dillí a v Cali se prodloužilo asi o 1,3 s
 a snímek trvá o 5 až 17 % déle.
 
 ## Přístavy a továrny

@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed, vMetrech } from './ucel.js?v=32f0e40e';
-import { typ } from './ctvrt.js?v=32f0e40e';
-import { omez } from './prostor.js?v=32f0e40e';
+import { zed, vMetrech } from './ucel.js?v=c98750fb';
+import { typ } from './ctvrt.js?v=c98750fb';
+import { omez } from './prostor.js?v=c98750fb';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;

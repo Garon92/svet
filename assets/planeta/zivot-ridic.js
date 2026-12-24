@@ -1,6 +1,6 @@
-import { modelZivota } from './zivot-modely.js?v=32f0e40e';
-import { vozy, hmotnostVozu } from './zivot-vozy.js?v=32f0e40e';
-import { model } from './zivot-nahrada.js?v=32f0e40e';
+import { modelZivota } from './zivot-modely.js?v=c98750fb';
+import { vozy, hmotnostVozu } from './zivot-vozy.js?v=c98750fb';
+import { model } from './zivot-nahrada.js?v=c98750fb';
 
 // Stejná geometrie, světla i lak jako u právě převzaté instance na ulici.
 export function modelRidice(T,vuz) {

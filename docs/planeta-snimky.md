@@ -180,6 +180,28 @@ výrazně modřejší než tatáž zem na hlavním snímku. To se stává na dal
 Kde na snímku nechybí souš, není na něm sníh a služba funguje, na záložní se hra neptá. Provozovatel ji nabízí
 zdarma bez záruky a prosí o šetrné využití.
 
+### Dlouhé stíny
+
+Podrobná stínová mapa kryje 32 metrů kolem hráče. Na celé město by nestačila paměť ani výkon,
+stín ale sahá i stovky metrů daleko. Pracovní vlákno proto složí
+[výškovou mapu města po metru](../assets/planeta/vyskova-mapa.js): terén, střechy i se sklonem, dvory a nástavby.
+Hra do ní připíše koruny stromů, jak přibývají díly krajiny.
+
+[Dlouhé stíny](../assets/planeta/dlouhe-stiny.js) z ní pro každé místo spočítají výšku, pod kterou slunce
+nesvítí. Mapa se natočí tak, aby ke slunci vedl její řádek, a pak se až desetkrát porovná sama se sebou posunutou
+o 1, 2, 4 až 512 metrů. Každý průchod zdvojnásobí dosah. Kreslí se jeden za snímek a výsledek se vymění, až je
+hotový celý. Než ho čte zem, zeď, střecha, strom, chodec nebo letadlo, stačí čtyři body mapy.
+
+- Stíny jsou dlouhé podle skutečné výšky slunce a mají rovnou hranu. V noci je vrhá měsíc.
+- Strom bez listí zachytí 42 % světla, olistěný 92 %. Jehličnany stíní celý rok stejně. Podíly jsou odhad.
+- Pod mraky a se sluncem těsně nad obzorem stíny zmizí, dál než 500 metrů od oka slábnou.
+- Telefon používá mapu po dvou metrech a jen tyto stíny, podrobná mapa kolem hráče tam není.
+- Mapa končí 768 metrů od středu výřezu. Co stojí dál, dovnitř nestíní.
+
+Zvláštní test v prohlížeči porovnává stíny věže, domu s dvorem, sedlové střechy, svahu a stromů s paprskem
+vedeným ke světlu: `tools/test_planeta_stiny.cjs`. Výpočet jednoho průchodu trvá na Macu 0,2 až 0,3 ms
+a celkový čas snímku se proti dřívějším devíti krokům podél paprsku nezvýšil.
+
 ### Vzduch a světlo
 
 - Za jasného dne pohltí [opar](../assets/planeta/opar.js) na okraji výřezu asi 6 %
@@ -187,8 +209,8 @@ zdarma bez záruky a prosí o šetrné využití.
   dohlednost zkracují. Nad rudou nebo písečnou krajinou je opar teplejší. Pod korunami
   pralesa má barvu listí, které prosvítá místo oblohy.
 - V poledne je na slunci asi 4,5krát víc světla než ve stínu. V noci se nic nemění.
-- Stíny stromů, domů a postav se počítají 32 metrů všemi směry od hráče. U okraje slábnou
-  a s výškou letu od 55 do 120 metrů zmizí, protože z výšky by byl vidět jen tmavý čtverec.
+- Podrobný stín stromů, domů a postav se počítá 32 metrů všemi směry od hráče. Dál na něj
+  navazují [dlouhé stíny](#dlouhé-stíny) celé čtvrti.
 - Světlo oblohy svítí shora i daleko od místa přistání, a to i bez snímků. Když hra
   za letu vymění výřez, barva země se proto změní nejvýš o ΔE 1.
 - Polední slunce je bělejší než dřív. Snímky už mají barvy vyvážené na bílou a žluté

@@ -1,9 +1,10 @@
 // Světlo ulice na autech a lidech ze skutečných modelů: stín domů, zastínění
 // ulicí a lampy ze stejné mapy obrysů, jakou osvětlujeme domy. Auto pod
 // řidičem přechází mezi výřezy mapy, hodnoty si proto bere z právě kreslené krajiny.
-import { prameny } from './horizont.js?v=32f0e40e';
+import { bezStinu } from './dlouhe-stiny.js?v=c98750fb';
+import { prameny } from './horizont.js?v=c98750fb';
 
-const zdroje=['siluety','datumVysky','zakryti','detailSvetla','slunce','oparOblohy','noc'];
+export const zdroje=['siluety','datumVysky','zakryti','detailSvetla','slunce','oparOblohy','noc','stropStinu','osaStinu','miraStinu','silaStinu'];
 let okoli=null, vychozi=null;
 const pocatek={value:null};
 // Krajina se kreslí posunutá, aby byl hráč u počátku. Mapa světla se ptá v jejích metrech.
@@ -15,7 +16,7 @@ function nahradni(T) {
   const body=new T.DataTexture(new Uint8Array(4),1,1);
   body.needsUpdate=true;
   return vychozi={siluety:{value:body},datumVysky:{value:-9999},zakryti:{value:0},detailSvetla:{value:0},
-    slunce:{value:new T.Vector3(.3,.8,.4).normalize()},oparOblohy:{value:new T.Color(.62,.72,.8)},noc:{value:0}};
+    slunce:{value:new T.Vector3(.3,.8,.4).normalize()},oparOblohy:{value:new T.Color(.62,.72,.8)},noc:{value:0},...bezStinu()};
 }
 export function pridejSvetla(T,shader,svetla) {
   pocatek.value||=new T.Vector3();
@@ -34,6 +35,7 @@ uniform vec3 zPocatek;
 varying vec4 zMisto;
 varying vec3 zVenek, zUlice;
 ${prameny}
+#define DALEKE_SVETLO (1.-mix(.97,.85,noc)*zUlice.x)
 `;
 // Po vrcholech stačí: stín domů, zastínění ulicí a světlo lamp.
 export const uliceVrcholu=`
@@ -41,7 +43,7 @@ vec3 svetloUlice() {
   vec3 u=vec3(0.);
   float vDosahu=1.-smoothstep(222.,532.,zMisto.w);
   if(vDosahu>.01) {
-    if(slunce.y>.02 && zakryti<.98) u.x=stinOkoli(zMisto.xyz,zVenek)*vDosahu*(1.-zakryti);
+    u.x=dlouhyStin(zMisto.xyz,zVenek,0.);
     vec3 z=zMisto.xyz+vec3(0.,.6,0.);
     u.y=clamp(.119*vDosahu*(odcloneni(z,vec2(3.1,0.))+odcloneni(z,vec2(-3.1,0.))+
       odcloneni(z,vec2(0.,3.1))+odcloneni(z,vec2(0.,-3.1))),0.,.39);
@@ -51,8 +53,7 @@ vec3 svetloUlice() {
 }
 `;
 export const ztlumUlici=`
-  reflectedLight.directDiffuse*=1.-mix(.97,.85,noc)*zUlice.x;
-  reflectedLight.directSpecular*=1.-zUlice.x;
+  if(!blizkyStin) { reflectedLight.directDiffuse*=DALEKE_SVETLO; reflectedLight.directSpecular*=1.-zUlice.x; }
   reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.67,.75,.91),.47*zUlice.x)*(1.-zUlice.y);
   reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.624,.288)*zUlice.z*(.54+.77*max(0.,zVenek.y));`;
 

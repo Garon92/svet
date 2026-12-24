@@ -1,8 +1,8 @@
 // Nezávislé vstupy pro jednu mostovku. Výškopis je povrch pod ní,
 // výšky nástupů drží celý most i nad hlubokou roklí.
-import { omez } from './prostor.js?v=32f0e40e';
-import { prujezd } from './najezdy.js?v=32f0e40e';
-import { vyskaLoze } from './koleje.js?v=32f0e40e';
+import { omez } from './prostor.js?v=c98750fb';
+import { prujezd } from './najezdy.js?v=c98750fb';
+import { vyskaLoze } from './koleje.js?v=c98750fb';
 
 const klic=(x,z)=>Math.floor(x)*65536+Math.floor(z);
 

@@ -1,5 +1,7 @@
-// Výšky v lokálních souřadnicích, 2,5 m na vzorek. Osm vzorků
-// na každém paprsku doplňuje detailní stínovou mapu kolem postavy.
+import { stinKod } from './stin-kod.js?v=c98750fb';
+
+// Výšky v lokálních souřadnicích, 2,5 m na vzorek. Zastiňují ulici rozptýleným světlem
+// a kreslí odrazy, stíny od slunce počítá z podrobnější mapy dlouhe-stiny.js.
 // Rozsah ±800 m zahrnuje i okraj výřezu při načítání další části světa.
 export const N = 641;
 export const KROK = 2.5;
@@ -52,20 +54,9 @@ float odcloneni(vec3 p,vec2 dx){
   vec2 h=obrys(p.xz+dx);
   return smoothstep(.5,8.,h.x-p.y) * smoothstep(0.,2.8,h.y);
 }
-float stinOkoli(vec3 p,vec3 n){
-  float stin=0.;
-  float t=3.1;
-  p+=n*1.35;
-  for(int j=0;j<9;j++){
-    if(j==5 && detailSvetla<.5) break;
-    vec3 q=p+slunce*t;
-    vec2 h=obrys(q.xz);
-    float prekazka=h.x-q.y;
-    stin=max(stin,smoothstep(.35,2.4+.099*t,prekazka)*(.55+.45*smoothstep(0.,3.,h.y)));
-    t=t*1.44+1.48;
-  }
-  return stin;
-}
+${stinKod}
+// Blízko hráče rozhoduje přesná stínová mapa, dál dlouhý stín. Mezi nimi přechází getShadow.
+bool blizkyStin=false;
 vec3 okoliSkla(vec3 p,vec3 n,vec3 odraz){
   vec3 nebe=mix(oparOblohy,vec3(.078,.262,.63)*(1.-noc),smoothstep(.0,.56,odraz.y)*(1.-zakryti));
   vec3 obraz=mix(vec3(.12,.105,.094)*(1.-noc*.86),nebe,smoothstep(-.085,.025,odraz.y));
@@ -85,22 +76,25 @@ vec3 okoliSkla(vec3 p,vec3 n,vec3 odraz){
   return obraz;
 }`;
 
+// Stín se musí znát dřív než světla, aby se s ním stínová mapa kolem hráče mohla prolnout.
+export const predSvetly = `
+vec3 ven=normal*mat3(viewMatrix);
+float temno=0.;
+if(dal<900.) temno=dlouhyStin(misto,nonPerturbedNormal*mat3(viewMatrix),0.)*(1.-smoothstep(500.,900.,dal));
+dalekeSvetlo=1.-mix(.97,.85,noc)*temno;
+`;
 export const osvetli = `
 vec3 zrak=normalize(vViewPosition)*mat3(viewMatrix);
-vec3 ven=normal*mat3(viewMatrix);
 float vzdalenostStinu=max(abs(misto.x),abs(misto.z));
 float vDosahu=(1.-smoothstep(692.,793.,vzdalenostStinu))*(1.-smoothstep(222.,532.,dal));
-float temno=0., zaclona=0.;
+float zaclona=0.;
 if(vDosahu>.01){
   vec3 zaklad=misto+ven*1.3;
   float blizke=odcloneni(zaklad,vec2(3.1,0.))+odcloneni(zaklad,vec2(-3.1,0.))+
                 odcloneni(zaklad,vec2(0.,3.1))+odcloneni(zaklad,vec2(0.,-3.1));
   zaclona=clamp(.119*blizke*vDosahu,.0,.39);
-  if(slunce.y>.02 && zakryti<.98){
-    temno=stinOkoli(misto,ven)*vDosahu*(1.-zakryti);
-  }
 }
-reflectedLight.directDiffuse*=(1.-mix(.97,.85,noc)*temno)*primeSvetlo;
+reflectedLight.directDiffuse*=(blizkyStin ? 1. : dalekeSvetlo)*primeSvetlo;
 // Do stinné ulice svítí obloha a sluncem ozářená protější strana. Oko se jí přizpůsobí.
 reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.14,1.2,1.32),temno);
 reflectedLight.indirectDiffuse*=(1.-zaclona)*rozptylene;

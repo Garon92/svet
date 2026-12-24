@@ -1,8 +1,8 @@
 // Skutečná výška vrcholů. Výškopis ostré štíty zprůměruje s okolím: Fitz Royi
 // v něm chybí přes 800 metrů a Matterhornu na obzoru 500. Mapa zná polohu i výšku
 // vrcholu, terén k ní proto dotáhneme. Měření tvarů je v docs/planeta-vyskopis.md.
-import { omez, zMapy } from './prostor.js?v=32f0e40e';
-import { jmenoMista } from './ulice.js?v=32f0e40e';
+import { omez, zMapy } from './prostor.js?v=c98750fb';
+import { jmenoMista } from './ulice.js?v=c98750fb';
 
 const OKRAJ = 1280;
 

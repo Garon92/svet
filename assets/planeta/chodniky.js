@@ -1,8 +1,8 @@
-import { omez, meze, vBudove } from './prostor.js?v=32f0e40e';
+import { omez, meze, vBudove } from './prostor.js?v=c98750fb';
 
-import { schodyTribuny } from './sport.js?v=32f0e40e';
-import { vyskaMola } from './nalodeni.js?v=32f0e40e';
-import { BYDLENI, AREAL } from './puda.js?v=32f0e40e';
+import { schodyTribuny } from './sport.js?v=c98750fb';
+import { vyskaMola } from './nalodeni.js?v=c98750fb';
+import { BYDLENI, AREAL } from './puda.js?v=c98750fb';
 
 const klic=(x,z)=>Math.floor(x/24)*65536+Math.floor(z/24);
 function index(){

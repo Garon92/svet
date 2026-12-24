@@ -132,9 +132,11 @@ const lab = rgb => {
 };
 const deltaE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-// Volné místo bez domů. Stromy se pro měření země skryjí.
+// Volné místo bez domů. Stromy se pro měření země skryjí i se stínem, který by barvu posunul.
 const volno = (p, body, r) => p.evaluate(([body, r]) => {
-  const { data, scena } = window.shora, { size, step, heights } = data;
+  const { data, scena, svet } = window.shora, { size, step, heights } = data;
+  svet.stiny.krok = () => {};
+  svet.stiny.uniformy.silaStinu.value = 0;
   scena.traverse(o => { if (['strom', 'ker', 'trava'].includes(o.userData.druh)) o.visible = false; });
   return body.filter(([x, z]) => !data.domy.some(d => d.x1 > x - r && d.x0 < x + r && d.z1 > z - r && d.z0 < z + r) &&
     (Math.abs(x) > 1200 || heights[Math.round(x / step) + (size - 1) / 2 + size * (Math.round(z / step) + (size - 1) / 2)] > 0));
@@ -517,11 +519,11 @@ const zkousky = {
   // Přelet do sousedního výřezu a zpět. Barva pevných bodů krajiny nesmí poskočit.
   async cesta(b, kresli) {
     // Koruny se hýbou ve větru a za rychlého letu se staví až po dílech.
-    // Zkouška proto sleduje jen zem bez stromů a jejich měkkých stínů.
+    // Zkouška proto sleduje jen zem bez stromů a jejich stínů.
     const bezStromu = async r => {
       const o = await r.fetch();
       let s = await o.text();
-      for (const [co, cim] of [["m.userData.druh = 'strom';", "{ m.userData.druh = 'strom'; m.layers.set(7); }"], ['skupina.add(h);', 'h.layers.set(7); skupina.add(h);'], ['podStromy(zaklad.data,noc,dosah,sezona,snih);', '$&\n  podrost.pridej = () => {};']]) {
+      for (const [co, cim] of [["m.userData.druh = 'strom';", "{ m.userData.druh = 'strom'; m.layers.set(7); }"], ['skupina.add(h);', 'h.layers.set(7); skupina.add(h);'], ['podStromy(zaklad.data,noc,dosah,sezona,snih);', '$&\n  podrost.pridej = () => {};'], ['stiny.pridejKoruny(', '(() => {})(']]) {
         assert.equal(s.split(co).length, 2, 'Test neodpovídá krajina.js.');
         s = s.replace(co, cim);
       }
