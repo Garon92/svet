@@ -5,11 +5,12 @@ const NEJMENE = .8, ROZSAH = Math.log(12);
 export const kodMiry = m => m > 0 && Number.isFinite(m) ? Math.max(1, Math.min(255, Math.round(255 * Math.log(m / NEJMENE) / ROZSAH))) : 0;
 export const miraZKodu = k => NEJMENE * Math.exp(k / 255 * ROZSAH);
 
-// Vrací čtveřice bajtů: pořadí vrstvy, šířku pole, výšku patra a nulu.
+// Vrací čtveřice bajtů: pořadí vrstvy, šířku pole, výšku patra a kód balkonů (balkony.js).
 // Trojúhelníky zdí mají kladné souřadnice, první pole oken a druhá patra.
-export function miraSten(pozice, uv, poradi) {
+export function miraSten(pozice, uv, poradi, balkony = []) {
   const n = pozice.length / 3, ven = new Uint8Array(4 * n);
   for (let i = 0; i < n; i++) ven[4 * i] = poradi[i];
+  for (const [od, do_, kod] of balkony) for (let i = od; i < do_; i++) ven[4 * i + 3] = kod;
   for (let i = 0; i + 2 < n; i += 3) {
     if (!(uv[2 * i] >= 0)) continue;
     const a = 3 * i, b = a + 3, c = a + 6;
@@ -30,4 +31,4 @@ export function miraSten(pozice, uv, poradi) {
 
 export const miraVrcholu = `
   // Kód nula nechá běžné rozměry.
-  miraZdi=mix(vec2(3.2),${NEJMENE}*exp(poradi.yz*${(ROZSAH / 255).toFixed(8)}),step(vec2(.5),poradi.yz));`;
+  miraZdi=vec3(mix(vec2(3.2),${NEJMENE}*exp(poradi.yz*${(ROZSAH / 255).toFixed(8)}),step(vec2(.5),poradi.yz)),poradi.w);`;

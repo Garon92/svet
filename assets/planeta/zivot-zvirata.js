@@ -1,8 +1,8 @@
 // Nejde o výskyt hlášený pozorovateli. Profil z atlasu vybere možné
 // druhy, místní pokryv a terén omezí místa, kam je hra může doplnit.
-import { generator, omez } from './prostor.js?v=c975edf9';
-import { pokryv, povrchCesty } from './meritko.js?v=c975edf9';
-import { prekazky } from './prekazky.js?v=c975edf9';
+import { generator, omez } from './prostor.js?v=49441c89';
+import { pokryv, povrchCesty } from './meritko.js?v=49441c89';
+import { prekazky } from './prekazky.js?v=49441c89';
 
 const druhy={
   tukan:['Tukan','Všimni si dlouhého barevného zobáku. Při přeletu pod korunami se otevřou krátká zakulacená křídla.'],

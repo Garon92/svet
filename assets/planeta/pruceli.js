@@ -1,10 +1,11 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=c975edf9';
-import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=c975edf9';
-import { zed } from './ucel.js?v=c975edf9';
-import { druhPole } from './slepa-pole.js?v=c975edf9';
+import { omez } from './prostor.js?v=49441c89';
+import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=49441c89';
+import { zed } from './ucel.js?v=49441c89';
+import { druhPole } from './slepa-pole.js?v=49441c89';
+import { zacatekBalkonu } from './balkony.js?v=49441c89';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -299,6 +300,10 @@ export function vyplneSalu(d,f,v,bod,c){
   return true;
 }
 
+// Rozdělení zdi na pole oken.
+export const poleSteny=(d,{delka,hlavni},osazeni,foto)=>
+  hlavni ? poleOken(d,delka,osazeni.modul,foto) : rozvrh(delka,osazeni.modul,foto?.osy);
+
 // Přední stěna, základní geometrie a UV. U po sobě jdoucích modulů
 // zůstává jediná souvislá plocha, každé ostění přidá jen vlastní čtyři boky.
 export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
@@ -309,8 +314,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   const delka=Math.hypot(a-x,b-z);
   const {arch,posun,patra,krok,sirka,vyska}=osazeni;
   const foto=!dvur && (osazeni.foto || (d.pruceli?.hrana===i?d.pruceli:null));
-  const osy=hrana?.osy || (cast?.hlavni ? poleOken(d,delka,osazeni.modul,foto) :
-    rozvrh(delka,osazeni.modul,foto?.osy));
+  const osy=hrana?.osy || poleSteny(d,{delka,hlavni:cast?.hlavni},osazeni,foto);
   const n=osy.n;
   // U obsahuje typ a obchodní přízemí. V přenáší parametry skel a podlaží.
   const obchod=cast?.obchod ?? !!d.prodejna;
@@ -335,6 +339,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
     for(let j=1;j<Math.min(patra,6);j++) if(druhPole(zacatek+t+cast.sloupec,j,pole)) volny=false;
     if(volny){ zacatek+=t; break; }
   }
+  if(cast?.balkon) zacatek=zacatekBalkonu(cast.balkon,zacatek);
   const u0=512*(2*povrch+Number(obchod))+zacatek;
   // Tři volné kódy jsou vyhrazeny výlohám v jediném spodním pásu.
   // Ponecháme přesnost UV i materiál oken bytů v dalších patrech.
@@ -504,7 +509,8 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
     souvisle(v0,patra);
     return;
   }
-  const pocet=Math.min(patra,6,Math.floor(rozpocet.osteni/n));
+  // Nad přízemím leží okna až za balkonem, ostění v rovině průčelí by viselo ve vzduchu.
+  const pocet=Math.min(patra,cast?.balkon ? 1 : 6,Math.floor(rozpocet.osteni/n));
   if (!pocet) { souvisle(v0,patra); return; }
   rozpocet.osteni-=pocet*n;
   function bok(l,r,v,w,jas) {

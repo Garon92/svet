@@ -1,19 +1,19 @@
-import { N, prameny, osvetli } from './horizont.js?v=c975edf9';
-import { povetrnost, jemnyRelief } from './materialy.js?v=c975edf9';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=c975edf9';
-import { texturaTerenu } from './podlozi.js?v=c975edf9';
-import { fasada } from './fasada.js?v=c975edf9';
-import { miraVrcholu } from './mira-sten.js?v=c975edf9';
-import { sOparem } from './opar.js?v=c975edf9';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=c975edf9';
-import { prazdneSnimky } from './letecky.js?v=c975edf9';
-import { suchoKraje } from './mapa-travy.js?v=c975edf9';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=c975edf9';
-import { druhPoleGlsl } from './slepa-pole.js?v=c975edf9';
-import { pomuckyDveri } from './dvere.js?v=c975edf9';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=c975edf9';
-import { kresbaDlazby } from './dlazba.js?v=c975edf9';
-import { lezici } from './snih.js?v=c975edf9';
+import { N, prameny, osvetli } from './horizont.js?v=49441c89';
+import { povetrnost, jemnyRelief } from './materialy.js?v=49441c89';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=49441c89';
+import { texturaTerenu } from './podlozi.js?v=49441c89';
+import { fasada } from './fasada.js?v=49441c89';
+import { miraVrcholu } from './mira-sten.js?v=49441c89';
+import { sOparem } from './opar.js?v=49441c89';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=49441c89';
+import { prazdneSnimky } from './letecky.js?v=49441c89';
+import { suchoKraje } from './mapa-travy.js?v=49441c89';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=49441c89';
+import { druhPoleGlsl } from './slepa-pole.js?v=49441c89';
+import { pomuckyDveri } from './dvere.js?v=49441c89';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=49441c89';
+import { kresbaDlazby } from './dlazba.js?v=49441c89';
+import { lezici } from './snih.js?v=49441c89';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -262,7 +262,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
     shader.uniforms.okenice = { value: ['monzun', 'stredomori', 'atlantik'].includes(oblast?.region) };
     shader.vertexShader = 'varying vec3 misto; varying vec2 patro, kryt;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n misto=position; kryt=uv; patro=${domy ? 'uv' : 'normal.xy'};`);
-    if(domy) shader.vertexShader='attribute vec4 poradi; varying vec2 miraZdi;\n'+shader.vertexShader.replace(
+    if(domy) shader.vertexShader='attribute vec4 poradi; varying vec3 miraZdi;\n'+shader.vertexShader.replace(
       '#include <logdepthbuf_vertex>',`#include <logdepthbuf_vertex>
         #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
           // Sousední pořadí musí přežít rozdílnou triangulaci i interpolaci
@@ -277,7 +277,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
     shader.vertexShader=(domy ? 'attribute vec2 naklon; varying vec2 posunFoto; varying vec4 naStene;\n' : 'attribute float stena; varying float uVodopadu;\n')+
       shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n ${domy ? 'posunFoto=naklon*.01;'+rozklad+miraVrcholu : 'uVodopadu=stena;'}`);
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
-      ${domy ? 'varying vec2 posunFoto, miraZdi; varying vec4 naStene;' : 'varying float uVodopadu;'}
+      ${domy ? 'varying vec2 posunFoto; varying vec3 miraZdi; varying vec4 naStene;' : 'varying float uVodopadu;'}
       uniform float noc;
       uniform vec4 tonUlice;
       uniform float snih;
@@ -334,4 +334,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
   return mat;
 }
 
-export { strom } from './vegetace.js?v=c975edf9';
+export { strom } from './vegetace.js?v=49441c89';

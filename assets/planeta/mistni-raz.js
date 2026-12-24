@@ -2,8 +2,8 @@
 // a mříže na oknech, cedule nad obchody, zašlá omítka, nádrže a satelity na střechách,
 // dráty nad chodníkem a kolik domů má v přízemí obchod. Mapa nic z toho nezná,
 // hodnoty podle zemí jsou odhad.
-import { omez } from './prostor.js?v=c975edf9';
-import { podilyUlic } from './ulice-kraje.js?v=c975edf9';
+import { omez } from './prostor.js?v=49441c89';
+import { podilyUlic } from './ulice-kraje.js?v=49441c89';
 
 // Pořadí hodnot. Podíly jsou v procentech.
 //   ac      okna s venkovní jednotkou klimatizace
@@ -388,7 +388,9 @@ export const doplnkyZdi = `
     bool dilna=druh==4. || druh==5. || druh==14. || druh==21.;
     // Mříže: svislé pruty a tři příčky před oknem.
     bool mrize=sOknem && !vyloha && !dilna && druh!=1. && druh!=19. && !zabradliOken &&
-      (parter ? lMrize<razOken.y : lMrize<razOken.z);
+      (parter ? lMrize<razOken.y : lMrize<razOken.z &&
+      // Vysoko nad ulicí si mříž nechá jen část bytů: v Tunisu nebo Dillí skoro všechny, v Moskvě málokterý.
+      hash2(vec2(floor(klic.x*.5)+floor(losDomu*613.),klic.y))<mix(1.,razOken.z*1.6,smoothstep(1.5,7.5,klic.y)));
     if(mrize && dal<90.){
       vec2 q=naZdi+sklon*.09;
       vec2 okraj=vec2(pul*metrPole,.5*(vrsek-spodek)*metrPatra)+.04, stred=vec2(0.,.5*(vrsek+spodek)*metrPatra);
@@ -469,7 +471,7 @@ export const doplnkyZdi = `
       }
     }
     // Svislé cedule kolmo k průčelí. Stojí na hranách polí, vidět jsou hlavně podél ulice.
-    if(razObchodu.y>.02 && fract(losDomu*13.7)<razObchodu.y*1.5 && !dilna && druh!=12. && druh!=10. && druh!=16. && abs(sklon.x)>.25 && cisloPatra>.6 && cisloPatra<6.){
+    if(kodBalkonu==0 && razObchodu.y>.02 && fract(losDomu*13.7)<razObchodu.y*1.5 && !dilna && druh!=12. && druh!=10. && druh!=16. && abs(sklon.x)>.25 && cisloPatra>.6 && cisloPatra<6.){
       float s=clamp(sklon.x,-5.5,5.5), svis=clamp(sklon.y,-3.,3.), X=poleX*metrPole, sm=sign(s);
       // Od nejbližší cedule k oku po vzdálenější.
       float hrana=sm>0. ? floor((X+s*1.05)/metrPole) : ceil((X+s*1.05)/metrPole);

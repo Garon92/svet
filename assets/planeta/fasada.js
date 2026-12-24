@@ -1,12 +1,13 @@
-import { kresbaObrubniku } from './znaceni.js?v=c975edf9';
-import { povrchStrechy } from './krytina.js?v=c975edf9';
-import { okno } from './okna.js?v=c975edf9';
-import { rozmery } from './ctvrt.js?v=c975edf9';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=c975edf9';
-import { kresbaDveri } from './dvere.js?v=c975edf9';
-import { zdivo } from './ornament.js?v=c975edf9';
-import { kresbaChodniku } from './dlazba.js?v=c975edf9';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=c975edf9';
+import { kresbaObrubniku } from './znaceni.js?v=49441c89';
+import { povrchStrechy } from './krytina.js?v=49441c89';
+import { okno } from './okna.js?v=49441c89';
+import { rozmery } from './ctvrt.js?v=49441c89';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=49441c89';
+import { kresbaDveri } from './dvere.js?v=49441c89';
+import { zdivo } from './ornament.js?v=49441c89';
+import { kresbaChodniku } from './dlazba.js?v=49441c89';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=49441c89';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=49441c89';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -71,12 +72,13 @@ if (patro.x>=0. && dal<1640.) {
     sirka=zaklad.x;
     vyska=zaklad.y;
   }
-  vec2 modul=vec2(poleX,cisloPatra);
-  vec2 klic=floor(modul), uvOkna=fract(modul);
   // Rozdíl sousedních pixelů má zblízka chybu i deset procent. Stačí na volbu jemnosti
   // vzorů, ale nesmí z něj vycházet rozměr okna (mira-sten.js).
   vec3 dxMisto=dFdx(misto), dyMisto=dFdy(misto);
-  float dxU=dFdx(poleX), dyU=dFdy(poleX);
+  float dxU=dFdx(poleX), dyU=dFdy(poleX), dxV=dFdx(cisloPatra), dyV=dFdy(cisloPatra);
+  ${otvorBalkonu}
+  vec2 modul=vec2(poleX,cisloPatra);
+  vec2 klic=floor(modul), uvOkna=fract(modul);
   float nahoda=hash2(klic);
   float sloupec=hash2(vec2(klic.x,11.));
   float dx=abs(uvOkna.x-.5), y=uvOkna.y;
@@ -91,7 +93,7 @@ if (patro.x>=0. && dal<1640.) {
   if(obklad>.5)druh=obklad<1.5 ? 2. : obklad<2.5 ? 3. : 17.;
   bool moderni=druh==20. && sirka>.62;
   // Ozdoby kolem oken patří jen tam, kde okno je. V zemi, u dveří ani vedle průchodu není.
-  int pole=kodPoli==0 || vyloha || zaber ? 0 : druhPole(klic,kodPoli);
+  int pole=zasahB>1 ? 2 : kodPoli==0 || vyloha || zaber ? 0 : druhPole(klic,kodPoli);
   bool sOknem=cisloPatra>0. && !vstup && pole!=2;
   bool zdobena=!zaber && (druh==6. || druh==11. || druh==20. && !moderni || druh==23.);
   // Okenice i rámy mají v celém domě stejnou barvu.
@@ -115,7 +117,7 @@ if (patro.x>=0. && dal<1640.) {
   float rozsviceno=smoothstep(vyloha?.05:.53,vyloha?.37:.7,obsazeni);
   vec3 teplotaSvetla=kancelar ? mix(vec3(.64,.52,.33),vec3(.39,.496,.573),patroSvit) :
     mix(vec3(.88,.371,.12),vec3(.78,.596,.377),sloupec);
-  vec2 velikostPixelu=fwidth(modul);
+  vec2 velikostPixelu=vec2(abs(dxU)+abs(dyU),abs(dxV)+abs(dyV));
   if(dalkove>0. && cisloPatra>0. && !vstup) {
     vec2 filtr=clamp(.48*velikostPixelu,vec2(.015),vec2(.48));
     float svit=(1.-smoothstep(pul-filtr.x,pul+filtr.x,dx))*
@@ -128,13 +130,14 @@ if (patro.x>=0. && dal<1640.) {
     totalEmissiveRadiance+=teplotaSvetla*svetlo*noc*videt;
     vec3 odlesk=kancelar?vec3(.105,.175,.235):vec3(.075,.106,.129);
     diffuseColor.rgb=mix(diffuseColor.rgb,odlesk,videt*mix(svit,pokryti,prumer)*.78);
+    ${dalkaBalkonu}
   }
   if(dal<630.) {
-  vec3 zed=diffuseColor.rgb;
+  vec3 zed=diffuseColor.rgb, zarPredB=totalEmissiveRadiance;
   float blizko=1.-smoothstep(45.,160.,dal);
   ${metryZdi}
   // Šířka pixelu v podílech pole a patra, vzdálenost od stropní desky, od kraje pole a od osy okna.
-  vec2 hrana=clamp(vec2(length(vec2(dxU,dyU)),length(vec2(dFdx(cisloPatra),dFdy(cisloPatra)))),vec2(1.e-5),vec2(1.));
+  vec2 hrana=clamp(vec2(length(vec2(dxU,dyU)),length(vec2(dxV,dyV))),vec2(1.e-5),vec2(1.));
   float rozhrani=y-step(.5,y), strop=floor(cisloPatra+.5), kraj=.5-dx, odOsy=uvOkna.x-.5;
   // O kolik metrů ustoupí po zdi stín předmětu, který vystupuje o metr. V noci svítí měsíc proti slunci.
   vec3 kSvetlu=slunce.y<0. ? -slunce : slunce;
@@ -459,6 +462,7 @@ if (patro.x>=0. && dal<1640.) {
   }
   zed=zed*pred.a+pred.rgb;
   mapaLesku*=leskZaTim;
+  ${predekBalkonu}
   diffuseColor.rgb=mix(zed,diffuseColor.rgb,smoothstep(360.,630.,dal));
   }
 } else if (patro.x < -100.) {

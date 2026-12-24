@@ -25,7 +25,7 @@ const preklepy = { biege: 'beige', beigey: 'beige', bege: 'beige', creme: 'cream
 // Na střeše znamená „red“ pálenou tašku a „grey“ břidlici, beton nebo plech.
 const strechy = { white: 0xe3e1db, gray: 0x868788, lightgray: 0xbfbfbc, silver: 0xb4b8ba, darkgray: 0x595c60, dimgray: 0x636567, black: 0x3e3e40,
   red: 0xb06150, maroon: 0x7d453f, firebrick: 0x9d4b3c, tomato: 0xba6249, salmon: 0xc98a73, orange: 0xc68560, brown: 0x856a57, green: 0x739a7d, blue: 0x647c95 };
-const smichej = (a, b, k) => [16, 8, 0].reduce((s, q) => s * 256 + Math.round((a >> q & 255) * (1 - k) + (b >> q & 255) * k), 0);
+export const smichej = (a, b, k) => [16, 8, 0].reduce((s, q) => s * 256 + Math.round((a >> q & 255) * (1 - k) + (b >> q & 255) * k), 0);
 
 function podleNazvu(jmeno, strecha) {
   let k = jmeno.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/grey/g, 'gray');

@@ -26,7 +26,7 @@ obkreslených domů ukazuje ve hře panel **Data** v řádku „Domy ze snímku�
 Snímek je ten, který hra už má pro střechy a trávu. Na okraji výřezu ho doplní nejvýš 64 dlaždic
 [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9). Esri
 [obkreslování ze svých snímků pro tvorbu mapových dat dovoluje](https://wiki.openstreetmap.org/wiki/Esri).
-Výpočet běží nejvýš ve čtyřech pomocných vláknech a na notebooku s M1 Pro trvá 1 až 3 sekundy.
+Výpočet běží nejvýš ve čtyřech pomocných vláknech. Na silně zatíženém notebooku s M1 Pro trval 0,8 až 6 sekund.
 Úsporný režim dokreslí jen okruh asi 700 m.
 
 ## Přístavy a továrny
@@ -64,4 +64,5 @@ Chyby se hromadí v těsné zástavbě s tmavými střechami, pod stromy a ve st
 
 Stejná družicová mapa pomáhá i u půdorysů [VIDA](planeta-podrobnosti.md#půdorysy-a-vlastnosti-budov).
 Domy, kterými si Google není jistý (skóre 0,65 až 0,71), hra přidá jen tam, kde je zastavěno aspoň
-15 % plochy. V Dillí tím přibylo asi 43 % půdorysů, které dřív zahazovala.
+15 % plochy. V Dillí jsme takhle dřív zahazovali 43 % všech půdorysů od Googlu. Kolik z nich hra teď přijme,
+jsme neměřili.

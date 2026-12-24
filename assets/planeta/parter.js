@@ -1,21 +1,17 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=c975edf9';
-import { znak } from './sloh.js?v=c975edf9';
-import { vstupProdejny } from './obchodni-dum.js?v=c975edf9';
-import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=c975edf9';
-import { svepomoc } from './slepa-pole.js?v=c975edf9';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=49441c89';
+import { znak } from './sloh.js?v=49441c89';
+import { vstupProdejny } from './obchodni-dum.js?v=49441c89';
+import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=49441c89';
+import { svepomoc } from './slepa-pole.js?v=49441c89';
+import { plnyParapet } from './balkony-zeme.js?v=49441c89';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
 const kvetiny=[0xb33132,0xdd9664,0xa54a5a,0xdab545];
 const zelene=[0x597832,0x57784b,0x396654,0x446135];
-
-// Balkony s plným zděným parapetem místo kovového zábradlí, podíl v procentech (odhad).
-const plnyParapet=Object.fromEntries(('JPN75 KOR45 TWN60 CHN50 HKG70 MAC60 IND45 PAK50 BGD35 NPL40 LKA40 IDN30 PHL35 VNM30 THA30 MYS40 KHM30 MMR35 EGY55 JOR50 SYR60 LBN40 '+
-  'IRQ60 IRN35 MAR50 DZA60 TUN50 LBY60 TUR35 GRC35 CYP40 ISR60 PSX55 SAU60 ARE45 YEM50 BRA45 MEX40 GTM35 HND35 COL35 ECU40 PER40 BOL40 VEN40 NGA45 GHA40 KEN40 '+
-  'UGA40 TZA40 ETH35 COD45 AGO45 MOZ40 SEN45 CIV45 CMR45 ESP30 PRT30 ITA18').split(' ').map(v=>[v.slice(0,3),v.slice(3)/100]));
 
 // Ověřené balkony i výlohy patří na konkrétní stranu domu. Není nutné,
 // aby na ní byl i hlavní vchod nebo aby u domu byl známý obchod.
@@ -281,7 +277,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
     }
     if (statek) lista(rimsa,0,L,v-.273,v-.137,.23);
   }
-  if (!osazeni.foto && (historicky || statek || a===typ.okenice) && L>4.8 && osy.n<=12 && rozpocet.vyzdoba>30) {
+  if (!celo.balkony && !osazeni.foto && (historicky || statek || a===typ.okenice) && L>4.8 && osy.n<=12 && rozpocet.vyzdoba>30) {
     const horni=patra>1 && !statek;
     const zaklad=horni ? h : h-krok;
     const parapet=zaklad+krok*(.96-osazeni.vyska)*.56;
@@ -349,7 +345,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   }
   // Pařížské domy mají průběžný balkon ve druhém a v předposledním patře,
   // španělské a argentinské malý balkon s mříží u každého okna.
-  if((d.znaky&znak.zabradli) && francouzsky && patra>2 && L>3.9 && !zFotky(celo.i)){
+  if(!celo.balkony && (d.znaky&znak.zabradli) && francouzsky && patra>2 && L>3.9 && !zFotky(celo.i)){
     const R=Math.min(.68,bezpecnaHloubka);
     const balkonek=(l,r,y)=>{
       deska(rimsa,l,r,y-.15,y-.15,0,R,.5);
@@ -369,7 +365,8 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
     }
     return;
   }
-  const balkon=!panel && (veranda || a===typ.okenice || a===typ.palac || (a===typ.mestsky && styl>.32) ||
+  // Balkony po celém průčelí kreslí už materiál stěny (balkony.js).
+  const balkon=!celo.balkony && !panel && (veranda || a===typ.okenice || a===typ.palac || (a===typ.mestsky && styl>.32) ||
     (a===typ.omitka && styl>.72));
   if (balkon && patra>1 && L>3.9 && rozpocet.vyzdoba>=28 && !zFotky(celo.i)) {
     const W=veranda ? Math.min(L*.46,9.) : Math.min(osy.m*.6,2.1,s-.145,L-s-.145);
