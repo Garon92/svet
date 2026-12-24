@@ -1,11 +1,11 @@
 // Zaparkovaná letadla. Tvar je z letadlo-tvar.js, okna, dveře, spáry i nátěr kreslí shader
 // podle místa na trupu, a tak drží ostré hrany zblízka a z dálky se neslijí v tečky.
-import { povrch } from './prostor.js?v=5211a755';
-import { mlhaStinu, silaVMlze } from './opar.js?v=5211a755';
-import { pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, zdroje, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=5211a755';
-import { prameny } from './horizont.js?v=5211a755';
-import { TYPY, pudorys, tvarLetadla } from './letadlo-tvar.js?v=5211a755';
-import { nater } from './letadla-natery.js?v=5211a755';
+import { povrch } from './prostor.js?v=ca992a1f';
+import { mlhaStinu, silaVMlze } from './opar.js?v=ca992a1f';
+import { pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, zdroje, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=ca992a1f';
+import { prameny } from './horizont.js?v=ca992a1f';
+import { TYPY, pudorys, tvarLetadla } from './letadlo-tvar.js?v=ca992a1f';
+import { nater } from './letadla-natery.js?v=ca992a1f';
 
 const POPISY = {
   uzky: ['Dopravní letadlo', 'V řadě sedí tři a tři lidé a mezi nimi vede jedna ulička. Dohromady se jich vejde kolem 180.'],

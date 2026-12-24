@@ -2,8 +2,8 @@
 // se na snímku naklonily stranou. Hra má vlastní slunce i domy, obojí by tam tedy bylo dvakrát
 // a země by zůstala černá. Podle výškové mapy najdeme, kam ten den svítilo slunce, stín
 // zesvětlíme na barvu osvětlené země a pod střechy doplníme barvu z okolí.
-import { PUL } from './vyskova-mapa.js?v=5211a755';
-import { linearni, obrazovkove, zpetOdstin } from './letecky-mapa.js?v=5211a755';
+import { PUL } from './vyskova-mapa.js?v=ca992a1f';
+import { linearni, obrazovkove, zpetOdstin } from './letecky-mapa.js?v=ca992a1f';
 
 const RAD = Math.PI/180, JAS = [.2126,.7152,.0722];
 // Od jaké shody stínů s tmavou zemí směru slunce věříme.

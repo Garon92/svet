@@ -1,11 +1,12 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=5211a755';
-import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=5211a755';
-import { zed } from './ucel.js?v=5211a755';
-import { druhPole } from './slepa-pole.js?v=5211a755';
-import { zacatekBalkonu } from './balkony.js?v=5211a755';
+import { omez } from './prostor.js?v=ca992a1f';
+import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=ca992a1f';
+import { spodekOkna } from './parapet.js?v=ca992a1f';
+import { zed } from './ucel.js?v=ca992a1f';
+import { druhPole } from './slepa-pole.js?v=ca992a1f';
+import { zacatekBalkonu } from './balkony.js?v=ca992a1f';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -370,7 +371,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   const rezy=cast?.vyrezy;
   const skryte=rezy || cast?.vylohy || cast?.teren && n<=80 ? new Uint8Array(n) : null;
   if(skryte) {
-    const mez=obchod ? .19 : omez((.96-vyska)*.56+.165,.27,.46);
+    const mez=obchod ? .19 : omez(spodekOkna(arch,vyska,krok,true)+.12,.27,.5);
     const zem=y-krok*(patra-mez);
     for(let j=0;j<n;j++) {
       const t=stredOkna(osy,j);
@@ -526,8 +527,8 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   for (let j=0;j<pocet;j++) {
     const vyloha=j===0 && obchod;
     const pul=vyloha ? .409 : sirka*.5;
-    const spodek=j+(vyloha ? .105 : arch===typ.hala ? .59 : (.96-vyska)*.56);
-    const vrsek=spodek+(vyloha ? .685 : vyska);
+    const spodek=j+(vyloha ? .105 : spodekOkna(arch,vyska,krok,j===0));
+    const vrsek=j+(vyloha ? .79 : spodekOkna(arch,vyska,krok)+vyska);
     if (spodek<=posledni || vrsek>=j+.99) continue;
     souvisle(posledni,spodek);
     posledni=vrsek;

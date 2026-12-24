@@ -1,8 +1,8 @@
 // Nástupní mosty na letišti: pevná chodba z haly, otočná kruhová hlava a za ní pohyblivý tunel
 // na kolech s kabinou u dveří letadla. Kudy vedou, říká mapa. Kde mlčí a letadlo stojí
 // čumákem k hale, dokreslí hra most od nejbližší zdi.
-import { TYPY, naLetadle, dotykaSe, jeSoukrome } from './letadlo-tvar.js?v=5211a755';
-import { uvnitr } from './prostor.js?v=5211a755';
+import { TYPY, naLetadle, dotykaSe, jeSoukrome } from './letadlo-tvar.js?v=ca992a1f';
+import { uvnitr } from './prostor.js?v=ca992a1f';
 
 const vzd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mezi = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];

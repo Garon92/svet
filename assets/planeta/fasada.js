@@ -1,13 +1,14 @@
-import { kresbaObrubniku } from './znaceni.js?v=5211a755';
-import { povrchStrechy } from './krytina.js?v=5211a755';
-import { okno } from './okna.js?v=5211a755';
-import { rozmery } from './ctvrt.js?v=5211a755';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=5211a755';
-import { kresbaDveri } from './dvere.js?v=5211a755';
-import { zdivo } from './ornament.js?v=5211a755';
-import { kresbaChodniku } from './dlazba.js?v=5211a755';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=5211a755';
-import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=5211a755';
+import { kresbaObrubniku } from './znaceni.js?v=ca992a1f';
+import { povrchStrechy } from './krytina.js?v=ca992a1f';
+import { okno } from './okna.js?v=ca992a1f';
+import { rozmery } from './ctvrt.js?v=ca992a1f';
+import { parapetKod } from './parapet.js?v=ca992a1f';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=ca992a1f';
+import { kresbaDveri } from './dvere.js?v=ca992a1f';
+import { zdivo } from './ornament.js?v=ca992a1f';
+import { kresbaChodniku } from './dlazba.js?v=ca992a1f';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=ca992a1f';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=ca992a1f';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -90,6 +91,7 @@ if (patro.x>=0. && dal<1640.) {
   // V pásu výloh nesou čísla 25 až 27 druh provozovny.
   float provozovna=pasObchodu ? druh : 0.;
   if(pasObchodu && druh>24.5)druh=0.;
+  float druhOken=druh;
   if(obklad>.5)druh=obklad<1.5 ? 2. : obklad<2.5 ? 3. : 17.;
   bool moderni=druh==20. && sirka>.62;
   // Ozdoby kolem oken patří jen tam, kde okno je. V zemi, u dveří ani vedle průchodu není.
@@ -99,8 +101,7 @@ if (patro.x>=0. && dal<1640.) {
   // Okenice i rámy mají v celém domě stejnou barvu.
   bool rolety=!zaber && !vyloha && okeniceDomu && deleniOkna!=8;
   float pul=vyloha ? .409 : sirka*.5;
-  float spodek=vyloha ? .105 : druh==4. ? .59 : (.96-vyska)*.56;
-  float vrsek=spodek+(vyloha ? .685 : vyska);
+  ${parapetKod}
   if(pole==1){ pul*=${MALA_SIRKA}; spodek=vrsek-vyska*${MALA_VYSKA}; }
   bool oblouk=oblouky && !vyloha && (druh==9. || parter && (druh==6. || druh==23. || druh==20. && !moderni));
   // Klenutý otvor je u krajů nižší než uprostřed.

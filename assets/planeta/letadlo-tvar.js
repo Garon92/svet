@@ -2,7 +2,7 @@
 // A320, širokotrupé A330, čtyřmotorové 747, regionální tryskáč, dopravní letadlo s vrtulemi
 // ATR 72, malý i velký soukromý tryskáč a čtyřmístné letadlo s jednou vrtulí. Čumák míří k −Z,
 // počátek je na zemi uprostřed délky.
-import { omez } from './prostor.js?v=5211a755';
+import { omez } from './prostor.js?v=ca992a1f';
 
 // `rezy` jsou místa (m od přídě), kde se válec trupu smí natáhnout nebo zkrátit podle délky
 // změřené na snímku. `stred` je vzdálenost osy křídla od přídě, podle ní se letadlo pokládá.

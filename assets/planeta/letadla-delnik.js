@@ -1,6 +1,6 @@
 // Pomocné vlákno: hledání letadel na velkém letišti trvá i sekundy, přistání na něj nečeká.
 // První zpráva je celý úkol, druhá kříže, které mezitím našlo druhé takové vlákno.
-import { letadlaNaSnimku, najdiKrize } from './letadla-snimek.js?v=5211a755';
+import { letadlaNaSnimku, najdiKrize } from './letadla-snimek.js?v=ca992a1f';
 
 let predej;
 const krize = new Promise(ok => { predej = ok; });
