@@ -1,11 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=d3991962';
-import { krajina } from './krajina.js?v=d3991962';
-import { pohyb } from './pohyb.js?v=d3991962';
-import { vBudove } from './prostor.js?v=d3991962';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=d3991962';
+import { pametFotografii } from './foto-pamet.js?v=5211a755';
+import { krajina } from './krajina.js?v=5211a755';
+import { pohyb } from './pohyb.js?v=5211a755';
+import { vBudove } from './prostor.js?v=5211a755';
+import { soused, mistniBod, predpoved, prenes, prechod, zmerRychlost } from './cesta.js?v=5211a755';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const fotografie=pametFotografii();
@@ -20,13 +20,27 @@ async function mapaOdpovida() {
 }
 
 export function proud({ uspora, internet, letecky, grafika, pocasi, oznam, zmena, chyba }) {
-  let aktivni, dalsi, nahrada, odklad = 0, kandidat, od = 0;
+  let aktivni, dalsi, nahrada, odklad = 0, kandidat, od = 0, bezCile = 0, minule, rychlost = [0, 0];
 
   function zahod(a) {
     if (!a || a.zavreno) return;
     a.zavreno = true;
     a.worker?.terminate();
     a.svet?.zrus();
+  }
+  // Opuštěný svět zmizí, až se nový párkrát vykreslí. Do té doby drží přeložené shadery. Bez
+  // nich by je karta překládala znovu a obraz by se při každé výměně na třetinu sekundy zastavil.
+  let opusteny;
+  function uklid() {
+    clearTimeout(opusteny?.kdy);
+    opusteny?.svet.zrus();
+    opusteny = null;
+  }
+  function opust(a) {
+    uklid();
+    a.zavreno = true;
+    a.worker?.terminate();
+    opusteny = { svet: a.svet, kdy: setTimeout(uklid, 500) };
   }
   function nacti(m, navazat, dostavba) {
     const a = { m, scena: new T.Scene() };
@@ -83,39 +97,50 @@ export function proud({ uspora, internet, letecky, grafika, pocasi, oznam, zmena
     return a;
   }
   function zrus() {
+    uklid();
     zahod(aktivni); zahod(dalsi); zahod(nahrada);
-    aktivni = dalsi = nahrada = kandidat = null;
-    odklad = 0;
+    aktivni = dalsi = nahrada = kandidat = minule = null;
+    odklad = bezCile = 0;
+    rychlost = [0, 0];
   }
-  function krok(t) {
-    const { m, fyzika: { p } } = aktivni;
-    if (t < odklad) return;
-    const cil = soused(m, p);
-    if (!cil) {
-      kandidat = null;
-      if (dalsi && Math.max(Math.abs(p.x), Math.abs(p.z)) < 365) { zahod(dalsi); dalsi = null; }
-      return;
-    }
-    // Než začneme stahovat, necháme krátce ustálit směr na rozhraní dvou čtverců.
-    const klic = cil.mrizka.join();
-    if (klic !== kandidat) { kandidat = klic; od = t; }
-    if (dalsi?.m.mrizka.join() !== klic && t - od > 220) {
-      zahod(dalsi); zahod(nahrada);
-      nahrada = null;
-      dalsi = nacti(cil, true);
-    }
-    if (!dalsi?.svet) return;
-    const [x, z] = mistniBod(m, p, dalsi.m);
+  // Předá hráče připravenému sousedovi.
+  function vymen(t) {
+    const { m, fyzika: { p } } = aktivni, [x, z] = mistniBod(m, p, dalsi.m);
     dalsi.svet.okoli(x, z);
-    if (!prechod(m, p, dalsi.m)) return;
     const [hotovo, celkem] = dalsi.svet.stav();
-    if (!celkem || hotovo !== celkem) return;
+    if (!celkem || hotovo !== celkem || !prechod(m, p, dalsi.m)) return false;
     const stary = aktivni;
     aktivni = dalsi;
     kandidat = dalsi = null;
     prenes(m, p, aktivni.m, aktivni.fyzika, stary.data.waterLevel - aktivni.data.waterLevel);
+    minule = { t, x, z };
     zmena(aktivni, true);
-    zahod(stary);
+    opust(stary);
+    return true;
+  }
+  function krok(t) {
+    const { m, fyzika: { p } } = aktivni;
+    const ted = { t, x: p.x, z: p.z };
+    rychlost = zmerRychlost(rychlost, minule, ted);
+    minule = ted;
+    if (dalsi?.svet && vymen(t) || t < odklad) return;
+    const cil = soused(m, p, rychlost);
+    if (!cil) {
+      kandidat = null;
+      bezCile ||= t;
+      // Kdo jen odbočil, ten se k rozestavěnému sousedovi může za chvíli vrátit.
+      if (dalsi && (t - bezCile > 20000 || Math.max(...mistniBod(m, p, dalsi.m).map(Math.abs)) > 1000)) { zahod(dalsi); dalsi = null; }
+      return;
+    }
+    bezCile = 0;
+    // Než začneme stahovat, necháme krátce ustálit směr na rozhraní dvou čtverců.
+    const klic = cil.mrizka.join();
+    if (klic !== kandidat) { kandidat = klic; od = t; }
+    // Rozestavěný soused zůstane, dokud hráče dokáže převzít i jinudy, než se čekalo.
+    if (t - od <= 220 || dalsi && (dalsi.m.mrizka.join() === klic || prechod(m, predpoved(p, rychlost), dalsi.m))) return;
+    zahod(dalsi); zahod(nahrada);
+    nahrada = null;
+    dalsi = nacti(cil, true);
   }
   // Na pomalé síti se mapa při přistání nemusí stihnout a hráč stojí na louce
   // místo ve městě. Zkoušíme ji dál a město kolem něj dostavíme, až dorazí.

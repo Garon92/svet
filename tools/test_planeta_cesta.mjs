@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import { doMapy, zMapy } from '../assets/planeta/prostor.js';
-import { zacatek, soused, mistniBod, prenes, prechod } from '../assets/planeta/cesta.js';
+import { zacatek, soused, mistniBod, predpoved, zmerRychlost, prenes, prechod } from '../assets/planeta/cesta.js';
 import { pohyb } from '../assets/planeta/pohyb.js';
 
 const blizko = (a, b) => assert.ok(Math.abs(a - b) < 1e-5, [a, b].join(' × '));
@@ -62,4 +62,73 @@ test('Přechod hranice mapy v podchodu pokračuje pod střechou, i při vzletu',
   assert.ok(f.p.leti && f.p.y >= 6 && f.p.y+1.8 < 8);
   f.krok(.05,0,0,1,false);
   assert.ok(f.p.leti && f.p.y+1.8 < 8);
+});
+
+// Let po dráze „kudy“ (rychlost v čase), sousední svět se chystá „nacitani“ sekund. Pravidla jsou
+// stejná jako v proud.js, jen bez krajiny.
+function let_(kudy, doba, nacitani, origin = [14.4, 50.1]) {
+  const dt = .05, ven = { nacteno: 0, vymen: 0, zmareno: 0, kraj: 0, mista: [], vraceni: 0 };
+  let m = zacatek({ id: 'online', origin }), p = { x: 0, z: 0 }, dalsi = null, odkud = null;
+  for (let t = 0; t < doba; t += dt) {
+    const v = kudy(t);
+    p = { x: p.x + v[0] * dt, z: p.z + v[1] * dt };
+    ven.kraj = Math.max(ven.kraj, Math.abs(p.x), Math.abs(p.z));
+    if (dalsi && t >= dalsi.hotovo && prechod(m, p, dalsi.m)) {
+      const [x, z] = mistniBod(m, p, dalsi.m), klic = dalsi.m.mrizka.join();
+      ven.mista.push(Math.max(Math.abs(p.x), Math.abs(p.z)));
+      if (klic === odkud) ven.vraceni++;
+      odkud = m.mrizka.join();
+      m = dalsi.m; p = { x, z }; dalsi = null; ven.vymen++;
+      assert.notEqual(soused(m, p)?.mrizka.join(), odkud, 'Hned po výměně se hra nesmí vracet');
+      continue;
+    }
+    const cil = soused(m, p, v);
+    if (!cil || dalsi && (dalsi.m.mrizka.join() === cil.mrizka.join() || prechod(m, predpoved(p, v), dalsi.m))) continue;
+    if (dalsi) ven.zmareno++;
+    dalsi = { m: cil, hotovo: t + nacitani };
+    ven.nacteno++;
+  }
+  return ven;
+}
+test('Při letu kterýmkoli směrem se svět vymění včas', () => {
+  for (const [rychlost, nacitani, nejdal] of [[1.42, 14, 640], [8.4, 14, 700], [29, 9, 760], [29, 13, 880], [120, 7, 1050]])
+    for (let u = 0; u < 360; u += 7) {
+      const smer = u * Math.PI / 180, v = [rychlost * Math.cos(smer), rychlost * Math.sin(smer)];
+      const l = let_(() => v, 5200 / rychlost, nacitani);
+      assert.ok(l.vymen >= 3, `${rychlost} m/s, ${u}°: jen ${l.vymen} výměn`);
+      assert.ok(Math.max(...l.mista) <= nejdal, `${rychlost} m/s, ${u}°: výměna až ${Math.round(Math.max(...l.mista))} m od středu`);
+      assert.ok(l.nacteno <= l.vymen + 2 && l.zmareno <= 1, `${rychlost} m/s, ${u}°: načteno ${l.nacteno}, výměn ${l.vymen}`);
+      assert.equal(l.vraceni, 0);
+    }
+});
+test('Přecházení sem a tam přes hranici svět pokaždé nemění', () => {
+  // Kolem hranice ve 512 metrech, 80 metrů na obě strany.
+  let cas = 0;
+  const l = let_(t => { cas = t; return t < 60 ? [512 / 60, 0] : [8 * Math.sign(Math.sin((t - 60) * Math.PI / 20)), 0]; }, 600, 10);
+  assert.ok(cas > 500 && l.vymen <= 1, `${l.vymen} výměn`);
+});
+test('Kdo se od hranice vrací, toho cesta zpátky nic nenačte', () => {
+  const m = zacatek({ id: 'online', origin: [14, 50] });
+  assert.equal(soused(m, { x: 600, z: 0 }, [-29, 0]), null);
+  assert.ok(soused(m, { x: 400, z: 0 }, [29, 0]));
+  assert.deepEqual(soused(m, { x: -300, z: 0 }, [120, 0]).mrizka, [1, 0]);
+  assert.equal(soused(m, { x: 300, z: -300 }), null);
+  // Šikmo a rychle rovnou přes roh, jinak by druhá výměna přišla pozdě.
+  assert.deepEqual(soused(m, { x: -400, z: 300 }, [106, 56]).mrizka, [1, 1]);
+  assert.deepEqual(soused(m, { x: 500, z: 100 }, [29, 3]).mrizka, [1, 0]);
+});
+test('Rychlost se měří ze skutečné dráhy a po skoku nebo pauze začíná od nuly', () => {
+  const jdi = (v, od, kroku, dt = 16) => { for (let i = 1; i <= kroku; i++) { const ted = { t: od.t + dt, x: od.x + v[0] * dt / 1000, z: od.z + v[1] * dt / 1000 }; r = zmerRychlost(r, od, ted); od = ted; } return od; };
+  let r = zmerRychlost([0, 0], undefined, { t: 5, x: 40, z: 3 });
+  assert.deepEqual(r, [0, 0]);
+  let kde = jdi([120, 0], { t: 0, x: 0, z: 0 }, 130);
+  assert.ok(Math.abs(r[0] - 120) < 1 && r[1] === 0, r.join());
+  // Zatáčka se projeví do sekundy.
+  kde = jdi([0, -120], kde, 63);
+  assert.ok(r[1] < -105 && r[0] < 12, r.join());
+  // Skok o 400 metrů není let rychlostí 25 km za sekundu, soused se kvůli němu nechystá.
+  const skok = { t: kde.t + 16, x: kde.x + 400, z: kde.z };
+  assert.deepEqual(zmerRychlost(r, kde, skok), [0, 0]);
+  assert.deepEqual(zmerRychlost(r, kde, { ...kde, t: kde.t + 900 }), [0, 0]);
+  assert.deepEqual(zmerRychlost([7, 1], kde, { ...kde }), [7, 1]);
 });

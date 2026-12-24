@@ -1,20 +1,20 @@
-import { bezStinu } from './dlouhe-stiny.js?v=d3991962';
-import { N, prameny, osvetli, predSvetly } from './horizont.js?v=d3991962';
-import { povetrnost, jemnyRelief } from './materialy.js?v=d3991962';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=d3991962';
-import { texturaTerenu } from './podlozi.js?v=d3991962';
-import { fasada } from './fasada.js?v=d3991962';
-import { miraVrcholu } from './mira-sten.js?v=d3991962';
-import { sOparem } from './opar.js?v=d3991962';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=d3991962';
-import { prazdneSnimky } from './letecky.js?v=d3991962';
-import { suchoKraje } from './mapa-travy.js?v=d3991962';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=d3991962';
-import { druhPoleGlsl } from './slepa-pole.js?v=d3991962';
-import { pomuckyDveri } from './dvere.js?v=d3991962';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=d3991962';
-import { kresbaDlazby } from './dlazba.js?v=d3991962';
-import { lezici } from './snih.js?v=d3991962';
+import { bezStinu } from './dlouhe-stiny.js?v=5211a755';
+import { N, prameny, osvetli, predSvetly } from './horizont.js?v=5211a755';
+import { povetrnost, jemnyRelief } from './materialy.js?v=5211a755';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=5211a755';
+import { texturaTerenu } from './podlozi.js?v=5211a755';
+import { fasada } from './fasada.js?v=5211a755';
+import { miraVrcholu } from './mira-sten.js?v=5211a755';
+import { sOparem } from './opar.js?v=5211a755';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=5211a755';
+import { prazdneSnimky } from './letecky.js?v=5211a755';
+import { suchoKraje } from './mapa-travy.js?v=5211a755';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=5211a755';
+import { druhPoleGlsl } from './slepa-pole.js?v=5211a755';
+import { pomuckyDveri } from './dvere.js?v=5211a755';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=5211a755';
+import { kresbaDlazby } from './dlazba.js?v=5211a755';
+import { lezici } from './snih.js?v=5211a755';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -352,4 +352,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
   return mat;
 }
 
-export { strom } from './vegetace.js?v=d3991962';
+export { strom } from './vegetace.js?v=5211a755';

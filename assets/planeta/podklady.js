@@ -1,5 +1,5 @@
-import { puvodUcelu } from './stavby-popisy.js?v=d3991962';
-import { omez, vBudove } from './prostor.js?v=d3991962';
+import { puvodUcelu } from './stavby-popisy.js?v=5211a755';
+import { omez, vBudove } from './prostor.js?v=5211a755';
 
 // Pokrytí dat není měření přesnosti. Ani všechny načtené dlaždice nezaručí,
 // že mapa obsahuje každou cestu nebo že je na ní správná výška domu.

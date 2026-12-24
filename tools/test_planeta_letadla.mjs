@@ -11,7 +11,7 @@ import { jeTryskac, letadlaNaSnimku, urciTyp, vypln } from '../assets/planeta/le
 import { stinFotky } from '../assets/planeta/letadla-stopy.js';
 import { VOZY, kresliVuz, rozmistiTechniku } from '../assets/planeta/letistni-technika.js';
 import { kresliChodbu, kresliMost, pripravNastup, zlomy } from '../assets/planeta/nastupni-mosty.js';
-import { obrysOkoli } from '../assets/planeta/horizont.js';
+import { KROK as KROK_OBZORU, obrysOkoli } from '../assets/planeta/horizont.js';
 import { popisVozu } from '../assets/planeta/stavby-popisy.js';
 import { naDlazdicich, zalepDlazdici } from '../assets/planeta/letecky-mapa.js';
 
@@ -386,6 +386,6 @@ test('Stožáry osvítí stojánku velkého letiště a nikomu nepřekážejí',
   const tma = obrysOkoli(() => 0, () => 0), svetlo = obrysOkoli(() => 0, () => 0, [], [[0, 0, 60, 175]]), M = Math.sqrt(tma.body.length / 4), stred = 4 * (Math.floor(M / 2) * (M + 1)) + 3;
   assert.equal(tma.body[stred], 0); blizko(svetlo.body[stred], 175, 4);
   let nejdal = 0;
-  for (let k = 0; k < M * M; k++) if (svetlo.body[4 * k + 3]) nejdal = Math.max(nejdal, Math.hypot(k % M - (M - 1) / 2, Math.floor(k / M) - (M - 1) / 2) * 1602.5 / M);
+  for (let k = 0; k < M * M; k++) if (svetlo.body[4 * k + 3]) nejdal = Math.max(nejdal, Math.hypot(k % M - (M - 1) / 2, Math.floor(k / M) - (M - 1) / 2) * KROK_OBZORU);
   assert(nejdal > 45 && nejdal <= 61, 'dosah ' + nejdal);
 });

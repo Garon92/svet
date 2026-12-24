@@ -225,7 +225,9 @@ hotový celý. Než ho čte zem, zeď, střecha, strom, chodec nebo letadlo, sta
 - Strom bez listí zachytí 42 % světla, olistěný 92 %. Jehličnany stíní celý rok stejně. Podíly jsou odhad.
 - Pod mraky a se sluncem těsně nad obzorem stíny zmizí, dál než 500 metrů od oka slábnou.
 - Telefon používá mapu po dvou metrech a jen tyto stíny, podrobná mapa kolem hráče tam není.
-- Mapa končí 768 metrů od středu výřezu. Co stojí dál, dovnitř nestíní.
+- Výšková mapa kryje celou krajinu, 1 280 metrů od středu výřezu. Mapa stínů sahá 768 metrů na všechny strany od
+  hráče a jde za ním. Co stojí dál, dovnitř nestíní. Středy obou map se drží stejné mřížky, stíny se proto při
+  posunu nepohnou.
 
 Zvláštní test v prohlížeči porovnává stíny věže, domu s dvorem, sedlové střechy, svahu a stromů s paprskem
 vedeným ke světlu: `tools/test_planeta_stiny.cjs`. Výpočet jednoho průchodu trvá na Macu 0,2 až 0,3 ms

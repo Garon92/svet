@@ -2,10 +2,11 @@
 // „strop“: pro každé místo výška, pod kterou na něj slunce nesvítí. Mapa stropu je otočená
 // tak, že ke slunci vede přímo její řádek. Strop se pak hledá posunem o 1, 2, 4… body: každý
 // průchod zdvojnásobí dosah a deset jich stačí na kilometr. Kreslí se po jednom za snímek.
+// Střed mapy jde za hráčem, stíny proto má kolem sebe i na okraji krajiny.
 import * as T from '../vendor/three-187/three.module.js';
-import { METRU_KORUN, PUL } from './vyskova-mapa.js?v=d3991962';
+import { METRU_KORUN, PUL } from './vyskova-mapa.js?v=5211a755';
 
-const NEJNIZ = .045, PRUCHODU = 10, OTOCENI = .0012;
+const NEJNIZ = .045, PRUCHODU = 10, OTOCENI = .0012, POSUN = 48;
 const smerSvetla = new T.Vector3();
 
 // Otočený rám pro dané slunce: směr k němu ve vodorovné rovině a převýšení paprsku na metr.
@@ -14,6 +15,12 @@ export function ramStinu(slunce, cil = []) {
   const s = slunce.y < 0 ? -1 : 1, d = Math.hypot(slunce.x, slunce.z), x = d > 1e-4 ? s * slunce.x / d : 1, z = d > 1e-4 ? s * slunce.z / d : 0;
   cil[0] = x; cil[1] = z; cil[2] = Math.max(NEJNIZ, Math.abs(slunce.y) / Math.max(.02, d));
   return cil;
+}
+// Střed mapy u hráče. Zaokrouhlený podél os rámu na osm metrů, při stejném slunci tak body
+// nové mapy padnou přesně na body té předchozí a okraje stínů se nepohnou.
+export function stredStinu([x, z], p) {
+  const a = 8 * Math.round((p.x * x + p.z * z) / 8), b = 8 * Math.round((p.z * x - p.x * z) / 8);
+  return [a * x - b * z, a * z + b * x];
 }
 export const pocetPruchodu = (rozsah, sklon, bod) => Math.max(1, Math.min(PRUCHODU, Math.ceil(Math.log2(rozsah / sklon / bod + 1))));
 
@@ -25,9 +32,10 @@ vec2 zabal(float v){ float n=floor(clamp(v,0.,1.)*65535.+.5), h=floor(n/256.); r
 float rozbal(vec2 c){ return dot(c,vec2(65280.,255.))/65535.; }`;
 const otoceni = `${kod}
 uniform vec4 os;   // směr ke slunci, strana mapy, bodů na stranu
+uniform vec2 stred;
 uniform float korun;
 void main(){
-  vec2 r=(gl_FragCoord.xy/os.w-.5)*os.z, p=r.x*os.xy+r.y*vec2(-os.y,os.x);
+  vec2 r=(gl_FragCoord.xy/os.w-.5)*os.z, p=stred+r.x*os.xy+r.y*vec2(-os.y,os.x);
   if(max(abs(p.x),abs(p.y))>${PUL}.) { ven=vec4(0.); return; }
   vec4 c=texture(zdroj,p/${2 * PUL}.+.5);
   float dole=rozbal(c.rg);
@@ -50,7 +58,7 @@ void main(){
 export function bezStinu() {
   const nic = new T.DataTexture(new Uint8Array(4), 1, 1);
   nic.needsUpdate = true;
-  return { stropStinu: { value: nic }, osaStinu: { value: new T.Vector4(1, 0, 1, 1) }, miraStinu: { value: new T.Vector4(0, 1, 0, 1) }, silaStinu: { value: 0 } };
+  return { stropStinu: { value: nic }, osaStinu: { value: new T.Vector4(1, 0, 1, 1) }, miraStinu: { value: new T.Vector4(0, 1, 0, 1) }, stredStinu: { value: new T.Vector2() }, silaStinu: { value: 0 } };
 }
 
 // Tvar koruny shora: poloměr a výška jejího povrchu v osmi krocích od kmene ke kraji.
@@ -77,10 +85,10 @@ export function dlouheStiny(grafika, mapa, uspora) {
   const cile = Array.from({ length: 3 }, () => new T.WebGLRenderTarget(M, M, { depthBuffer: false, magFilter: T.NearestFilter, minFilter: T.NearestFilter }));
   const latka = (fragmentShader, uniforms) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, blending: T.NoBlending, uniforms,
     vertexShader: 'in vec3 position; void main(){ gl_Position=vec4(position,1.); }', fragmentShader });
-  const natoc = latka(otoceni, { zdroj: { value: zdroj }, os: { value: new T.Vector4(1, 0, strana, M) }, korun: { value: METRU_KORUN / rozsah } });
+  const natoc = latka(otoceni, { zdroj: { value: zdroj }, os: { value: new T.Vector4(1, 0, strana, M) }, stred: { value: new T.Vector2() }, korun: { value: METRU_KORUN / rozsah } });
   const posun = latka(pruchod, { zdroj: { value: null }, krok: { value: new Int32Array([1, M]) }, pokles: { value: 0 } });
   const tvar = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-  const platno = new T.Mesh(tvar, natoc), scena = new T.Scene(), kamera = new T.OrthographicCamera(), ram = [], hotovy = [0, 0, 0], dily = new Map();
+  const platno = new T.Mesh(tvar, natoc), scena = new T.Scene(), kamera = new T.OrthographicCamera(), ram = [], hotovy = [0, 0, 0], stred = new T.Vector2(), dily = new Map();
   platno.frustumCulled = false;
   scena.add(platno);
   // Kolikátý průchod je na řadě (-1: nic se nepočítá), kolik jich bude a jestli přibyly koruny.
@@ -92,12 +100,14 @@ export function dlouheStiny(grafika, mapa, uspora) {
     for (let i = 0; i < 3; i++) hotovy[i] = ram[i];
     uniformy.stropStinu.value = cile[0].texture;
     uniformy.osaStinu.value.set(ram[0], ram[1], ram[2], strana);
+    uniformy.stredStinu.value.copy(stred);
   }
 
   function kresli() {
     if (rada === 0) {
       platno.material = natoc;
       natoc.uniforms.os.value.set(ram[0], ram[1], strana, M);
+      natoc.uniforms.stred.value.copy(stred);
     } else {
       platno.material = posun;
       posun.uniforms.zdroj.value = cile[1].texture;
@@ -112,8 +122,8 @@ export function dlouheStiny(grafika, mapa, uspora) {
 
   return {
     uniformy,
-    // Slunce, zakrytí oblohy a podíl světla, který zachytí koruny bez listí.
-    krok(slunce, zakryti, ridkost) {
+    // Slunce, zakrytí oblohy, podíl světla, který zachytí koruny bez listí, a hráč.
+    krok(slunce, zakryti, ridkost, p) {
       const nizko = Math.min(1, Math.max(0, (Math.abs(slunce.y) - .02) / .05));
       uniformy.miraStinu.value.set(dno, rozsah, ridkost, M);
       uniformy.silaStinu.value = (1 - zakryti) * nizko * nizko * (3 - 2 * nizko);
@@ -122,7 +132,8 @@ export function dlouheStiny(grafika, mapa, uspora) {
       if (rada < 0) {
         ramStinu(slunce, ram);
         smerSvetla.set(ram[0] - hotovy[0], ram[1] - hotovy[1], (ram[2] - hotovy[2]) / (1 + ram[2] * ram[2]));
-        if (!zmena && smerSvetla.length() < OTOCENI) return;
+        if (!zmena && smerSvetla.length() < OTOCENI && Math.hypot(p.x - stred.x, p.z - stred.y) < POSUN) return;
+        stred.set(...stredStinu(ram, p));
         zmena = false;
         rada = 0;
         celkem = pocetPruchodu(rozsah, ram[2], bod);

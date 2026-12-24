@@ -82,11 +82,11 @@ test('Nárazník zastaví před úzkou zdí, zábradlím, autem, nízkým podjez
   }
 });
 
-test('Po přejezdu hranice pokračuje jízda, při letu funguje přednačtení i před 532 m',()=>{
+test('Po přejezdu hranice pokračuje jízda, při rychlém letu se soused chystá dřív',()=>{
   const {p,fyzika:f,auta:a}=ulice(),r=nastup(f,a);
   const m=zacatek({id:'misto',origin:[10,48]});
-  assert.equal(soused(m,{x:410,z:0,leti:false,rychlost:8.4}),null);
-  const cil=soused(m,{x:410,z:0,leti:true,rychlost:120});
+  assert.equal(soused(m,{x:410,z:0},[8.4,0]),null);
+  const cil=soused(m,{x:410,z:0},[120,0]);
   assert.deepEqual(cil.mrizka,[1,0]);
   Object.assign(p,{x:877,smer:Math.PI*.5});
   const druha=ulice().fyzika;

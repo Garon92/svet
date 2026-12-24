@@ -545,9 +545,12 @@ const zkousky = {
       Object.assign(fyzika.p, { leti: true, vyska: 260, y: fyzika.p.y + 260, smer: Math.PI / 2, sklon: -.35, stoji: false });
       window.zaznam = [];
       // Body v krajině mají pevné zeměpisné souřadnice, výřez se pod nimi vymění.
-      // Tam se mění u 900 metrů a oba výřezy sahají k 1280, zpět u 130 metrů.
+      // Tam se mění nejdřív u 562 metrů, zpět u 462 metrů, a oba výřezy sahají k 1280.
       const body = [];
-      for (let z = -160; z <= 160; z += 40) for (const x of [420, 560, 700, 1130, 1150, 1170, 1190, 1210, 1230, 1250, 1265]) body.push([x, z]);
+      for (let z = -160; z <= 160; z += 40) for (const x of [420, 560, 700, 820, 940, 1060, 1130, 1170, 1210, 1250, 1265]) body.push([x, z]);
+      const P = WebGL2RenderingContext.prototype, spoj = P.linkProgram;
+      let programu = 0;
+      P.linkProgram = function (...a) { programu++; return spoj.apply(this, a); };
       const platno = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
       window.poSnimku = ({ kamera, pocatek, data, platno: obraz, T, merit }) => {
         if (platno.canvas.width !== obraz.width) Object.assign(platno.canvas, { width: obraz.width, height: obraz.height });
@@ -564,7 +567,7 @@ const zkousky = {
           for (let q = 0; q < 100; q += 4) for (const o of [0, 1, 2]) s[o] += d[q + o] / 25;
           return { barva: s, dal };
         });
-        window.zaznam.push({ prechody: merit.prechody, barvy });
+        window.zaznam.push({ prechody: merit.prechody, barvy, programu });
         if (window.zaznam.length > 4000) window.zaznam.shift();
       };
     });
@@ -586,9 +589,11 @@ const zkousky = {
       }
       skoky.sort((a, b) => a - b); bezne.sort((a, b) => a - b);
       assert.ok(skoky.length >= 8, 'Málo bodů v záběru: ' + skoky.length);
-      const median = skoky[Math.floor(skoky.length / 2)];
-      console.log('cesta · přechod', n, '· bodů', skoky.length, '· ΔE při výměně medián', median.toFixed(1), 'největší', skoky.at(-1).toFixed(1), '· běžně do', (bezne.at(-1) || 0).toFixed(1));
+      const median = skoky[Math.floor(skoky.length / 2)], prelozeno = zaznam[i].programu - zaznam[i - 1].programu;
+      console.log('cesta · přechod', n, '· shaderů přeloženo', prelozeno, '· bodů', skoky.length, '· ΔE při výměně medián', median.toFixed(1), 'největší', skoky.at(-1).toFixed(1), '· běžně do', (bezne.at(-1) || 0).toFixed(1));
       assert.ok(median <= 1 && skoky.at(-1) <= 4, 'Obraz při výměně výřezu poskočil');
+      // Nový svět převezme shadery od předchozího. Překlad všech by obraz na třetinu sekundy zastavil.
+      assert.ok(prelozeno <= 2, `Při výměně se překládalo ${prelozeno} shaderů`);
     }
     await kl.up('Shift');
     assert.deepEqual(p.chyby, []);

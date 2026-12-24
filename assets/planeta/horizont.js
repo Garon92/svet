@@ -1,15 +1,15 @@
-import { stinKod } from './stin-kod.js?v=d3991962';
+import { stinKod } from './stin-kod.js?v=5211a755';
 
 // Výšky v lokálních souřadnicích, 2,5 m na vzorek. Zastiňují ulici rozptýleným světlem
 // a kreslí odrazy, stíny od slunce počítá z podrobnější mapy dlouhe-stiny.js.
-// Rozsah ±800 m zahrnuje i okraj výřezu při načítání další části světa.
-export const N = 641;
+// Rozsah ±1280 m pokrývá celou krajinu, ulice proto při přeletu do dalšího světa neztmavnou skokem.
+export const N = 1025;
 export const KROK = 2.5;
 export function obrysOkoli(teren, strecha, lampy=[], reflektory=[]) {
   const zaklad=Math.floor(teren(0,0))-4096, body=new Uint8Array(N*N*4);
   for(let j=0;j<N;j++) for(let i=0;i<N;i++) {
     const x=(i-(N-1)/2)*KROK,z=(j-(N-1)/2)*KROK;
-    const h=teren(x,z), strop=Math.max(h,strecha(x,z));
+    const h=teren(x,z), strop=Math.max(h,strecha(x,z,h));
     const a=4*(i+j*N),v=Math.max(0,Math.min(65535,Math.round((strop-zaklad)*8)));
     body[a]=v>>8;
     body[a+1]=v&255;
@@ -86,7 +86,7 @@ dalekeSvetlo=1.-mix(.97,.85,noc)*temno;
 export const osvetli = `
 vec3 zrak=normalize(vViewPosition)*mat3(viewMatrix);
 float vzdalenostStinu=max(abs(misto.x),abs(misto.z));
-float vDosahu=(1.-smoothstep(692.,793.,vzdalenostStinu))*(1.-smoothstep(222.,532.,dal));
+float vDosahu=(1.-smoothstep(1170.,1270.,vzdalenostStinu))*(1.-smoothstep(222.,532.,dal));
 float zaclona=0.;
 if(vDosahu>.01){
   vec3 zaklad=misto+ven*1.3;

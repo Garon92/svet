@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=d3991962';
-import { teplotaMesice } from './klima.js?v=d3991962';
+import { omez } from './prostor.js?v=5211a755';
+import { teplotaMesice } from './klima.js?v=5211a755';
 
 // Herní odhad teploty pro konkrétní místo a denní dobu. Vstupem je
 // teplota vzduchu z počasí, pokud je k dispozici. Jinak používáme pásmo,

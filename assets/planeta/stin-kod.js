@@ -7,11 +7,12 @@ export const stinKod = `
 uniform highp sampler2D stropStinu;
 uniform vec4 osaStinu;    // směr ke světlu, převýšení paprsku na metr, strana mapy
 uniform vec4 miraStinu;   // dno, rozsah, podíl světla zachycený řídkou korunou, bodů na stranu
+uniform vec2 stredStinu;  // střed mapy, jde za hráčem
 uniform float silaStinu;  // zmizí pod mraky a se sluncem těsně nad obzorem
 float dlouhyStin(vec3 p, vec3 n, float odstup){
   if(silaStinu<.01) return 0.;
   float bod=osaStinu.w/miraStinu.w;
-  p.xz+=n.xz*1.5*bod;
+  p.xz+=n.xz*1.5*bod-stredStinu;
   odstup+=1.8*bod;
   vec2 r=vec2(dot(p.xz,osaStinu.xy)+odstup,dot(p.xz,vec2(-osaStinu.y,osaStinu.x)));
   float okraj=osaStinu.w*.5-max(abs(r.x),abs(r.y));

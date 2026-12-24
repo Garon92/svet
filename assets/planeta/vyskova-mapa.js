@@ -1,9 +1,9 @@
 // Výšková mapa města po metru: terén a na něm střechy i se sklonem. Podle ní hra počítá
 // dlouhé stíny (dlouhe-stiny.js) a zastínění ulic (horizont.js).
-import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=d3991962';
+import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=5211a755';
 
-// Půl strany mapy v metrech, tedy i okraj výřezu při načítání další části světa.
-export const PUL = 800;
+// Půl strany mapy v metrech, stejně daleko sahá i samotná krajina.
+export const PUL = 1280;
 // Koruny stromů se přičítají k výšce pod nimi po čtvrt metru.
 export const METRU_KORUN = 63.75;
 
@@ -88,12 +88,9 @@ export const vyskaVMape = ({ H, n, krok }) => (x, z) => H[vysek(n, Math.floor((x
 // Do textury jde výška ve dvou bajtech přes celý rozsah místa. Zbylé dva kanály čekají na koruny.
 export function zabal({ H, n, krok }) {
   let dno = Infinity, vrch = -Infinity;
-  for (const h of H) { if (h < dno) dno = h; if (h > vrch) vrch = h; }
-  const rozsah = Math.max(1, vrch - dno + METRU_KORUN), body = new Uint8Array(n * n * 4), k = 65535 / rozsah;
-  for (let i = 0; i < H.length; i++) {
-    const v = Math.round((H[i] - dno) * k);
-    body[4 * i] = v >> 8;
-    body[4 * i + 1] = v & 255;
-  }
-  return { body, n, krok, dno, rozsah };
+  for (let i = 0; i < H.length; i++) { const h = H[i]; if (h < dno) dno = h; if (h > vrch) vrch = h; }
+  const rozsah = Math.max(1, vrch - dno + METRU_KORUN), slova = new Uint32Array(n * n), k = 65535 / rozsah;
+  // Bod se zapisuje najednou. Nejnižší bajt slova je v paměti první, patří mu vyšší půlka výšky.
+  for (let i = 0; i < H.length; i++) { const v = (H[i] - dno) * k + .5 | 0; slova[i] = v >> 8 | (v & 255) << 8; }
+  return { body: new Uint8Array(slova.buffer), n, krok, dno, rozsah };
 }

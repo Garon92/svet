@@ -163,12 +163,17 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   a [voda](../assets/planeta/hladina.js) sdílejí směr slunce, čas a stav počasí.
   Odraz krajiny využívá další kameru a menší obraz o delší straně nejvýše 384 px,
   v úsporném režimu 240 px. Při nízkém výkonu a vysoko nad hladinou zůstává odraz oblohy.
-- [Příprava souseda](../assets/planeta/proud.js) začíná ve vzdálenosti 532 m od středu
-  v jedné nebo obou osách, při rychlém letu nad 65 m/s už od 375 m. Druhý worker načítá souběžně, obě scény používají jeden renderer.
+- [Příprava souseda](../assets/planeta/proud.js) začíná podle toho, kde hráč při dnešní rychlosti bude za 8 sekund.
+  Chodec se blíží k výměně až od 560 m, při letu 29 m/s se soused chystá od 330 m a při 120 m/s hned. Z možných
+  sousedů vyhraje ten, ve kterém hráč nejdéle vydrží, šikmo a rychle tedy svět přes roh. Rozestavěný soused zůstane
+  ještě 20 sekund, i když hráč odbočí. Druhý worker načítá souběžně, obě scény používají jeden renderer.
   Až jsou připravené i okolní díly, [převod souřadnic](../assets/planeta/cesta.js) předá
   směr, rychlost, stav jetpacku a nadmořskou výšku. V nové oblasti má přednost bezpečná výška
-  nad zemí. Přechod po 846 m používá překryv obou výřezů, jejich středy jsou od sebe
-  1 024 m v příslušné ose. Krátké prolnutí lze vypnout omezením animací.
+  nad zemí. Světy se vymění, jakmile je střed souseda aspoň o 100 m blíž než ten dnešní, nejdřív tedy
+  562 m od středu. Středy jsou od sebe 1 024 m v příslušné ose. Dřív se čekalo do 846 m: město pak před
+  hráčem končilo po 430 metrech a stíny i podrobné údaje o domech tam už nesahaly. Krátké prolnutí lze
+  vypnout omezením animací. Opuštěný svět se uvolní až půl sekundy po výměně. Nový od něj převezme
+  přeložené shadery, jinak by se obraz na třetinu sekundy zastavil.
   [Obzor](../assets/planeta/obzor.js) navazuje na okraj podrobné sítě. Za dosahem stažených
   výšek se poslední známý okraj protahuje do oparu.
 - [Regionální podoba krajiny a zástavby](planeta-oblasti.md) se mění podle biomu, výšky,

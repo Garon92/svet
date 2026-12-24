@@ -1,8 +1,8 @@
 // Mapa někdy kreslí menší stavbu přes větší: muzeum uvnitř půdorysu divadla nebo věž
 // na podnoži obchodního domu. Stěny pak leží ve stejné rovině a dvě průčelí se prolínají.
 // Nižší dům se celý schová ve vyšším, z vyššího zůstane jen část nad střechou.
-import { meze, uvnitr } from './prostor.js?v=d3991962';
-import { jeSin } from './ucel.js?v=d3991962';
+import { meze, uvnitr } from './prostor.js?v=5211a755';
+import { jeSin } from './ucel.js?v=5211a755';
 
 const BUNKA=64, TOLERANCE=.45, SLUPKA=.8, SLEPA=1.4;
 const klic=(i,j)=>i*8192+j;
