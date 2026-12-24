@@ -1,8 +1,8 @@
 // Věci v rukou skutečných postav: deštník, taška, telefon, kufr a fotoaparát.
 // Počátek každého tvaru je v místě, kde ho drží prsty. Osy jsou stejné jako
 // u postavy: vpravo +X, nahoru +Y, dopředu −Z. Jednotkou je metr.
-import { zaZady } from './zivot-modely.js?v=8977c18a';
-import { srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, pridejSvetla } from './zivot-svetlo.js?v=8977c18a';
+import { zaZady } from './zivot-modely.js?v=8f4532ed';
+import { srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, pridejSvetla } from './zivot-svetlo.js?v=8f4532ed';
 
 // Jeden tvar z několika jednoduchých těles, barva je v každém vrcholu.
 function skladacka(T) {

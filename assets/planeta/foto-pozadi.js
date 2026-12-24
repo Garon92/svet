@@ -1,9 +1,9 @@
 // Oddělený výpočet nesmí zablokovat požadavky na další díly krajiny.
 // Při opuštění výřezu jej spolu s rodičovským workerem zahodí prohlížeč.
-import { okoliUlice, pouzijFotky, pripravKameru } from './fotopruskum.js?v=8977c18a';
-import { nactiDetail } from './foto-rastr.js?v=8977c18a';
-import { rozbalVrstvy, uklidMereni } from './foto-vyrez.js?v=8977c18a';
-import { pripojDlazdici } from './fotodlazdice.js?v=8977c18a';
+import { okoliUlice, pouzijFotky, pripravKameru } from './fotopruskum.js?v=8f4532ed';
+import { nactiDetail } from './foto-rastr.js?v=8f4532ed';
+import { rozbalVrstvy, uklidMereni } from './foto-vyrez.js?v=8f4532ed';
+import { pripojDlazdici } from './fotodlazdice.js?v=8f4532ed';
 
 self.onmessage=async({data:vstup})=>{
   try{

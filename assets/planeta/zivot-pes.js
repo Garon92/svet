@@ -1,6 +1,6 @@
 // Pes patří jedinému člověku. Aktualizuje se pouze tehdy, když vidíme
 // i chovatele. Vzdálenost, krok a vodítko se počítají ve stejných metrech.
-import { omez } from './prostor.js?v=8977c18a';
+import { omez } from './prostor.js?v=8f4532ed';
 
 export function venci(o) {
   if(!(o.rychlost>0) || (o.typ!=='cesta' && o.typ!=='vylet')) return false;

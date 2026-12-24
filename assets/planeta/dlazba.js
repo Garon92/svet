@@ -1,7 +1,7 @@
 // Povrch zpevněné země mezi domy. Každý pozemek má jeden druh podle nejbližšího
 // domu, hranice tak vedou středem mezi sousedy. Poměr druhů určuje kraj světa.
-import { omez, generator } from './prostor.js?v=8977c18a';
-import { typ } from './ctvrt.js?v=8977c18a';
+import { omez, generator } from './prostor.js?v=8f4532ed';
+import { typ } from './ctvrt.js?v=8f4532ed';
 
 export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7;
 const N = 512, DOSAH = 9;

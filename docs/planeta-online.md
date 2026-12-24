@@ -68,7 +68,10 @@ Jednotlivé propojené vodní plochy vycházejí ze stejných trojúhelníků ja
 U malé odchylky se použije medián plochy, jinde vyhladíme spád jen přes vodní sousedy.
 Mřížka hloubek určuje břeh, výšku vody pod mosty, pohyb hráče a barvy na minimapě.
 V tomto režimu je `waterLevel` posun souřadnic, povrch vody v uzlu odpovídá
-`waterLevel + heights[i] + hloubky[i]` pro kladnou hloubku. Odraz oblohy zůstává,
+`waterLevel + heights[i] + hloubky[i]` pro kladnou hloubku.
+Mezi suchým a mokrým uzlem je osm metrů. Dno proto klesá stejně strmě, jako stoupá břeh,
+a hladina protne terén na mapované čáře. V testu s kruhovým rybníkem a šikmou řekou leží břeh do
+půl metru od ní, dřív se odchyloval až o šest. Vodu z družice známe jen po uzlech, její obrys zaoblíme. Odraz oblohy zůstává,
 zrcadlení okolí podle jedné roviny je vypnuté. Jde o geometrický odhad.
 Nevyjadřuje skutečné hloubky, průtok nebo přesný tvar hrází. Potoky užší než rozteč
 sítě mohou chybět. [Testy](../tools/test_planeta_spad.mjs) ověřují i most, pohyb a oddělené nádrže.

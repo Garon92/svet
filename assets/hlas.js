@@ -1,4 +1,4 @@
-import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=8977c18a';
+import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=8f4532ed';
 
 // Pro čtení má přednost český hlas zařízení. Při ručním čtení jej může zastoupit přibalený český hlas.
 // Delší text se čte po větách (Chrome by jinak dlouhé čtení po chvíli utnul) a čtená věta se dá zvýraznit.

@@ -1,8 +1,21 @@
-import { omez, povrch } from './prostor.js?v=8977c18a';
-import { upravBreh } from './brehy.js?v=8977c18a';
+import { omez, povrch } from './prostor.js?v=8f4532ed';
+import { upravBreh } from './brehy.js?v=8f4532ed';
 
 // Větší skok hladiny mezi sousedními uzly u vodopádu nespojujeme, v metrech.
 const ZLOM = 3.4;
+
+// Jak daleko je uzel u vody od břehu. Vektorová mapa zná skutečnou čáru, u vody z družice
+// víme jen, které uzly jsou mokré. Její obrys zaoblíme podle osmi okolních uzlů.
+function vzdalenostBrehu({ size:n, cover, step, breh }) {
+  return k => {
+    if (breh?.[k]<1.5*step) return Math.max(.3,breh[k]);
+    const x=k%n, z=(k-x)/n;
+    let v=0;
+    for (let j=-1;j<=1;j++) for (let i=-1;i<=1;i++)
+      if (cover[omez(x+i,0,n-1)+n*omez(z+j,0,n-1)]===80) v+=(2-Math.abs(i))*(2-Math.abs(j));
+    return step*Math.max(.3,Math.abs(v/8-1));
+  };
+}
 
 // Jedna výška pro celý výřez by v kopcích zaplavila níže položenou souš.
 // Spojíme jen vodní uzly, které spolu sousedí ve vykreslené síti.
@@ -62,20 +75,35 @@ export function pripravSpad(data) {
     }
     for (const k of uzly) hladina[k]=dalsi[k];
   }
+  const nejvic=k => Math.max(.15,hladina[k]-.2), odCary=vzdalenostBrehu(data);
   for (const k of uzly) {
-    const hloubka=omez((breh?.[k] ?? step)*.16,.22,2.4);
-    hloubky[k]=Math.min(hloubka,Math.max(.15,hladina[k]-.2));
+    hloubky[k]=Math.min(omez((breh?.[k] ?? step)*.16,.22,2.4),nejvic(k));
     h[k]=hladina[k]-hloubky[k];
   }
   // Na vysokém břehu hladinu neohýbáme po skále. Na suché straně
   // protne stěnu v úrovni sousední vody a pak zůstane uvnitř země.
+  const sucho = (k,j) => j>=0 && j<h.length && Math.abs(j%n-k%n)<=1 && cover[j]!==80 && !zlom(k,j,hladina[k]-h[j]);
   for (const k of uzly) for (const d of sousedi) {
     const j=k+d;
-    if (j<0 || j>=h.length || Math.abs(j%n-k%n)>1 || cover[j]===80 || zlom(k,j,hladina[k]-h[j])) continue;
+    if (!sucho(k,j)) continue;
     // Nízký vzorek na břehu by táhl hladinu v posledním trojúhelníku
     // pod úroveň vody. Dosypeme jen první suchý uzel, ne celé údolí.
-    h[j]=Math.max(h[j],hladina[k]+.14);
+    h[j]=Math.max(h[j],hladina[k]+omez(odCary(j)*.06,.02,.4));
     hloubky[j]=hladina[k]-h[j];
+  }
+  // Hladina má terén protnout na mapované čáře, ne v půli cesty mezi uzly, jinak má
+  // rybník zuby po osmi metrech. Dno proto klesá stejně strmě, jako stoupá břeh, pod
+  // skalní stěnou i desítky metrů.
+  for (const k of uzly) {
+    let sklon=0, vaha=0;
+    for (const d of sousedi) if (sucho(k,k+d)) {
+      const r=odCary(k+d);
+      sklon+=(h[k+d]-hladina[k])/(r*r);
+      vaha+=1/r;
+    }
+    if (!vaha) continue;
+    hloubky[k]=Math.min(omez(odCary(k)*sklon/vaha,.02,40),nejvic(k));
+    h[k]=hladina[k]-hloubky[k];
   }
   if(more) for(let k=0;k<h.length;k++) if(h[k]<=0) for(const d of sousedi) {
     const j=k+d;

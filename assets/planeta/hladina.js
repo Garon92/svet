@@ -1,6 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=8977c18a';
-import { barvaSnehu } from './snih.js?v=8977c18a';
+import { barvaVody } from './letecky-kresba.js?v=8f4532ed';
+import { barvaSnehu } from './snih.js?v=8f4532ed';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -36,6 +36,21 @@ float pokryvLedu(vec2 p, float h, float sila){
   float prah=mix(1.1,.06,sila)-.5*smoothstep(0.,.3,sila)*exp(-.8*h);
   return smoothstep(prah-.03,prah+.03,n);
 }
+// Dlouhé praskliny běží několika směry, kříží se a po pár desítkách metrů končí.
+float praskliny(vec2 p, vec2 zvlneni, float krok){
+  float v=0.;
+  for(int i=0;i<4;i++){
+    float f=float(i), roztec=8.+7.3*f, uhel=.5+f*.83;
+    vec2 s=vec2(cos(uhel),sin(uhel)), q=vec2(dot(p,s),dot(p,vec2(-s.y,s.x)))+zvlneni*vec2(2.,2.6+f);
+    float rada=floor(q.y/roztec), h=fract(sin(rada*12.9898+f*78.233)*4375.85);
+    float useky=q.x/(roztec*2.6)+h*9., usek=floor(useky), konec=useky-usek;
+    float je=step(.42,fract(sin(usek*39.425+rada*7.31+f*3.7)*2437.31));
+    float sirka=(.012+.05*h*h)*smoothstep(0.,.3,konec)*smoothstep(1.,.6,konec);
+    float stred=abs(q.y-(rada+.25+.5*h)*roztec);
+    v=max(v,je*min(1.,sirka/(.35*krok+.004))*(1.-smoothstep(sirka*.4,sirka+krok,stred)));
+  }
+  return v*(1.-smoothstep(.3,1.6,krok));
+}
 // Holý led je tmavý, průhledný a popraskaný, sníh na něm vítr místy sfouká.
 vec3 barvaLedu(vec2 p, vec3 dir, vec3 nebe){
   float krok=max(length(dFdx(p)),length(dFdy(p)));
@@ -43,9 +58,7 @@ vec3 barvaLedu(vec2 p, vec3 dir, vec3 nebe){
   float drobne=texture2D(poleSumu,p*1.7/256.).g;
   float navate=smoothstep(.66,.8,zamrz.z*.78+.42*velke+.3*stredni-.04*drobne);
   vec3 holy=mix(vec3(.05,.088,.1),vec3(.26,.33,.36),smoothstep(.3,.75,.6*velke+.4*stredni))*(.9+.2*drobne);
-  float a=texture2D(poleSumu,(p*.13+1.6*velke)/256.).r, b=texture2D(poleSumu,(vec2(p.y,-p.x)*.11+1.3*stredni+70.)/256.).b;
-  float trhlina=(1.-smoothstep(.004,.016+.16*krok,abs(a-b)))*(1.-smoothstep(.25,1.4,krok));
-  holy+=trhlina*vec3(.24,.27,.28);
+  holy+=praskliny(p,vec2(velke,stredni)-.5,krok)*vec3(.3,.34,.35);
   float sklon=pow(1.-clamp(-dir.y,0.,1.),5.);
   vec3 povrch=mix(holy,barvaSnehu(.25+.4*stredni+.25*drobne),navate)*svitLedu;
   return mix(povrch,nebe,(1.-navate)*(.05+.5*sklon));

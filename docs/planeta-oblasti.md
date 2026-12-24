@@ -104,10 +104,12 @@ souvislá vrstva je. V údolí proto může být zeleno a na kopci nad ním bíl
   srážky a výška slunce. Přesnost popisuje [původ dat](planeta-zdroje.md#podnebí).
 - **Město:** na střechách, trávě a jehličnanech leží sníh souvisle. Z vozovky je odhrnutý
   ke kraji, na části ulic zůstává ujetý a chodníky jsou prošlapané. Při měsíčním průměru
-  pod −7 °C zůstává sníh uježděný i na silnicích, pod −15 °C všude. Rozložení je smyšlené.
+  pod −7 °C zůstává sníh uježděný i na silnicích, pod −15 °C všude. Okraj odklizené
+  plochy je nepravidelný. Rozložení je smyšlené.
 - **Led:** jezera zamrzají od břehu, plně asi při −5 °C, řeky při −9 °C a moře při −17 °C,
   v severním Baltu dřív. V prosinci je ledu méně než v únoru. Murmansk a Nuuk proto
   zůstávají bez ledu. Prahy jsou odhad, hloubku jezer a teplé proudy hra nezná.
+  Dlouhé praskliny v ledu běží čtyřmi směry, jejich poloha je smyšlená.
 - **Chůze po ledu:** unese jen úplně zamrzlá hladina. Při prvním kroku hra připomene, že
   doma se na led smí jen s dospělým.
 

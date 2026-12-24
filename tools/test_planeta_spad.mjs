@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from './tvrzeni.mjs';
 import { voda, opravTrhliny, opravJehly } from '../assets/planeta/online.js';
 import { pripravSpad, hloubkaVody, sitToku } from '../assets/planeta/spad.js';
+import { zaznamenejBreh } from '../assets/planeta/brehy.js';
 import { povrch } from '../assets/planeta/prostor.js';
 import { pripravMosty } from '../assets/planeta/mosty.js';
 import { pohyb } from '../assets/planeta/pohyb.js';
@@ -101,4 +102,34 @@ test('Vysoká nádrž a řeka se spádem mají vlastní úroveň, údolí se nez
   const chodec=pohyb({...d},[-80,0],90,assert.fail);
   for(let i=0;i<3000;i++) chodec.krok(1/60,0,1,0,true);
   assert(chodec.p.x>77 && chodec.p.stoji && !chodec.p.leti);
+});
+
+// Kde hladina protne terén, v metrech od skutečné čáry.
+function odchylkyBrehu(sousede, obrys, vzdalenost) {
+  const size=81, uzly=Array.from({length:size**2},(_,i)=>[8*(i%size-40),8*(Math.floor(i/size)-40)]), mokro=uzly.map(p=>vzdalenost(...p)<0);
+  const d={size,step:8,heights:Float32Array.from(uzly,(p,i)=>mokro[i] ? 100 : 100+sousede(...p)),cover:Uint8Array.from(mokro,m=>m ? 80 : 30),meta:{spad:true}};
+  if(obrys) zaznamenejBreh(d,[obrys],[-2000,-2000,2000,2000]);
+  pripravSpad(d);
+  const {size:n,heights:h,hloubky:v}=d, c=(n-1)/2, chyby=[];
+  for(let k=n+1;k<n*(n-1);k++) if(v[k]>0) for(const s of [1,-1,n,-n,n-1,1-n]) {
+    const j=k+s;
+    if(v[j]>=0 || Math.abs(j%n-k%n)>1) continue;
+    const t=v[k]/(v[k]-v[j]), bod=[k%n+(j%n-k%n)*t,Math.floor(k/n)+(Math.floor(j/n)-Math.floor(k/n))*t].map(a=>8*(a-c));
+    chyby.push(vzdalenost(...bod));
+  }
+  return chyby.map(Math.abs).sort((a,b)=>a-b);
+}
+
+test('Břeh rybníka i řeky vede po mapované čáře, ne po uzlech sítě',()=>{
+  const kruh=(x,z)=>Math.hypot(x-3,z-1)-37, obrysKruhu=Array.from({length:60},(_,i)=>[3+37*Math.cos(i*Math.PI/30),1+37*Math.sin(i*Math.PI/30)]);
+  const smer=[.8,.6], reka=(x,z)=>Math.abs(x*smer[1]-z*smer[0]+1.5)-14, obrysReky=[[-1,-14],[1,-14],[1,14],[-1,14]].map(([a,b])=>[a*900*smer[0]+(b-1.5)*smer[1],a*900*smer[1]-(b-1.5)*smer[0]]);
+  for(const [nazev,okoli] of [['rovina',()=>.02],['svah',(x,z)=>Math.max(.02,.3*Math.max(0,kruh(x,z)))]]) {
+    const r=odchylkyBrehu(okoli,obrysKruhu,kruh);
+    assert.ok(r[Math.floor(r.length*.9)]<1 && r.at(-1)<2.2,`${nazev} ${r[Math.floor(r.length*.9)]} ${r.at(-1)}`);
+  }
+  const r=odchylkyBrehu(()=>.02,obrysReky,reka);
+  assert.ok(r[Math.floor(r.length*.9)]<1 && r.at(-1)<2.2,`řeka ${r[Math.floor(r.length*.9)]} ${r.at(-1)}`);
+  // Bez vektorové mapy obrys aspoň nekopíruje schody uzlů.
+  const z=odchylkyBrehu(()=>.02,null,reka);
+  assert.ok(z[Math.floor(z.length*.9)]<3.1,`z družice ${z[Math.floor(z.length*.9)]}`);
 });

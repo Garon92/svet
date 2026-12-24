@@ -1,19 +1,19 @@
-import { N, prameny, osvetli } from './horizont.js?v=8977c18a';
-import { povetrnost, jemnyRelief } from './materialy.js?v=8977c18a';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=8977c18a';
-import { texturaTerenu } from './podlozi.js?v=8977c18a';
-import { fasada } from './fasada.js?v=8977c18a';
-import { miraVrcholu } from './mira-sten.js?v=8977c18a';
-import { sOparem } from './opar.js?v=8977c18a';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=8977c18a';
-import { prazdneSnimky } from './letecky.js?v=8977c18a';
-import { suchoKraje } from './mapa-travy.js?v=8977c18a';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=8977c18a';
-import { druhPoleGlsl } from './slepa-pole.js?v=8977c18a';
-import { pomuckyDveri } from './dvere.js?v=8977c18a';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=8977c18a';
-import { kresbaDlazby } from './dlazba.js?v=8977c18a';
-import { lezici } from './snih.js?v=8977c18a';
+import { N, prameny, osvetli } from './horizont.js?v=8f4532ed';
+import { povetrnost, jemnyRelief } from './materialy.js?v=8f4532ed';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=8f4532ed';
+import { texturaTerenu } from './podlozi.js?v=8f4532ed';
+import { fasada } from './fasada.js?v=8f4532ed';
+import { miraVrcholu } from './mira-sten.js?v=8f4532ed';
+import { sOparem } from './opar.js?v=8f4532ed';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=8f4532ed';
+import { prazdneSnimky } from './letecky.js?v=8f4532ed';
+import { suchoKraje } from './mapa-travy.js?v=8f4532ed';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=8f4532ed';
+import { druhPoleGlsl } from './slepa-pole.js?v=8f4532ed';
+import { pomuckyDveri } from './dvere.js?v=8f4532ed';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=8f4532ed';
+import { kresbaDlazby } from './dlazba.js?v=8f4532ed';
+import { lezici } from './snih.js?v=8f4532ed';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -166,8 +166,10 @@ if (mokro > .001) {
 // jen tenká ušlapaná vrstva, z výšky bez drobných skvrn. V krutém mrazu zůstane všude.
 float lezici = leziSneh(misto.y);
 float skvrny = (stred.r-.5)*(1.-.7*smoothstep(50.,240.,dal));
+// Okraj odklizené plochy je nepravidelný. Mřížka pokryvu má uzel po osmi metrech.
+float uklizeno = lezici>.004 ? smoothstep(.36,.76,kryt.x+.62*(stred.g-.5)+.24*(zrnka.r-.5))*smoothstep(.1,.5,dlazba) : 0.;
 float poprasek = smoothstep(.18,.79,max(pocasiZeme.y,lezici-.4*svah-.8*strme)-.28*svah+.41*skvrny);
-poprasek = mix(poprasek,max(smoothstep(.18,.79,pocasiZeme.y+.41*skvrny),lezici*mix(.5-.3*smoothstep(.3,.62,makro.g)+.35*skvrny,.84+.2*skvrny,zamrz.w)),smoothstep(.3,.8,dlazba));
+poprasek = mix(poprasek,max(smoothstep(.18,.79,pocasiZeme.y+.41*skvrny),lezici*mix(.5-.3*smoothstep(.3,.62,makro.g)+.35*skvrny,.84+.2*skvrny,zamrz.w)),uklizeno);
 diffuseColor.rgb = mix(diffuseColor.rgb,barvaSnehu(stred.r),poprasek*.92);
 `;
 
@@ -332,4 +334,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
   return mat;
 }
 
-export { strom } from './vegetace.js?v=8977c18a';
+export { strom } from './vegetace.js?v=8f4532ed';
