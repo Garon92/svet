@@ -2,9 +2,9 @@
 // Používáme jen typ a stavební atributy, bez adres, názvů a ID osob.
 // https://www.esri.com/arcgis-blog/products/arcgis-living-atlas/mapping/live-openstreetmap-data-in-arcgis
 import { PbfReader } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove } from './prostor.js?v=c98750fb';
-import { nacti } from './snimky.js?v=c98750fb';
-import { atributyBudovy, plocha } from './zastavba.js?v=c98750fb';
+import { metry, meze, vBudove } from './prostor.js?v=d3991962';
+import { nacti } from './snimky.js?v=d3991962';
+import { atributyBudovy, plocha } from './zastavba.js?v=d3991962';
 
 const amerika='services6.arcgis.com/Do88DoK2xjTUCXd1';
 const evropa='services-eu1.arcgis.com/zci5bUiJ8olAal7N';

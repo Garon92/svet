@@ -66,6 +66,10 @@ Kolik stačí jistoty, záleží na okolí:
 Při kontrole od oka bylo mezi 106 náhodně vybranými nálezy asi 5 omylů. V Palo Altu našel hledač 182 letadel, bez
 pravidla o řadách jen 112.
 
+Od 24. 12. 2026 sahá snímek všude na 768 metrů kolem místa přistání, dřív na některých letištích chyběla i polovina. Na 12
+velkých letištích se tím našlo 375 letadel místo 229 (Frankfurt 43 místo 5, Moskva-Šeremetěvo 46 místo 7). Ze 151 nově
+nalezených bylo při kontrole od oka nejvýš 8 omylů.
+
 Hledání trvá na velkém letišti dvě až čtyři sekundy. Začíná proto hned, jak dorazí mapa a snímek, a běží ve dvou vedlejších
 vláknech (`letadla-delnik.js`), zatímco hra staví město. Na největších letištích tím bývá přistání delší asi o půl až tři čtvrtě sekundy. Když hledání
 neskončí do 15 sekund, letadla se nepostaví. Kde mezitím přibyl dům z jiného zdroje, letadlo nestojí.

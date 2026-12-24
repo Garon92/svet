@@ -1,8 +1,8 @@
-import { vBudove, omez } from './prostor.js?v=c98750fb';
-import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=c98750fb';
-import { otvorKridla } from './rez-pruchodu.js?v=c98750fb';
-import { chodby } from './chodby.js?v=c98750fb';
-import { zed } from './ucel.js?v=c98750fb';
+import { vBudove, omez } from './prostor.js?v=d3991962';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=d3991962';
+import { otvorKridla } from './rez-pruchodu.js?v=d3991962';
+import { chodby } from './chodby.js?v=d3991962';
+import { zed } from './ucel.js?v=d3991962';
 
 // Fotografie dovoluje zpřesnit rozměr už doloženého průchodu, nikdy
 // sama neotevře průchozí díru ve zdi. Osa zůstává na mapové trase.
@@ -25,6 +25,24 @@ function portal(d,x,z,u,v,nx,nz){
 // Okna začínají až nad průjezdem. Zámku na skále, do kterého vede most v úrovni patra,
 // by z nich nezbylo žádné (Červená Lhota). Cesta tam proto skončí u zdi.
 const tesne=(d,vrchol)=>!!d.hrad && d.y-vrchol<2.6;
+
+// Domy po čtvercích. Vrací ty, které do obdélníku zasahují, a pár sousedních navíc. Drží
+// původní pořadí, záleží na něm, který dům průchod dostane dřív.
+export function vObdelniku(domy,bunka=64){
+  const bunky=new Map(),kde=v=>Math.floor(v/bunka);
+  domy.forEach((d,k)=>{
+    for(let i=kde(d.x0);i<=kde(d.x1);i++)for(let j=kde(d.z0);j<=kde(d.z1);j++){
+      const id=i*65536+j;
+      if(!bunky.has(id))bunky.set(id,[]);
+      bunky.get(id).push(k);
+    }
+  });
+  return (x0,z0,x1,z1)=>{
+    const nalez=new Set();
+    for(let i=kde(x0);i<=kde(x1);i++)for(let j=kde(z0);j<=kde(z1);j++)for(const k of bunky.get(i*65536+j)||[])nalez.add(k);
+    return [...nalez].sort((a,b)=>a-b).map(k=>domy[k]);
+  };
+}
 
 // Ve vektorových dlaždicích má krátká pěší spojka v podloubí stejnou
 // značku jako podzemní tunel. Vyžadujeme oba portály u stěny téže stavby,
@@ -62,7 +80,7 @@ export function pruchody(domy,trasy,tunely,teren){
     }
   }
   let pocet=0;
-  const primo=tunely.filter(t=>t.primo), polozene=new Set();
+  const primo=tunely.filter(t=>t.primo), polozene=new Set(), kolem=vObdelniku(domy);
   for(const cesta of [...primo,...celeSpojky(tunely.filter(t=>!t.primo),konce,klic),...presBlok(domy,trasy)]){
     if(!cesta.p?.length)continue;
     const p=cesta.p,[x,z]=p[0],[u,v]=p.at(-1);
@@ -82,7 +100,7 @@ export function pruchody(domy,trasy,tunely,teren){
     const most=!cesta.prurez && (zacatek?.most || konec?.most);
     let sirka=0;
     const sousedi=[];
-    for(const d of cesta.prurez ? [cesta.prurez] : domy){
+    for(const d of cesta.prurez ? [cesta.prurez] : kolem(cx-1,cz-1,cx+1,cz+1)){
       if(delka>32 || chyba>.49 || d.zidka || cx<d.x0-1 || cx>d.x1+1 || cz<d.z0-1 || cz>d.z1+1 || d.podchod && d.pruchod?.oblouk!==0 || d.diry?.length ||
         d.p.length>120 || d.p.length<3 || d.y-max<3.45) continue;
       const uvnitr=(t,k=0)=>vBudove(d,x+t*dx+k*nx,z+t*dz+k*nz);
@@ -132,7 +150,7 @@ export function pruchody(domy,trasy,tunely,teren){
     }
     // Druhý průchod páruje každou zeď zvlášť. Hodí se i pro domy
     // se dvorem, které by nekonečný řez rozpůlil přes několik křídel.
-    if(!cesta.prurez && !most)for(const d of domy){
+    if(!cesta.prurez && !most)for(const d of kolem(Math.min(x,u)-.3,Math.min(z,v)-.3,Math.max(x,u)+.3,Math.max(z,v)+.3)){
       if(Math.min(x,u)>d.x1+.3 || Math.max(x,u)<d.x0-.3 || Math.min(z,v)>d.z1+.3 || Math.max(z,v)<d.z0-.3 ||
          d.podchod && !d.pruchod || d.zidka || d.y-max<3.19 || d.zed && !(cesta.primo && [zed.svetlik,zed.terminal,zed.parkovani,zed.sal,zed.galerie].includes(d.zed)) || d.stadion || d.sklenik || d.clanek ||
          !cesta.primo && !d.diry?.length && !vodorovny(d))continue;

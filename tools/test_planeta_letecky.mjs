@@ -83,8 +83,13 @@ test('Žádané dlaždice se při chůzi mění jen na hraně, ne podle přesné
 
 test('Shader má všechny proměnné i bez snímků a každý výřez své vlastní', () => {
   const kod = [kresba.snimky, kresba.druzice, kresba.cteniZeme, kresba.barvaVody, kresba.snimekKoruny.vrchol, kresba.snimekObzoru.vrchol].join('\n');
-  const jmena = new Set([...kod.matchAll(/uniform \w+ ([^;]+);/g)].flatMap(m => m[1].split(',').map(j => j.trim())));
+  const vse = [...kod.matchAll(/uniform \w+ ([^;]+);/g)].flatMap(m => m[1].split(',').map(j => j.trim()));
+  const jmena = new Set(vse.map(j => j.replace(/\[\d+\]$/, '')));
   const u = prazdneSnimky(), v = prazdneSnimky();
+  // Pole musí mít tolik položek, kolik jich čeká shader.
+  const pole = vse.map(j => j.match(/^(\w+)\[(\d+)\]$/)).filter(Boolean);
+  assert.ok(pole.length);
+  for (const [, j, n] of pole) assert.equal(u[j]?.value.length, +n, j);
   assert.ok(jmena.size > 20 && jmena.has('snimekDetailu') && jmena.has('podSnehem'));
   assert.deepEqual([...jmena].filter(j => u[j]?.value == null), []);
   assert.deepEqual(Object.keys(u).filter(j => !jmena.has(j)), [], 'proměnná, kterou shader nečte');
@@ -628,4 +633,46 @@ test('Ukončení hry uvolní mozaiky, družici i vlákno', () => {
   // Odpověď po ukončení už nemá kam přijít, její obraz se jen zavře.
   z.doruc({ uroven: 'vyrez', x: 1, y: 1 });
   assert.equal(z.zaznam.obrazy.at(-1).zavreno, 1);
+});
+
+test('Čistá zem ani barva ulic z jiného zdroje se k fotce na zemi nepřidá', () => {
+  const cista = { body: new Uint8Array(4 * 64 * 64).fill(120), n: 64, krok: 24, dx: 0, dz: 0 }, ulice = [.1384, .1589, .1329], teren = {};
+  // Telč má snímky od ČÚZK. První hodnota říká, od koho je výřez, podle kterého se svět připravil, druhá dlaždice na zemi.
+  const zkus = (vyrezOd, dlazdiceOd = () => 'cz') => {
+    const z = zkouska(); z.s.pristan(TELC);
+    const s = z.s.svet(TELC, { barvaUlic: ulice, meta: { zdrojOrtofota: vyrezOd } }, teren, cista);
+    const pred = s.uniformy.mistoCiste.value.z;
+    z.zaznam.dlazdice.slice().forEach((d, i) => z.doruc(d, { zdroje: [dlazdiceOd(i)] }));
+    for (let i = 0; i < 400; i++) z.krok(TELC, .05);
+    const ven = { pred, sila: s.uniformy.mistoCiste.value.z, ulice: z.s.stav.ladeni.slice(3).some(v => v !== 1) };
+    z.s.zrus();
+    return ven;
+  }, plna = 1 / (64 * 24);
+  assert.deepEqual(zkus('cz'), { pred: plna, sila: plna, ulice: true }, 'Stejný zdroj');
+  assert.deepEqual(zkus('esri'), { pred: plna, sila: 0, ulice: false }, 'Úřad nestihl poslat výřez');
+  assert.deepEqual(zkus('esri', () => 'esri'), { pred: plna, sila: plna, ulice: true }, 'Úřad mlčí celý');
+  assert.deepEqual(zkus('cz', i => i % 5 ? 'cz' : 'esri'), { pred: plna, sila: plna, ulice: true }, 'Pár dlaždic odjinud nevadí');
+  assert.deepEqual(zkus('cz', i => i % 5 ? 'esri' : 'cz'), { pred: plna, sila: 0, ulice: false }, 'Skoro všechny dlaždice odjinud');
+  assert.deepEqual(zkus(undefined), { pred: plna, sila: plna, ulice: true }, 'Zdroj výřezu neznáme');
+});
+
+test('Čistá zem platí jen v dílech krajiny, kde už stojí domy', () => {
+  const z = zkouska(), teren = {}; z.s.pristan(TELC);
+  const cista = () => ({ body: new Uint8Array(4 * 64 * 64).fill(120), n: 64, krok: 24, dx: 3, dz: -2 });
+  const a = z.s.svet(TELC, {}, teren, cista()), b = z.s.svet(TELC, {}, teren, cista()), u = a.uniformy, bez = z.s.svet(TELC, {}, teren).uniformy;
+  assert.deepEqual(u.mistoCiste.value.toArray(), [3, -2, 1 / (64 * 24), 24]);
+  assert.equal(u.cistaZem.value.colorSpace, T.SRGBColorSpace);
+  assert.ok(u.cistaZem.value.generateMipmaps && u.cistaZem.value.minFilter === T.LinearMipmapLinearFilter, 'Průměr okolí se čte z hrubších úrovní.');
+  assert.equal(bez.mistoCiste.value.z, 0, 'Bez výřezu se nic nečistí.');
+  // Stejný výpočet jako stojiDomy() v shaderu.
+  const stoji = (uniformy, x, z) => { const [p, q] = [x, z].map(v => Math.floor(v / 256) + 5), i = p * 10 + q; return Math.min(p, q) < 0 || Math.max(p, q) > 9 ? 0 : uniformy.hotoveDily.value[i >> 2].getComponent(i & 3); };
+  const zapnute = uniformy => { const ven = []; for (let x = -5; x < 5; x++) for (let k = -5; k < 5; k++) if (stoji(uniformy, x * 256 + 90, k * 256 + 200)) ven.push(x + ',' + k); return ven; };
+  assert.deepEqual(zapnute(u), [], 'Na začátku žádný dům nestojí.');
+  for (const klic of ['0,0', '-5,4', '4,-5', '-1,-2', '4,4']) a.dil(klic, true);
+  assert.deepEqual(zapnute(u), ['-5,4', '-1,-2', '0,0', '4,-5', '4,4']);
+  a.dil('4,4', false); a.dil('0,0', false);
+  assert.deepEqual(zapnute(u), ['-5,4', '-1,-2', '4,-5']);
+  assert.deepEqual(zapnute(b.uniformy), [], 'Druhý svět má vlastní díly.');
+  let uvolneno = 0; u.cistaZem.value.addEventListener('dispose', () => uvolneno++);
+  a.zrus(); assert.equal(uvolneno, 1);
 });

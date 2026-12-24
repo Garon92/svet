@@ -24,7 +24,7 @@ obkreslených domů ukazuje ve hře panel **Data** v řádku „Domy ze snímku�
 5. **Výška a vzhled** vznikají stejně jako u ostatních domů bez údajů, tedy z [průměrné výšky
    zástavby](planeta-zdroje.md#výšky-domů-bez-údaje) a ze [zvyklostí země](planeta-steny.md).
 
-Snímek je ten, který hra už má pro střechy a trávu. Na okraji výřezu ho doplní nejvýš 64 dlaždic
+Snímek je ten, který hra už má pro střechy a trávu. Kde v něm kus chybí, doplní ho nejvýš 64 dlaždic
 [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9). Esri
 [obkreslování ze svých snímků pro tvorbu mapových dat dovoluje](https://wiki.openstreetmap.org/wiki/Esri).
 Výpočet běží nejvýš ve čtyřech pomocných vláknech. Na silně zatíženém notebooku s M1 Pro trval 0,8 až 6 sekund.

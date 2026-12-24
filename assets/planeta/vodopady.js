@@ -1,9 +1,9 @@
 // Skutečné vodopády. Mapa výšek útes rozmaže do svahu a řeka by po něm jen
 // sklouzla. Podle hrany z mapy proto vrátíme skále svislou stěnu, soutěsce
 // dno a před stěnu postavíme padající vodu. Kreslí ji vodopady-kresba.js.
-import { omez, povrch, uvnitr, meze, zMapy } from './prostor.js?v=c98750fb';
-import { sezona, smerSlunce } from './obdobi.js?v=c98750fb';
-import { VODOPADY, POPISY } from './vodopady-data.js?v=c98750fb';
+import { omez, povrch, uvnitr, meze, zMapy } from './prostor.js?v=d3991962';
+import { sezona, smerSlunce } from './obdobi.js?v=d3991962';
+import { VODOPADY, POPISY } from './vodopady-data.js?v=d3991962';
 
 const G = 9.81, TOK = 3, NEJVIC = 30;
 // Výš než tři sta metrů nad zem hráč nevyletí.

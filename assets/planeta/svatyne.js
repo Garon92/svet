@@ -1,12 +1,12 @@
 // Chrámy, mešity a svatyně podle víry a země. Víru, polohu a půdorys známe z mapy,
 // tvar je odhad podle zvyklostí kraje. Rozhodování a jeho meze popisuje docs/planeta-svatyne.md.
-import { generator, omez, meze } from './prostor.js?v=c98750fb';
-import { stavebnice } from './stavebnice.js?v=c98750fb';
-import * as asie from './svatyne-modely.js?v=c98750fb';
-import { mesita, gurudvara, kraje } from './svatyne-mesity.js?v=c98750fb';
-import { clenoveArealu, mapaUlic, brany as jeBrana } from './svatyne-arealy.js?v=c98750fb';
-import { pagoda, vezovaPagoda, pagodaZDilu, jeStihla, maPagody } from './svatyne-pagody.js?v=c98750fb';
-import { zed } from './ucel.js?v=c98750fb';
+import { generator, omez, meze } from './prostor.js?v=d3991962';
+import { stavebnice } from './stavebnice.js?v=d3991962';
+import * as asie from './svatyne-modely.js?v=d3991962';
+import { mesita, gurudvara, kraje } from './svatyne-mesity.js?v=d3991962';
+import { clenoveArealu, mapaUlic, brany as jeBrana } from './svatyne-arealy.js?v=d3991962';
+import { pagoda, vezovaPagoda, pagodaZDilu, jeStihla, maPagody } from './svatyne-pagody.js?v=d3991962';
+import { zed } from './ucel.js?v=d3991962';
 
 const stavitele = { ...asie, mesita, gurudvara, pagoda };
 

@@ -1,5 +1,5 @@
-import { omez, povrch } from './prostor.js?v=c98750fb';
-import { spojDrahy } from './vedeni.js?v=c98750fb';
+import { omez, povrch } from './prostor.js?v=d3991962';
+import { spojDrahy } from './vedeni.js?v=d3991962';
 
 const vzd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const klic=([x,z])=>Math.round(x*2)+'/'+Math.round(z*2);

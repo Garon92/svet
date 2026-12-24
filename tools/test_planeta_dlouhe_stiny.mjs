@@ -16,6 +16,17 @@ const dum=(p,y,dalsi={})=>({p,y,x0:Math.min(...p.map(q=>q[0])),x1:Math.max(...p.
 const kopce=teren((x,z)=>40+18*Math.sin(x/130)+11*Math.cos(z/90)+.02*x+Math.sin(x*1.7+z*2.9));
 const nabrezi=teren((x,z)=>Math.abs(x+z)<60 ? 1.4 : 0);
 
+test('Mapa si vedle střech nese i samotný terén',()=>{
+  const data={size,step,heights:kopce,nabrezi}, domy=[dum(obdelnik(20,30,14,9,.4),71),dum(obdelnik(-90,40,30,22,1.1),83)], mapa=vyskovaMapa(domy,data), zem=povrch(data), prazdna=vyskovaMapa([],data);
+  let podStrechou=0;
+  for(let k=0;k<mapa.H.length;k+=97){
+    if(mapa.zem[k]!==prazdna.H[k])assert.fail(`Bod ${k} má terén ${mapa.zem[k]} místo ${prazdna.H[k]}.`);
+    if(mapa.H[k]>mapa.zem[k]+5)podStrechou++;
+  }
+  const k=Math.floor((20+PUL)/mapa.krok)+mapa.n*Math.floor((30+PUL)/mapa.krok);
+  assert.ok(podStrechou>12 && Math.abs(mapa.H[k]-71)<.01 && Math.abs(mapa.zem[k]-zem(20.5,30.5))<.6,`${mapa.H[k]}, ${mapa.zem[k]}`);
+});
+
 test('Mapa po metru drží výšku terénu, střech, dvorů i nástaveb',()=>{
   const data={size,step,heights:kopce,nabrezi};
   const domy=[

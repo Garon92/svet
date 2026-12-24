@@ -1,4 +1,4 @@
-import { ULICE_ZEMI } from './ulice-zeme.js?v=c98750fb';
+import { ULICE_ZEMI } from './ulice-zeme.js?v=d3991962';
 
 // Povrch ulic, u kterých ho mapa neuvádí. Rozhodují sousední ulice se známým povrchem, a kde
 // žádné nejsou, podíl nezpevněných ulic v zemi a hustota zástavby: v centrech bývá asfalt i tam,

@@ -3,7 +3,7 @@
 // tak, že ke slunci vede přímo její řádek. Strop se pak hledá posunem o 1, 2, 4… body: každý
 // průchod zdvojnásobí dosah a deset jich stačí na kilometr. Kreslí se po jednom za snímek.
 import * as T from '../vendor/three-187/three.module.js';
-import { METRU_KORUN, PUL } from './vyskova-mapa.js?v=c98750fb';
+import { METRU_KORUN, PUL } from './vyskova-mapa.js?v=d3991962';
 
 const NEJNIZ = .045, PRUCHODU = 10, OTOCENI = .0012;
 const smerSvetla = new T.Vector3();

@@ -1,7 +1,7 @@
 // Poloha leteckých a družicových snímků v místních metrech hry.
 // Bez prohlížeče, výpočty ověřuje tools/test_planeta_letecky.mjs.
-import { metry } from './prostor.js?v=c98750fb';
-export { dolniSnih } from './snimky.js?v=c98750fb';
+import { metry } from './prostor.js?v=d3991962';
+export { dolniSnih } from './snimky.js?v=d3991962';
 
 const RAD = Math.PI/180;
 // Celosvětová mřížka dlaždic Web Mercator, řádky rostou k jihu.
@@ -82,6 +82,20 @@ export function poradi([x,y],n) {
   const s = (n-1)/2, seznam = [];
   for(let j=0;j<n;j++) for(let i=0;i<n;i++) seznam.push([x+i,y+j,(i-s)**2+(j-s)**2]);
   return seznam.sort((a,b)=>a[2]-b[2]).map(([a,b])=>[a,b]);
+}
+
+// Blok n × n dlaždic je u rovníku široký přes kilometr a půl, na severu Evropy ani ne kilometr.
+// Vrátí hrubší dlaždice [x, y, úroveň], které ho doplní na čtverec do „pul“ metrů od středu.
+// Kvůli posledním třiceti metrům další řadu nestahuje.
+export function okrajVyrezu(stred,z,[x0,y0],n,pul) {
+  const metru = OBVOD*Math.cos(stred[1]*RAD);
+  let u = z-1;
+  // Za polárním kruhem jsou i dlaždice o úroveň hrubší malé a bylo by jich přes padesát.
+  while(metru/2**u<240) u--;
+  const k = 2**(z-u), [x,y] = dlazdice(stred,z), r = (pul-30)/(metru/2**z), seznam = [];
+  for(let j=Math.floor((y-r)/k);j*k<y+r;j++) for(let i=Math.floor((x-r)/k);i*k<x+r;i++)
+    if(Math.max(i*k,x-r)<x0 || Math.max(j*k,y-r)<y0 || Math.min((i+1)*k,x+r)>x0+n || Math.min((j+1)*k,y+r)>y0+n) seznam.push([i,j,u]);
+  return seznam;
 }
 
 // Kolik polí 16 × 16 bodů je beze zbytku bílých. Přesvětlená střecha jich má
@@ -188,7 +202,7 @@ export function pripravSnimek(rgba,{stiny,sytost}) {
 }
 
 // Průměrný jas snímku v lineárním prostoru. Vychází z každého třináctého bodu.
-const linearni = Float32Array.from({length:256},(_,i)=>i<11 ? i/3294.6 : ((i/255+.055)/1.055)**2.4);
+export const linearni = Float32Array.from({length:256},(_,i)=>i<11 ? i/3294.6 : ((i/255+.055)/1.055)**2.4);
 export function jasObrazu(rgba) {
   let s=0,n=0;
   for(let i=0;i<rgba.length;i+=52) if(rgba[i+3]>200) {
@@ -319,7 +333,7 @@ export function kotvaUlic(ladeni,ulice) {
   const k = [m,meze(cil*(c[0]*m+c[2]/m)/2/c[1],.8,1),1/m], jas = svetlost(c)/svetlost(c.map((v,i)=>v*k[i]));
   return k.map((v,i) => { const s = Math.min(.8,SVETLA*c[i]); return meze((v*jas-s)/(1-s),.6,1.6); });
 }
-const obrazovkove = v => 255*(v<.0031308 ? 12.92*v : 1.055*v**(1/2.4)-.055);
+export const obrazovkove = v => 255*(v<.0031308 ? 12.92*v : 1.055*v**(1/2.4)-.055);
 export function sladOdstin(rgba,ladeni,kotva=[1,1,1]) {
   // Stejný výpočet má bezNadechu v letecky-kresba.js.
   const [r,g,b] = ladeni.map((k,i) => Uint8ClampedArray.from(linearni,v => {
@@ -327,7 +341,14 @@ export function sladOdstin(rgba,ladeni,kotva=[1,1,1]) {
     return obrazovkove(Math.min(1,c*(kotva[i]+(1-kotva[i])*Math.min(1,SVETLA*c))));
   }));
   for(let i=0;i<rgba.length;i+=4) { rgba[i] = r[rgba[i]]; rgba[i+1] = g[rgba[i+1]]; rgba[i+2] = b[rgba[i+2]]; }
+  return [r,g,b];
 }
+// Opačná cesta: k sladěné barvě najde tu, kterou měl snímek od vydavatele.
+export const zpetOdstin = tabulky => tabulky.map(t => {
+  const z = new Uint8Array(256);
+  for(let v=0,i=0;v<256;v++) { while(i<255 && t[i]<v) i++; z[v] = i>0 && v-t[i-1]<t[i]-v ? i-1 : i; }
+  return z;
+});
 // Letecké snímky polí a lesů bývají exponované na světlé střechy. Tmavé místo
 // zesvětlíme stejně, jako by to udělal fotograf stojící přímo v něm.
 export const expozice = jas => jas>0 ? Math.min(1.4,Math.max(1,(.135/jas)**.85)) : 1;

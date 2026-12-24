@@ -6,9 +6,9 @@
 // k Windy zůstává ve službě, do prohlížeče se nedostane; bez klíče služba odpoví 503 a Windy se do znovunačtení vynechá).
 // Klepnutí ukáže poslední snímek kamery. Obrázky Windy podle jejích podmínek musí vést na stránku kamery – proto se při
 // zamčených odkazech ven (Pro rodiče) neukazují; volné kamery se ukážou i tak, jen bez odkazu.
-import { h } from './dom.js?v=c98750fb';
-import { SLUZBA } from './sluzba.js?v=c98750fb';
-import { bezOdkazu } from './rodice-zaklad.js?v=c98750fb';
+import { h } from './dom.js?v=d3991962';
+import { SLUZBA } from './sluzba.js?v=d3991962';
+import { bezOdkazu } from './rodice-zaklad.js?v=d3991962';
 
 export const ZOOM_KAMERY = 4.5; // od tohoto přiblížení se načítají kamery v okolí středu mapy (okruh nejvýš 250 km)
 const ZOOM_STATU = 3.5; // od tohoto přiblížení se načte až 1 000 nejoblíbenějších kamer státu pod středem mapy

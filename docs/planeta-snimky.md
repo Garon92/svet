@@ -135,9 +135,9 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
 - **Stín na svahu.** Severní svah je na snímku ve stínu a hra by mu dala stín podruhé, stěna Eigeru tak
   bývala skoro černá. [Hra](../assets/planeta/letecky-kresba.js) proto podle sklonu a obvyklé polohy slunce
   při focení (dopoledne v teplé půli roku) stín ze snímku odečte, nejvýš 2,3krát. Ubere i modrou, kterou do
-  stínu svítí obloha. Úplně černé místo dostane aspoň tmavě šedou. Stíny domů a stromů na rovině zůstanou.
+  stínu svítí obloha. Úplně černé místo dostane aspoň tmavě šedou. Stíny domů na rovině řeší [čistá zem](#čistá-zem).
 
-Na snímku zůstávají auta, stíny a roční období ze dne, kdy vznikl. Na prudkém svahu se
+Na snímku zůstávají auta, stíny stromů a roční období ze dne, kdy vznikl. Na prudkém svahu se
 kolmý snímek natáhne. Kde [snímky nenabízí úřad](planeta-ortofota.md#kde-vlastní-úřad-chybí),
 použije hra tytéž jako glóbus. V Antarktidě a na místech bez obou zdrojů zbývá Sentinel-2, zblízka tam
 povrch kreslí hra sama a skutečné barvy jsou vidět z výšky a na obzoru.
@@ -179,6 +179,35 @@ takže z krajiny nevystupují. Celý letní snímek se takto ladí, jen když je
 výrazně modřejší než tatáž zem na hlavním snímku. To se stává na dalekém severu.
 Kde na snímku nechybí souš, není na něm sníh a služba funguje, na záložní se hra neptá. Provozovatel ji nabízí
 zdarma bez záruky a prosí o šetrné využití.
+
+### Čistá zem
+
+Na letecké fotce leží na zemi i to, co na ni nepatří: stíny ze dne focení a střechy a zdi, které se na
+snímku naklonily stranou. Hra má vlastní domy i slunce. Vyfocený stín by tak ležel vedle toho kresleného,
+často na opačné straně, a ulice mezi vysokými domy by zůstala černá. [Pracovní vlákno](../assets/planeta/cista-zem.js)
+proto z výřezu fotky připraví zem bez nich, 512 × 512 bodů po třech metrech.
+
+1. **Odkud svítilo slunce.** Zkusí se polohy, ve kterých slunce v dané zeměpisné šířce během roku může stát.
+   Pro každou se z [výškové mapy města](../assets/planeta/vyskova-mapa.js) spočítá, kam by domy vrhly stín, a porovná se,
+   jestli je tam fotka opravdu tmavší. V 31 z 38 zkoušených měst slunce našla. Kde je vzduch zakalený, domy nízké
+   nebo snímek složený z více dní, se nezesvětluje nic.
+2. **Stín se zesvětlí.** Dostane jas osvětlené země kolem a ztratí modrý nádech od oblohy. Jak je na fotce tmavý, změří
+   hra pokaždé znovu, ve zkoušených městech měl 13 až 64 % světla. Kresba povrchu zůstane. Stejně tmavá místa do
+   25 metrů od domů se berou jako stíny staveb, které v mapě chybějí. Tmavá zeleň zůstane, bývají to koruny stromů.
+3. **Pod střechou a zdí** se doplní barva nejbližší země. Vynechá se celá cesta od půdorysu k posunuté střeše,
+   takže chodník už nemá barvu sousedních tašek. Dvůr zůstane podle snímku.
+
+[Shader](../assets/planeta/letecky-kresba.js) si z čisté země bere barvu a z fotky ostrou kresbu. Kde domy ve hře ještě
+nestojí, ukazuje fotku i se střechami, jinak by na jejich místě byla šedá skvrna. Barvy pod střechami a ve stínu jsou odhad.
+Výpočet trvá na Macu asi 0,2 sekundy a celý snímek se kvůli němu kreslí o 2 až 6 % déle.
+
+Čistá zem i srovnání s barvou ulic platí jen pro fotku, ze které vznikly. Když úřad nestihne poslat celý výřez do
+tří sekund, připraví se svět podle celosvětových snímků, ale na zem mezitím dorazí dlaždice úřadu. Obojí se pak
+vynechá, jinak by se při přeletu do sousedního světa skokem změnila barva země. Sousední svět se chystá předem,
+a tak na úřad počká až šest sekund.
+
+Výřez fotky pokrývá čtverec 1,5 × 1,5 km celý. Dlaždice úrovně 17 na to daleko od rovníku nestačí, v Paříži by chybělo 40 %
+a v Moskvě přes polovinu plochy. Okraj proto doplní hrubší dlaždice téhož zdroje.
 
 ### Dlouhé stíny
 
@@ -229,6 +258,16 @@ přistání. [Kamera](../assets/planeta/sestup.js) pak za čtyři sekundy klesne
 k postavě. Dráhu hra spočítá předem, aby neprošla domem. Do prvního snímku zůstává
 na obrazovce poslední obraz glóbu. Zásah do ovládání sestup zkrátí na třetinu sekundy.
 S omezením pohybu v systému hra začne rovnou pohledem ze země.
+
+### Jak dlouho trvá přistání
+
+Svět chystá jedno pracovní vlákno. V Paříži padla pětina jeho práce na jedinou otázku:
+leží bod uvnitř půdorysu? Klade ji hledání střech, stínů, trávy, průchodů i sousedních zdí. Od 24. 12. 2026 na ni
+[odpovídá třikrát rychleji](../assets/planeta/prostor.js), [průchody](../assets/planeta/pruchody.js) se hledají jen
+v okolí cesty a výška [složité střechy](../assets/planeta/strechy.js) jen v trojúhelnících, které jsou poblíž.
+Výsledek je do posledního čísla stejný, hlídá to `tools/test_planeta_prostor.mjs`. Na vytíženém M1 Pro se přistání
+zkrátilo v Paříži z 15,3 na 13,0 sekundy, v londýnském Finchley z 11,8 na 10,2 a v Dillí z 13,1 na 12,2,
+i když přibyla čistá zem.
 
 ### Plynulost a ostrost
 

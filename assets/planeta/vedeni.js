@@ -42,8 +42,8 @@ export function vedeni(layers,bod,box){
   return pole;
 }
 
-import { povrch, omez } from './prostor.js?v=c98750fb';
-import { povrchCesty } from './meritko.js?v=c98750fb';
+import { povrch, omez } from './prostor.js?v=d3991962';
+import { povrchCesty } from './meritko.js?v=d3991962';
 const klic=([x,z])=>Math.round(x*2)+'/'+Math.round(z*2);
 const bodNa=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 

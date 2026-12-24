@@ -1,11 +1,11 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=c98750fb';
-import { vBudove, omez } from './prostor.js?v=c98750fb';
-import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=c98750fb';
-import { dlazdice, okno, poradi, pripravSnimek, vynechPrazdne } from './letecky-mapa.js?v=c98750fb';
-import { cteniSnimku } from './posun-mapy.js?v=c98750fb';
-import { lhuta } from './sit.js?v=c98750fb';
+import { nacti, rastr, ramec } from './snimky.js?v=d3991962';
+import { vBudove, omez } from './prostor.js?v=d3991962';
+import { ORTOFOTA, adresa, jePrazdna, mapovy, nejvic, zdrojeMista } from './ortofota.js?v=d3991962';
+import { dlazdice, okno, okrajVyrezu, poradi, pripravSnimek, vynechPrazdne } from './letecky-mapa.js?v=d3991962';
+import { cteniSnimku } from './posun-mapy.js?v=d3991962';
+import { lhuta } from './sit.js?v=d3991962';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8, SEKANA=9;
 export function vyuziti(vrstva,trida,druh) {
@@ -30,19 +30,19 @@ export function vyuziti(vrstva,trida,druh) {
 // pracovní vlákno, na konci přípravy výřezu se fotografie uvolní.
 const KROK=1.5, BODU=1024;
 async function zDlazdic(id,bod,stred,z,signal) {
-  const zdroj=ORTOFOTA[id];
-  const n=z<17 ? 4 : 6, [a,b]=dlazdice(stred,z);
-  const k=2*Math.PI*6378137*Math.cos(stred[1]*Math.PI/180)/2**z/KROK;
+  const zdroj=ORTOFOTA[id], n=z<17 ? 4 : 6, roh=okno(dlazdice(bod,z),n,2,null);
   const g=new OffscreenCanvas(BODU,BODU).getContext('2d',{willReadFrequently:true});
   let hotovo=0;
-  await Promise.all(poradi(okno(dlazdice(bod,z),n,2,null),n).map(async ([x,y])=>{
+  await Promise.all([...poradi(roh,n),...okrajVyrezu(stred,z,roh,n,BODU/2*KROK)].map(async ([x,y,u=z])=>{
     try{
-      const soubor=await nacti(adresa(zdroj,z,x,y),signal,240000,zdroj.typ || 'image/');
+      const soubor=await nacti(adresa(zdroj,u,x,y),signal,240000,zdroj.typ || 'image/');
       if(jePrazdna(id,soubor)) return;
-      const o=await createImageBitmap(soubor);
+      const o=await createImageBitmap(soubor), [a,b]=dlazdice(stred,u), k=2*Math.PI*6378137*Math.cos(stred[1]*Math.PI/180)/2**u/KROK;
+      // Hrubší dlaždice patří pod jemné, ať dorazí v jakémkoli pořadí.
+      g.globalCompositeOperation=u<z ? 'destination-over' : 'source-over';
       g.drawImage(o,BODU/2+(x-a)*k,BODU/2+(y-b)*k,k,k);
       o.close();
-      hotovo++;
+      if(u===z) hotovo++;
     }catch{ /* Bez několika dlaždic poslouží zbytek. */ }
   }));
   if(hotovo>n*n*.6) return g.getImageData(0,0,BODU,BODU).data;
@@ -65,7 +65,8 @@ export async function slozVyrez(zdroje,stahni) {
   return {rgba,hlavni};
 }
 
-export async function ortofoto(bod) {
+// Sousední svět se chystá předem, na pomalejší úřad proto počká déle.
+export async function ortofoto(bod,cekej=3100) {
   const {zdroje}=zdrojeMista(bod), r=ramec(bod);
   if(!zdroje.length || !r) return;
   const x=Math.round(bod[0]*250)/250,y=Math.round(bod[1]*250)/250;
@@ -73,7 +74,7 @@ export async function ortofoto(bod) {
   const a=x*rad*k,b=k*Math.asinh(Math.tan(y*rad));
   const box=[a-polomer,b-polomer,a+polomer,b+polomer].map(u=>u.toFixed(2)).join(',');
   const stahni=async id=>{
-    const zdroj=ORTOFOTA[id], server=zdroj.vyrez || mapovy(zdroj) && zdroj.url, cas=lhuta(3100);
+    const zdroj=ORTOFOTA[id], server=zdroj.vyrez || mapovy(zdroj) && zdroj.url, cas=lhuta(cekej);
     try{
       return server ? await rastr(await nacti(server.replace('{box}',box).replaceAll('{bodu}',BODU),cas.signal,980000,'image/jpeg'),BODU,BODU,true) :
         await zDlazdic(id,bod,[x,y],Math.min(17,nejvic(id)),cas.signal);

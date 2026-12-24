@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { DIL, klic, povrch } from './prostor.js?v=c98750fb';
-import { BLOK, DILKU, VRCH } from './mapa-travy.js?v=c98750fb';
-import { sOparem } from './opar.js?v=c98750fb';
+import { DIL, klic, povrch } from './prostor.js?v=d3991962';
+import { BLOK, DILKU, VRCH } from './mapa-travy.js?v=d3991962';
+import { sOparem } from './opar.js?v=d3991962';
 
 // Tráva ze skutečných stébel. Kde a jaká roste, řekne mapa z pracovního vlákna
 // (mapa-travy.js), polohu a tvar každého stébla si dopočítá až grafická karta. Barvu,

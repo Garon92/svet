@@ -1,31 +1,31 @@
-import { prekazky } from './prekazky.js?v=c98750fb';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=c98750fb';
-import { detaily } from './podrost.js?v=c98750fb';
-import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=c98750fb';
-import { materialyListi } from './listi.js?v=c98750fb';
-import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=c98750fb';
-import { snimkyDruhu } from './koruny-zdalky.js?v=c98750fb';
-import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=c98750fb';
-import { druhStromu } from './skladba.js?v=c98750fb';
-import { obzor } from './obzor.js?v=c98750fb';
-import { zivot } from './zivot.js?v=c98750fb';
-import { pobrezi } from './pobrezi.js?v=c98750fb';
-import { zareLamp } from './osvetleni.js?v=c98750fb';
-import { dratyNadUlici } from './dratovi.js?v=c98750fb';
-import { atrakce } from './atrakce.js?v=c98750fb';
-import { tramvaje } from './tramvaj.js?v=c98750fb';
-import { lanovka } from './lanovka.js?v=c98750fb';
+import { prekazky } from './prekazky.js?v=d3991962';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=d3991962';
+import { detaily } from './podrost.js?v=d3991962';
+import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=d3991962';
+import { materialyListi } from './listi.js?v=d3991962';
+import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=d3991962';
+import { snimkyDruhu } from './koruny-zdalky.js?v=d3991962';
+import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=d3991962';
+import { druhStromu } from './skladba.js?v=d3991962';
+import { obzor } from './obzor.js?v=d3991962';
+import { zivot } from './zivot.js?v=d3991962';
+import { pobrezi } from './pobrezi.js?v=d3991962';
+import { zareLamp } from './osvetleni.js?v=d3991962';
+import { dratyNadUlici } from './dratovi.js?v=d3991962';
+import { atrakce } from './atrakce.js?v=d3991962';
+import { tramvaje } from './tramvaj.js?v=d3991962';
+import { lanovka } from './lanovka.js?v=d3991962';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=c98750fb';
-import { sOparem } from './opar.js?v=c98750fb';
-import { postavPamatky } from './pamatky.js?v=c98750fb';
-import { postavModel } from './pamatky-modely.js?v=c98750fb';
-import { materialSvatyn } from './svatyne-kresba.js?v=c98750fb';
-import { DIL, klic } from './prostor.js?v=c98750fb';
-import { travnik } from './trava.js?v=c98750fb';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=d3991962';
+import { sOparem } from './opar.js?v=d3991962';
+import { postavPamatky } from './pamatky.js?v=d3991962';
+import { postavModel } from './pamatky-modely.js?v=d3991962';
+import { materialSvatyn } from './svatyne-kresba.js?v=d3991962';
+import { DIL, klic } from './prostor.js?v=d3991962';
+import { travnik } from './trava.js?v=d3991962';
 
-import { ovzdusi } from './ovzdusi.js?v=c98750fb';
-import { vodopady } from './vodopady-kresba.js?v=c98750fb';
+import { ovzdusi } from './ovzdusi.js?v=d3991962';
+import { vodopady } from './vodopady-kresba.js?v=d3991962';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -48,7 +48,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky, grafika) {
   s.add(scena);
   // Hladina pod nulou bez moře ve výřezu patří jezeru, třeba Mrtvému moři.
   const hladina = zaklad.data.waterLevel, jezero = lokalita === 'naivasha' || hladina > 0 || hladina < 0 && !zaklad.data.meta?.more;
-  const snimek=letecky.svet(zaklad.data.origin,zaklad.data,zaklad.teren);
+  const snimek=letecky.svet(zaklad.data.origin,zaklad.data,zaklad.teren,zaklad.cista);
   const vzduch = ovzdusi(scena, cas, zaklad.hloubka, zaklad.data, jezero, snimek.uniformy);
   s.fog = scena.fog;
   vodopady(scena, zaklad.data, vzduch.uniformy);
@@ -159,6 +159,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     zmenaDilu++;
     stary.skupina.removeFromParent();
     kresli.delete(id);
+    snimek.dil(id,false);
     okoliBot.obnov();
   }
   function pridej(d) {
@@ -247,6 +248,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
       stiny.pridejKoruny(d.id,vrsky);
       if(d.trava) { const o=oblast.get(d.id); stebla.pridej(d.id,o.x,o.z,d.trava); }
       kresli.set(d.id, { detail: d.detail, skupina, animace, nizke, detailZeme:d.detailZeme });
+      snimek.dil(d.id,true);
       zmenaDilu++;
       nizkeX=NaN;
       if(d.detail) okoliBot.obnov();

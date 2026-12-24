@@ -1,6 +1,6 @@
-import { omez } from './prostor.js?v=c98750fb';
-import { nacti } from './snimky.js?v=c98750fb';
-import { podilOpadu } from './klima.js?v=c98750fb';
+import { omez } from './prostor.js?v=d3991962';
+import { nacti } from './snimky.js?v=d3991962';
+import { podilOpadu } from './klima.js?v=d3991962';
 
 export const obdobi = { ted:'Podle data', jaro:'Jaro', leto:'Léto', podzim:'Podzim', zima:'Zima' };
 const cyklus = ['zima','jaro','leto','podzim'];

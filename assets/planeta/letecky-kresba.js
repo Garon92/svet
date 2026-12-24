@@ -1,5 +1,5 @@
-import { taskaZeSnimku } from './krytina.js?v=c98750fb';
-import { SVETLA } from './letecky-mapa.js?v=c98750fb';
+import { taskaZeSnimku } from './krytina.js?v=d3991962';
+import { SVETLA } from './letecky-mapa.js?v=d3991962';
 
 // Ladění snímku podle družice a barvy zdejších ulic (kotvaUlic v letecky-mapa.js). Nádech
 // ve světlech slábne, bílá střecha zůstane bílá.
@@ -12,6 +12,8 @@ export const snimky = `
 uniform sampler2D snimekVyrezu, snimekOkoli, snimekDetailu, platnostVyrezu, platnostOkoli, platnostDetailu;
 uniform vec4 mistoVyrezu, mistoOkoli, mistoDetailu, oknoVyrezu, oknoOkoli, oknoDetailu;
 uniform float silaSnimku, jasMista;
+uniform sampler2D cistaZem;
+uniform vec4 mistoCiste, hotoveDily[25];
 ${nadech}struct Snimek { vec3 ostre, tlumene; float vaha, bod; };
 // Mozaika má n × n dlaždic po 256 bodech. Průhledná místa jsou nulová
 // ve všech kanálech, podíl barvy a krytí proto vrátí barvu bez tmavého lemu.
@@ -52,8 +54,32 @@ vec3 zeStinu(vec3 c){
   float stin=exp(-dot(c,jasnost)/.03);
   return vec3(.0305,.028,.0245)*stin-vec3(0.,0.,.85*max(0.,c.b-max(c.r,c.g)))*min(1.,2.2*stin);
 }
-// Tlumená barva je průměr plošky o straně rozmaz v metrech, nula ji vynechá.
-Snimek snimekMista(vec2 b, vec2 bx, vec2 by, float zblizka, float hruba){
+// Dokud domy v dílu krajiny nestojí, zůstává na jejich místě snímek i se střechami a stíny.
+float stojiDomy(vec2 b){
+  ivec2 d=ivec2(floor(b/256.))+5;
+  if(min(d.x,d.y)<0 || max(d.x,d.y)>9) return 0.;
+  int i=d.x*10+d.y;
+  return hotoveDily[i>>2][i&3];
+}
+// Zem bez stínů, střech a zdí ze dne focení (cista-zem.js). Krytí říká, kolik světla mělo místo
+// na snímku: stín se podle něj zesvětlí i s ostrou kresbou, pod střechou platí jen doplněná barva.
+// Průměr okolí se bere z čisté země celý, z velké dálky i ostrý snímek.
+void vycisti(inout Snimek s, vec2 b, vec2 bx, vec2 by, float rozmaz){
+  if(mistoCiste.z<=0. || s.vaha<.004) return;
+  vec2 t=(b+mistoCiste.xy)*mistoCiste.z+.5, k=.5-abs(t-.5);
+  float kraj=smoothstep(0.,.05,min(k.x,k.y))*stojiDomy(b);
+  if(kraj<.004) return;
+  vec4 c=textureGrad(cistaZem,t,bx*mistoCiste.z,by*mistoCiste.z);
+  kraj*=1.-smoothstep(.975,.99,c.a);
+  float svetla=dot(s.ostre,jasnost)/max(.0005,dot(c.rgb,jasnost));
+  float stin=(1.-smoothstep(.75,.92,c.a))*(1.-smoothstep(.6,.85,svetla));
+  float nahrad=max(1.-smoothstep(.04,.14,c.a),smoothstep(.5,1.2,max(length(bx),length(by))/mistoCiste.w));
+  s.ostre=mix(s.ostre,c.rgb*mix(pow(clamp(svetla/max(.02,c.a),.45,1.35),.8),1.,nahrad),kraj*max(stin,nahrad));
+  if(rozmaz>0.) s.tlumene=mix(s.tlumene,textureLod(cistaZem,t,log2(max(1.,rozmaz/mistoCiste.w))).rgb,kraj);
+}
+// Tlumená barva je průměr plošky o straně rozmaz v metrech, nula ji vynechá. Na zemi se snímek
+// čistí, střecha si ho bere, jak je.
+Snimek snimekMista(vec2 b, vec2 bx, vec2 by, float zblizka, float hruba, bool zem){
   Snimek s=Snimek(vec3(0.),vec3(0.),0.,0.);
   // Většina světa žádný volný letecký snímek nemá.
   if(silaSnimku<.004) return s;
@@ -61,12 +87,12 @@ Snimek snimekMista(vec2 b, vec2 bx, vec2 by, float zblizka, float hruba){
   ctiMozaiku(s,snimekOkoli,platnostOkoli,6.,mistoOkoli,oknoOkoli,b,bx,by,.36,zblizka);
   ctiMozaiku(s,snimekVyrezu,platnostVyrezu,8.,mistoVyrezu,oknoVyrezu,b,bx,by,.3,hruba);
   srovnej(s);
+  if(zem) vycisti(s,b,bx,by,hruba);
   s.ostre=bezNadechu(s.ostre)*jasMista; s.tlumene=bezNadechu(s.tlumene)*jasMista;
   s.ostre+=zeStinu(s.ostre); s.tlumene+=zeStinu(s.tlumene);
   s.vaha*=silaSnimku;
   return s;
 }
-Snimek snimekMista(vec2 b, float zblizka, float hruba){ return snimekMista(b,dFdx(b),dFdy(b),zblizka,hruba); }
 `;
 
 // Družice. Hodnoty jsou odrazivost, ne barvy obrazovky. Převod vychází ze
@@ -231,7 +257,7 @@ if(dal>14. && dal<520.){
   vlneni=smoothstep(14.,40.,dal)*(mix(1.,.32,dlazba)*ostre(1.7*bodZeme)*(vec2(noise2(misto.xz*1.7),noise2(misto.xz*1.7+17.3))-.5)
     +.56*ostre(4.9*bodZeme)*(vec2(noise2(misto.xz*4.9+3.1),noise2(misto.xz*4.9+41.))-.5));
 }
-Snimek foto=snimekMista(misto.xz+vlneni,fotoX,fotoY,dal<61. || strme>.004 ? rozmaz : 0.,dal<217. || strme>.004 ? rozmaz : 0.);
+Snimek foto=snimekMista(misto.xz+vlneni,fotoX,fotoY,dal<61. || strme>.004 ? rozmaz : 0.,dal<217. || strme>.004 ? rozmaz : 0.,true);
 vec2 odStinu=podilStinu(kolmice);
 // Stín odečteme nejvýš do jasu krajiny kolem. Družice má úbočí většinou
 // vyrovnaná už od vydavatele a barva stěny je průměr okolí, holá skála by
@@ -325,7 +351,7 @@ float vodorovne=(vNormal*mat3(viewMatrix)).y;
 vec2 mistoX=dFdx(misto.xz), mistoY=dFdy(misto.xz), naKrytineX=dFdx(naStene.xy), naKrytineY=dFdy(naStene.xy);
 if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patro.x<-75.5 || abs(patro.x+73.)<.5 || abs(patro.x+69.)<.48 || abs(patro.x+65.)<.48){
   float rozmaz=dal<151. ? 6. : 0.;
-  Snimek foto=doKraje(snimekMista(misto.xz,rozmaz,rozmaz),misto.xz,0.,0.);
+  Snimek foto=doKraje(snimekMista(misto.xz,mistoX,mistoY,rozmaz,rozmaz,true),misto.xz,0.,0.);
   vahaFota=foto.vaha*smoothstep(.55,.8,vodorovne);
   float daleko=smoothstep(95.,150.,dal), jas=dot(diffuseColor.rgb,jasnost), jasFota=dot(foto.tlumene,jasnost);
   // Auta a stíny na snímku nesmí vozovku přebarvit ani ztmavit celou.
@@ -336,7 +362,7 @@ if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patr
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(odstin,foto.ostre,daleko),vahaFota*mix(.6,1.,daleko));
 }else if(patro.x< -100. && (patro.x> -20500. || patro.x< -35500.)){
   vec2 b=misto.xz+posunFoto;
-  Snimek foto=doKraje(snimekMista(b,mistoX,mistoY,0.,0.),b,0.,0.);
+  Snimek foto=doKraje(snimekMista(b,mistoX,mistoY,0.,0.,false),b,0.,0.);
   float k=odstup(foto), jemny=1.-smoothstep(.9,2.,foto.bod);
   float kresba=clamp(dot(diffuseColor.rgb,jasnost)/max(.004,dot(vColor.rgb,jasnost)*mix(1.,vymysl,verne)),.55,1.5);
   kresba=mix(1.,kresba,1.-.85*smoothstep(45.,170.,dal));
@@ -347,7 +373,7 @@ if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patr
     vec2 a=vec2(prvek.x*naKrytineY.y-prvek.y*naKrytineY.x,prvek.y*naKrytineX.x-prvek.x*naKrytineX.y)/(abs(d)<1.e-9 ? 1.e-9 : d);
     vec2 s=b+clamp(a.x*mistoX+a.y*mistoY,-3.,3.);
     float sire=verne<.5 ? 1.7 : .7;
-    vec3 c=mix(foto.ostre,doKraje(snimekMista(s,vec2(sire,0.),vec2(0.,sire),0.,0.),s,0.,0.).ostre,uvnitrPrvku);
+    vec3 c=mix(foto.ostre,doKraje(snimekMista(s,vec2(sire,0.),vec2(0.,sire),0.,0.,false),s,0.,0.).ostre,uvnitrPrvku);
     // Stín souseda, koruna a kus ulice na kraji ke střeše nepatří.
     float jas=dot(c,jasnost)/max(.004,dot(vColor.rgb,jasnost));
     float zelene=smoothstep(.02,.12,(c.g-max(c.r,c.b))/max(.01,c.g))*(1.-smoothstep(0.,.1,(vColor.g-max(vColor.r,vColor.b))/max(.01,vColor.g)));

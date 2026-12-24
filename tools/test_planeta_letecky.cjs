@@ -146,7 +146,8 @@ const zkousky = {
   // Tři velikosti křížů, každá spadá do jiné úrovně dlaždic (z18, z17, z15).
   async kriz(b, kresli) {
     const krize = [];
-    for (const [x, z] of [[70, -60], [-80, 50], [120, 90], [-120, -110]]) krize.push({ x, z, r: 16, s: 2, z18: true });
+    // Blízkých je víc, protože na některých podle mapy a druhého zdroje stojí domy.
+    for (const [x, z] of [[70, -60], [-80, 50], [120, 90], [-120, -110], [-180, -50], [-170, 60], [-60, -170], [30, -180]]) krize.push({ x, z, r: 16, s: 2, z18: true });
     for (const [x, z] of [[300, -290], [-310, 280]]) krize.push({ x, z, r: 30, s: 4 });
     for (const [x, z] of [[860, -700], [-820, 760]]) krize.push({ x, z, r: 70, s: 14 });
     for (const posun of [0, 1]) {
@@ -164,7 +165,8 @@ const zkousky = {
         assert.ok(vyber.length >= 5 && vyber.some(k => k.z18), 'Málo volných míst: ' + vyber.length);
         assert.ok(nejvic < .5, 'Kříž je jinde: ' + JSON.stringify(odchylky));
         console.log('kříž · míst', vyber.length, '· největší odchylka', nejvic.toFixed(2), 'm · dlaždic', dotazy.filter(d => d.z).length, [18, 17, 15].map(z => 'z' + z + ' ' + dotazy.filter(d => d.z === z).length).join(', '));
-        assert.deepEqual([...new Set(dotazy.filter(d => d.z).map(d => d.z))].sort(), [15, 17, 18]);
+        // Úroveň 16 doplňuje jen okraj výřezu pro střechy a čistou zem.
+        assert.deepEqual([...new Set(dotazy.filter(d => d.z).map(d => d.z))].sort(), [15, 16, 17, 18]);
       }
       assert.deepEqual(p.chyby, []);
       await kontext.close();

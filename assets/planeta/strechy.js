@@ -378,12 +378,27 @@ export function sitStrechy(d) {
   return troj;
 }
 
+// Krajní meze trojúhelníků po čtyřech číslech. Dotaz na výšku podle nich přeskočí skoro celou
+// střechu, milimetr navíc pokryje toleranci na hranách.
+const kraje = new WeakMap();
+function krajeSite(sit) {
+  let m = kraje.get(sit);
+  if (!m) {
+    m = new Float64Array(4*sit.length);
+    sit.forEach(([a,b,c],i) => m.set([Math.min(a[0],b[0],c[0])-.001,Math.max(a[0],b[0],c[0])+.001,Math.min(a[1],b[1],c[1])-.001,Math.max(a[1],b[1],c[1])+.001],4*i));
+    kraje.set(sit,m);
+  }
+  return m;
+}
+
 export function vyskaStrechy(d,x,z) {
   const v=[x,z];
   // U převisů leží první průsečík shora na nejvyšším prstenci.
-  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda' || d.lucerna || zlataSpicka.has(d.bane);
+  const sit=sitStrechy(d), m=krajeSite(sit), shora=d.modelStrechy==='pagoda' || d.lucerna || zlataSpicka.has(d.bane);
   for (let i=0;i<sit.length;i++) {
-    const [a,b,c]=sit[shora ? sit.length-1-i : i];
+    const k=shora ? sit.length-1-i : i;
+    if (x<m[4*k] || x>m[4*k+1] || z<m[4*k+2] || z>m[4*k+3]) continue;
+    const [a,b,c]=sit[k];
     const s=kriz(a,b,c), u=kriz(v,b,c)/s, t=kriz(a,v,c)/s;
     if (u>=-1e-7 && t>=-1e-7 && u+t<=1+1e-7) return u*a[2]+t*b[2]+(1-u-t)*c[2];
   }

@@ -1,6 +1,6 @@
 // Výšková mapa města po metru: terén a na něm střechy i se sklonem. Podle ní hra počítá
 // dlouhé stíny (dlouhe-stiny.js) a zastínění ulic (horizont.js).
-import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=c98750fb';
+import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=d3991962';
 
 // Půl strany mapy v metrech, tedy i okraj výřezu při načítání další části světa.
 export const PUL = 800;
@@ -47,6 +47,7 @@ function vypln(prstence, n, krok, zapis) {
 export function vyskovaMapa(domy, data, krok = 1) {
   const n = 2 * PUL / krok, H = new Float32Array(n * n);
   terenDoMapy(H, n, krok, data);
+  const zem = H.slice();
   const rovne = (prstence, y) => vypln(prstence, n, krok, (j, z, i0, i1) => { for (let k = i0 + j * n; k <= i1 + j * n; k++) if (H[k] < y) H[k] = y; });
   // Rovina střechy je daná třemi body [x, z, výška].
   const svah = (a, b, c) => {
@@ -78,7 +79,7 @@ export function vyskovaMapa(domy, data, krok = 1) {
       if (o.vrch > d.y) rovne([[roh(-1, -1), roh(1, -1), roh(1, 1), roh(-1, 1)]], o.vrch);
     }
   }
-  return { H, n, krok };
+  return { H, zem, n, krok };
 }
 
 // Výška v nejbližší buňce, za okrajem mapy v krajní.
