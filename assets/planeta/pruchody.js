@@ -1,8 +1,8 @@
-import { vBudove, omez } from './prostor.js?v=03e5d8b3';
-import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=03e5d8b3';
-import { otvorKridla } from './rez-pruchodu.js?v=03e5d8b3';
-import { chodby } from './chodby.js?v=03e5d8b3';
-import { zed } from './ucel.js?v=03e5d8b3';
+import { vBudove, omez } from './prostor.js?v=2d26f6f2';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=2d26f6f2';
+import { otvorKridla } from './rez-pruchodu.js?v=2d26f6f2';
+import { chodby } from './chodby.js?v=2d26f6f2';
+import { zed } from './ucel.js?v=2d26f6f2';
 
 // Fotografie dovoluje zpřesnit rozměr už doloženého průchodu, nikdy
 // sama neotevře průchozí díru ve zdi. Osa zůstává na mapové trase.
@@ -134,7 +134,7 @@ export function pruchody(domy,trasy,tunely,teren){
     // se dvorem, které by nekonečný řez rozpůlil přes několik křídel.
     if(!cesta.prurez && !most)for(const d of domy){
       if(Math.min(x,u)>d.x1+.3 || Math.max(x,u)<d.x0-.3 || Math.min(z,v)>d.z1+.3 || Math.max(z,v)<d.z0-.3 ||
-         d.podchod && !d.pruchod || d.zidka || d.y-max<3.19 || d.zed && !(cesta.primo && [zed.svetlik,zed.parkovani,zed.sal,zed.galerie].includes(d.zed)) || d.stadion || d.sklenik || d.clanek ||
+         d.podchod && !d.pruchod || d.zidka || d.y-max<3.19 || d.zed && !(cesta.primo && [zed.svetlik,zed.terminal,zed.parkovani,zed.sal,zed.galerie].includes(d.zed)) || d.stadion || d.sklenik || d.clanek ||
          !cesta.primo && !d.diry?.length && !vodorovny(d))continue;
       const patro=d.vyska/(d.patra || Math.max(1,Math.round(d.vyska/3.1)));
       const vrchol=Math.min(d.y-.55,max+omez(patro,cesta.trida==='service'?3.16:2.71,3.8));

@@ -1,9 +1,9 @@
 // Po sloučení fotografií ještě může přibýt nábřeží, upravený terén
 // nebo vybavení ulice. Teprve tady se potvrdí místo pro každý kmen.
-import { omez, uvnitr } from './prostor.js?v=03e5d8b3';
-import { souhrnPorostu } from './fotovegetace.js?v=03e5d8b3';
-import { podilPalem } from './skladba.js?v=03e5d8b3';
-import { HRISTE, SAD, LES } from './puda.js?v=03e5d8b3';
+import { omez, vPlose } from './prostor.js?v=2d26f6f2';
+import { souhrnPorostu } from './fotovegetace.js?v=2d26f6f2';
+import { podilPalem } from './skladba.js?v=2d26f6f2';
+import { HRISTE, SAD, LES } from './puda.js?v=2d26f6f2';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const podily=[.16,.33,.49,.63];
@@ -35,7 +35,7 @@ export function rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ}
   const index=(x,z)=>(data.size**2-1)/2+Math.round(x/data.step)+data.size*Math.round(z/data.step);
   const volne=(x,z,r)=>{
     if(data.spawn && Math.hypot(x-data.spawn[0],z-data.spawn[1])<2.64 || obsazeno?.(x,z) ||
-       uCesty(x,z,r) || data.bezStromu?.some(p=>uvnitr(p,x,z)))return false;
+       uCesty(x,z,r) || vPlose(data.bezStromu,x,z))return false;
     const h=teren(x,z);
     if(!(h>.23) || h+data.waterLevel>profil.hranice || data.uziti?.[index(x,z)]===HRISTE ||
        [70,80,81,82,83].includes(typ(x,z)) || strecha(x,z)>h)return false;

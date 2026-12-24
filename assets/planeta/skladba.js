@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=03e5d8b3';
-import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=03e5d8b3';
+import { omez } from './prostor.js?v=2d26f6f2';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES, SEKANA } from './puda.js?v=2d26f6f2';
 
 // Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
 // od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy
@@ -56,7 +56,7 @@ export function korunaNaPlazi(x,z,vzd,presna,koruna) {
 // WorldCover zahrnuje jak městský trávník, tak vysokou louku u lesa.
 // V parčíku mezi domy trávu sekají, i když ji mapa vede jako louku.
 export function typLouky(t,u,okoli,mesto=0) {
-  if([ZAHRADA,PARK,BYDLENI,AREAL,HRISTE].includes(u) || t===41)return 0;
+  if([ZAHRADA,PARK,BYDLENI,AREAL,HRISTE,SEKANA].includes(u) || t===41)return 0;
   if(u===LES || t===90 || t===95)return 2;
   if(t===20)return 2;
   if(t!==30)return 0;

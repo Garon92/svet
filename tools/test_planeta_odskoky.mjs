@@ -101,11 +101,14 @@ test('Kaple nebo muzeum v přízemí neudělá z mrakodrapu kostel ani výstavn�
   assert.equal(muzeum(dil('77/1/1/0',kvadr(40,40),52),121),undefined);
   assert.equal(muzeum(dil('77/1/1/0',kvadr(40,40),52),122),'museum');
   assert.equal(muzeum(dil('77/1/1/0',kvadr(40,40),24),121),'museum');
-  const kaple=(h,hlavni,id=121)=>{ const b=dil('77/1/1/0',kvadr(40,40),h); doplnUcel([b],[{x:0,z:0,id,typ:'church',kostel:true,hlavni}],[]); return b.typ; };
+  const kaple=(h,hlavni,id=121,typ='church')=>{ const b=dil('77/1/1/0',kvadr(40,40),h); doplnUcel([b],[{x:0,z:0,id,typ,kostel:true,hlavni}],[]); return b.typ; };
   assert.equal(kaple(120),undefined);
   assert.equal(kaple(30),'church');
   assert.equal(kaple(120,true),'church');
   assert.equal(kaple(84,false,122),'church');
+  // Mrakodrap v Los Angeles má modlitebnu zapsanou u celé budovy, ale bez víry.
+  assert.equal(kaple(213,false,122,'religious'),undefined);
+  assert.equal(kaple(30,false,122,'religious'),'religious');
 });
 
 test('Mrakodrap vedle malého kostela se k němu nepřilepí', () => {

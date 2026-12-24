@@ -28,8 +28,9 @@ float lesk=0.;
   bool chodnik=patro.x>-4.4 && patro.x< -3.6;
   bool parkoviste=abs(patro.x+90.)<.48;
   bool dlazbaCesty=patro.x< -75.5 && patro.x> -80.5;
+  bool draha=patro.x< -64.5 && patro.x> -65.5 || patro.x< -68.5 && patro.x> -69.5;
   // Výplně polygonů mohou mít v datech opačné pořadí vrcholů.
-  if(parkoviste || chodnik || silnice || dlazbaCesty) horni=abs(normalize(vNormal*mat3(viewMatrix)).y);
+  if(parkoviste || chodnik || silnice || dlazbaCesty || draha) horni=abs(normalize(vNormal*mat3(viewMatrix)).y);
   bool strecha=patro.x< -100.;
   if (silnice || chodnik) {
     // Mřížky u obrubníků, opravy asfaltu a nepravidelné praskliny.
@@ -63,6 +64,9 @@ float lesk=0.;
     // Mimo vozovku zůstává sníh souvislý i tam, kde chybí podélná osa.
     diffuseColor.rgb*=1.+blizkost*(.19*detailKamene+.14*(makroDetail.g-.5));
     lesk=.064+zvlhceni*.35;
+  } else if (draha) {
+    diffuseColor.rgb*=1.+blizkost*(.2*detailKamene+.08*(makroDetail.g-.5));
+    lesk=.07+zvlhceni*.42;
   } else if (strecha) {
     nerovnost+=.008*sin(patro.x*25.)+.003*detailKamene;
     lesk=.086+zvlhceni*.21;
@@ -91,6 +95,8 @@ float lesk=0.;
       diffuseColor.rgb*=1.-.22*lezici;
       lezici*=max(ujety,max(.84*kraj,.46*smoothstep(.45,.78,zbytky)-stopy*.12));
     }else if(chodnik) lezici*=mix(max(.24+.5*smoothstep(.4,.66,misty),.7*zamrz.w),.95,kraj);
+    // Z dráhy pluhy a kartáče odmetou sníh hned.
+    else if(draha) lezici*=.06+.5*smoothstep(.56,.8,misty+.3*(makroDetail.g-.5));
     else if(parkoviste || dlazbaCesty) lezici*=max(.34+.6*smoothstep(.36,.62,misty+.3*(makroDetail.g-.5)),.78*zamrz.w);
   }
   float napadlo=smoothstep(.08,.84,max(ledNaZemi*(.71+.29*makroDetail.g)-stopy*.53,lezici*(.8+.2*makroDetail.g)));

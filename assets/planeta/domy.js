@@ -1,27 +1,27 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=03e5d8b3';
-import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=03e5d8b3';
-import { prizemi, prvkySteny } from './parter.js?v=03e5d8b3';
-import { druhStrechy, izolace, tasky, vikyr, otvorLucerny, syta } from './krytina.js?v=03e5d8b3';
-import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=03e5d8b3';
-import { cihlyKraje } from './kraje.js?v=03e5d8b3';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=2d26f6f2';
+import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=2d26f6f2';
+import { prizemi, prvkySteny } from './parter.js?v=2d26f6f2';
+import { druhStrechy, izolace, tasky, vikyr, otvorLucerny, syta } from './krytina.js?v=2d26f6f2';
+import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=2d26f6f2';
+import { cihlyKraje } from './kraje.js?v=2d26f6f2';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=03e5d8b3';
-import { zed, jeSin } from './ucel.js?v=03e5d8b3';
-import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=03e5d8b3';
-import { stavPodloubi } from './podloubi.js?v=03e5d8b3';
-import { vykresliSloupky } from './pristresky.js?v=03e5d8b3';
-import { barvyVyplne } from './mistni-raz.js?v=03e5d8b3';
-import { vykresliNastavby } from './vybaveni-strech.js?v=03e5d8b3';
-import { klenba, rezyZdi } from './klenba.js?v=03e5d8b3';
-import { stenaProdejny } from './obchodni-dum.js?v=03e5d8b3';
-import { cimburi } from './cimburi.js?v=03e5d8b3';
-import { dilVzoru } from './vasil.js?v=03e5d8b3';
-import { kodSteny } from './slepa-pole.js?v=03e5d8b3';
-import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=03e5d8b3';
-import { kodBalkonu } from './balkony.js?v=03e5d8b3';
-import { smichej } from './barvy-mapy.js?v=03e5d8b3';
-import { postavSklenik } from './sklenik.js?v=03e5d8b3';
+import { bodySedla, svahySedla } from './prostor.js?v=2d26f6f2';
+import { zed, jeSin, vMetrech } from './ucel.js?v=2d26f6f2';
+import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=2d26f6f2';
+import { stavPodloubi } from './podloubi.js?v=2d26f6f2';
+import { vykresliSloupky } from './pristresky.js?v=2d26f6f2';
+import { barvyVyplne } from './mistni-raz.js?v=2d26f6f2';
+import { vykresliNastavby } from './vybaveni-strech.js?v=2d26f6f2';
+import { klenba, rezyZdi } from './klenba.js?v=2d26f6f2';
+import { stenaProdejny } from './obchodni-dum.js?v=2d26f6f2';
+import { cimburi } from './cimburi.js?v=2d26f6f2';
+import { dilVzoru } from './vasil.js?v=2d26f6f2';
+import { kodSteny } from './slepa-pole.js?v=2d26f6f2';
+import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=2d26f6f2';
+import { kodBalkonu } from './balkony.js?v=2d26f6f2';
+import { smichej } from './barvy-mapy.js?v=2d26f6f2';
+import { postavSklenik } from './sklenik.js?v=2d26f6f2';
 
 // Dva sousedé se stejným nátěrem nejsou nikdy stejně staří ani čistí. Pět stupňů jasu.
 function stari(rgb,volba) {
@@ -163,7 +163,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const vezicka=d.clanek && d.stit && d.arch===typ.chram;
     // Díly jedné budovy ze stejného staviva mají i stejný odstín.
     const volba=d.odstin ?? styl;
-    const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 : d.zed===zed.svetlik ? barvyHal[Math.floor(styl*7.31%1*barvyHal.length)] : d.zed>=zed.kontejnery ? kontejnery[Math.floor(styl*kontejnery.length)] :
+    const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 : d.zed===zed.svetlik ? barvyHal[Math.floor(styl*7.31%1*barvyHal.length)] : d.zed===zed.terminal ? (styl<.5 ? 0xc3c8ca : 0xb4b7b5) : d.zed===zed.kabina || d.zed===zed.beton && d.ridiciVez ? 0xc6c5bf : d.zed>=zed.kontejnery ? kontejnery[Math.floor(styl*kontejnery.length)] :
       d.zed===zed.pavilon ? ((profil.stat || profil.odhadJizdy)==='JPN' && styl<.8 ? (styl<.4 ? 0x7f664c : 0x94806a) : 0x9e3024) : d.zed===zed.podstavec ? 0xbdb6a7 :
       d.zed===zed.lod || d.zed===zed.zvonice || d.zed===zed.vez ? 0xc3b395 :
       d.zed===zed.sport ? 0xb5c4c6 : d.zed===zed.sal ? 0xdacdb9 : d.zed===zed.galerie ? steny[Math.floor(styl*steny.length)] : d.zed===zed.silo ? 0xb1b5b6 :
@@ -252,9 +252,9 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         if(detail)celaStena(d,f,odstin,bod,barva,rozpocet,snimek);
         return false;
       }
-      rozvrzeniSteny(d,f,osy,teren,okoli?.strecha);
+      rozvrzeniSteny(d,f,osy,teren,okoli?.strecha,okoli?.typ);
       if (f.pozarni) nahoz ||= c.clone().lerp(barva(0xa8a199),.5);
-      const hala=f.kod===zed.svetlik;
+      const hala=vMetrech(f.kod);
       // Hala potřebuje v materiálu svou výšku a číslo, podle kterého se liší vrata a obklad.
       if(hala) okoli?.dvere?.(Math.round(100*Math.min(300,d.vyska)),1+Math.floor(styl*7919%1*998));
       if (f.kod || f.min>d.min) celaStena(d,f,f.pozarni ? nahoz : odstin,bod,barva,detail && rozpocet);

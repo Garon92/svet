@@ -1,5 +1,5 @@
 // Jak se stavba jmenuje na kartě a co k ní říct. Účel zná mapa, nebo ho hra odhadla.
-import { FOLIE } from './sklenik.js?v=03e5d8b3';
+import { FOLIE } from './sklenik.js?v=2d26f6f2';
 
 const druhy = {
   sklenik: ['Skleník', 'Sklem projde slunce dovnitř a teplo zůstane uvnitř. Zelenina a květiny tu rostou i v zimě.'],
@@ -7,6 +7,8 @@ const druhy = {
   hala: ['Hala', 'Uvnitř bývá jedna velká místnost bez pater. Vraty sem vjede i nákladní auto.'],
   dilna: ['Dílna nebo sklad', 'Za vraty se něco vyrábí, opravuje nebo skladuje.'],
   hangar: ['Hangár', 'V hangáru stojí letadla, když je mechanici opravují.'],
+  terminal: ['Odbavovací hala', 'Lidé tu ukážou letenku, odevzdají kufr a čekají, až je pustí do letadla.'],
+  ridiciVez: ['Řídicí věž', 'Dispečeři odtud vidí celé letiště. Vysílačkou říkají pilotům, kdo smí vzlétnout a kdo přistát.'],
   obchod: ['Obchod', 'Velké prodejny mívají jen přízemí. S nákupním vozíkem se po schodech nejezdí.'],
   obchodniDum: ['Obchodní dům', 'Pod jednou střechou je tu spousta obchodů.'],
   trznice: ['Tržnice', 'Prodavači tu mají stánky vedle sebe, často s ovocem, zeleninou a jídlem.'],
@@ -45,7 +47,7 @@ const druhy = {
   staveniste: ['Rozestavěný dům', 'Podle mapy se tu ještě staví.'],
 };
 const podleMapy = {
-  warehouse:'hala', industrial:'hala', factory:'hala', manufacture:'hala', storage:'hala', hangar:'hangar',
+  warehouse:'hala', industrial:'hala', factory:'hala', manufacture:'hala', storage:'hala', hangar:'hangar', terminal:'terminal', airport_terminal:'terminal', control_tower:'ridiciVez',
   retail:'obchod', supermarket:'obchod', shop:'obchod', mall:'obchodniDum', department_store:'obchodniDum', marketplace:'trznice',
   school:'skola', kindergarten:'skolka', university:'univerzita', college:'univerzita', hospital:'nemocnice', hotel:'hotel',
   office:'kancelare', apartments:'bytovy', flats:'bytovy', dormitory:'bytovy', semidetached_house:'dvojdum', terrace:'radovy',
@@ -62,7 +64,7 @@ export function oznacUcel(d, b, m2) {
   let druh = b.greenhouse ? (d.zed === FOLIE ? 'foliovnik' : 'sklenik') : Object.hasOwn(podleMapy, b.typ) ? podleMapy[b.typ] : null;
   if (druh === 'hala' && b.typ === 'industrial' && m2 < 450) druh = 'dilna';
   if (druh) d.ucel = druh;
-  const odhad = b.drik ? 'drik' : b.kridlo ? 'kridlo' : b.odhadHaly ? 'hala' : b.odhadZony ? 'zona' : null;
+  const odhad = b.letiste && b.odhadUcelu ? 'letiste' : b.drik ? 'drik' : b.kridlo ? 'kridlo' : b.odhadHaly ? 'hala' : b.odhadZony ? 'zona' : null;
   if (odhad) d.odhadUcelu = odhad;
   if (b.obkres || b.vida) d.obrys = b.obkres ? 'snimek' : 'pocitac';
 }
@@ -77,6 +79,7 @@ export function popisStavby(d) {
 export const puvodUcelu = d => ({
   drik: ' Spodek věže v mapě chybí, doplnila ho hra.',
   kridlo: ' Účel stavby hra odhadla podle sousední budovy.',
+  letiste: ' Účel stavby hra odhadla podle toho, kde na letišti stojí.',
   zona: ' Účel stavby hra odhadla podle plochy v mapě, na které stojí.',
   hala: ' Účel stavby v mapě chybí. Hra ho odhadla podle rozměrů, okolí a leteckého snímku.',
 })[d.odhadUcelu] || '';

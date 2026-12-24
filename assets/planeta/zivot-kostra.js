@@ -1,7 +1,7 @@
 // Kostra skutečných postav: zachycený pohyb, opora nohou na nerovném povrchu a ruce
 // zaměstnané předmětem. Samé výpočty bez kreslení. Postava hledí k zápornému Z,
 // vpravo má kladné X a na zemi stojí ve výšce nula. Otočení jsou kvaterniony (x,y,z,w).
-import { rozdily } from './zivot-balik.js?v=03e5d8b3';
+import { rozdily } from './zivot-balik.js?v=2d26f6f2';
 
 // 0 pánev, 1–3 páteř, 4 krk, 5 hlava, 6–9 levá a 10–13 pravá paže od klíční kosti po
 // zápěstí, 14–17 levá a 18–21 pravá noha po prsty, 22–24 a 25–27 prsty a palec rukou.

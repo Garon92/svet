@@ -1,6 +1,8 @@
-import { staraTovarna, stara, nova, zdena } from './sloh.js?v=03e5d8b3';
-import { podSklem } from './sklenik.js?v=03e5d8b3';
+import { staraTovarna, stara, nova, zdena } from './sloh.js?v=2d26f6f2';
+import { podSklem } from './sklenik.js?v=2d26f6f2';
 export { zdena };
+// Stěny, které mají v UV skutečné metry nad zemí a v každém vrcholu výšku a číslo stavby.
+export const vMetrech=k=>k===zed.svetlik || k===zed.kabina || k===zed.terminal || k===zed.hangar;
 // Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
 // znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
 // Stěna se volí nejprve pro celou stavbu, pak případně pro jednotlivé boky.
@@ -12,6 +14,8 @@ export const zed=Object.freeze({
   kontejnery:52,
   // Skleník z fólie a z tabulí skla, staví ho sklenik.js. Hala má výšku na stěně v metrech.
   folie:62, tabule:63, svetlik:64,
+  // Letiště: prosklená odbavovací hala a posuvná vrata přes celé průčelí hangáru.
+  kabina:66, terminal:67, hangar:68,
 });
 
 const chramy=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue',
@@ -116,6 +120,8 @@ export function rozlis(b,profil,celek,m2,v,spodek,vzor) {
   if (b.zidka) return {povrch:b.zidka,clanek:false,pagoda:false};
   if (b.greenhouse) return {povrch:podSklem(profil.stat || profil.odhadJizdy) ? zed.tabule : zed.folie,clanek:false,pagoda:false};
   if (b.typ==='kontejnery') return {povrch:zed.kontejnery+Math.max(0,Math.min(4,Math.round((v-spodek)/2.59)-2)),clanek:false,pagoda:false};
+  if (b.letiste && b.typ==='terminal') return {povrch:zed.terminal,clanek:false,pagoda:false};
+  if (b.letiste && b.typ==='control_tower') return {povrch:b.kabina ? zed.kabina : zed.beton,clanek:false,pagoda:false};
   const typ=trida(b), pruh=vzor.pruh;
   const druh=b.subtype || b.rodicSubtype;
   const h=v-spodek;

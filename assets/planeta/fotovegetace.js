@@ -1,10 +1,10 @@
 // Počítá se výhradně v místních metrech výřezu. Polohu kmene a výšku
 // lze změřit jen při vhodném úhlu obou pozorování. Souhlas fotografie
 // s rastrem výšek je odhad a pozná se i po předání výsledku do hry.
-import { meze, vBudove, uvnitr, povrch, omez } from './prostor.js?v=03e5d8b3';
-import { HRISTE } from './puda.js?v=03e5d8b3';
-import { pohledNaListi } from './foto-listi.js?v=03e5d8b3';
-import { patroKorun, podrost, pruhled, zpresniKoruny } from './foto-objem.js?v=03e5d8b3';
+import { meze, vBudove, povrch, omez, vPlose } from './prostor.js?v=2d26f6f2';
+import { HRISTE } from './puda.js?v=2d26f6f2';
+import { pohledNaListi } from './foto-listi.js?v=2d26f6f2';
+import { patroKorun, podrost, pruhled, zpresniKoruny } from './foto-objem.js?v=2d26f6f2';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const zaokr=x=>Math.round(x*100)/100;
@@ -376,7 +376,7 @@ export function fotovegetace(data,fotky,profil) {
     const h=teren(x,z);
     if(h<.24 || h+data.waterLevel>profil.hranice || oblast.zasah(x,z) ||
        data.spawn && Math.hypot(x-data.spawn[0],z-data.spawn[1])<2.45 ||
-       data.bezStromu?.some(p=>uvnitr(p,x,z)))return;
+       vPlose(data.bezStromu,x,z))return;
     const index=(data.size**2-1)/2+Math.round(x/data.step)+data.size*Math.round(z/data.step);
     if([70,80,81,82,83].includes(data.cover?.[index]) || data.uziti?.[index]===HRISTE)return;
     return {h,index};

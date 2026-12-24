@@ -1,9 +1,9 @@
 // Povrch zpevněné země mezi domy. Každý pozemek má jeden druh podle nejbližšího
 // domu, hranice tak vedou středem mezi sousedy. Poměr druhů určuje kraj světa.
-import { omez, generator } from './prostor.js?v=03e5d8b3';
-import { typ } from './ctvrt.js?v=03e5d8b3';
+import { omez, generator } from './prostor.js?v=2d26f6f2';
+import { typ } from './ctvrt.js?v=2d26f6f2';
 
-export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7;
+export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7, BETON = 8;
 const N = 512, DOSAH = 9;
 
 export function druhDvora(d, { dvory }, hlina = 0) {
@@ -99,16 +99,16 @@ if(dlazba>.01 && dal<115.){
     kresbaZeme=mix(.86,kresbaZeme,cele);
     sparaZeme=smoothstep(.416,.487,max(spary.x,spary.y))*cele;
     reliefSpar=1.-smoothstep(.007,.02,bod);
-  }else if(druhZeme==1. || druhZeme==6.){
-    // Lité betonové desky, nebo dlaždice po čtyřiceti centimetrech.
-    float strana=druhZeme==1. ? 1.62 : .42;
+  }else if(druhZeme==1. || druhZeme==6. || druhZeme==8.){
+    // Lité betonové desky, dlaždice po čtyřiceti centimetrech, nebo velké desky letištní plochy.
+    float strana=druhZeme==1. ? 1.62 : druhZeme==8. ? 6. : .42;
     vec2 m=osyZeme/strana, mez=.5-abs(fract(m)-.5);
     float kus=hash2(floor(m));
-    sparaZeme=spara(mez*strana,bodZeme,.013)*(.7+.6*zrnka.r);
+    sparaZeme=spara(mez*strana,bodZeme,druhZeme==8. ? .022 : .013)*(.7+.6*zrnka.r);
     reliefSpar=1.-smoothstep(.002,.006,bod);
     float skvrna=smoothstep(.52,.8,stred.r+.3*(zrnka.b-.5));
     kresbaZeme=1.01+.14*(kus-.5)*ostre(bod/strana)+.17*(zrnka.g-.5)-.42*sparaZeme-.13*skvrna;
-    if(druhZeme==1.){
+    if(druhZeme==1. || druhZeme==8.){
       // Praskliny jdou přes desku a přeruší je spára.
       if(kus>.6 && zblizka>0.) kresbaZeme-=.3*praskliny(plan+7.*kus,.008+.0012*dal)*zblizka;
     }else kresbaZeme-=.07*mod(floor(m.x)+floor(m.y),2.)*(1.-smoothstep(12.,34.,dal));

@@ -1,11 +1,11 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=03e5d8b3';
-import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=03e5d8b3';
-import { zed } from './ucel.js?v=03e5d8b3';
-import { druhPole } from './slepa-pole.js?v=03e5d8b3';
-import { zacatekBalkonu } from './balkony.js?v=03e5d8b3';
+import { omez } from './prostor.js?v=2d26f6f2';
+import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=2d26f6f2';
+import { zed } from './ucel.js?v=2d26f6f2';
+import { druhPole } from './slepa-pole.js?v=2d26f6f2';
+import { zacatekBalkonu } from './balkony.js?v=2d26f6f2';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -92,7 +92,7 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
   let celo=null, minimum=Infinity;
   const moznosti=[];
   if (d.kamen || d.sklenik || d.podchod && d.pruchod?.oblouk!==0 || d.y-d.min<2.6) return;
-  if (d.zed && !d.zvoniceVez && ![zed.lod,zed.oblouk,zed.svetlik,zed.sport].includes(d.zed)) return;
+  if (d.zed && !d.zvoniceVez && ![zed.lod,zed.oblouk,zed.svetlik,zed.terminal,zed.sport].includes(d.zed)) return;
   const pristup=d.rada && smerRady(d.rada,okoli);
   for (let i=0;i<p.length;i++) {
     if(d.pruceli?.plne?.includes(i)) continue;

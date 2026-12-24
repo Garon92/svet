@@ -72,36 +72,43 @@ export function stozar(x,y,z,h,dx,dz,bod,barva){
 
 // I při vzdálenosti, ve které je sklo lucerny menší než pixel, zůstává
 // vidět zdroj světla. Celá síť má jediný průchod a respektuje zakrytí.
-export function zareLamp(T,scena,lampy,noc) {
-  if(!lampy?.length) return;
+export function zareLamp(T,scena,lampy,noc,letiste) {
+  if(!lampy?.length && !letiste?.length) return;
+  const barvy=[[1,.92,.74],[.12,1,.42],[1,.13,.08],[.14,.36,1]];
   const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(lampy.flatMap(([x,z,y,h,,dx=0,dz=0])=>[x+dx,y+h-((dx||dz) ? .16 : .47),z+dz]),3));
+  g.setAttribute('position',new T.Float32BufferAttribute([...(lampy||[]).flatMap(([x,z,y,h,,dx=0,dz=0])=>[x+dx,y+h-((dx||dz) ? .16 : .47),z+dz]),...(letiste||[]).flatMap(([x,y,z])=>[x,y,z])],3));
+  // Lampy svítí teple. Návěstidla mají bílou, zelenou, červenou a modrou a jsou menší.
+  g.setAttribute('barvaSvetla',new T.Float32BufferAttribute([...(lampy||[]).flatMap(()=>[1,.774,.42,1]),...(letiste||[]).flatMap(([,,,druh])=>[...barvy[druh],.42])],4));
   const m=new T.ShaderMaterial({
     transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{noc},
     vertexShader:`
       #include <common>
       #include <logdepthbuf_pars_vertex>
+      attribute vec4 barvaSvetla;
+      varying vec3 odstin;
       varying float sila;
       void main(){
+        odstin=barvaSvetla.rgb;
         vec4 p=modelViewMatrix*vec4(position,1.);
         float d=-p.z;
         // Čelo skla je přibližně 22 cm před osou lucerny.
         p.xyz-=normalize(p.xyz)*.31;
         gl_Position=projectionMatrix*p;
         #include <logdepthbuf_vertex>
-        gl_PointSize=clamp(1200.*projectionMatrix[1][1]/max(1.,d),4.,120.);
+        gl_PointSize=clamp(1200.*barvaSvetla.a*projectionMatrix[1][1]/max(1.,d),4.,120.);
         sila=(1.-smoothstep(600.,1020.,d))*smoothstep(.2,2.,d);
       }`,
     fragmentShader:`
       #include <logdepthbuf_pars_fragment>
       uniform float noc;
+      varying vec3 odstin;
       varying float sila;
       void main(){
         #include <logdepthbuf_fragment>
         vec2 p=gl_PointCoord-.5;
         float r=dot(p,p);
         float a=exp(-174.*r)*.89+exp(-19.*r)*.167;
-        gl_FragColor=vec4(1.,.774,.42,a*sila*noc);
+        gl_FragColor=vec4(odstin,a*sila*noc);
       }`,
   });
   const soubor=new T.Points(g,m);

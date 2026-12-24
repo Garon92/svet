@@ -1,22 +1,29 @@
 // Domy tam, kde je mapa nemá. Družicová mapa zástavby říká, kolik střech v místě je,
 // půdorysy v datech kolik jich už známe. Kde velká část chybí, obkreslí je hra
 // z leteckého snímku. Poloha je skutečná, tvar, výška a vzhled jsou odhad.
-import { generator, meze, omez } from './prostor.js?v=03e5d8b3';
-import { rozdelObrys } from './parcely.js?v=03e5d8b3';
-import { plocha } from './zastavba.js?v=03e5d8b3';
-import { BYDLENI, HRISTE, PARK, LES } from './puda.js?v=03e5d8b3';
-import { typZony } from './provoz.js?v=03e5d8b3';
+import { generator, meze, omez } from './prostor.js?v=2d26f6f2';
+import { rozdelObrys } from './parcely.js?v=2d26f6f2';
+import { plocha } from './zastavba.js?v=2d26f6f2';
+import { BYDLENI, HRISTE, PARK, LES } from './puda.js?v=2d26f6f2';
+import { typZony } from './provoz.js?v=2d26f6f2';
 
 // Buňky navazují i mezi sousedními výřezy, ty jsou od sebe 1024 metrů.
 export const BUNKA = 128, POLOMER = 10, KROK = 1.6, BODU = 1600;
 const NEZASTAVENO = new Set([70, 80, 81, 82, 83, 101]);
 
+// Areál letiště v rastru. Beton stojánky družice považuje za střechy a stojící letadla
+// by obkreslování mělo za domy, proto se tam nic nedokresluje.
+function naLetisti(M, n, letiste, bod, hodnota) {
+  for (const a of letiste?.plochy || []) if (a.druh !== 'helipad') vybarvi(M, n, a.p.map(bod), hodnota);
+  return M;
+}
+
 // Podíl střech v síti výřezu. Na vodě, na hřišti a na pláži žádné nečekáme,
 // světlý písek i beton družice za střechu občas považuje.
-export function sitStrech(podil, { size:n, step, cover, uziti }) {
-  const s = new Float32Array(n * n), c = (n - 1) / 2;
+export function sitStrech(podil, { size:n, step, cover, uziti, letiste }) {
+  const s = new Float32Array(n * n), c = (n - 1) / 2, areal = naLetisti(new Uint8Array(n * n), n, letiste, ([x, z]) => [x / step + n / 2, z / step + n / 2], 1);
   for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
-    if (NEZASTAVENO.has(cover?.[k]) || [HRISTE, PARK, LES].includes(uziti?.[k])) continue;
+    if (areal[k] || NEZASTAVENO.has(cover?.[k]) || [HRISTE, PARK, LES].includes(uziti?.[k])) continue;
     s[k] = podil((i - c) * step, (j - c) * step) || 0;
   }
   return s;
@@ -72,7 +79,7 @@ export function vybarvi(M, n, p, hodnota) {
   }
 }
 
-// Kam se dům postavit smí: ne na cestu, koleje, vodu, hřiště, parkoviště ani na dům z mapy.
+// Kam se dům postavit smí: ne na cestu, koleje, vodu, hřiště, parkoviště, letiště ani na dům z mapy.
 export function volnaMista(data) {
   const M = new Uint8Array(BODU * BODU).fill(1), bod = ([x, z]) => [x / KROK + BODU / 2, z / KROK + BODU / 2], { size:n, step, cover } = data, d = step / KROK, posun = BODU / 2 - (n - 1) / 2 * d;
   if (cover) for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
@@ -93,7 +100,7 @@ export function volnaMista(data) {
     if (p?.length > 2) vybarvi(M, BODU, p.map(bod), 0);
   }
   for (const b of data.buildings) if (!b.spodek && !b.rodic) vybarvi(M, BODU, b.p.map(bod), 0);
-  return M;
+  return naLetisti(M, BODU, data.letiste, bod, 0);
 }
 
 // Nejvýš čtyři díly podle kvadrantů, každý se svým výřezem snímku a s okrajem pro okolí.

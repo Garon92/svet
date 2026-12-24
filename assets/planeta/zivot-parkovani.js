@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=03e5d8b3';
-import { pokryv } from './meritko.js?v=03e5d8b3';
+import { generator, omez } from './prostor.js?v=2d26f6f2';
+import { pokryv } from './meritko.js?v=2d26f6f2';
 
 export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};

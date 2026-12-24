@@ -1,10 +1,10 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=03e5d8b3';
-import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=03e5d8b3';
-import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=03e5d8b3';
-import { podilObchodu, druhDomu } from './mistni-raz.js?v=03e5d8b3';
-import { radovaCihla } from './stavivo-kraje.js?v=03e5d8b3';
+import { omez, generator } from './prostor.js?v=2d26f6f2';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=2d26f6f2';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=2d26f6f2';
+import { podilObchodu, druhDomu } from './mistni-raz.js?v=2d26f6f2';
+import { radovaCihla } from './stavivo-kraje.js?v=2d26f6f2';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -85,7 +85,7 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   const druh=trida(b);
   if ([zed.lod,zed.zvonice,zed.vez,zed.pavilon,zed.oblouk].includes(ucel) ||
       vez.has(druh) || b.rodicSubtype==='religious' || b.subtype==='religious') return typ.chram;
-  if (ucel===zed.svetlik) return typ.hala;
+  if (ucel===zed.svetlik || ucel===zed.terminal) return typ.hala;
   if (ucel!=null) return typ.omitka;
   if (b.hrad) return b.hrad!=='hrad' ? v>=7 && m2>110 ? typ.palac : typ.mestsky :
     b.material==='brick' ? typ.cihla : b.material==='stone' ? typ.zdeny : typ.omitka;

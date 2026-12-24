@@ -1,10 +1,10 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=03e5d8b3';
-import { provozBodu } from './provoz.js?v=03e5d8b3';
-import { plocha } from './zastavba.js?v=03e5d8b3';
-import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=03e5d8b3';
-import { jeReprezentacni } from './ucel.js?v=03e5d8b3';
+import { meze, vBudove } from './prostor.js?v=2d26f6f2';
+import { provozBodu } from './provoz.js?v=2d26f6f2';
+import { plocha } from './zastavba.js?v=2d26f6f2';
+import { druhHradu, hradZeJmena, jeHradem } from './hrady.js?v=2d26f6f2';
+import { jeReprezentacni } from './ucel.js?v=2d26f6f2';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -317,7 +317,8 @@ export function doplnUcel(domy,body,obrysy) {
       for(const {d} of skupina) if(d.m2>.9*k.m2 && !d.b.typ && !d.b.rodic) d.b.typ=p.typ;
     } else if(p.kostel && !k.b.rodicTyp) {
       const hlavni=skupina.reduce((a,{d})=>d.m2>a.m2 && d.m2<6500 ? d : a,k);
-      if(jenBod(p) && !p.hlavni && mrakodrap([hlavni])) continue;
+      // Věžák bez udané víry chrámem není, ani když ho tak mapa značí celý (Los Angeles).
+      if((jenBod(p) || p.typ==='religious') && !p.hlavni && mrakodrap([hlavni])) continue;
       // Víra rozhoduje o podobě chrámu (svatyne.js), typ sám ji neřekne.
       if(p.vira && !hlavni.b.vira) { hlavni.b.vira=p.vira; if(!chramove.has(hlavni.b.typ)) hlavni.b.viraZBodu=true; }
       hlavni.b.typ=p.typ;

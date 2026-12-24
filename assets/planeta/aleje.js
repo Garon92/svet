@@ -1,8 +1,8 @@
 // Nepravidelná síť stromů v krajině úzký zelený lem u chodníku snadno
 // mine. Další kandidáty proto hledáme podél skutečných okrajů ulic.
-import { omez, uvnitr, generator } from './prostor.js?v=03e5d8b3';
-import { BYDLENI, HRISTE, zelen } from './puda.js?v=03e5d8b3';
-import { rozestupy } from './koruny.js?v=03e5d8b3';
+import { omez, generator, vPlose } from './prostor.js?v=2d26f6f2';
+import { BYDLENI, HRISTE, zelen } from './puda.js?v=2d26f6f2';
+import { rozestupy } from './koruny.js?v=2d26f6f2';
 
 export function stromoradi(data,profil,{teren,strecha,uCesty,obsazeno,typ},uloz) {
   if(['tundra','led'].includes(profil.pas))return;
@@ -12,7 +12,7 @@ export function stromoradi(data,profil,{teren,strecha,uCesty,obsazeno,typ},uloz)
   let pocet=0,zKorun=0;
   const zakaz=(x,z,h)=>{
     if(h<.24 || h+data.waterLevel>profil.hranice || uCesty(x,z,.49) || obsazeno?.(x,z) ||
-       Math.hypot(x-spawn[0],z-spawn[1])<3 || data.bezStromu?.some(p=>uvnitr(p,x,z)))return true;
+       Math.hypot(x-spawn[0],z-spawn[1])<3 || vPlose(data.bezStromu,x,z))return true;
     if(strecha(x,z)>h)return true;
     for(const d of [-.85,.85])if(strecha(x+d,z)>h+1 || strecha(x,z+d)>h+1)return true;
     return false;

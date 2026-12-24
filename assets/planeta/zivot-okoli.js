@@ -1,7 +1,7 @@
 // Počítáme místní intenzitu činnosti z mapy, nikoli počet skutečných lidí.
 // Sto metrů je dost pro jednu stranu bloku, mírné vyhlazení přidá i okolní ulice.
-import { pokryv, povrchCesty } from './meritko.js?v=03e5d8b3';
-import { generator, omez } from './prostor.js?v=03e5d8b3';
+import { pokryv, povrchCesty } from './meritko.js?v=2d26f6f2';
+import { generator, omez } from './prostor.js?v=2d26f6f2';
 
 export function ruch(data) {
   const N = 32, D = 100;
@@ -67,14 +67,16 @@ export function ruch(data) {
 export function namesti(data, intenzita, budova, teren, cesta) {
   const { size, step, kod } = data;
   if (!kod?.includes(102)) return [];
+  // Na letištní plochu se bez letenky nesmí.
+  const letiste = data.letiste?.plocha;
   const vyskaCesty = povrchCesty(data), stred = (size-1)/2, skupiny = [];
   function volno(x,z) {
-    if (pokryv(data,x,z) !== 102 || vyskaCesty(x,z)) return false;
+    if (pokryv(data,x,z) !== 102 || vyskaCesty(x,z) || letiste?.[Math.round(x/step)+Math.round(z/step)*size+(size**2-1)/2]) return false;
     const y = teren(x,z);
     return y > .1 && budova(x,z,y) <= y;
   }
   for (let k=0; k<kod.length; k++) {
-    if (kod[k] !== 102) continue;
+    if (kod[k] !== 102 || letiste?.[k]) continue;
     const rng = generator([data.origin,'namesti',k]);
     const x = step*(k%size-stred+.68*(rng()-.5));
     const z = step*(Math.floor(k/size)-stred+.68*(rng()-.5));

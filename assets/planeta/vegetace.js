@@ -1,11 +1,11 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { dosahPatra } from './patro-lesa.js?v=03e5d8b3';
-import { druhStromu } from './skladba.js?v=03e5d8b3';
-import { mlhaStinu, silaVMlze } from './opar.js?v=03e5d8b3';
-import { generator, povrch } from './prostor.js?v=03e5d8b3';
-import { lezici } from './snih.js?v=03e5d8b3';
+import { dosahPatra } from './patro-lesa.js?v=2d26f6f2';
+import { druhStromu } from './skladba.js?v=2d26f6f2';
+import { mlhaStinu, silaVMlze } from './opar.js?v=2d26f6f2';
+import { generator, povrch } from './prostor.js?v=2d26f6f2';
+import { lezici } from './snih.js?v=2d26f6f2';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -204,7 +204,12 @@ if(holaKoruna){
   vec2 naBod=vMapUv*2.*vec2(textureSize(vetvicky,0)), vx=dFdx(naBod), vy=dFdy(naBod);
   float uroven=log2(max(1.,abs(vx.x*vy.y-vx.y*vy.x)/max(1e-3,max(length(vx),length(vy)))));
   float zHrany=abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)));
-  diffuseColor.a=min(1.,texture2D(vetvicky,vMapUv*2.).a*(1.+.62*uroven))*smoothstep(.08,.34,zHrany);
+  // Nízký keř nebo strom v dálce by ze vzoru viděl jen souvislou plochu. Vzor se proto po
+  // oktávách zvětšuje, větviček je méně a zůstanou znát.
+  float oktava=max(0.,uroven-2.), cela=floor(oktava), k=exp2(1.-cela);
+  vec2 gx=dFdx(vMapUv)*k, gy=dFdy(vMapUv)*k;
+  float hustota=mix(textureGrad(vetvicky,vMapUv*k,gx,gy).a,textureGrad(vetvicky,vMapUv*k*.5,gx*.5,gy*.5).a,smoothstep(.15,.85,oktava-cela));
+  diffuseColor.a=min(1.,hustota*(1.+.62*min(uroven,2.)))*smoothstep(.08,.34,zHrany);
 }`;
 
 // Bezindexové opakování vrcholů by výrazně zdražilo zejména palmové listy.

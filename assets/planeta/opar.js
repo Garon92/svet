@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=03e5d8b3';
+import { vzduchKod } from './obloha.js?v=2d26f6f2';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };

@@ -1,19 +1,19 @@
-import { N, prameny, osvetli } from './horizont.js?v=03e5d8b3';
-import { povetrnost, jemnyRelief } from './materialy.js?v=03e5d8b3';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=03e5d8b3';
-import { texturaTerenu } from './podlozi.js?v=03e5d8b3';
-import { fasada } from './fasada.js?v=03e5d8b3';
-import { miraVrcholu } from './mira-sten.js?v=03e5d8b3';
-import { sOparem } from './opar.js?v=03e5d8b3';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=03e5d8b3';
-import { prazdneSnimky } from './letecky.js?v=03e5d8b3';
-import { suchoKraje } from './mapa-travy.js?v=03e5d8b3';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=03e5d8b3';
-import { druhPoleGlsl } from './slepa-pole.js?v=03e5d8b3';
-import { pomuckyDveri } from './dvere.js?v=03e5d8b3';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=03e5d8b3';
-import { kresbaDlazby } from './dlazba.js?v=03e5d8b3';
-import { lezici } from './snih.js?v=03e5d8b3';
+import { N, prameny, osvetli } from './horizont.js?v=2d26f6f2';
+import { povetrnost, jemnyRelief } from './materialy.js?v=2d26f6f2';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=2d26f6f2';
+import { texturaTerenu } from './podlozi.js?v=2d26f6f2';
+import { fasada } from './fasada.js?v=2d26f6f2';
+import { miraVrcholu } from './mira-sten.js?v=2d26f6f2';
+import { sOparem } from './opar.js?v=2d26f6f2';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=2d26f6f2';
+import { prazdneSnimky } from './letecky.js?v=2d26f6f2';
+import { suchoKraje } from './mapa-travy.js?v=2d26f6f2';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=2d26f6f2';
+import { druhPoleGlsl } from './slepa-pole.js?v=2d26f6f2';
+import { pomuckyDveri } from './dvere.js?v=2d26f6f2';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=2d26f6f2';
+import { kresbaDlazby } from './dlazba.js?v=2d26f6f2';
+import { lezici } from './snih.js?v=2d26f6f2';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -41,6 +41,14 @@ float ostre(float bunek){ return 1.-smoothstep(.3,.75,bunek); }
 // Stín pásu <od,do_>, který vystupuje ze zdi. Posun s míří od pásu ke slunci.
 float stinPasu(float od,float do_,float v,float s,float p){
   return s>0. ? pas(od-s,od,v,p) : pas(do_,do_-s,v,p);
+}
+// Stopy pneumatik na vzletové dráze. Nejvíc jich je asi čtyři sta metrů za prahem, v pruzích
+// pod podvozky. o jsou metry od osy, t metry od prahu.
+float stopyGumy(float o,float t){
+  if(t<40. || t>1300.) return 0.;
+  float a=abs(o), napric=exp(-.1*(a-4.6)*(a-4.6))+.4*exp(-.024*a*a);
+  float pruhy=smoothstep(.28,.76,noise2(vec2(o*2.6,t*.021))+.35*(noise2(vec2(o*9.,t*.07))-.5));
+  return smoothstep(60.,330.,t)*(1.-smoothstep(560.,1250.,t))*min(1.,napric)*(.35+.65*pruhy);
 }
 // Podíl pixelu, který zakryje spára široká w metrů. Je-li užší než bod obrazovky, jen
 // zeslábne. d je vzdálenost od osy spáry a bod rozměr pixelu, obojí v metrech.
@@ -334,4 +342,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
   return mat;
 }
 
-export { strom } from './vegetace.js?v=03e5d8b3';
+export { strom } from './vegetace.js?v=2d26f6f2';

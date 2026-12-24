@@ -1,5 +1,5 @@
-import { taskaZeSnimku } from './krytina.js?v=03e5d8b3';
-import { SVETLA } from './letecky-mapa.js?v=03e5d8b3';
+import { taskaZeSnimku } from './krytina.js?v=2d26f6f2';
+import { SVETLA } from './letecky-mapa.js?v=2d26f6f2';
 
 // Ladění snímku podle družice a barvy zdejších ulic (kotvaUlic v letecky-mapa.js). Nádech
 // ve světlech slábne, bílá střecha zůstane bílá.
@@ -313,7 +313,7 @@ if(krida>.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.69,.68,.625)*clamp(.2+.
 // krytina v barvě změřené na snímku, od 60 m střecha ze snímku samotného.
 export const snimekStaveb = `
 float vodorovne=(vNormal*mat3(viewMatrix)).y;
-if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patro.x<-75.5 || abs(patro.x+73.)<.5){
+if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patro.x<-75.5 || abs(patro.x+73.)<.5 || abs(patro.x+69.)<.48 || abs(patro.x+65.)<.48){
   float rozmaz=dal<151. ? 6. : 0.;
   Snimek foto=doKraje(snimekMista(misto.xz,rozmaz,rozmaz),misto.xz,0.,0.);
   vahaFota=foto.vaha*smoothstep(.55,.8,vodorovne);

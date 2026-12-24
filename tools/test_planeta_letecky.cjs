@@ -62,10 +62,12 @@ async function rozborAdres() {
 
 // Odpovědi všech služeb řídí test. Zapisuje i adresy, na které se hra ptá.
 // Záložní letní mozaika ani mapa vody bez vlastní odpovědi neexistují.
-async function sluzby(kontext, kresli, bod, { dlazdice, druzice, zaloha, voda }) {
+async function sluzby(kontext, kresli, bod, { dlazdice, druzice, zaloha, voda, vyrez }) {
   const dotazy = [], { jejich, rozeber } = await rozborAdres();
   await kontext.route(jejich, async r => {
     const d = rozeber(r.request().url());
+    // Celý výřez kolem hráče si hra bere jedním obrázkem, který do sítě dlaždic nezapadá.
+    if (!d && vyrez && /[?&]bbox=/i.test(r.request().url())) return r.fulfill({ ...jpeg, body: await vyrez() }).catch(() => {});
     // Glóbus sám ukazuje náhled od stejné služby, celou zem v hrubých dlaždicích. Do hry nepatří.
     if (!d || d.z < 12) return r.abort('failed').catch(() => {});
     dotazy.push(d);
@@ -93,6 +95,9 @@ async function sluzby(kontext, kresli, bod, { dlazdice, druzice, zaloha, voda })
   });
   return dotazy;
 }
+
+// Celý výřez kolem hráče jako jednobarevná louka.
+const louka = kresli => () => kresli({ x0: 0, z0: 0, x1: 1, z1: 1, bodu: 1024, zaklad: 'rgb(96,110,78)' });
 
 // Barvy ve čtvercích záběru, jeden bod obrazu = strana/bodu metrů.
 const cti = (p, url, strana, body, pul) => p.evaluate(async ([url, strana, body, pul]) => {
@@ -174,7 +179,7 @@ const zkousky = {
       ['hrubší zdroj, Utah', UTAH, 'us', [[210, -190], [-230, 170], [250, 240], [-200, -260], [90, 280]].map(([x, z]) => ({ x, z, r: 40, s: 7 })), 1.2, [15, 16], 'esri'],
     ]) {
       let dotazy;
-      const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, bod, { dlazdice: d => d.zdroj === chybi ? 404 : { krize } }); } });
+      const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, bod, { dlazdice: d => d.zdroj === chybi ? 404 : { krize }, vyrez: louka(kresli) }); } });
       await pristan(p, bod);
       const { y, strop } = await postav(p);
       await p.waitForTimeout(1500);
@@ -359,6 +364,7 @@ const zkousky = {
     let dotazy;
     const { kontext, p } = await stranka(b, { priprav: async k => { dotazy = await sluzby(k, kresli, POLE, {
       dlazdice: d => rohDlazdice(d.z, d.x + 1, d.y, POLE)[0] <= hranice ? { zaklad: 'rgb(60,90,170)' } : { zaklad: 'rgb(170,80,60)', hranice }, druzice: () => 503,
+      vyrez: louka(kresli),
     }); } });
     await pristan(p, POLE);
     const { y: zem, strop } = await postav(p);
@@ -484,6 +490,7 @@ const zkousky = {
   // „bez dat“ a hra to po několika pokusech vzdá. Za polárním kruhem mapy a při úspoře dat neodejde nic.
   async svet(b, kresli) {
     const { ORTOFOTA } = await import('../assets/planeta/ortofota.js'), bezDat = Buffer.alloc(ORTOFOTA.esri.prazdna);
+    const vyrez = louka(kresli);
     for (const [nazev, bod, priprav, druzic, [od, nejvic] = [0, 0], dlazdice = () => ({})] of [
       ['Uluru', ULURU, null, 2, [60, 200]],
       ['oceán', [-150.2, -38.6], null, 2, [1, 66], () => ({ telo: bezDat })],
@@ -491,7 +498,7 @@ const zkousky = {
       ['Save-Data v Česku', POLE, k => k.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true })), 0],
     ]) {
       let dotazy;
-      const { kontext, p } = await stranka(b, { priprav: async k => { await priprav?.(k); dotazy = await sluzby(k, kresli, bod, { dlazdice, druzice: () => 503 }); } });
+      const { kontext, p } = await stranka(b, { priprav: async k => { await priprav?.(k); dotazy = await sluzby(k, kresli, bod, { dlazdice, druzice: () => 503, vyrez }); } });
       await pristan(p, bod, 12);
       const stav = await p.evaluate(() => document.getElementById('zp').mereni.letecky);
       const adresy = new Set(dotazy.filter(d => d.druzice).map(d => d.druzice));

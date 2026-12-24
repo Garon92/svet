@@ -1,9 +1,9 @@
 // Jednotky větrání, strojovny a komíny jsou stylizované. Je-li v mapě
 // komín, dostane přednost jeho poloha. Výšku střechy pod všemi rohy
 // spočteme ze stejných trojúhelníků jako při chůzi po střeše.
-import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=03e5d8b3';
-import { typ } from './ctvrt.js?v=03e5d8b3';
-import { zed } from './ucel.js?v=03e5d8b3';
+import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=2d26f6f2';
+import { typ } from './ctvrt.js?v=2d26f6f2';
+import { zed } from './ucel.js?v=2d26f6f2';
 
 // Osa podél nejdelší stěny, směr dovnitř a průměrná hloubka domu.
 function osaDomu(p){
@@ -26,7 +26,7 @@ export function pripravStrechy(domy,profil,strecha,meta){
   const prednost=domy.filter(d=>d.komin);
   for(const d of prednost.length ? prednost.concat(domy.filter(d=>!d.komin)) : domy){
     if(celkem>=3100 || pokusy>23800)break;
-    if(d.nastavby || d.svatyne || d.zed && d.zed!==zed.svetlik && d.zed!==zed.vetrani ||
+    if(d.nastavby || d.svatyne || d.zed && d.zed!==zed.svetlik && d.zed!==zed.terminal && d.zed!==zed.vetrani ||
        d.clanek || d.podchod && !d.pruchod || d.sklenik || d.kamen || d.hospodarska || d.stadion ||
        d.arch===typ.chram || d.p.length>62 || d.diry?.length>6 || d.vyska<3.6 && !d.komin ||
        Math.min(d.x1-d.x0,d.z1-d.z0)<4 || ['jehlan','pagoda','dome','onion','valena'].includes(d.modelStrechy))continue;

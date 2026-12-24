@@ -1,7 +1,7 @@
-import { DIL, omez } from './prostor.js?v=03e5d8b3';
-import { sousedniZastavba, sirsiZastavba, typLouky } from './skladba.js?v=03e5d8b3';
-import { HRISTE, LOUKA, PARK, ZAHRADA, zelen as zelenBarvy } from './puda.js?v=03e5d8b3';
-import { zahon } from './osev.js?v=03e5d8b3';
+import { DIL, omez } from './prostor.js?v=2d26f6f2';
+import { sousedniZastavba, sirsiZastavba, typLouky } from './skladba.js?v=2d26f6f2';
+import { HRISTE, LOUKA, PARK, ZAHRADA, zelen as zelenBarvy } from './puda.js?v=2d26f6f2';
+import { zahon } from './osev.js?v=2d26f6f2';
 
 // Kde a jaká tráva roste. Pracovní vlákno pro každý podrobný díl vyrobí mapu po metru
 // a stébla podle ní osadí až grafická karta (trava.js). Na bod připadají čtyři bajty:

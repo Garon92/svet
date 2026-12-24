@@ -1,7 +1,7 @@
 // Sestup z glóbu. První snímek hry míří kolmo dolů a má stejný střed, natočení
 // i šířku záběru jako mapa ve chvíli přistání. Kamera pak klesá a sklápí se do
 // běžného pohledu. Dráhu spočítáme předem tak, aby neprošla domem ani svahem.
-import { omez } from './prostor.js?v=03e5d8b3';
+import { omez } from './prostor.js?v=2d26f6f2';
 
 export const DOBA = 4;
 const KROKU = 32, HLAVA = 1.25;

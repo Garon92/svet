@@ -1,6 +1,6 @@
 // Zastávka, nástupiště, čerpací stanice nebo krytý trh jsou v mapě jen střecha bez stěn.
 // Stojí na sloupcích a dá se pod ní projít. Polohu sloupků mapa nezná, je to odhad.
-import { uvnitr, omez } from './prostor.js?v=03e5d8b3';
+import { uvnitr, omez } from './prostor.js?v=2d26f6f2';
 
 const druhy=new Set(['roof','canopy','carport','shelter']);
 export const jePristresek=b=>druhy.has(b.typ) && !(b.spodek>0) && !b.min_height && !b.kamen && !b.hrad && !b.zidka && !b.prstenec;

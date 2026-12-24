@@ -1,7 +1,7 @@
 // Obrysy střech z leteckého snímku pro místa, kde je mapa nemá. Rozhoduje družicová
 // mapa zástavby, barva a jas proti okolí, stín na odvrácené straně od slunce a rovné
 // hrany. Výsledkem jsou obdélníky, tedy odhad, ne zaměřené půdorysy.
-import { omez } from './prostor.js?v=03e5d8b3';
+import { omez } from './prostor.js?v=2d26f6f2';
 
 // Hodnota mezi uzly sítě výřezu.
 export function vSiti(s, n, step) {

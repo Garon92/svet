@@ -4,6 +4,7 @@ import { after, test } from 'node:test';
 import { ORTOFOTA, adresa, mapovy, nejvic, stredDlazdice, zdrojeMista } from '../assets/planeta/ortofota.js';
 import { UZEMI } from '../assets/planeta/ortofota-uzemi.js';
 import { dlazdice, pripravSnimek, zjemniStiny } from '../assets/planeta/letecky-mapa.js';
+import { slozVyrez } from '../assets/planeta/puda.js';
 
 const seznam = JSON.parse(await readFile(new URL('./planeta-ortofota.json', import.meta.url), 'utf8'));
 
@@ -231,4 +232,27 @@ test('Stíny z družice zesvětlají bez nádechu, listí a bazén si barvu nech
   const strecha = bod(178, 92, 66);
   assert.ok(strecha[0] - strecha[2] > 90, 'taška ' + strecha);
   assert.ok(bod(255, 255, 255)[0] < 240 && bod(0, 0, 0)[0] < 15);
+});
+
+test('Výřez pro domy a trávníky doplní další zdroj, když úřad kus nemá nebo mlčí', async () => {
+  const n = 128, plny = c => { const a = new Uint8ClampedArray(4 * n * n); for (let i = 0; i < a.length; i += 4) a.set([...c, 255], i); return a; };
+  const pulka = () => { const a = plny([255, 255, 255]); for (let j = 0; j < n; j++) for (let i = 0; i < n / 2; i++) a.set([90 + i % 7, 110, 70, 255], 4 * (j * n + i)); return a; };
+  const ptano = [], zkus = o => slozVyrez(['br-sp', 'esri', 'us'], async id => { ptano.push(id); if (!o[id]) throw new Error('Služba mlčí.'); return o[id]; });
+  const barva = (v, i, j) => [...v.rgba.subarray(4 * (j * n + i), 4 * (j * n + i) + 3)];
+  // Guarulhos leží za hranicí obce São Paulo, její snímek je tam celý bílý.
+  let v = await zkus({ 'br-sp': plny([255, 255, 255]), esri: plny([100, 120, 90]) });
+  assert.equal(v.hlavni, 'esri');
+  assert.ok(Math.abs(barva(v, 5, 5)[1] - 120) < 25);
+  // Půlka chybí: levá zůstane úřadu, pravou doplní celosvětový snímek.
+  v = await zkus({ 'br-sp': pulka(), esri: plny([200, 60, 60]) });
+  assert.equal(v.hlavni, 'br-sp');
+  assert.ok(barva(v, 10, 60)[1] > barva(v, 10, 60)[2] && barva(v, 120, 60)[0] > 150, 'každá půlka má svůj zdroj');
+  // Služba neodpoví.
+  v = await zkus({ esri: plny([100, 120, 90]) });
+  assert.equal(v.hlavni, 'esri');
+  // Úplný snímek žádný další dotaz nestojí a bez obou zdrojů snímek není.
+  ptano.length = 0;
+  await zkus({ 'br-sp': plny([100, 120, 90]), esri: plny([1, 200, 1]) });
+  assert.deepEqual(ptano, ['br-sp']);
+  assert.equal((await zkus({})).rgba, undefined);
 });

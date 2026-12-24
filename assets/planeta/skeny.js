@@ -70,7 +70,7 @@ float podilSkenu=0.;
     vahaSkenu*=mapaLesku>.03 ? 0. : cihly ? .69 : .48*zrnoZdi;
     // Hladký štuk si vystačí s jednou texturou. Dva další vzorky by na něm nebyly vidět.
     if(vahaSkenu<.1) vahaSkenu=0.;
-  }else if(patro.x> -3.4 && patro.x< -2.6){
+  }else if(patro.x> -3.4 && patro.x< -2.6 || abs(patro.x+65.)<.48 || abs(patro.x+69.)<.48){
     vrstvaSkenu=6.; metrySkenu=2.5;
   }else if(patro.x> -4.4 && patro.x< -3.6){
     // Kostky mají vlastní sken, betonu stačí zrno omítky a asfaltu vozovka.
@@ -80,7 +80,7 @@ float podilSkenu=0.;
 #else
   float druhPudy=kryt.x+.25*(stred.r-.5);
   // Beton má zrno omítky, asfalt vozovky, hlína a štěrk písku. Kostky a dlaždice mají vlastní sken.
-  float zpevnena=druhZeme==1. ? 4. : druhZeme==2. ? 6. : druhZeme==3. || druhZeme==5. ? 2. : 7.;
+  float zpevnena=druhZeme==1. || druhZeme==8. ? 4. : druhZeme==2. ? 6. : druhZeme==3. || druhZeme==5. ? 2. : 7.;
   vrstvaSkenu=svah>.52 ? 3. : dlazba>.46 ? zpevnena : pisek>.48 ? 2. : druhPudy<-.41 ? 1. : 0.;
   // Skálu promítneme ze strany, ke které je nejvíc obrácená. Pevná rovina by
   // na některých svazích natáhla sken do šikmých čar.

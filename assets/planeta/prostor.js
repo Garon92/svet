@@ -1,4 +1,4 @@
-import { vyskaStrechy } from './strechy.js?v=03e5d8b3';
+import { vyskaStrechy } from './strechy.js?v=2d26f6f2';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;
@@ -47,7 +47,7 @@ export function uvnitr(p, x, z) {
 }
 
 // Totéž pro seznam ploch. Vzdálené vyřadí hned podle krajních bodů.
-export const vPlose = (plochy, x, z) => !!plochy?.some(p => {
+export const vPlose = (plochy, x, z) => !!plochy?.mimo?.(x, z) || !!plochy?.some(p => {
   const m = p.meze ??= meze(p);
   return x >= m.x0 && x <= m.x1 && z >= m.z0 && z <= m.z1 && uvnitr(p, x, z);
 });

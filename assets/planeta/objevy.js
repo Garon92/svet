@@ -1,8 +1,8 @@
-import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=03e5d8b3';
-import { popisDomu } from './podklady.js?v=03e5d8b3';
-import { popisStavby } from './stavby-popisy.js?v=03e5d8b3';
+import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=2d26f6f2';
+import { popisDomu } from './podklady.js?v=2d26f6f2';
+import { popisStavby } from './stavby-popisy.js?v=2d26f6f2';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=03e5d8b3';
+import { vBudove, zMapy } from './prostor.js?v=2d26f6f2';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -157,6 +157,12 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       return {id:typ,nazev,popis,puvod:odhad?'Podle okolí v mapě odhadla hra druh, umístění i podobu tohoto vybavení.':
         'Místo je v mapě.'+(h?' Mapa uvádí výšku '+String(h).replace('.',',')+' m.':'')+' Vzhled a uspořádání doplnila hra.'};
     }
+    if (predmet?.druh === 'letiste') return predmet.typ === 'rukav' ? { id: 'rukav', nazev: 'Větrný rukáv',
+      popis: 'Piloti podle něj poznají, odkud fouká. Letadla nejradši vzlétají i přistávají proti větru.', puvod: 'Rukávy stojí na každém letišti. Přesné místo hra odhadla.' }
+      : predmet.typ === 'heliport' ? { id: 'heliport', nazev: 'Přistávací plocha pro vrtulníky', popis: 'Písmeno H je z anglického slova helicopter, tedy vrtulník.',
+        puvod: 'Místo je v mapě, kruh s písmenem namalovala hra.' }
+      : { id: 'cedule', nazev: 'Cedule u dráhy', popis: 'Červená cedule znamená stop. Pilot tu čeká, dokud mu věž nedovolí vjet na dráhu ' + predmet.text + '.',
+        puvod: 'Označení dráhy je z mapy. Místo cedule hra odhadla podle předpisů pro letiště.' };
     if (predmet?.druh === 'plot' && predmet.malba) return {id:'oploceni',nazev:'Zeď pro pouliční umění',
       popis:'Jaké tvary a barvy bys na tuhle zeď namaloval?',
       puvod:'Mapa naznačuje, že tady vzniká pouliční umění. Barvy a obrazce vymyslela hra.'};
@@ -261,6 +267,15 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
   }
   if (hora) return oHore(hora, true);
   if (data.meta?.led && data.kod[i] === 70) return { id: 'led', nazev: 'Mořský led', popis: 'Pod severním pólem je oceán. Led na jeho hladině se může pohybovat.', puvod: 'Rozmístění ker je vymyšlené.' };
+  const naLetisti = data.letiste?.plocha?.[i];
+  if (naLetisti) {
+    const [nazev, popis] = [, ['Vzletová a přistávací dráha', 'Čísla na začátku dráhy říkají, kterým směrem vede. 09 míří na východ, 27 na západ.'],
+      ['Pojezdová dráha', 'Letadlo po ní jede od haly ke startu. Pilot drží příďové kolo na žluté čáře.'],
+      ['Letištní plocha', 'Letadla tu stojí, nastupují do nich lidé a nakládají se kufry.'],
+      ['Trávník na letišti', 'Tráva se tu pořád seká, aby v ní nehnízdili ptáci a piloti dobře viděli cedule.'],
+      ['Travnatá dráha', 'Malým letadlům stačí na vzlet i přistání rovná louka.']][naLetisti];
+    return { id: 'letiste', nazev, popis: popis + ' ' + h, puvod: 'Dráhy a plochy letiště jsou z mapy. Rozsah betonu a trávy hra odhadla z leteckého snímku.' };
+  }
   return { id: 'teren', nazev: popisy[data.kod[i]] || 'Reliéf krajiny', popis: h + ' Zkus se podívat ze stejného místa očima cestovatele i z výšky.', puvod };
 }
 
