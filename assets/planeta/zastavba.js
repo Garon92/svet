@@ -1,18 +1,20 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=15fba436';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=03e5d8b3';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=15fba436';
-import { bezOmitky } from './mistni-raz.js?v=15fba436';
-import { lzeZastresit } from './domy.js?v=15fba436';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=15fba436';
-import { sikmyPrurez } from './strechy.js?v=15fba436';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=15fba436';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=15fba436';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=15fba436';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=15fba436';
-import { kodOken } from './okna-zeme.js?v=15fba436';
-import { barvaZMapy } from './barvy-mapy.js?v=15fba436';
-import { jeKulna, vzhledKulny } from './kulny.js?v=15fba436';
-import { obkladDomu } from './stavivo-kraje.js?v=15fba436';
+import { meze, omez, generator, vBudove } from './prostor.js?v=03e5d8b3';
+import { bezOmitky } from './mistni-raz.js?v=03e5d8b3';
+import { lzeZastresit } from './domy.js?v=03e5d8b3';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=03e5d8b3';
+import { sikmyPrurez } from './strechy.js?v=03e5d8b3';
+import { podSklem, vyskaSkleniku } from './sklenik.js?v=03e5d8b3';
+import { oznacUcel } from './stavby-popisy.js?v=03e5d8b3';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=03e5d8b3';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=03e5d8b3';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=03e5d8b3';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=03e5d8b3';
+import { kodOken } from './okna-zeme.js?v=03e5d8b3';
+import { barvaZMapy } from './barvy-mapy.js?v=03e5d8b3';
+import { jeKulna, vzhledKulny } from './kulny.js?v=03e5d8b3';
+import { obkladDomu } from './stavivo-kraje.js?v=03e5d8b3';
 
 function cislo(h, max) {
   if(typeof h==='number') return h>0 && h<max ? h : 0;
@@ -302,7 +304,6 @@ export function modelDomu(b, data, profil, teren, okoli) {
   let v = b.hradVyska || (b.vyskaOSM>0 ? b.vyskaOSM : b.h), zdroj = b.hradVyska ? 'odhad' : primo ? 'vyska' : 'model', shoda;
   if ((b.dmp || b.openBuildings) && Number.isFinite(v) && v>0) zdroj=b.openBuildings ? 'openBuildings' : 'dmp';
   else if(b.zvoniceVez || b.zvoniceLod || b.hradVyska || b.podnoz) zdroj='odhad';
-  else if (b.greenhouse && !primo && !b.fotoVyska && (!v || v===5)) { v = 3; zdroj = 'odhad'; }
   else if (b.fotoVyska) zdroj='snimky';
   else if (b.okap && !primo) { v = b.okap; zdroj = 'registr'; }
   else if (b.levels && !primo && (!v || v===5)) {
@@ -366,6 +367,11 @@ export function modelDomu(b, data, profil, teren, okoli) {
       odhadLodi=true;
       zdroj='odhad';
     }
+  }
+  // Skleník nemá výšku podle domů kolem ani podle družicového rastru celé čtvrti.
+  if(b.greenhouse && !(primo && v>1.8 && v<14) && !((b.dmp || b.fotoVyska) && v>1.9 && v<9)) {
+    v=vyskaSkleniku(m2,podSklem(profil.stat || profil.odhadJizdy),generator(['sklenik',b.id])());
+    zdroj='odhad';
   }
   const pristresek=jePristresek(b);
   // Družicová výška malé stříšky patří věži za ní (La Paz: tržnice na 28metrových nohách).
@@ -474,7 +480,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const vyska=Math.max(0,v-spodek-hreben);
   const y=Math.max(zaklad+spodek+vyska,kraj.max+Math.min(1.4,(spodek+vyska)*.3));
   const d = { ...box, stit, hreben, vyska, zdroj, vyskaOSM:zdroj==='vyska' ? b.vyskaOSM || b.h : 0,
-    p:b.p, sklenik:b.greenhouse, kamen:b.kamen, min:spodek ? zaklad+spodek : kraj.min-1.5, y, styl:nahoda() };
+    p:b.p, sklenik:b.greenhouse, napric:b.napric, kamen:b.kamen, min:spodek ? zaklad+spodek : kraj.min-1.5, y, styl:nahoda() };
   if(zdroj==='podobne') {
     d.vzorky=shoda.n;
     if(shoda.zeZdi) d.podlePodlazi=true;
@@ -489,9 +495,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (b.sloh)d.sloh=b.sloh;
   if (arch===typ.ustav && (prostyUstav(b,profil,vzor.c) || !b.sloh && m2>660 && v<13 && profil.region==='sever'))d.moderni=true;
   if (povrch) d.zed=povrch;
-  if(b.drik || b.odhadZony || b.kridlo)d.odvozenyTvar=true;
+  oznacUcel(d,b,m2);
   if(sport) d.sportovniHala=true;
-  if(klenuti && stit) d.odvozenyTvar=true;
   if(['apartments','flats','dormitory'].includes(b.typ)) d.bytovy=true;
   if(['bungalow','house','detached','semidetached_house','farm','cabin','villa'].includes(b.typ))d.rodinny=true;
   if(['wood','timber','stone','glass','concrete','panels','brick','metal','plaster','mud','cement_block'].includes(b.material))d.material=b.material;

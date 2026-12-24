@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=15fba436';
+import { omez } from './prostor.js?v=03e5d8b3';
 
 // Převod zahrnuje i diferenciál. Otáčky kola se počítají z uražené
 // vzdálenosti, nikoliv z polohy plynu. Spojka dovolí rozjezd z klidu.

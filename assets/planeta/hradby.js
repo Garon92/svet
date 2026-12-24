@@ -1,9 +1,9 @@
 // Městské hradby a dlouhé zdi. Mapa vede takovou zeď jako jeden dlouhý dům, takže měla
 // rovný vršek a dole ve svahu vyrostla do desítek metrů (Hladová zeď na Petříně).
 // Tady se rozdělí na kusy, které kopírují terén, a v místě cest dostane brány.
-import { meze, omez, vBudove, uvnitr, generator } from './prostor.js?v=15fba436';
-import { plocha } from './zastavba.js?v=15fba436';
-import { zed } from './ucel.js?v=15fba436';
+import { meze, omez, vBudove, uvnitr, generator } from './prostor.js?v=03e5d8b3';
+import { plocha } from './zastavba.js?v=03e5d8b3';
+import { zed } from './ucel.js?v=03e5d8b3';
 
 const OKRAJ=1276, NEJVIC=1100;
 

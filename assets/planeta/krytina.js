@@ -1,10 +1,11 @@
 // Posun osy U vybere materiál. Druhá složka zůstává v metrech.
 // Na proskleném čele vikýře jsou místo metrů podíly šířky a výšky.
-import { typ } from './ctvrt.js?v=15fba436';
+import { typ } from './ctvrt.js?v=03e5d8b3';
 
 export const tasky=-3000, izolace=-8000, plech=-13000, bridlice=-18000, vikyr=-23000;
 export const glazura=-28000;
 export const otvorLucerny=-33000;
+// Dál následují −38000 a −43000, fólie a tabule skleníku (sklenik.js).
 // Kde se šikmá střecha kryje hlavně vlnitým nebo trapézovým plechem (odhad).
 const zPlechu=new Set(('NGA GHA CIV BEN TGO SEN GMB GIN GNB SLE LBR CMR GAB GNQ COG COD CAF TCD MLI NER BFA MRT SDN SDS SOM DJI ERI ETH KEN UGA TZA RWA BDI '+
   'MWI ZMB ZWE MOZ AGO COM BWA NAM LSO SWZ HTI DOM JAM TTO GUY SUR BLZ HND NIC PAN CRI PHL PNG SLB VUT WSM TON FJI NCL PLW FSM KIR TLS NPL BGD MNG ISL').split(' '));
@@ -60,7 +61,18 @@ vec3 sytaTaska(vec3 c){
 `;
 
 export const povrchStrechy=`
-  if (patro.x<-30500.) {
+  if (patro.x<-35500.) {
+    // Skleník. Podél lodi v metrech, napříč jedna loď na dvě jednotky, od žlabu přes hřeben ke žlabu.
+    bool tabule=patro.x<-40500.;
+    float u=patro.x+(tabule ? 43000. : 38000.), v=abs(mod(patro.y,2.)-1.), ru=fwidth(u), rv=fwidth(patro.y);
+    float pricle=abs(fract(u*(tabule ? .91 : .42))-.5)*(tabule ? 1.1 : 2.38), jemne=1.-smoothstep(.1,.6,ru);
+    diffuseColor.rgb*=.93+.1*noise2(vec2(u*.23,floor(patro.y*.5)*7.))+(tabule ? .07*(hash2(floor(vec2(u*.91,patro.y*2.)))-.5)*jemne : .08*(noise2(vec2(u*1.9,patro.y*2.))-.5)*jemne);
+    // Příčky, světlý hřeben a žlab mezi loděmi.
+    diffuseColor.rgb*=1.+(tabule ? .22 : -.13)*(1.-smoothstep(.012,.03+ru,pricle))*jemne;
+    float zlab=1.-smoothstep(.05,.08+rv,1.-v), siroke=1.-smoothstep(.25,.9,rv);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.51,.49)*(tabule ? 1.1 : .55),.75*zlab*siroke);
+    mapaLesku=tabule ? .8 : .34;
+  } else if (patro.x<-30500.) {
     float x=abs(patro.x+32999.5)*2.;
     float y=patro.y;
     float okraj=min(min(.65-x,y-.085),.768+.153*sqrt(max(0.,1.-x*x*2.37))-y);

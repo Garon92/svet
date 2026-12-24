@@ -1,8 +1,8 @@
 // Kůlny, garáže a jiné drobné stavby u domů. Mapa je často zakreslí bez druhu, takže
 // vycházely jako omítnuté kostky v barvě domu bez dveří a bez střechy. Stavivo, střecha
 // i barva jsou odhad podle země, údaj z mapy nebo registru má přednost.
-import { generator } from './prostor.js?v=15fba436';
-import { svepomoc } from './slepa-pole.js?v=15fba436';
+import { generator } from './prostor.js?v=03e5d8b3';
+import { svepomoc } from './slepa-pole.js?v=03e5d8b3';
 
 const drobne = new Set(['shed', 'hut', 'garage', 'garages']);
 

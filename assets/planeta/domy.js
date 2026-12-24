@@ -1,26 +1,27 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=15fba436';
-import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=15fba436';
-import { prizemi, prvkySteny } from './parter.js?v=15fba436';
-import { druhStrechy, izolace, tasky, vikyr, otvorLucerny, syta } from './krytina.js?v=15fba436';
-import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=15fba436';
-import { cihlyKraje } from './kraje.js?v=15fba436';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=03e5d8b3';
+import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=03e5d8b3';
+import { prizemi, prvkySteny } from './parter.js?v=03e5d8b3';
+import { druhStrechy, izolace, tasky, vikyr, otvorLucerny, syta } from './krytina.js?v=03e5d8b3';
+import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=03e5d8b3';
+import { cihlyKraje } from './kraje.js?v=03e5d8b3';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=15fba436';
-import { zed, jeSin } from './ucel.js?v=15fba436';
-import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=15fba436';
-import { stavPodloubi } from './podloubi.js?v=15fba436';
-import { vykresliSloupky } from './pristresky.js?v=15fba436';
-import { barvyVyplne } from './mistni-raz.js?v=15fba436';
-import { vykresliNastavby } from './vybaveni-strech.js?v=15fba436';
-import { klenba, rezyZdi } from './klenba.js?v=15fba436';
-import { stenaProdejny } from './obchodni-dum.js?v=15fba436';
-import { cimburi } from './cimburi.js?v=15fba436';
-import { dilVzoru } from './vasil.js?v=15fba436';
-import { kodSteny } from './slepa-pole.js?v=15fba436';
-import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=15fba436';
-import { kodBalkonu } from './balkony.js?v=15fba436';
-import { smichej } from './barvy-mapy.js?v=15fba436';
+import { bodySedla, svahySedla } from './prostor.js?v=03e5d8b3';
+import { zed, jeSin } from './ucel.js?v=03e5d8b3';
+import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=03e5d8b3';
+import { stavPodloubi } from './podloubi.js?v=03e5d8b3';
+import { vykresliSloupky } from './pristresky.js?v=03e5d8b3';
+import { barvyVyplne } from './mistni-raz.js?v=03e5d8b3';
+import { vykresliNastavby } from './vybaveni-strech.js?v=03e5d8b3';
+import { klenba, rezyZdi } from './klenba.js?v=03e5d8b3';
+import { stenaProdejny } from './obchodni-dum.js?v=03e5d8b3';
+import { cimburi } from './cimburi.js?v=03e5d8b3';
+import { dilVzoru } from './vasil.js?v=03e5d8b3';
+import { kodSteny } from './slepa-pole.js?v=03e5d8b3';
+import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=03e5d8b3';
+import { kodBalkonu } from './balkony.js?v=03e5d8b3';
+import { smichej } from './barvy-mapy.js?v=03e5d8b3';
+import { postavSklenik } from './sklenik.js?v=03e5d8b3';
 
 // Dva sousedé se stejným nátěrem nejsou nikdy stejně staří ani čistí. Pět stupňů jasu.
 function stari(rgb,volba) {
@@ -145,12 +146,15 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
   const sklenene = [0x64879f, 0x7b919d, 0x567683, 0x8a9aa1, 0x6c8a8c];
   // Nátěry prken a odstíny kamene podle země. Kde nic nevíme, zůstává barva dřeva.
   const kontejnery=[0x7b5a4e,0x5f6670,0x80705a,0x6a5b58];
+  // Plechové haly bývají bílé a šedé, sem tam modré, béžové nebo zelenavé.
+  const barvyHal=[0xd9dbda,0xc6cacb,0xe4e2da,0xb3bcc2,0x9fb0bd,0xd5cdb8,0xcfd2d0,0xa9b5a6,0x8d979e,0x7f97ad,0xdedcd2,0xb98f78];
   const palubky=profil.obklad?.prkna ?? [0x9b6946,0x86603f,0xa87c54,0x77583e], kamenDomu=profil.obklad?.kameny ?? [0xb9ac94,0xaca08a,0xc6baa0];
   const vyplne = [0xf3eee2, 0xece1c8, 0xf6f2e8, 0xe5d1a4, 0xdfbf94, 0xd6a88c, 0xeee8da, 0xe8dfcf];
   const steny = [0xdedcd6, 0xc9c7c1, 0xe9e7e2, 0xb4b1aa, 0xcfc5b4, 0xa3a19c, 0xf0efeb, 0x9a6a50];
   for (const d of domy) {
     zbyva--;
     if(d.svatyne?.cely) continue;
+    if(d.sklenik && d.zed) { postavSklenik(d,d.zed===zed.tabule,detail,bod,barva,okoli); continue; }
     const { min, y, p, styl } = d;
     const panel=d.arch===typ.bytovy && (d.rada || d.bytovy || d.material==='panels') && !d.stit;
     const rimsa=panel || [typ.sklo,typ.kancelare,typ.novy].includes(d.arch) ? bila : pisek;
@@ -159,7 +163,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const vezicka=d.clanek && d.stit && d.arch===typ.chram;
     // Díly jedné budovy ze stejného staviva mají i stejný odstín.
     const volba=d.odstin ?? styl;
-    const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 : d.zed>=zed.kontejnery ? kontejnery[Math.floor(styl*kontejnery.length)] :
+    const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 : d.zed===zed.svetlik ? barvyHal[Math.floor(styl*7.31%1*barvyHal.length)] : d.zed>=zed.kontejnery ? kontejnery[Math.floor(styl*kontejnery.length)] :
       d.zed===zed.pavilon ? ((profil.stat || profil.odhadJizdy)==='JPN' && styl<.8 ? (styl<.4 ? 0x7f664c : 0x94806a) : 0x9e3024) : d.zed===zed.podstavec ? 0xbdb6a7 :
       d.zed===zed.lod || d.zed===zed.zvonice || d.zed===zed.vez ? 0xc3b395 :
       d.zed===zed.sport ? 0xb5c4c6 : d.zed===zed.sal ? 0xdacdb9 : d.zed===zed.galerie ? steny[Math.floor(styl*steny.length)] : d.zed===zed.silo ? 0xb1b5b6 :
@@ -250,7 +254,11 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       }
       rozvrzeniSteny(d,f,osy,teren,okoli?.strecha);
       if (f.pozarni) nahoz ||= c.clone().lerp(barva(0xa8a199),.5);
+      const hala=f.kod===zed.svetlik;
+      // Hala potřebuje v materiálu svou výšku a číslo, podle kterého se liší vrata a obklad.
+      if(hala) okoli?.dvere?.(Math.round(100*Math.min(300,d.vyska)),1+Math.floor(styl*7919%1*998));
       if (f.kod || f.min>d.min) celaStena(d,f,f.pozarni ? nahoz : odstin,bod,barva,detail && rozpocet);
+      if(hala) okoli?.dvere?.(0,0);
       if (f.kod) return false;
       const vstup=f.hlavni && f.min===d.min ? (vchod?.i===f.i ? vchod : vedlejsi.find(q=>q.i===f.i)) : null;
       if(detail && snimek?.prvky && !d.pruchod && !d.zed && f.min===d.min)

@@ -1,5 +1,5 @@
-import { taskaZeSnimku } from './krytina.js?v=15fba436';
-import { SVETLA } from './letecky-mapa.js?v=15fba436';
+import { taskaZeSnimku } from './krytina.js?v=03e5d8b3';
+import { SVETLA } from './letecky-mapa.js?v=03e5d8b3';
 
 // Ladění snímku podle družice a barvy zdejších ulic (kotvaUlic v letecky-mapa.js). Nádech
 // ve světlech slábne, bílá střecha zůstane bílá.
@@ -324,7 +324,7 @@ if(patro.x>-4.4 && patro.x<-2.6 || abs(patro.x+90.)<.48 || patro.x>-80.5 && patr
   odstin=min(odstin,odstin.r*vec3(1.,1.04,1.1));
   odstin*=clamp(mix(jas,jasFota,.45),.6*jas,1.9*jas)/max(.004,dot(odstin,jasnost));
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(odstin,foto.ostre,daleko),vahaFota*mix(.6,1.,daleko));
-}else if(patro.x< -100. && patro.x> -20500.){
+}else if(patro.x< -100. && (patro.x> -20500. || patro.x< -35500.)){
   Snimek foto=doKraje(snimekMista(misto.xz+posunFoto,0.,0.),misto.xz+posunFoto,0.,0.);
   float k=odstup(foto);
   vahaFota=foto.vaha*smoothstep(.16,.42,vodorovne)*smoothstep(25.*k,60.*k,dal);

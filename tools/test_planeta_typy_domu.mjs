@@ -76,7 +76,7 @@ test('Věž dostane pouze chybějící dřík podle podkladového obrysu, převi
   assert.equal(budovy.length,3);
   assert(budovy[2].drik && budovy[2].h===41 && budovy[2].typ==='tower');
   const d=dum({...budovy[2],levels:null});
-  assert(d.odvozenyTvar && d.zed);
+  assert(d.odhadUcelu==='drik' && d.ucel==='vez' && !d.odvozenyTvar && d.zed);
   assert(indexBudov([d])(0,0,5)>43);
   assert(!vykresli(d).some(q=>q.u>=0 && q.y>=9 && q.y<40));
   // Obrys bývá vyšší než spodek vršku. Mezera pod ním nesmí zůstat ani tak.

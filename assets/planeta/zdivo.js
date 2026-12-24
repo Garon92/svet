@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=15fba436';
-import { typ } from './ctvrt.js?v=15fba436';
-import { omez } from './prostor.js?v=15fba436';
+import { zed } from './ucel.js?v=03e5d8b3';
+import { typ } from './ctvrt.js?v=03e5d8b3';
+import { omez } from './prostor.js?v=03e5d8b3';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -135,8 +135,9 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
   f.obchod=!!(d.prodejna && hlavni && !f.kod && f.min===d.min);
 }
 
+const jeKontejner=k=>k>=zed.kontejnery && k<zed.folie;
 function pocet(k,L) {
-  if (k>=zed.kontejnery) return omez(Math.round(L/(k>=zed.kontejnery+5 ? 2.44 : 12.19)),1,96);
+  if (jeKontejner(k)) return omez(Math.round(L/(k>=zed.kontejnery+5 ? 2.44 : 12.19)),1,96);
   if (k===zed.zvonice || k===zed.vez || k===zed.sloup) return 1;
   const modul=k===zed.lod ? 6.7 : k===zed.pavilon ? 4.29 : k===zed.oblouk ? 4.8 :
     k===zed.sport ? 4.9 : k===zed.svetlik ? 6.2 : k===zed.sal ? 5.3 : k===zed.galerie ? 6.4 : 3.35;
@@ -147,12 +148,14 @@ function pocet(k,L) {
 // Na rozdíl od modulu obytného okna je na celé věži jen jedna zvonice.
 export function celaStena(d,f,c,bod,barva,rozpocet,snimek) {
   const {x,z,xx,zz,nx,nz,ux,uz,delka:L,dvur}=f;
-  const kod=(f.kod || bezOtvoru(d))+(f.kod>=zed.kontejnery && L<.8*f.nej ? 5 : 0);
+  const kod=(f.kod || bezOtvoru(d))+(jeKontejner(f.kod) && L<.8*f.nej ? 5 : 0);
   const min=d.min, y=f.kod ? d.y : f.min;
   if (y-min<.0001) return;
   const n=pocet(kod,L);
   const h=Math.min(y-min,Math.max(.32,d.vyska || y-min-1.5));
-  const v=8*n+5, w=v-Math.min(4.98,(y-min)/h);
+  // Hala má v UV metry nad zemí, vrata tak mají skutečnou velikost.
+  const metry=kod===zed.svetlik, v=metry ? 8*n+1.5+.25*Math.min(h,25) : 8*n+5;
+  const w=metry ? 8*n+1.5+.25*Math.max(-5.9,h-(y-min)) : v-Math.min(4.98,(y-min)/h);
   const a=-kod-.4, b=-kod+.4, j=dvur ? .77 : 1, k=(d.podchod ? .54 : .69)*j;
   if(!snimek){
     bod(x,min,z,c,a,w,k); bod(x,y,z,c,a,v,j); bod(xx,y,zz,c,b,v,j);

@@ -1,6 +1,6 @@
 // Jediný průchod pro kontaktní stíny a odlesky světel na silnici. Rovina se přizpůsobí
 // podélnému i příčnému sklonu. Stíny neúčinkují při fotografickém průzkumu.
-import { mlhaStinu, silaVMlze } from './opar.js?v=15fba436';
+import { mlhaStinu, silaVMlze } from './opar.js?v=03e5d8b3';
 
 const rozmery={
   autobus:[3.02,9.49], dodavka:[2.59,5.67], kolo:[.85,2.38],

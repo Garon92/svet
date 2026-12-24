@@ -1,4 +1,5 @@
-import { omez, vBudove } from './prostor.js?v=15fba436';
+import { puvodUcelu } from './stavby-popisy.js?v=03e5d8b3';
+import { omez, vBudove } from './prostor.js?v=03e5d8b3';
 
 // Pokrytí dat není měření přesnosti. Ani všechny načtené dlaždice nezaručí,
 // že mapa obsahuje každou cestu nebo že je na ní správná výška domu.
@@ -28,7 +29,9 @@ export function popisDomu(d) {
     d.vrsek ? 'Kulatý půdorys vychází z mapy, tvar ' + (d.vrsek==='spice' ? 'špice' : 'kupole') + ' hra odhadla. ' :
     d.hrad === 'zricenina' ? 'Půdorys zříceniny vychází z mapy, vzhled zdí hra odhadla. ' :
     d.hrad ? 'Půdorys ' + ({ zamek:'zámku', palac:'paláce' }[d.hrad] || 'hradu') + ' vychází z mapy. Střechy, okna a věže hra odhadla podle kraje. ' :
-    d.cimburi ? 'Obrys zdi vychází z mapy, cimbuří doplnila hra. ' : 'Půdorys vychází z mapy. ';
+    d.cimburi ? 'Obrys zdi vychází z mapy, cimbuří doplnila hra. ' :
+    d.obrys === 'snimek' ? 'V mapě tenhle dům chybí. Hra ho obkreslila z leteckého snímku. ' :
+    d.obrys === 'pocitac' ? 'Obrys domu rozpoznal počítač na satelitním snímku. ' : 'Půdorys vychází z mapy. ';
   return tvar + (puvodVysky(d) === 'zapis' ? 'V mapě je zapsaná výška ' + d.vyskaOSM + ' m.' :
     d.zdroj === 'dmp' ? 'Výšku odhadujeme z rozdílu povrchu a terénu v datech ČÚZK.' :
     d.zdroj === 'openBuildings' ? 'Výška je odhad z modelu Open Buildings Temporal pro rok 2023.' :
@@ -42,7 +45,7 @@ export function popisDomu(d) {
     d.zdroj === 'okoli' ? 'Hra odhadla výšku podle okolních domů.' :
     d.zdroj === 'ghsl' ? 'Hra odhadla výšku podle průměru okolní zástavby v mapě GHS-BUILT-H.' :
     d.zdroj === 'model' ? 'Výška je odhad z modelu v mapové dlaždici.' : 'Výšku odhadla hra.') +
-    (d.rok && !d.hrad ? ' Podle evidence pochází z roku ' + d.rok + '.' : '');
+    (d.rok && !d.hrad ? ' Podle evidence pochází z roku ' + d.rok + '.' : '') + puvodUcelu(d);
 }
 
 // Zahrneme i část dlouhého domu u hráče, i když je střed budovy daleko.

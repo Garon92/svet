@@ -1,7 +1,8 @@
-import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=15fba436';
-import { popisDomu } from './podklady.js?v=15fba436';
+import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=03e5d8b3';
+import { popisDomu } from './podklady.js?v=03e5d8b3';
+import { popisStavby } from './stavby-popisy.js?v=03e5d8b3';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=15fba436';
+import { vBudove, zMapy } from './prostor.js?v=03e5d8b3';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -235,7 +236,9 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       }
     }
     const sidlo = dum && hrady[dum.hrad || dum.cimburi && 'hradba'];
-    if (dum) return { id: 'dum', nazev: sidlo ? sidlo[0] : dum.sportovniHala ? 'Sportovní hala' : dum.obchody?.length ? 'Dům s obchodem nebo službou' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.vrsek ? (dum.vrsek==='spice' ? 'Špička věže' : 'Kupole') : dum.sklenik ? 'Skleník' : 'Dům', popis: sidlo ? sidlo[1] : 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
+    const stavba = dum && popisStavby(dum);
+    if (dum) return { id: 'dum', nazev: sidlo ? sidlo[0] : dum.sportovniHala ? 'Sportovní hala' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.vrsek ? (dum.vrsek==='spice' ? 'Špička věže' : 'Kupole') : stavba[0],
+      popis: sidlo ? sidlo[1] : !dum.sportovniHala && !dum.vrsek && stavba[1] || 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
       puvod: popisDomu(dum) + (dum.vchody?.some(q=>q.typ!=='cesta') ? ' V mapě je označený vchod.' :
         dum.vchody?.length ? ' Polohu dveří naznačuje pěšina.' : '') +
         (dum.obchody?.length ? ' Provozovnu ukazuje bod v mapě. Umístění výlohy odhadujeme.' : '') +

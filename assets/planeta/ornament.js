@@ -1,6 +1,6 @@
 // Geometrie v zdivo.js nese polohu mezi patou stavby a římsou. Na
 // rozdíl od obytné větve zde není cyklus podlaží, model pokoje ani výloh.
-import { zed } from './ucel.js?v=15fba436';
+import { zed } from './ucel.js?v=03e5d8b3';
 
 export const zdivo=`
   float kod=floor(.5-patro.x);
@@ -32,7 +32,7 @@ export const zdivo=`
       if(fract(m.y*.64)<.053) stiny*=.7;
       mapaLesku=.2;
     } else stiny+=.32*jemne*(noise2(m*vec2(51.,2.))-.5);
-  } else if(kod!=${zed.pavilon}. && kod!=${zed.svetlik}. && kod!=${zed.parkovani}. && kod!=${zed.galerie}.) {
+  } else if(kod!=${zed.pavilon}. && kod!=${zed.parkovani}. && kod!=${zed.galerie}.) {
     bool cihla=kod==${zed.cihla}. || (zdi.r>zdi.g*2.7 && zdi.r>zdi.b*3.1);
     vec2 meritko=cihla ? vec2(3.91,12.1) :
       kod==${zed.podstavec}. || kod==${zed.hradba}. ? vec2(.91,2.1) : vec2(1.58,3.55);
@@ -146,16 +146,11 @@ export const zdivo=`
       if(sloupek+pas<.5) { mapaLesku=.17; totalEmissiveRadiance+=vec3(.92,.74,.48)*noc*.24*(.6+.4*los); }
     }
     if(y>.962) zdi*=.72;
-  } else if(kod==${zed.svetlik}. || kod==${zed.vetrani}. || kod==${zed.parkovani}.) {
+  } else if(kod==${zed.vetrani}. || kod==${zed.parkovani}.) {
     bool garaz=kod==${zed.parkovani}.;
     float v=garaz ? fract(m.y*.336) : y;
     if(v>.635 && v<.851 && dx<.83) {
-      if(kod==${zed.vetrani}. || garaz) zdi*=.13+.14*step(.61,fract(m.y*9.));
-      else {
-        zdi=mix(vec3(.086,.113,.124),vec3(.341,.426,.48),smoothstep(.64,.85,v));
-        if(fract(x*6.)<.061) zdi*=.28;
-        mapaLesku=.31;
-      }
+      zdi*=.13+.14*step(.61,fract(m.y*9.));
     } else {
       zdi*=.92+.094*sin(m.x*26.)*jemne;
       if(dx>.97 || v>.937) zdi*=.59;

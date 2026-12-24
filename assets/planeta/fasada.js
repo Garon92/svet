@@ -1,13 +1,13 @@
-import { kresbaObrubniku } from './znaceni.js?v=15fba436';
-import { povrchStrechy } from './krytina.js?v=15fba436';
-import { okno } from './okna.js?v=15fba436';
-import { rozmery } from './ctvrt.js?v=15fba436';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=15fba436';
-import { kresbaDveri } from './dvere.js?v=15fba436';
-import { zdivo } from './ornament.js?v=15fba436';
-import { kresbaChodniku } from './dlazba.js?v=15fba436';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=15fba436';
-import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=15fba436';
+import { kresbaObrubniku } from './znaceni.js?v=03e5d8b3';
+import { povrchStrechy } from './krytina.js?v=03e5d8b3';
+import { okno } from './okna.js?v=03e5d8b3';
+import { rozmery } from './ctvrt.js?v=03e5d8b3';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=03e5d8b3';
+import { kresbaDveri } from './dvere.js?v=03e5d8b3';
+import { zdivo } from './ornament.js?v=03e5d8b3';
+import { kresbaChodniku } from './dlazba.js?v=03e5d8b3';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=03e5d8b3';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=03e5d8b3';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -153,7 +153,8 @@ if (patro.x>=0. && dal<1640.) {
   bool zdena=druh==2. || druh==3. || druh==4. || druh==9. || druh==11. || druh==17. || druh==21. || druh==27. || kostra;
   bool omitnuta=!zdena && druh!=1. && druh!=5. && druh!=18. && druh!=19. && struktura==0.;
   bool stukPrizemi=druh==11. && parter && losBarev<.4;
-  zrnoZdi=stukPrizemi ? .16 : zdena || struktura>0. ? 1. : druh==1. ? .1 : .16+.84*pow(fract(losDomu*61.7),3.);
+  // Natřená prkna a plech jsou hladké, zrno omítky by z nich udělalo krepový papír.
+  zrnoZdi=stukPrizemi ? .16 : druh==3. || druh==4. || struktura>1.5 ? .1 : zdena || struktura>0. ? 1. : druh==1. ? .1 : .16+.84*pow(fract(losDomu*61.7),3.);
   zed*=.985+.17*(mapy.r-.5)-.07*blizko*smoothstep(.55,.8,stopy.r);
   float jemne=1.-smoothstep(.02,.1,pixel);
   if(struktura>0. && jemne>0.){
@@ -457,6 +458,7 @@ if (patro.x>=0. && dal<1640.) {
         vec2 posunStinu=kSlunci*.045/vec2(metrPole,metrPatra);
         primeSvetlo*=1.-kryje*(1.-k_)*(1.-kOtvor)*pas(od,do_,abs(odOsy+posunStinu.x),hrana.x)*pas(spodek-.01,vrsek+.01,y+posunStinu.y,hrana.y);
         zed=mix(zed,natr*mix(lamely,.92,obruba),k_);
+        zrnoZdi*=1.-.94*k_;
       }
     }
   }
@@ -720,6 +722,93 @@ if (patro.x>=0. && dal<1640.) {
   // Zářez mezi řadami sedadel.
   float s=fract(patro.y*1.94);
   diffuseColor.rgb*=1.-(1.-smoothstep(.12,.49,fwidth(patro.y)))*.32*step(.84,s);
+} else if (patro.x < -63.5) {
+  // Hala. Vodorovně pole mezi nosníky, svisle metry nad zemí. Výšku a číslo haly nese každý vrchol.
+  float poli=floor(patro.y*.125), v=(patro.y-poli*8.-1.5)*4., x=(.5+(patro.x+64.)*1.25)*poli, f=fract(x), i=floor(x);
+  float vyska=max(2.8,posunFoto.x), los=floor(posunFoto.y*100.+.5), druhHaly=hash2(vec2(los,3.7)), barvaVrat=hash2(vec2(los,9.1));
+  float rx=fwidth(x)*6.2, ry=fwidth(v), roz=max(rx,ry), jemne=1.-smoothstep(.04,.22,roz), hrube=1.-smoothstep(.25,1.6,roz);
+  vec3 zdi=diffuseColor.rgb, kov=zdi;
+  bool panely=druhHaly>.5 && druhHaly<.76, sokl=druhHaly>=.76;
+  float podezdivka=sokl ? min(vyska*.45,1.3+1.6*hash2(vec2(los,5.3))) : .35;
+  // Trapézový plech má svislé vlny, panely vodorovné spáry po metru a barevný pruh pod střechou.
+  if(panely){
+    float spara=abs(fract(v*.93)-.5);
+    zdi*=1.-.28*smoothstep(.485,.497,spara)*jemne;
+    if(v>vyska-1.15) zdi=mix(zdi,(barvaVrat<.3 ? vec3(.05,.12,.27) : barvaVrat<.5 ? vec3(.36,.05,.035) : barvaVrat<.7 ? vec3(.1,.11,.12) : barvaVrat<.85 ? vec3(.05,.2,.1) : zdi*.55),.92);
+  } else zdi*=1.+.15*jemne*cos(f*139.)+.05*(noise2(vec2(x*2.1,v*.3))-.5);
+  if(v<podezdivka) {
+    vec3 beton=mix(vec3(.31,.305,.29),zdi,sokl ? .25 : .1);
+    vec2 blok=vec2(x*15.5+.5*mod(floor(v*5.),2.),v*5.), k=abs(fract(blok)-.5);
+    zdi=beton*(sokl ? 1.+.12*(hash2(floor(blok))-.5)*jemne-.2*smoothstep(.45,.49,max(k.x,k.y))*jemne : 1.);
+  }
+  zdi*=1.-.22*(1.-smoothstep(.006,.012+rx*.16,min(f,1.-f)))*hrube;
+  // Okenní pás pod střechou, u panelových hal jen někde.
+  float dole=vyska-1.95, okna=step(4.4,vyska)*step(panely ? .84 : .24,hash2(vec2(los,1.9)));
+  if(okna>.5 && v>dole && v<vyska-.95 && f>.06 && f<.94){
+    float t=(v-dole), pricka=abs(fract(f*6.)-.5);
+    zdi=mix(vec3(.07,.095,.105),vec3(.3,.38,.43),clamp(t+.35*(hash2(vec2(i*6.+floor(f*6.),los))-.5),0.,1.));
+    zdi*=1.-.7*smoothstep(.455,.475,pricka)*hrube;
+    mapaLesku=.55;
+    totalEmissiveRadiance+=vec3(.9,.83,.66)*noc*.3*step(.62,hash2(vec2(i,los+2.)));
+  }
+  // Vrata a u velkých panelových hal rampy pro kamiony.
+  float strana=hash2(vec2(poli,los+4.)), je=hash2(vec2(i,los+poli*.37)), od=abs(f-.5)*6.2;
+  bool rampa=panely && vyska>6. && strana>.52 && je<.8, vrata=!rampa && poli>1.5 && je<(strana>.5 ? .34 : .13);
+  if(rampa){
+    float vrch=4.1;
+    if(od<1.85 && v>.7 && v<vrch+.45) zdi=vec3(.028)*(1.+.5*step(1.75,od));
+    if(od<1.38 && v>1.15 && v<vrch) zdi=mix(vec3(.6,.61,.6),vec3(.42),smoothstep(.44,.48,abs(fract((v-1.15)*1.65)-.5))*jemne);
+    if(od<1.6 && v>.25 && v<=1.15) zdi=vec3(.1,.095,.085)*(1.+.8*step(abs(od-1.2),.16)*step(.5,fract(v*4.)));
+  } else if(vrata){
+    float vrch=min(vyska*.72,3.3+1.1*hash2(vec2(los,7.7)));
+    vec3 plechu=barvaVrat<.3 ? vec3(.45,.46,.46) : barvaVrat<.5 ? vec3(.06,.13,.26) : barvaVrat<.64 ? vec3(.62,.62,.59) : barvaVrat<.76 ? vec3(.06,.17,.1) : barvaVrat<.88 ? vec3(.28,.06,.04) : vec3(.16,.17,.18);
+    if(od<1.98 && v<vrch+.12) zdi=kov*.45;
+    if(od<1.86 && v<vrch) {
+      zdi=plechu*(1.-.24*smoothstep(.36,.48,abs(fract(v*(druhHaly>.4 ? 1.9 : 8.))-.5))*(druhHaly>.4 ? jemne : 1.-smoothstep(.02,.1,roz)));
+      zdi*=.93+.12*noise2(vec2(x*7.,v*2.));
+      if(v<.12) zdi*=.4;
+    }
+    // Vedle vrat bývají malé dveře.
+    if(abs(f-.9)*6.2<.47 && v<2.12) zdi=abs(f-.9)*6.2<.42 && v<2.06 ? plechu*.8 : vec3(.2);
+    totalEmissiveRadiance+=vec3(1.,.8,.5)*noc*.22*exp(-3.*length(vec2(od*.6,v-vrch-.35)));
+  }
+  // Šmouhy od okapu a bláto u země.
+  zdi*=1.-.13*smoothstep(.55,.9,noise2(vec2(x*9.,v*.12)))*(1.-smoothstep(0.,vyska,vyska-v))*hrube;
+  zdi*=.62+.38*smoothstep(-.1,.75,v);
+  if(v>vyska-.17) zdi*=.62;
+  diffuseColor.rgb=mix(zdi,mix(zdi,kov*.86,.6),smoothstep(417.,736.,dal));
+  mapaLesku=max(mapaLesku,panely ? .24 : .17);
+  zrnoZdi=v<podezdivka ? 1. : .06;
+} else if (patro.x < -61.5) {
+  // Skleník. Vodorovně jde pole po poli, svisle metry nad zemí.
+  float kod=floor(.5-patro.x), poli=floor(patro.y*.125), v=(patro.y-poli*8.-.5)*2., x=(.5+(patro.x+kod)*1.25)*poli, f=fract(x);
+  bool tabule=kod>62.5;
+  float sirka=tabule ? 4. : 2.4, rx=fwidth(x)*sirka, ry=fwidth(v), jemne=1.-smoothstep(.08,.5,max(rx,ry));
+  vec3 zaklad=diffuseColor.rgb;
+  zrnoZdi=.05;
+  // Rostliny prosvítají dole, nahoře je jen rozptýlené světlo.
+  float list=.55*noise2(vec2(x*sirka*1.1,v*1.4))+.45*noise2(vec2(x*sirka*3.7,v*4.1)+7.);
+  float zelen=(1.-smoothstep(1.5,2.9,v+1.3*(list-.5)))*(.55+.6*list*jemne);
+  float sloupek=min(f,1.-f)*sirka;
+  if(tabule){
+    vec2 t=vec2(f*4.,v/1.55);
+    float okno=hash2(floor(vec2(x*4.,t.y))+31.), kraj=min(abs(fract(t.x)-.5)*-1.+.5,(.5-abs(fract(t.y)-.5))*1.55);
+    vec3 uvnitr=mix(vec3(.3,.36,.35),vec3(.055,.105,.05),clamp(zelen,0.,1.));
+    diffuseColor.rgb=mix(uvnitr,vec3(.5,.6,.66),.3+.24*(okno-.5)*jemne+.12*smoothstep(1.,6.,v));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.64,.63),.8*(1.-smoothstep(.018,.03+max(rx,ry),kraj))*jemne);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.68,.67),(1.-smoothstep(.05,.07+rx,sloupek))*(1.-smoothstep(.4,2.,rx)));
+    mapaLesku=.82;
+  }else{
+    // Fólie je mléčná, u oken na bocích bývá síť proti hmyzu.
+    float sit=step(.98,zaklad.r/max(.001,zaklad.g))*smoothstep(.95,1.05,v)*(1.-smoothstep(2.15,2.25,v));
+    diffuseColor.rgb=mix(zaklad*(.9+.16*(noise2(vec2(x*9.,v*.6))-.5)*jemne),zaklad*vec3(.42,.52,.3),.55*clamp(zelen,0.,1.));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.24,.2)*(.8+.4*list),.6*sit);
+    diffuseColor.rgb*=1.-.3*(1.-smoothstep(.03,.05+rx,sloupek))*(1.-smoothstep(.3,1.5,rx));
+    diffuseColor.rgb*=1.-.16*(1.-smoothstep(.008,.02+ry,abs(fract(v*1.25)-.5)*.8))*jemne;
+    mapaLesku=.3;
+  }
+  // Blátem potřísněný spodek a nízká podezdívka.
+  diffuseColor.rgb=mix(vec3(.2,.18,.15)*(.85+.3*list),diffuseColor.rgb,smoothstep(.0,tabule ? .42 : .7,v-(tabule ? .3 : .02)+.2*(list-.5)*jemne));
 } else if (patro.x < -51.5) {
   // Naskládané kontejnery. Každý má svou barvu, svislé prolisy a rohové sloupky, na čele dveře.
   float kod=floor(.5-patro.x), celo=step(56.5,kod), poli=floor(patro.y*.125), vrstev=kod-50.-5.*celo;
@@ -734,7 +823,7 @@ if (patro.x>=0. && dal<1640.) {
   kov*=1.-.38*(1.-smoothstep(.05,.11,hrany))*(1.-smoothstep(.1,.5,rozmazani));
   kov*=hrany<.028 ? .3 : 1.;
   diffuseColor.rgb=mix(kov,vec3(.2,.17,.15),smoothstep(.45,1.4,fwidth(p.x)));
-  mapaLesku=.22;
+  mapaLesku=.22; zrnoZdi=.2;
 } else if (patro.x < -49.5) {
   // Bezpečnostní prosklení ve výšce pod vazníky, spodní část stěny
   // zůstává chráněná proti nárazu míče. Jeden svislý rastr na celou halu.
