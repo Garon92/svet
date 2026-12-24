@@ -1,5 +1,5 @@
-import { omez, povrch } from './prostor.js?v=91dc935f';
-import { upravBreh } from './brehy.js?v=91dc935f';
+import { omez, povrch } from './prostor.js?v=27da7ac0';
+import { upravBreh } from './brehy.js?v=27da7ac0';
 
 // Větší skok hladiny mezi sousedními uzly u vodopádu nespojujeme, v metrech.
 const ZLOM = 3.4;
@@ -116,6 +116,16 @@ export function pripravSpad(data) {
 // trojúhelníků vody a pevniny platí i pro pohyb hráče.
 export function hloubkaVody(data) {
   if (data.hloubky) return povrch({ size:data.size, step:data.step, heights:data.hloubky });
+}
+
+// Koruna na snímku často přesahuje nad hladinu, kmen ale roste na břehu. Vrátí nejbližší suché
+// místo, uprostřed řeky nic.
+export function naBreh(voda, x, z, nejdal = 4) {
+  if (!(voda?.(x, z) > .15)) return [x, z];
+  for (let r = 1; r <= nejdal; r++) for (let k = 0; k < 8; k++) {
+    const u = x + r * Math.cos(k * Math.PI / 4), v = z + r * Math.sin(k * Math.PI / 4);
+    if (!(voda(u, v) > .05)) return [u, v];
+  }
 }
 
 // Síť je pevně spojená s krajinou. Vytvoříme jen mokré trojúhelníky

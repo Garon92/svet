@@ -1,10 +1,10 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=91dc935f';
-import { zaklad, obloha } from './obloha.js?v=91dc935f';
-import { sitToku } from './spad.js?v=91dc935f';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=91dc935f';
-import { podilKod, HUSTOTA } from './opar.js?v=91dc935f';
-import { lezi } from './snih.js?v=91dc935f';
+import { generator } from './prostor.js?v=27da7ac0';
+import { zaklad, obloha } from './obloha.js?v=27da7ac0';
+import { sitToku } from './spad.js?v=27da7ac0';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=27da7ac0';
+import { podilKod, HUSTOTA } from './opar.js?v=27da7ac0';
+import { lezi } from './snih.js?v=27da7ac0';
 
 function sum() {
   const gen = generator('obloha');

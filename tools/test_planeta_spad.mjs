@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from './tvrzeni.mjs';
 import { voda, opravTrhliny, opravJehly } from '../assets/planeta/online.js';
-import { pripravSpad, hloubkaVody, sitToku } from '../assets/planeta/spad.js';
+import { pripravSpad, hloubkaVody, sitToku, naBreh } from '../assets/planeta/spad.js';
 import { zaznamenejBreh } from '../assets/planeta/brehy.js';
 import { povrch } from '../assets/planeta/prostor.js';
 import { pripravMosty } from '../assets/planeta/mosty.js';
@@ -132,4 +132,14 @@ test('Břeh rybníka i řeky vede po mapované čáře, ne po uzlech sítě',()=
   // Bez vektorové mapy obrys aspoň nekopíruje schody uzlů.
   const z=odchylkyBrehu(()=>.02,null,reka);
   assert.ok(z[Math.floor(z.length*.9)]<3.1,`z družice ${z[Math.floor(z.length*.9)]}`);
+});
+
+test('Kmen stromu s korunou nad vodou stojí na nejbližším břehu', () => {
+  const reka = x => 3 - Math.abs(x) * .5;
+  assert.deepEqual(naBreh(reka, 9, 2), [9, 2]);
+  const [x, z] = naBreh(reka, 4, 2);
+  assert.ok(reka(x) <= .05 && Math.hypot(x - 4, z - 2) < 3.1, `${x}`);
+  // Uprostřed široké řeky strom není a bez vody se nic neposouvá.
+  assert.equal(naBreh(reka, 0, 0), undefined);
+  assert.deepEqual(naBreh(undefined, 1, 2), [1, 2]);
 });

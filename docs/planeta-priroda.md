@@ -55,6 +55,8 @@ Tyto detaily se používají poblíž postavy. Vlhký opar sílí při chůzi v 
 a ztrácí se při letu nad korunami. Na okraji lesa a ve městě se řídí i tím,
 kolik lesa je v bezprostředním okolí. Není to údaj o skutečné vlhkosti.
 Při přepínání detailu zůstanou hlavní stromy na stejných místech.
+Koruny u řek a jezer na snímku přesahují nad hladinu. Kmen se proto posune na nejbližší
+břeh, uprostřed vody strom není. Výjimkou jsou mangrovy.
 Kolize a kamera používají [index právě načtených kmenů](../assets/planeta/prekazky.js).
 Pružné větve a nízké rostliny jsou průchozí.
 

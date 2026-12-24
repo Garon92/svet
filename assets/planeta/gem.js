@@ -1,9 +1,9 @@
 // GEM-15 v1.1.0, Google, CC BY 4.0. This dataset is produced by Google.
 // Experimentální model povrchu bez vegetace a budov, výšky nad EGM2008.
 // Převod z místního UTM a interpolace do herního výřezu v metrech.
-import { vyrezSouboru } from './vyrezy.js?v=91dc935f';
-import { rozbalBlok } from './komprese.js?v=91dc935f';
-import { souradnice } from './open-buildings.js?v=91dc935f';
+import { vyrezSouboru } from './vyrezy.js?v=27da7ac0';
+import { rozbalBlok } from './komprese.js?v=27da7ac0';
+import { souradnice } from './open-buildings.js?v=27da7ac0';
 
 const ROOT='https://storage.googleapis.com/download/storage/v1/b/climate-and-sustainability/o/';
 const N=512, KROK=15, HLAVICKA=16384;

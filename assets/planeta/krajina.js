@@ -1,32 +1,33 @@
-import { prekazky } from './prekazky.js?v=91dc935f';
-import { predejPorost } from './porost-souseda.js?v=91dc935f';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=91dc935f';
-import { detaily } from './podrost.js?v=91dc935f';
-import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=91dc935f';
-import { materialyListi } from './listi.js?v=91dc935f';
-import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=91dc935f';
-import { snimkyDruhu } from './koruny-zdalky.js?v=91dc935f';
-import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=91dc935f';
-import { druhStromu } from './skladba.js?v=91dc935f';
-import { obzor } from './obzor.js?v=91dc935f';
-import { zivot } from './zivot.js?v=91dc935f';
-import { pobrezi } from './pobrezi.js?v=91dc935f';
-import { zareLamp } from './osvetleni.js?v=91dc935f';
-import { dratyNadUlici } from './dratovi.js?v=91dc935f';
-import { atrakce } from './atrakce.js?v=91dc935f';
-import { tramvaje } from './tramvaj.js?v=91dc935f';
-import { lanovka } from './lanovka.js?v=91dc935f';
+import { prekazky } from './prekazky.js?v=27da7ac0';
+import { predejPorost } from './porost-souseda.js?v=27da7ac0';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=27da7ac0';
+import { detaily } from './podrost.js?v=27da7ac0';
+import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=27da7ac0';
+import { materialyListi } from './listi.js?v=27da7ac0';
+import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=27da7ac0';
+import { snimkyDruhu } from './koruny-zdalky.js?v=27da7ac0';
+import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=27da7ac0';
+import { prizpusobeni } from './oko.js?v=27da7ac0';
+import { druhStromu } from './skladba.js?v=27da7ac0';
+import { obzor } from './obzor.js?v=27da7ac0';
+import { zivot } from './zivot.js?v=27da7ac0';
+import { pobrezi } from './pobrezi.js?v=27da7ac0';
+import { zareLamp } from './osvetleni.js?v=27da7ac0';
+import { dratyNadUlici } from './dratovi.js?v=27da7ac0';
+import { atrakce } from './atrakce.js?v=27da7ac0';
+import { tramvaje } from './tramvaj.js?v=27da7ac0';
+import { lanovka } from './lanovka.js?v=27da7ac0';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=91dc935f';
-import { sOparem } from './opar.js?v=91dc935f';
-import { postavPamatky } from './pamatky.js?v=91dc935f';
-import { postavModel } from './pamatky-modely.js?v=91dc935f';
-import { materialSvatyn } from './svatyne-kresba.js?v=91dc935f';
-import { DIL, klic } from './prostor.js?v=91dc935f';
-import { travnik } from './trava.js?v=91dc935f';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=27da7ac0';
+import { sOparem } from './opar.js?v=27da7ac0';
+import { postavPamatky } from './pamatky.js?v=27da7ac0';
+import { postavModel } from './pamatky-modely.js?v=27da7ac0';
+import { materialSvatyn } from './svatyne-kresba.js?v=27da7ac0';
+import { DIL, klic } from './prostor.js?v=27da7ac0';
+import { travnik } from './trava.js?v=27da7ac0';
 
-import { ovzdusi } from './ovzdusi.js?v=91dc935f';
-import { vodopady } from './vodopady-kresba.js?v=91dc935f';
+import { ovzdusi } from './ovzdusi.js?v=27da7ac0';
+import { vodopady } from './vodopady-kresba.js?v=27da7ac0';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -61,7 +62,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky, grafika, p
   const noc = { value: 0 };
   const svetla=zareLamp(T,scena,zaklad.data.lampy,noc,zaklad.data.letiste?.svetla);
   const draty=dratyNadUlici(T,scena,zaklad.data.draty,sOparem,vzduch.uniformy);
-  const stiny=dlouheStiny(grafika,zaklad.vyskova,uspora);
+  const stiny=dlouheStiny(grafika,zaklad.vyskova,uspora), oko=prizpusobeni(grafika,zaklad.vyskova);
   const osvetleni=osvit(zaklad.horizont,vzduch,cas,uspora,zaklad.zahrady,snimek.uniformy,stiny.uniformy);
   Object.assign(vzduch.uniformy.siluety,osvetleni.uniformy.siluety);
   Object.assign(vzduch.uniformy.datumVysky,osvetleni.uniformy.datumVysky);
@@ -305,6 +306,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     vzduch.krajina(letecky.krajina());
     vzduch.krok(p, kamera, pocatek, stav, vyska, dt);
     stiny.krok(vzduch.sun,stav.mraky*stav.mraky,.92-.5*stav.rok.zima,p);
+    oko.krok(zaber,vzduch.sun,stav.mraky*stav.mraky,dt);
     stebla.krok(hrac, zaber, uroven, vyska);
     okoli(p.x, p.z);
   }

@@ -163,6 +163,10 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   a [voda](../assets/planeta/hladina.js) sdílejí směr slunce, čas a stav počasí.
   Odraz krajiny využívá další kameru a menší obraz o delší straně nejvýše 384 px,
   v úsporném režimu 240 px. Při nízkém výkonu a vysoko nad hladinou zůstává odraz oblohy.
+- [Přizpůsobení oka](../assets/planeta/oko.js) zesvětlí obraz až 2,4krát, když je v záběru hlavně stín, a na slunci
+  ho zase vrátí. Ve stínu dopadá 4,5krát míň světla než na slunci, oko i fotoaparát si na to ale zvyknou. Bez toho byly
+  ulice ve stínu domů šedé a ponuré. Kolik stínu je vidět, odhadne šestkrát za vteřinu 30 paprsků ve výškové mapě města.
+  Zesvětlování začíná, když je ve stínu polovina záběru. V noci a pod mraky se jas nemění.
 - [Příprava souseda](../assets/planeta/proud.js) začíná podle toho, kde hráč při dnešní rychlosti bude za 8 sekund.
   Chodec se blíží k výměně až od 560 m, při letu 29 m/s se soused chystá od 330 m a při 120 m/s hned. Z možných
   sousedů vyhraje ten, ve kterém hráč nejdéle vydrží, šikmo a rychle tedy svět přes roh. Rozestavěný soused zůstane

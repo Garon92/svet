@@ -1,7 +1,7 @@
 // Jediný narovnaný snímek poskytne směry a úhlové obrysy. Vzdálenost
 // se určuje až ze souhlasu pohledů nebo z výškového modelu korun.
-import { omez } from './prostor.js?v=91dc935f';
-import { zeleny } from './foto-textura.js?v=91dc935f';
+import { omez } from './prostor.js?v=27da7ac0';
+import { zeleny } from './foto-textura.js?v=27da7ac0';
 
 const pi=Math.PI;
 const tau=2*pi;

@@ -1,7 +1,7 @@
 // Chrámy a svatyně podle víry a země. Půdorys je z mapy, tvar a barvy jsou odhad podle místních zvyklostí.
 // Každý model má průčelí na +z, šířku `w` podél x, hloubku `l` podél z a zem ve výšce 0.
-import { P, zn, prohnuta, sedlova, stan, kopule, hrotice, sloup, schody } from './svatyne-strechy.js?v=91dc935f';
-import { omez } from './prostor.js?v=91dc935f';
+import { P, zn, prohnuta, sedlova, stan, kopule, hrotice, sloup, schody } from './svatyne-strechy.js?v=27da7ac0';
+import { omez } from './prostor.js?v=27da7ac0';
 
 const PI = Math.PI;
 const vyber = (a, los) => a[Math.min(a.length - 1, Math.floor(los * a.length))];

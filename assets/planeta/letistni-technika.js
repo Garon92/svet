@@ -1,7 +1,7 @@
 // Technika kolem letadel na stojánce: kdo tankuje, nakládá kufry, veze jídlo a tlačí letadlo
 // od haly. Na snímku jsou vozíky příliš malé, místa i druhy jsou proto odhad podle toho,
 // jak se letadla opravdu odbavují. Směr je stejný jako u letadel: a dopředu, s doprava.
-import { TYPY, naLetadle, dotykaSe, jeSoukrome, pudorys } from './letadlo-tvar.js?v=91dc935f';
+import { TYPY, naLetadle, dotykaSe, jeSoukrome, pudorys } from './letadlo-tvar.js?v=27da7ac0';
 
 const BILA = 0xe4e6e6, ZLUTA = 0xdba122, SEDA = 0x8b9195, TMAVA = 0x2b2e31, HLINIK = 0xb9bfc3, SKLO = 0x2d3b43, CERNA = 0x1a1b1d;
 const nahoda = (los, k) => { const v = Math.sin(los * 713.31 + k * 51.173) * 43758.5453; return v - Math.floor(v); };

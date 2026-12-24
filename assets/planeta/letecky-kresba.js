@@ -1,5 +1,5 @@
-import { taskaZeSnimku } from './krytina.js?v=91dc935f';
-import { SVETLA } from './letecky-mapa.js?v=91dc935f';
+import { taskaZeSnimku } from './krytina.js?v=27da7ac0';
+import { SVETLA } from './letecky-mapa.js?v=27da7ac0';
 
 // Ladění snímku podle družice a barvy zdejších ulic (kotvaUlic v letecky-mapa.js). Nádech
 // ve světlech slábne, bílá střecha zůstane bílá.

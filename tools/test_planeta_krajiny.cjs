@@ -155,12 +155,19 @@ function kontrola(){
       super(url,opts);
       if(!String(url).includes('/planeta/svet.js')) return;
       const test={chyby:[],dilu:0,stromy:0,naLouce:0,velke:0,travniku:0,les:0,mosty:0,
-        palmy:0,liany:0,krovi:0,vysokaTrava:0};
+        palmy:0,liany:0,krovi:0,vysokaTrava:0,kmeny:[]};
+      const moduly=Promise.all(['spad','prostor'].map(jm=>import(String(url).replace('/svet.js','/'+jm+'.js'))));
+      // Břeh vede přesněji než osmimetrová mřížka povrchů, rozhoduje proto skutečná hloubka vody.
+      window.stromyVeVode=async()=>{
+        const [{hloubkaVody},{povrch}]=await moduly, voda=hloubkaVody(this.data), teren=povrch(this.data);
+        return test.kmeny.filter(([x,z])=>voda ? voda(x,z)>.25 : teren(x,z)<-.05).length;
+      };
       this.addEventListener('message',({data:d})=>{
         const over=(ok,n)=>{if(!ok && !test.chyby.includes(n))test.chyby.push(n);};
         if(d.druh==='chyba'){test.chyby.push(d.chyba);return;}
         if(d.druh==='zaklad'){
           window.vyrez=test;
+          this.data=d.data;
           const {domy,trasy,heights,kod,size,step}=d.data;
           this.druhy={...d.data.oblast?.stromy,...d.data.oblast?.dalsiStromy};
           for(const prehled of [d.data.pohori,d.data.predhuri]){
@@ -197,7 +204,7 @@ function kontrola(){
             const t=this.pokryv(x,z);
             if(t===30) test.naLouce++;
             // Na dlažbě strom stát smí, koruny na náměstích dokládá výšková mapa vegetace.
-            over(t!==80,'strom ve vodě');
+            test.kmeny.push([x,z]);
           }
         }
       });
@@ -243,6 +250,9 @@ async function testuj(browser,seznam){
         assert.ok(Number.isFinite(m.vyska) && m.vyska>=-.002);
         const rez=await p.evaluate(()=>window.vyrez);
         assert.ok(rez?.dilu>0);
+        const veVode=await p.evaluate(()=>window.stromyVeVode());
+        if(veVode) rez.chyby.push('strom ve vodě: '+veVode);
+        delete rez.kmeny;
         await foto('zem');
         await p.keyboard.press('v');
         await p.keyboard.down('w');

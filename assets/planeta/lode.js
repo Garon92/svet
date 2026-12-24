@@ -2,8 +2,8 @@
 // věžáky s plochou střechou. Loď katedrály je ale vysoká taky a končila rovně
 // jako krabice. Mapa u ní uvádí celkovou výšku i s hřebenem, takže střechu
 // uvnitř té výšky jen dokreslíme. Sklon je odhad podle kraje.
-import { meze, vBudove } from './prostor.js?v=91dc935f';
-import { plocha } from './zastavba.js?v=91dc935f';
+import { meze, vBudove } from './prostor.js?v=27da7ac0';
+import { plocha } from './zastavba.js?v=27da7ac0';
 
 const chramy=new Set(['church','chapel','basilica','cathedral','monastery','religious']);
 // Výška střechy vůči šířce lodi a nejvyšší podíl z výšky celé stavby.
