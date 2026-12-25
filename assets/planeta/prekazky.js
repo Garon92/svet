@@ -1,9 +1,9 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
-import { druhStromu } from './skladba.js?v=e7a19b01';
-import { kolizePlotu } from './oploceni.js?v=e7a19b01';
-import { kolizeLetadla } from './letadlo-tvar.js?v=e7a19b01';
-import { povrch } from './prostor.js?v=e7a19b01';
+import { druhStromu, silaKmene } from './skladba.js?v=bfd31c0c';
+import { kolizePlotu } from './oploceni.js?v=bfd31c0c';
+import { kolizeLetadla } from './letadlo-tvar.js?v=bfd31c0c';
+import { povrch } from './prostor.js?v=bfd31c0c';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 
@@ -49,7 +49,7 @@ export function prekazky(data){
       if(druh==='ker') continue;
       const x=les[i],z=les[i+2],s=les[i+3];
       const y=les[i+1]+.27*s;
-      const r=(typ===3?.16:druh==='baobab'?1.45:druh==='prales'?.39:druh==='palma'?.225:.29)*s;
+      const r=silaKmene(druh)*s;
       const h=(typ===3?2.45:druh==='baobab'?8.7:druh==='prales'?8.1:druh==='palma'?8.6:4.7)*s;
       const p={x,z,r,y,h,prales:druh==='prales'};
       const presah=r+.4;

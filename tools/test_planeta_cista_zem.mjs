@@ -2,7 +2,7 @@
 // barvy. Fotka i město jsou umělé, správný výsledek tedy známe v každém bodě.
 import test from 'node:test';
 import assert from './tvrzeni.mjs';
-import { cistaZem, dopln, naklonDomu, polohaSlunce, rozsir, slunceFotky, stropStinu } from '../assets/planeta/cista-zem.js';
+import { cistaZem, dopln, lesniPuda, naklonDomu, podKorunami, polohaSlunce, rozsir, slunceFotky, stropStinu } from '../assets/planeta/cista-zem.js';
 import { okrajVyrezu, okno, dlazdice, sladOdstin, zpetOdstin, linearni, obrazovkove } from '../assets/planeta/letecky-mapa.js';
 import { vyskovaMapa } from '../assets/planeta/vyskova-mapa.js';
 import { generator, uvnitr } from '../assets/planeta/prostor.js';
@@ -75,7 +75,7 @@ test('Z tmavých míst vedle domů se pozná, odkud ten den svítilo slunce',()=
 
 test('Stín zmizí, kresba zůstane a na zemi není ani kus střechy',()=>{
   const [a,v]=polohaSlunce(50,10,-20), m=mesto({az:a/RAD,el:v/RAD,naklon:[.1,-.06],vyska:[16,30]}), r=cistaZem(m.domy,m.obraz,m.mapa,50), {body:c}=r;
-  assert.deepEqual([r.n,r.krok,c.length],[512,3,4*512*512]);
+  assert.deepEqual([r.n,r.krok,c.length],[512,3,8*512*512]);
   let stinu=0, tmavych=0, cervenych=0, volnych=0, kryti=0, krytiStinu=0, strech=0, bezKryti=0, chyba=0;
   const barva=[0,0,0], vzor=[0,0,0];
   for(let j=2;j<510;j++) for(let i=2;i<510;i++){
@@ -98,6 +98,29 @@ test('Stín zmizí, kresba zůstane a na zemi není ani kus střechy',()=>{
   assert(cervenych/strech<.01 && bezKryti/strech<.02,`Barvu střechy má ${cervenych} míst, bez krytí je ${bezKryti} z ${strech}.`);
 });
 
+test('Pod osamělým stromem pokračuje okolní zem, v souvislém lese leží lesní půda',()=>{
+  const m=128, N=m*m, B=new Float32Array(3*N), W=new Float32Array(N).fill(1), puda=[114,95,74];
+  for(let k=0;k<N;k++) B.set([92,112,66],3*k);
+  // Vlevo les široký sto metrů, vpravo jediná koruna na louce. Fotka v nich ukazuje tmavé listí.
+  const koruna=(x,z)=>x<-60 && Math.abs(z)<150 ? 18 : Math.hypot(x-90,z)<5 ? 9 : 0;
+  for(let j=0,k=0;j<m;j++) for(let i=0;i<m;i++,k++) if(koruna((i+.5-m/2)*3,(j+.5-m/2)*3)) B.set([24,38,18],3*k);
+  const r=podKorunami({n:m,krok:3,B,W},{dx:0,dz:0},koruna,puda), v=(x,z)=>[...r.slice(4*(Math.floor(x/3+m/2)+m*Math.floor(z/3+m/2)),4*(Math.floor(x/3+m/2)+m*Math.floor(z/3+m/2))+4)];
+  const blizko=(a,b)=>a.every((q,c)=>Math.abs(q-b[c])<=3);
+  assert(blizko(v(-140,0).slice(0,3),puda),`V lese ${v(-140,0)}.`);
+  assert(blizko(v(90,0).slice(0,3),[92,112,66]),`Pod stromem ${v(90,0)}.`);
+  assert.deepEqual([v(-140,0)[3],v(90,0)[3],v(30,0)[3]],[255,255,0]);
+  // Bez korun se nic nemění, jen zbyde místo v textuře.
+  assert(podKorunami({n:m,krok:3,B,W},{dx:0,dz:0},()=>0,puda).every(q=>q===0));
+});
+
+test('Lesní půda se liší podle kraje a stromů',()=>{
+  const listi=lesniPuda({pas:'mirne',stromy:['listnac','buk']}), jehlici=lesniPuda({pas:'mirne',stromy:['smrk','borovice']}), sucho=lesniPuda({pas:'sucho'}), prales=lesniPuda({pas:'tropy',prales:true});
+  const jasna=([r,g,b])=>.3*r+.6*g+.1*b;
+  assert(jasna(prales)<jasna(jehlici) && jasna(jehlici)<jasna(listi) && jasna(listi)<jasna(sucho));
+  // Žádná není zelená, tráva pod hustými korunami neroste.
+  for(const p of [listi,jehlici,sucho,prales,lesniPuda()]) assert(p[0]>p[1] && p[1]>p[2],p.join());
+});
+
 test('Bez slunce na fotce se zem nezesvětluje',()=>{
   const m=mesto({bezStinu:true,naklon:[.15,0]}), g=generator(['skvrny']);
   // Tmavé plochy jinde než u zdí, kam by stíny padly: směr slunce z nich poznat nejde.
@@ -105,7 +128,7 @@ test('Bez slunce na fotce se zem nezesvětluje',()=>{
   const r=cistaZem(m.domy,m.obraz,m.mapa,50);
   assert(r.zprava.shoda<.07,`Náhodné skvrny se tváří jako stíny, shoda ${r.zprava.shoda}.`);
   assert.equal(r.zprava.stin,null);
-  const kryti=new Set(); for(let k=3;k<r.body.length;k+=4) kryti.add(r.body[k]);
+  const kryti=new Set(); for(let k=3;k<r.body.length/2;k+=4) kryti.add(r.body[k]);
   assert.deepEqual([...kryti].sort((a,b)=>a-b),[0,247]);
   assert.equal(cistaZem([],m.obraz,vyskovaMapa([],rovina),50).zprava,null);
 });

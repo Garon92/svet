@@ -1,7 +1,7 @@
 // Jediný průchod instancovaných kapek. WebGPU je volitelné, načítá se až při srážkách.
 // Stejné souřadnice používá i varianta pro základní WebGL2 renderer.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=e7a19b01';
+import { generator } from './prostor.js?v=bfd31c0c';
 
 const wgsl = `
 struct Stav {

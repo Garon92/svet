@@ -1,11 +1,11 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { dosahPatra } from './patro-lesa.js?v=e7a19b01';
-import { druhStromu } from './skladba.js?v=e7a19b01';
-import { mlhaStinu, silaVMlze } from './opar.js?v=e7a19b01';
-import { generator, povrch } from './prostor.js?v=e7a19b01';
-import { lezici } from './snih.js?v=e7a19b01';
+import { PORADI_STROMU, dosahPatra } from './patro-lesa.js?v=bfd31c0c';
+import { druhStromu, silaKmene } from './skladba.js?v=bfd31c0c';
+import { mlhaStinu, silaVMlze } from './opar.js?v=bfd31c0c';
+import { generator, povrch } from './prostor.js?v=bfd31c0c';
+import { lezici } from './snih.js?v=bfd31c0c';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -320,12 +320,12 @@ export function strom(druhyTyp, detail, oblast) {
       ['more','step','savana'].includes(oblast.pas) ? [0x3c4d29,0x5c6c39,0x808c54] : [0x2f4c22,0x526e2c,0x788f42]] :
     alej ? [6.15,4.78,3.8,oblast.pas==='tropy'?[0x21562e,0x346d38,0x69923a]:[0x315e25,0x517735,0x74983a]] :
     druhy[druh];
-  const body = [], odstiny = [], normaly = [], uv = [], index = [], trsy = [];
+  const body = [], odstiny = [], normaly = [], uv = [], index = [], trsy = [], vetve = [];
   const nahoda = generator(['porost', druh]);
   const palma = druh === 'palma', vejir = palma && oblast.palma === 'vejir', datle = palma && !vejir && (oblast.pas === 'sucho' || oblast.palma === 'datle');
   const jehlici = druh === 'smrk' || druh === 'cypris';
   const kura = new T.Color(druh === 'prales' ? 0x655440 : druh === 'briza' ? 0xdfddce : palma ? 0x957457 : druh === 'akacie' ? 0x695343 : druh === 'baobab' ? 0xa58d7c : 0x6f5d4b);
-  const sirka = sad ? .174 : druh === 'ker' ? .062 : druh === 'prales' ? .382 : palma && !datle ? .23 : .315;
+  const sirka = silaKmene(datle ? 'datle' : druh);
   const barva = barvy.map(b => new T.Color(b)), suchyList = new T.Color(.4,.31,.19);
   function bod(x, y, z, nx, ny, nz, c, jas, u, v) {
     body.push(x,y,z);
@@ -345,6 +345,7 @@ export function strom(druhyTyp, detail, oblast) {
   }
   function vetev(x,y,z, a,b,c, dolni, horni, n) {
     const prvni = body.length/3;
+    vetve.push([x,y,z,a,b,c,dolni,horni]);
     // Průřez kolmý na osu zachová tloušťku i u téměř vodorovných větví.
     const osa = new T.Vector3(a-x, b-y, c-z).normalize();
     const prava = new T.Vector3(osa.y, -osa.x, 0).normalize();
@@ -390,9 +391,9 @@ export function strom(druhyTyp, detail, oblast) {
   if (druh === 'baobab') {
     // Lahvovitý kmen drží tloušťku skoro až pod korunu.
     if (detail) {
-      vetev(0,-.24,0,0,4.6,0,1.5,1.42,9);
+      vetev(0,-.8,0,0,4.6,0,1.51,1.42,9);
       vetev(0,4.6,0,0,v-.5,0,1.42,.86,9);
-    } else vetev(0,-.24,0,0,v-.5,0,1.52,.9,5);
+    } else vetev(0,-.8,0,0,v-.5,0,1.56,.9,5);
   } else if (detail && !krovi) {
     vetev(0,-.24,0,x*.62,vrchol*.46,0,sirka*1.12,sirka*.74,7);
     vetev(x*.62,vrchol*.46,0,x,vrchol,0,sirka*.74,sirka*(palma ? .61 : .32),6);
@@ -500,6 +501,7 @@ export function strom(druhyTyp, detail, oblast) {
         vetev(dx*lom,ohyb,dz*lom,b,y,c,.048,.019,3);
         const ton=barva[(i+(s>0?0:1))%3];
         trs(b,y,c,1.51,1.13,u+.74,.74,ton,1.04,i%2);
+        trsy.at(-1).konec=[b,y,c];
         trs(b,y+.18,c,1.32,.81,u+2.03,-1.12,ton,.96,1-i%2);
       }
     }
@@ -562,6 +564,8 @@ export function strom(druhyTyp, detail, oblast) {
           const bliz=spodni?.69:1, dole=spodni?dy-h*(.27+.11*t):dy;
           trs(dx*bliz+rozptyl*Math.cos(u),dole,dz*bliz+rozptyl*Math.sin(u),w,
             h*(spodni?.39:j===2?.14:trop?.48+.2*t:.66),u,sklon,c,(spodni?.61:.84)+.34*t,(i+j)%2);
+          // Konec větve. Větvičky zblízka ho musí zakrýt, jinak by z koruny trčel pahýl.
+          if(!j && i<7) trsy.at(-1).konec=[dx,dy,dz];
           if(trop && j===1 && !sLianami){
             trs(dx*1.14,dy-.29*h,dz*1.14,w*.49,h*.17,u+.71,.34*w,c,.92+.31*t,i%2);
           }
@@ -608,9 +612,10 @@ export function strom(druhyTyp, detail, oblast) {
   }
   if (detail && !sLianami && !krovi && !sad && !palma && !['akacie','borovice','baobab'].includes(druh)) {
     // Kořenové náběhy a drobné rozvětvení. Limit 190 trojúhelníků na instanci.
+    // Náběh se zužuje do hrotu až pod zemí, jinak by na svahu dolní konce visely ve vzduchu.
     for(let i=0;i<(jehlici?5:3);i++){
       const a=i*2.39,dx=Math.cos(a),dz=Math.sin(a);
-      vetev(.03,.81,0,sirka*3.1*dx,-.16,sirka*3.1*dz,sirka*.63,sirka*.14,3);
+      vetev(.03,.81,0,sirka*3.95*dx,-.43,sirka*3.95*dz,sirka*.63,sirka*.01,3);
     }
     if(jehlici)for(let i=0;i<11;i++){
       const a=i*2.39,t=i/11,delka=r*(1.09-.86*t),by=v-h*.54+t*h*.96;
@@ -624,7 +629,7 @@ export function strom(druhyTyp, detail, oblast) {
   geo.userData.opada=['ovocny','listnac','briza','ker'].includes(druh);
   geo.userData.nasazeni=nasazeni[druhyTyp-10]||0;
   // Podle těchto údajů postaví koruny-zblizka.js strom z větviček na stejném místě.
-  if(detail && !(krovi && oblast.kapradi))Object.assign(geo.userData,{trsy,tvar:{v:krovi?vrch:v,r:krovi?okraj:r,h,x,barvy:barva,kura,vejir,datle},uprava});
+  if(detail && !(krovi && oblast.kapradi))Object.assign(geo.userData,{trsy,vetve,tvar:{v:krovi?vrch:v,r:krovi?okraj:r,h,x,barvy:barva,kura,vejir,datle},uprava});
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }
@@ -635,12 +640,13 @@ export function strom(druhyTyp, detail, oblast) {
 
 // Měkký stín pod korunou nad povrchem je nezávislý na slunci. Krátká
 // síť sleduje sklon svahu. Všechny stromy jednoho dílu sdílí jeden objekt.
+// Kreslí se po zemi a ulicích, ale ještě před stromy, jinak by začernila i patu kmene.
 // Keře v dálce mizí podle úrovně detailu. Záhon pod nimi se přitom změní v jejich
 // zelený obrys, jinak by shora zbyly jen tmavé skvrny hlíny.
 export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezona={value:new T.Vector3()}, snih={value:new T.Vector4(0,0,99999,0)}) {
   const teren = povrch(data), mlha=mlhaStinu(T);
   const material = new T.ShaderMaterial({
-    ...mlha, uniforms:{...mlha.uniforms,noc,dosah,sezona,snih,sucho:{value:['sucho','step'].includes(data.oblast?.pas)?1:0}}, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
+    ...mlha, uniforms:{...mlha.uniforms,noc,dosah,sezona,snih,sucho:{value:['sucho','step'].includes(data.oblast?.pas)?1:0}}, blending:T.CustomBlending, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`
       #include <common>
       #include <fog_pars_vertex>
@@ -724,6 +730,7 @@ export function podStromy(data, noc={value:0}, dosah={value:dosahPatra(2)}, sezo
       geo.setIndex(index);
       const m = new T.Mesh(geo,material);
       m.raycast = () => {};
+      m.renderOrder = PORADI_STROMU / 2;
       skupina.add(m);
     },
     zrus() { material.dispose(); },

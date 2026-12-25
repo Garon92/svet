@@ -2,6 +2,8 @@
 // Textury nemají vlastní světlo a neobsahují vyfotografované budovy.
 import * as T from '../vendor/three-187/three.module.js';
 
+// Trávník, lesní půda, písek, kámen, omítka, cihly, asfalt, dlažba, štěrk a udusaná hlína.
+const DRUHU=10;
 let pixely;
 async function nacti() {
   const url=new URL('../../data/planeta/povrchy.bin',import.meta.url);
@@ -9,16 +11,16 @@ async function nacti() {
   const r=await fetch(url);
   if(!r.ok) return;
   const b=new Uint8Array(await r.arrayBuffer());
-  if(![83,86,80,1,128,1,16,0].every((v,i)=>b[i]===v)) return;
+  if(![83,86,80,1,128,1,2*DRUHU,0].every((v,i)=>b[i]===v)) return;
   const obraz=await createImageBitmap(new Blob([b.subarray(8)],{type:'image/webp'}));
   try{
-    if(obraz.width!==384||obraz.height!==6144) return;
+    if(obraz.width!==384||obraz.height!==768*DRUHU) return;
     // Krátké plátno i na telefonech s limitem 4096 px na stranu.
     const g=document.createElement('canvas');
     g.width=g.height=384;
     const c=g.getContext('2d',{willReadFrequently:true});
-    const pole=new Uint8Array(384*384*4*16);
-    for(let i=0;i<16;i++){
+    const pole=new Uint8Array(384*384*8*DRUHU);
+    for(let i=0;i<2*DRUHU;i++){
       c.drawImage(obraz,0,384*i,384,384,0,0,384,384);
       pole.set(c.getImageData(0,0,384,384).data,i*384*384*4);
     }
@@ -27,7 +29,7 @@ async function nacti() {
 }
 
 export function skeny() {
-  const vychozi=new T.DataArrayTexture(new Uint8Array(64).fill(128),1,1,16);
+  const vychozi=new T.DataArrayTexture(new Uint8Array(8*DRUHU).fill(128),1,1,2*DRUHU);
   vychozi.needsUpdate=true;
   const detaily={value:vychozi}, sila={value:0};
   let hotovo=false;
@@ -35,7 +37,7 @@ export function skeny() {
     pixely??=nacti().catch(()=>undefined);
     pixely.then(pole=>{
       if(!pole||hotovo) return;
-      const t=new T.DataArrayTexture(pole,384,384,16);
+      const t=new T.DataArrayTexture(pole,384,384,2*DRUHU);
       t.wrapS=t.wrapT=T.RepeatWrapping;
       t.generateMipmaps=true;
       t.minFilter=T.LinearMipmapLinearFilter; t.magFilter=T.LinearFilter;
@@ -55,6 +57,8 @@ vec2 sourSkenu=misto.xz+posun;
 float vahaSkenu=zapniSkeny*(1.-smoothstep(26.,103.,dal));
 float vrstvaSkenu=0.;
 float metrySkenu=2.1;
+// Průměrný jas skenu. Štěrk má tmavé štěrbiny, zblízka by jinak cesta potemněla.
+float stredSkenu=.502;
 float bezOdstinu=0.;
 vec2 posunSkenu=vec2(0.), druhySkenu=vec2(0.);
 float podilSkenu=0.;
@@ -81,11 +85,19 @@ float podilSkenu=0.;
     // Kostky mají vlastní sken, betonu stačí zrno omítky a asfaltu vozovka.
     vrstvaSkenu=vzorChodniku==1. ? 4. : vzorChodniku==2. ? 6. : 7.; metrySkenu=vzorChodniku==1. ? 3.4 : 2.65;
     vahaSkenu*=vzorChodniku<.5 ? .58 : vrstvaSkenu==7. ? .2 : .62;
+  }else if(patro.x> -80.5 && patro.x< -78.5){
+    // Štěrk a udusaná hlína. Sken se po dvou metrech opakuje, jeho kusy se proto posouvají.
+    vrstvaSkenu=patro.x> -79.5 ? 8. : 9.;
+    vahaSkenu*=silaSterku;
+    float kus=noise2(sourSkenu/7.)*7.;
+    posunSkenu=sin(vec2(3.,7.)*floor(kus));
+    druhySkenu=sin(vec2(3.,7.)*(floor(kus)+1.));
+    podilSkenu=smoothstep(.3,.7,fract(kus));
   }else vahaSkenu=0.;
 #else
   float druhPudy=kryt.x+.25*(stred.r-.5);
-  // Beton má zrno omítky, asfalt vozovky, hlína a štěrk písku. Kostky a dlaždice mají vlastní sken.
-  float zpevnena=druhZeme==1. || druhZeme==8. ? 4. : druhZeme==2. ? 6. : druhZeme==3. || druhZeme==5. ? 2. : 7.;
+  // Beton má zrno omítky, asfalt vozovky, hlína a štěrk svůj. Kostky a dlaždice mají vlastní sken.
+  float zpevnena=druhZeme==1. || druhZeme==8. ? 4. : druhZeme==2. ? 6. : druhZeme==3. ? 9. : druhZeme==5. ? 8. : 7.;
   vrstvaSkenu=svah>.52 ? 3. : dlazba>.46 ? zpevnena : pisek>.48 ? 2. : druhPudy<-.41 ? 1. : 0.;
   // Skálu promítneme ze strany, ke které je nejvíc obrácená. Pevná rovina by
   // na některých svazích natáhla sken do šikmých čar.
@@ -117,6 +129,7 @@ float podilSkenu=0.;
     vahaSkenu*=1.-.6*bila;
   }
 #endif
+if(vrstvaSkenu>7.5){ metrySkenu=vrstvaSkenu==8. ? 1.5 : 2.2; stredSkenu=vrstvaSkenu==8. ? .436 : .473; }
 sourSkenu/=metrySkenu;
 vec2 dxSkenu=dFdx(sourSkenu), dySkenu=dFdy(sourSkenu);
 #ifndef STAVBY
@@ -135,7 +148,7 @@ if(vahaSkenu>.002){
     slozky=mix(slozky,textureGrad(skenyPovrchu,vec3(sourSkenu+druhySkenu,vrstvaSkenu*2.+1.),dxSkenu,dySkenu).rgb,podilSkenu);
   }
   odraz=mix(odraz,vec3(dot(odraz,vec3(.2126,.7152,.0722))),bezOdstinu);
-  diffuseColor.rgb*=max(vec3(.29),1.+(odraz-.502)*2.22*vahaSkenu);
+  diffuseColor.rgb*=max(vec3(.29),1.+(odraz-stredSkenu)*2.22*vahaSkenu);
   sklonSkenu=(slozky.rg-.502)*vec2(1.,-1.)*1.35*vahaSkenu;
   mapaLesku+=.054*(1.-slozky.b)*vahaSkenu;
 }

@@ -205,7 +205,8 @@ export function dreviny(zaklad, pas, biom, styl, [lon, lat], nadMorem = 0) {
     if (nadMorem < 1300 && Math.abs(lat) + Math.max(0, nadMorem) / 140 < 40.3) return ['ker', 'palma'];
     return ['ker', amerika && lat > 24 ? 'smrk' : afrika || lon > 34 && lon < 56 && lat < 24 ? 'akacie' : 'listnac'];
   }
-  if (pas === 'savana' && (amerika || lon > 60)) return ['listnac', 'akacie'];
+  // Na mexické náhorní plošině rostou mezi listnáči borovice, akácie až níž.
+  if (pas === 'savana' && (amerika || lon > 60)) return amerika && lat > 14 && nadMorem > 1500 ? ['listnac', 'borovice', .2] : ['listnac', 'akacie'];
   if (pas === 'hory') {
     if (amerika && lat > 14 && lat < 32) return ['borovice', 'ker'];
     if (lat < 23.5 || lon > 34 && lon < 72 && lat < 41 || styl === 'suche') return ['listnac', 'ker'];
@@ -219,6 +220,7 @@ export function dreviny(zaklad, pas, biom, styl, [lon, lat], nadMorem = 0) {
   if (pas === 'sever' && biom === 3) return ['borovice', 'listnac'];
   if (pas === 'sever' && biom === 5 && amerika && lon > -100 && lat < 38 && nadMorem < 900) return ['borovice', 'listnac'];
   if (pas === 'mirne' && jih) return ['listnac', 'smrk', .15];
+  if (pas === 'mirne' && amerika && lat < 37 && nadMorem < 900) return ['listnac', 'borovice', .3];
   if (pas === 'mirne' && lon > 75 && lon < 100 && lat < 32) return ['listnac', 'borovice', .4];
   if (pas === 'mirne' && (styl === 'vychod' || lon > 34 && lon < 75 && lat < 39)) return ['listnac', 'borovice'];
   if (pas === 'more' && (jih || amerika)) return ['oliva', 'listnac'];

@@ -98,6 +98,12 @@ test('Napůl zmapovaná čtvrť je podezřelá, jen když její domy nezmapovali
 
 const postavVIDA = (vida, mapa = [], podil) => { const d = krajina({ buildings:mapa }); doplnVIDA(d, structuredClone(vida).map(b => ({ ...b, vida:true })), podil); return d.buildings; };
 const xy = (p, k) => p.map(q => q[k]), rozsah = (p, k) => [Math.min(...xy(p, k)), Math.max(...xy(p, k))].map(v => +v.toFixed(6));
+test('Přistávací dráha ani pojezdová cesta se za halu nepočítá, hangár vedle nich zůstane', () => {
+  const letiste = { drahy:[{ p:[[-600, 0], [600, 0]] }], pojezdy:[{ p:[[0, 100], [400, 100]] }], plochy:[{ druh:'taxiway', p:ctverec(-300, 300, 40, 12) }, { druh:'apron', p:ctverec(300, 300, 60) }] };
+  const d = krajina({ letiste });
+  doplnVIDA(d, [['draha', 100, 5, 120, 20], ['pojezd', 200, 104, 90, 9], ['plocha', -300, 304, 30, 10], ['hangar', 200, 150, 25, 20], ['terminal', 300, 300, 30, 15]].map(([id, x, z, a, b]) => ({ id, p:ctverec(x, z, a, b), vida:true })));
+  assert.deepEqual(d.buildings.map(b => b.id).sort(), ['hangar', 'terminal']);
+});
 test('Sousedé, kteří se o kousek překrývají, zůstanou oba a menší se odřízne', () => {
   const velky = { id:'v', p:ctverec(0, 0, 8, 6) }, maly = { id:'m', p:ctverec(12.5, 0, 5) };
   for (const poradi of [[velky, maly], [maly, velky]]) {

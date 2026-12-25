@@ -119,11 +119,11 @@ Bodových vrstev je 55 a mají dohromady 1 088 míst (`assets/body-vrstvy.js` a 
 Velikost dat (i ta jde do zařízení po klepnutí na „Uložit do zařízení“):
 
 <!-- přehled data: začátek (doplňuje tools/prehled.mjs) -->
-Složka `data/` má 45,0 MB v 70 souborech a složkách. Největší:
+Složka `data/` má 45,2 MB v 70 souborech a složkách. Největší:
 
 | Soubor | Velikost |
 | --- | ---: |
-| `data/planeta/` (13 souborů) | 19,1 MB |
+| `data/planeta/` (13 souborů) | 19,3 MB |
 | `data/dejiny/` (20 souborů) | 5,1 MB |
 | `data/staty.json` | 3,2 MB |
 | `data/reky_vse.json` | 2,5 MB |

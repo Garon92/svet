@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { strom, podStromy } from '../assets/planeta/vegetace.js';
+import { PORADI_STROMU } from '../assets/planeta/patro-lesa.js';
 import { povrch } from '../assets/planeta/prostor.js';
 
 function over(geo) {
@@ -48,14 +49,16 @@ test('Na všechny kmeny stačí jeden kontaktní stín a leží těsně nad zem�
   assert.equal(skupina.children.length, 0);
   stiny.pridej(skupina, [-5,3,-4,1,0,0,.4, 6,3,3,1,0,1,.6]);
   assert.equal(skupina.children.length, 1);
-  const { geometry, material } = skupina.children[0];
+  const { geometry, material, renderOrder } = skupina.children[0];
   const p = geometry.attributes.position;
   assert.equal(p.count, 18);
   for (let i = 0; i < p.count; i++) {
     const vyska = p.getY(i) - relief(p.getX(i), p.getZ(i));
     assert.ok(vyska > 0 && vyska < .1);
   }
-  assert.ok(material.transparent && !material.depthWrite);
+  // Mísí se s barvou země, ale kreslí se před stromy. Kmen by jinak měl u paty tmavý pruh.
+  assert.ok(material.blending === T.CustomBlending && !material.transparent && !material.depthWrite);
+  assert.ok(renderOrder > 0 && renderOrder < PORADI_STROMU);
   let uvolneno = 0;
   material.addEventListener('dispose', () => uvolneno++);
   geometry.dispose();

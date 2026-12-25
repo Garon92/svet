@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=e7a19b01';
-import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES, SEKANA } from './puda.js?v=e7a19b01';
+import { omez } from './prostor.js?v=bfd31c0c';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES, SEKANA } from './puda.js?v=bfd31c0c';
 
 // Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
 // od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy
@@ -89,3 +89,8 @@ export function sirsiZastavba(kod,n,k) {
 export function shluky(x,z) {
   return .5+.17*Math.sin(.133*x+.081*z)+.17*Math.sin(.327*z-.194*x)+.16*Math.sin(.039*x-.048*z);
 }
+
+// Poloměr kmene u země v metrech modelu v základní velikosti. Městský strom vysoký dvanáct
+// metrů má kmen silný kolem čtyřiceti centimetrů, poměr výšky a tloušťky bývá 30 až 40.
+const KMENY = { prales:.34, palma:.17, datle:.24, ovocny:.13, briza:.14, borovice:.18, smrk:.17, cypris:.16, oliva:.26, akacie:.2, ker:.062, baobab:1.45 };
+export const silaKmene = druh => KMENY[druh] ?? .2;

@@ -5,10 +5,10 @@
 // nepřepíná. Všude na světě se přidá dvojice družicových snímků pro krajinu
 // za výřezem, bez leteckého snímku i pod ním.
 import * as T from '../vendor/three-187/three.module.js';
-import { doMapy } from './prostor.js?v=e7a19b01';
-import { dlazdice, umisteni, naDlazdicich, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista, kotvaUlic } from './letecky-mapa.js?v=e7a19b01';
-import { suchoKraje } from './mapa-travy.js?v=e7a19b01';
-import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=e7a19b01';
+import { doMapy } from './prostor.js?v=bfd31c0c';
+import { dlazdice, umisteni, naDlazdicich, okno, poradi, ctverecDruzice, umisteniObrazu, expozice, dolniSnih, jasPovrchu, porovnej, ladeniMista, kotvaUlic } from './letecky-mapa.js?v=bfd31c0c';
+import { suchoKraje } from './mapa-travy.js?v=bfd31c0c';
+import { ORTOFOTA, zdrojeMista, stredDlazdice, nejvic } from './ortofota.js?v=bfd31c0c';
 
 // Výřez kryje blok 5 × 5 dlaždic, mozaika 8 × 8 pojme i sousední blok.
 const VYREZ = 5, SIRE = 8, PRECHOD = .65, POSUN = .8;
@@ -394,7 +394,7 @@ export function letecky({ uspora, internet, zima=()=>false, vlakno=() => {
       u.jasPovrchu.value = jasPovrchu(teren);
       u.slunceSnimku.value.set(...slunceFoceni(origin[1])).normalize();
       if(cista) {
-        const t = u.cistaZem.value = new T.DataTexture(cista.body,cista.n,cista.n);
+        const t = u.cistaZem.value = new T.DataTexture(cista.body,cista.n,2*cista.n);
         t.colorSpace = T.SRGBColorSpace;
         t.magFilter = T.LinearFilter;
         t.minFilter = T.LinearMipmapLinearFilter;

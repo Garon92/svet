@@ -90,6 +90,9 @@ směrodatná odchylka je 1,8 °C. O víc než 5 °C se liší tři města v hor�
   mimo pobřeží žádné. Vysoko v horách se ztrácejí.
 - **Druh palmy** určuje kraj: v Kalifornii, Arizoně a Kambodži vějířové, v suchých krajích
   a u Středozemního moře datlovníky, jinde kokosové. Je to odhad převládajícího druhu.
+- **Oprava krajiny podle srážek.** Hrubá mapa klade třeba Mogadišo do deštného lesa a Washington do stepi.
+  Rozhoduje proto i poměr ročních srážek k možnému výparu: pod 0,18 je poušť, v tropech pod 0,5 savana,
+  v mírném pásu pod 0,35 step, a step nad 1 patří k mírnému pásu. Změnilo se 35 z 992 měst. Domů se oprava netýká.
 - **Teplota bez předpovědi** (oblečení lidí, déšť nebo sníh) vychází ze stejné mřížky.
 
 ### Sníh a led

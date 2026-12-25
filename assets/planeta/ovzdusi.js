@@ -1,14 +1,19 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=e7a19b01';
-import { zaklad, obloha } from './obloha.js?v=e7a19b01';
-import { sitToku } from './spad.js?v=e7a19b01';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=e7a19b01';
-import { podilKod, HUSTOTA } from './opar.js?v=e7a19b01';
-import { lezi } from './snih.js?v=e7a19b01';
+import { generator } from './prostor.js?v=bfd31c0c';
+import { zaklad, obloha } from './obloha.js?v=bfd31c0c';
+import { sitToku } from './spad.js?v=bfd31c0c';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=bfd31c0c';
+import { podilKod, HUSTOTA } from './opar.js?v=bfd31c0c';
+import { lezi } from './snih.js?v=bfd31c0c';
+import { N, rozbehVody, vlnobiti } from './vlnobiti.js?v=bfd31c0c';
 
 function sum() {
   const gen = generator('obloha');
-  const textura = new T.DataTexture(Uint8Array.from({ length: 256 * 256 * 4 }, () => gen() * 256), 256, 256);
+  return dlazdice(Uint8Array.from({ length: 256 * 256 * 4 }, () => gen() * 256), 256);
+}
+
+function dlazdice(data, n) {
+  const textura = new T.DataTexture(data, n, n);
   textura.wrapS = textura.wrapT = T.RepeatWrapping;
   textura.generateMipmaps = true;
   textura.minFilter = T.LinearMipmapLinearFilter;
@@ -30,7 +35,8 @@ function sit(geo, uniforms, nebe) {
       ${nebe ? '' : `
       vec2 p=world.xz+pocatek.xz;
       float blizko=1.-smoothstep(24.,85.,length(position.xz));
-      world.y+=vlna(p,hloubkaVody(p)).z*blizko;
+      float h=hloubkaVody(p);
+      world.y+=vlna(p,h).z*blizko+nabeh(p,h,rozbehVln(p))*(1.-smoothstep(90.,170.,length(position.xz)));
       `}
       bod=world.xyz;
       gl_Position=projectionMatrix*viewMatrix*world;
@@ -63,10 +69,11 @@ function sit(geo, uniforms, nebe) {
 
 // Proměnné skutečných snímků dají vodě barvu daného místa.
 export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
-  const textura = new T.DataTexture(hloubka, data.size, data.size, T.RedFormat);
+  const textura = new T.DataTexture(rozbehVody(hloubka, data.size, data.step), data.size, data.size, T.RGFormat);
   textura.magFilter = textura.minFilter = T.LinearFilter;
   textura.needsUpdate = true;
-  const mracna = sum();
+  const mracna = sum(), poleVln = dlazdice(vlnobiti(), N);
+  poleVln.anisotropy = 4;
   const sun = new T.Vector3(-.55, .82, .46).normalize();
   const opar = new T.Color(0xc3e6ee);
   s.fog = new T.FogExp2(opar, HUSTOTA.jasno);
@@ -77,7 +84,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
     unos:{value:new T.Vector2()}, smerVetru:{value:new T.Vector2(1,0)}, kapky:{value:0},
     cas, den: { value: 1 }, teplo: { value: 0 }, mraky: { value: .14 }, mlha: { value: HUSTOTA.jasno },
     vyska: { value: 0 }, vitr: { value: .4 }, pocatek: { value: new T.Vector3() },
-    sun: { value: sun }, opar: { value: opar }, hloubka: { value: textura }, poleSumu: { value: mracna },
+    sun: { value: sun }, opar: { value: opar }, hloubka: { value: textura }, poleSumu: { value: mracna }, vlnobiti: { value: poleVln },
     sirka: { value: data.size * data.step }, jezero: { value: jezero },
     zamrz: { value: new T.Vector4() }, svitLedu: { value: new T.Vector3() },
     zrcadlit: { value: 0 }, zrcadlo: { value: null }, promitni: { value: new T.Matrix4() },
@@ -205,6 +212,6 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
       }
       svetlo.position.copy(cil).addScaledVector(sun, sun.y < 0 ? -110 : 110);
     },
-    zrus() { zrusOdrazy?.(); textura.dispose(); mracna.dispose(); svetlo.shadow.dispose(); },
+    zrus() { zrusOdrazy?.(); textura.dispose(); mracna.dispose(); poleVln.dispose(); svetlo.shadow.dispose(); },
   };
 }

@@ -17,7 +17,8 @@ obkreslených domů ukazuje ve hře panel **Data** v řádku „Domy ze snímku�
    v OpenStreetMap pocházejí z katastru, se na družicovou mapu vůbec neptá.
 3. **Kde stojí.** Algoritmus hledá na snímku obdélníky: jednolitou plochu s ostrým okrajem a stínem na
    odvrácené straně, ve směru sousedních hran ([obkres-strech.js](../assets/planeta/obkres-strech.js)). Na cestě,
-   kolejích, vodě, hřišti ani parkovišti nic nestaví. Skončí, když plocha střech dosáhne 85 % odhadu družice.
+   kolejích, vodě, hřišti ani parkovišti nic nestaví. Přistávací dráhy a pojezdové cesty se vynechají i u půdorysů
+   z cizích map, světlý beton totiž bývá zapsaný jako hala. Skončí, když plocha střech dosáhne 85 % odhadu družice.
 4. **Jak velké jsou.** Řada domků splývá ze vzduchu v jednu dlouhou střechu. Hra ji rozdělí podle toho,
    jak široké parcely v zemi bývají. Ve vysokých čtvrtích nechává panelové domy vcelku
    ([parcely.js](../assets/planeta/parcely.js)). Šířky parcel jsou ruční odhad.

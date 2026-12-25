@@ -218,9 +218,9 @@ test('Sken povrchu nemění odstín, nese jen rozdíl od svého průměru',()=>{
   assert.ok(odchylka[2]<odchylka[1]*1.05,'modrá nesmí kolísat víc než zelená');
 });
 
-test('Atlas povrchů má osm dvojic snímků, rozpoznatelnou hlavičku a omezenou velikost',()=>{
+test('Atlas povrchů má deset dvojic snímků, rozpoznatelnou hlavičku a omezenou velikost',()=>{
   const b=readFileSync(new URL('../data/planeta/povrchy.bin',import.meta.url));
-  assert.deepEqual([...b.subarray(0,8)],[83,86,80,1,128,1,16,0]);
+  assert.deepEqual([...b.subarray(0,8)],[83,86,80,1,128,1,20,0]);
   assert.equal(b.toString('ascii',16,20),'WEBP');
-  assert.ok(b.length<900000);
+  assert.ok(b.length<950000);
 });

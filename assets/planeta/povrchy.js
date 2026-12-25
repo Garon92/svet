@@ -1,21 +1,21 @@
-import { bezStinu } from './dlouhe-stiny.js?v=e7a19b01';
-import { N, prameny, osvetli, predSvetly } from './horizont.js?v=e7a19b01';
-import { povetrnost, jemnyRelief } from './materialy.js?v=e7a19b01';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=e7a19b01';
-import { texturaTerenu } from './podlozi.js?v=e7a19b01';
-import { fasada } from './fasada.js?v=e7a19b01';
-import { miraVrcholu } from './mira-sten.js?v=e7a19b01';
-import { sOparem } from './opar.js?v=e7a19b01';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=e7a19b01';
-import { prazdneSnimky } from './letecky.js?v=e7a19b01';
-import { suchoKraje } from './mapa-travy.js?v=e7a19b01';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=e7a19b01';
-import { druhPoleGlsl } from './slepa-pole.js?v=e7a19b01';
-import { pomuckyDveri } from './dvere.js?v=e7a19b01';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=e7a19b01';
-import { kresbaDlazby } from './dlazba.js?v=e7a19b01';
-import { lezici } from './snih.js?v=e7a19b01';
-import { stinPlotu } from './plot-kresba.js?v=e7a19b01';
+import { bezStinu } from './dlouhe-stiny.js?v=bfd31c0c';
+import { N, prameny, osvetli, predSvetly } from './horizont.js?v=bfd31c0c';
+import { povetrnost, jemnyRelief } from './materialy.js?v=bfd31c0c';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=bfd31c0c';
+import { texturaTerenu } from './podlozi.js?v=bfd31c0c';
+import { fasada } from './fasada.js?v=bfd31c0c';
+import { miraVrcholu } from './mira-sten.js?v=bfd31c0c';
+import { sOparem } from './opar.js?v=bfd31c0c';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=bfd31c0c';
+import { prazdneSnimky } from './letecky.js?v=bfd31c0c';
+import { suchoKraje } from './mapa-travy.js?v=bfd31c0c';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=bfd31c0c';
+import { druhPoleGlsl } from './slepa-pole.js?v=bfd31c0c';
+import { pomuckyDveri } from './dvere.js?v=bfd31c0c';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=bfd31c0c';
+import { kresbaDlazby } from './dlazba.js?v=bfd31c0c';
+import { lezici } from './snih.js?v=bfd31c0c';
+import { stinPlotu } from './plot-kresba.js?v=bfd31c0c';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -106,6 +106,8 @@ float bilaZem=smoothstep(.42,.66,min(zakladBarvy.r,min(zakladBarvy.g,zakladBarvy
 float pole = smoothstep(.12,.79,-kryt.y);
 float plaz=smoothstep(.33,.66,kryt.y)*(1.-odkrytaSkala);
 float pisek = max(sucho,plaz)*(1.-dlazba)*(1.-pole);
+// Kam na pláži vybíhají vlny, zůstává písek mokrý a tmavý.
+float mokry = uMore*plaz*(.62*(1.-smoothstep(.24,.34,misto.y+.2*(stred.r-.5)))+.38*(1.-smoothstep(.3,.8,misto.y+.3*(stred.g-.5))));
 svah*=1.-.91*plaz;
 float rozmanitost = (velke-.72)*.67 + drobne*.38;
 diffuseColor.rgb *= 1. + rozmanitost * (1.-dlazba*.69);
@@ -153,11 +155,9 @@ if (pole>.01) {
 ${kresbaDlazby} else if (pisek>.01) {
   float vlnka = sin(q.y*15.+3.*stred.r+.47*zrnka.b+12.*makro.r);
   float vlny = (.053*vlnka+.31*(zrnka.g-.5)) * (1.-smoothstep(6.,46.,dal));
-  float mokry = (1.-smoothstep(.14,1.16,misto.y+.18*stred.r))*plaz;
   vec3 pisekNaBrehu=mix(vec3(.63,.48,.31),vec3(.99,.835,.56),.43*makro.r+.57*stred.g)*tonPisku;
   diffuseColor.rgb=mix(diffuseColor.rgb,pisekNaBrehu,.44*plaz*(1.-bilaZem));
-  diffuseColor.rgb *= 1.+(vlny-.39*mokry)*pisek*(1.-svah);
-  mapaLesku=max(mapaLesku,.23*mokry);
+  diffuseColor.rgb *= 1.+vlny*(1.-mokry)*pisek*(1.-svah);
 } else if (dal < 130. && misto.y < snih) {
   // Suché a zelené trsy, tmavší kořeny v prohlubních. Na šedé a modravé zemi slábnou.
   float travnata = smoothstep(1.2,1.6,diffuseColor.g/max(.002,diffuseColor.b));
@@ -166,6 +166,8 @@ ${kresbaDlazby} else if (pisek>.01) {
   diffuseColor.rgb *= mix(vec3(1.),ton*(.68+.54*zrnka.r),travnata*(1.-smoothstep(17.,124.,dal)));
 }
 ${snimekZeme}
+diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.54,.53),mokry);
+mapaLesku=max(mapaLesku,.3*mokry);
 float mokro = pocasiZeme.x * (1.-svah);
 if (mokro > .001) {
   diffuseColor.rgb *= 1.-mokro*.32;
@@ -180,6 +182,8 @@ float skvrny = (stred.r-.5)*(1.-.7*smoothstep(50.,240.,dal));
 float uklizeno = lezici>.004 ? smoothstep(.36,.76,kryt.x+.62*(stred.g-.5)+.24*(zrnka.r-.5))*smoothstep(.1,.5,dlazba) : 0.;
 float poprasek = smoothstep(.18,.79,max(pocasiZeme.y,lezici-.4*svah-.8*strme)-.28*svah+.41*skvrny);
 poprasek = mix(poprasek,max(smoothstep(.18,.79,pocasiZeme.y+.41*skvrny),lezici*mix(.5-.3*smoothstep(.3,.62,makro.g)+.35*skvrny,.84+.2*skvrny,zamrz.w)),uklizeno);
+// Sníh na pláži spláchnou vlny, dokud moře nezamrzne.
+poprasek *= 1.-smoothstep(.02,.5,mokry)*(1.-zamrz.y);
 diffuseColor.rgb = mix(diffuseColor.rgb,barvaSnehu(stred.r),poprasek*.92);
 `;
 
@@ -249,7 +253,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
     mat.addEventListener('dispose',()=>osvetleni.zrus());
   }
   mat.customProgramCacheKey = () => domy ? 'fasada' : shora ? 'zemShora' : 'zem';
-  if(shora) mat.depthTest = mat.depthWrite = false;
+  if(shora) { mat.depthTest = mat.depthWrite = false; mat.defines={...mat.defines,SHORA:1}; }
   if(domy) mat.defines={...mat.defines,STAVBY:1};
   if(suchoKraje(oblast?.podnebi)>0) mat.defines={...mat.defines,SUCHY_KRAJ:1};
   const napisy=domy ? texturaNapisu(oblast?.stat || oblast?.odhadJizdy,oblast?.bod) : null;
@@ -295,7 +299,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
       uniform sampler2D zrno, mapaZahrad;
       uniform highp sampler2DArray skenyPovrchu;
       uniform float zapniSkeny;
-      uniform float sucho;
+      uniform float sucho, uMore;
       uniform vec3 tonPisku;
       uniform vec2 posun;
       uniform vec4 pocasiZeme, zamrz;
@@ -364,4 +368,4 @@ export function stinStaveb() {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=e7a19b01';
+export { strom } from './vegetace.js?v=bfd31c0c';

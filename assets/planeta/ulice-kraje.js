@@ -1,5 +1,5 @@
-import { losBodu } from './prostor.js?v=e7a19b01';
-import { ULICE_ZEMI } from './ulice-zeme.js?v=e7a19b01';
+import { losBodu } from './prostor.js?v=bfd31c0c';
+import { ULICE_ZEMI } from './ulice-zeme.js?v=bfd31c0c';
 
 // Povrch ulic, u kterých ho mapa neuvádí. Rozhodují sousední ulice se známým povrchem, a kde
 // žádné nejsou, podíl nezpevněných ulic v zemi a hustota zástavby: v centrech bývá asfalt i tam,
@@ -63,6 +63,41 @@ function losy(t, [lon, lat]) {
     sam: n => losBodu(a, b, n),
     ctvrt(n) { const s = .5 * (losBodu(a, b, n) + losBodu(c, d, n + 50)); return s < .5 ? 2 * s * s : 1 - 2 * (1 - s) ** 2; }
   };
+}
+
+// Pěšina v zeleni bez údaje mívá stejný povrch jako známé pěšiny kolem ní. Kde žádné nejsou, bývá
+// asfaltová nebo mlatová, v zemi s hliněnými ulicemi hliněná. Dlažba z městských chodníků tam nepatří.
+const DRUHY_PESIN = { asphalt:'asphalt', chipseal:'asphalt', concrete:'concrete', 'concrete:plates':'concrete', paving_stones:'paving_stones', brick:'paving_stones',
+  sett:'sett', stone:'sett', cobblestone:'sett', unhewn_cobblestone:'sett', compacted:'compacted', fine_gravel:'compacted', gravel:'compacted', pebblestone:'compacted',
+  dirt:'dirt', ground:'dirt', grass:'dirt', mud:'dirt' };
+const SYPKE = new Set(['compacted', 'dirt']), PESI = new Set([undefined, 'footway', 'pedestrian', 'path']);
+function povrchyPesin({ roads, cover, size, step, origin }, nezpevnene) {
+  if (!cover || !size) return;
+  const zelen = (x, z) => [10, 20, 30, 40, 41, 90].includes(cover[(size * size - 1) / 2 + Math.round(x / step) + size * Math.round(z / step)]);
+  const B = 175, znama = new Map(), nezname = [];
+  for (const t of roads) {
+    if (t.trida !== 'path' || t.koleje || t.most || t.chodnik || !PESI.has(t.podtrida) || !(t.p?.length > 1)) continue;
+    const [x, z] = t.p[t.p.length >> 1], druh = DRUHY_PESIN[t.dlazdeni];
+    if (!zelen(x, z)) continue;
+    if (!t.dlazdeni && t.povrch !== 'unpaved') nezname.push({ t, x, z });
+    else if (druh && !t.odhadPovrchu) {
+      const k = klic(x, z, B);
+      if (!znama.has(k)) znama.set(k, []);
+      znama.get(k).push({ x, z, druh, w: Math.min(200, delka(t.p)) });
+    }
+  }
+  for (const { t, x, z } of nezname) {
+    const vahy = nezpevnene > .5 ? { asphalt:15, compacted:30, dirt:60 } : { asphalt:60, compacted:45 };
+    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const s of znama.get(klic(x + i * B, z + j * B, B)) || [])
+      vahy[s.druh] = (vahy[s.druh] || 0) + s.w * Math.exp(-((s.x - x) ** 2 + (s.z - z) ** 2) / DOSAH ** 2);
+    // Převažující druh dostane víc, než je jeho podíl. Pěšiny jednoho parku se obvykle neliší.
+    const pevna = t.povrch === 'paved' || t.zpevneno, vyber = Object.entries(vahy).filter(([d]) => !pevna || !SYPKE.has(d)).map(([d, v]) => [d, v ** 1.6]);
+    let c = losy(t, origin).ctvrt(5) * vyber.reduce((s, v) => s + v[1], 0);
+    const druh = (vyber.find(v => (c -= v[1]) < 0) || vyber[0])[0];
+    t.dlazdeni = druh;
+    t.povrch = SYPKE.has(druh) ? 'unpaved' : 'paved';
+    if (SYPKE.has(druh)) t.odhadPovrchu = true;
+  }
 }
 
 export function doplnPovrchyUlic(data, profil, hustota = hustotaZastavby(data)) {
@@ -132,6 +167,7 @@ export function doplnPovrchyUlic(data, profil, hustota = hustotaZastavby(data)) 
     if (t.trida !== 'path' || t.koleje || t.most || t.podtrida === 'steps' || t.povrch || t.zpevneno || t.dlazdeni || !(t.p?.length > 1)) continue;
     if (hlinene(...t.p[t.p.length >> 1]) > .5) { t.povrch = 'unpaved'; t.dlazdeni = sypky(losy(t, data.origin)); t.odhadPovrchu = true; }
   }
+  povrchyPesin(data, nezp);
   if (data.meta) data.meta.odhadPovrchu = { neznamych: ulice.length, nezpevnenych, bezChodniku };
 }
 

@@ -8,8 +8,9 @@
 const BLIZKO = 1e-6, ROZDIL = 1e-6;
 
 export function presnaHloubka(platno,antialias) {
-  // Stejné vlastnosti, jaké žádá three.js, od prohlížeče pak dostane týž kontext.
-  const gl = platno.getContext('webgl2',{ alpha:true, depth:true, stencil:false, antialias,
+  // Kontext založí tenhle dotaz, three.js pak dostane týž. Až na průhlednost má vlastnosti, jaké by
+  // žádal sám. Listí a větvičky zapisují do plátna své krytí a mezerami by prosvítalo pozadí stránky.
+  const gl = platno.getContext('webgl2',{ alpha:false, depth:true, stencil:false, antialias,
     premultipliedAlpha:true, preserveDrawingBuffer:false, powerPreference:'default', failIfMajorPerformanceCaveat:false });
   const rozsah = gl?.getExtension('EXT_clip_control');
   if(!rozsah) return false;

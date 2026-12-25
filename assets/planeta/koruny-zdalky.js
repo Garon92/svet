@@ -3,7 +3,7 @@
 // Zdálky i shora mají proto stejný obrys, větve a stíny jako zblízka a stojí zlomek
 // toho, co prostorový model.
 import * as T from '../vendor/three-187/three.module.js';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=e7a19b01';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=bfd31c0c';
 
 export const STRAN = 8, SKLONY = [5, 40, 76];
 // Okraj buňky zůstane prázdný, menší úrovně textury by jinak přenesly kus vedlejšího snímku.
@@ -170,7 +170,8 @@ void pridejSnimek(inout Karta k, vec2 m, float strana, int rada, vec2 osa, float
     if(max(abs(m.x),abs(m.y))>1.) return;
   }`}
   vec2 u=bunka+m*mira;
-  vec4 c=textureGrad(snimkyStromu,u,dx,dy), p=textureGrad(povrchStromu,u,dx,dy);
+  // Trochu ostřejší obrázek zachová zrno jednotlivých listů, průměr by z koruny udělal hladké skvrny.
+  vec4 c=textureGrad(snimkyStromu,u,dx*${holy ? '.8' : '.55'},dy*${holy ? '.8' : '.55'}), p=textureGrad(povrchStromu,u,dx,dy);
   if(chybiListi>0. && p.z>.25) c*=step(chybiListi,fract(sin(dot(floor(u*vec2(${STRAN * 64}.,${SKLONY.length * 64}.)),vec2(127.1,311.7)))*4375.5));
   vec3 n=vec3(p.xy*2.-1.,0.);
   n.z=sqrt(max(0.,1.-dot(n.xy,n.xy)));
@@ -213,14 +214,18 @@ layout(location=0) out vec4 barva; layout(location=1) out vec4 povrch;
 in vec2 u; in vec3 b, n; in float h;
 uniform sampler2D mapa, vetvicky; uniform float listi;
 void main(){
+#ifdef VETVICKY
+  // Listy se musí vyfotit jeden po druhém. Rozmazaná úroveň by z každé větvičky udělala jediný obří list.
+  vec4 t=textureGrad(mapa,u,dFdx(u)*.3,dFdy(u)*.3);
+#else
   vec4 t=texture(mapa,u);
+#endif
   bool kura, kvet=false, vetvicka=false;
   vec3 c;
 #ifdef VETVICKY
   kura=u.x<${cislo(KURA / SIRKA)} && u.y>${cislo(1 - KURA / VYSKA)};
   kvet=floor(u.x*${SLOUPCE}.)==${VETVE.kvety % SLOUPCE}. && floor(u.y*${RADY}.)==${RADY - 1 - Math.floor(VETVE.kvety / SLOUPCE)}.;
-  vec2 dx=dFdx(u)*vec2(${SIRKA}.,${VYSKA}.), dy=dFdy(u)*vec2(${SIRKA}.,${VYSKA}.);
-  if(!kura && t.a*(1.+.1*max(0.,log2(max(dot(dx,dx),dot(dy,dy)))))<.38) discard;
+  if(!kura && t.a<.45) discard;
   c=t.rgb/max(.12,t.a)*b;
 #else
   kura=u.x>.5 && u.x<.584 && u.y>.416 && u.y<.5;
@@ -228,8 +233,8 @@ void main(){
   if(!kura) {
     // Holá koruna: na trsech místo listí větvičky. Vedle větviček zblízka zbude jen kmen.
     if(listi<0.) {
-      if(u.y<.5 || texture(vetvicky,u*2.).a<.3) discard;
-      c=vec3(.112,.09,.074)*(.82+.4*t.g);
+      if(u.y<.5 || (listi<-1.5 ? texture(vetvicky,vec2(u.x,u.y*2.-1.)).a : texture(vetvicky,u*2.).a)<.3) discard;
+      c=vec3(.128,.094,.067)*(.82+.4*t.g);
       vetvicka=true;
     } else if(listi<.5 || t.a<.31) discard;
   }
@@ -388,7 +393,12 @@ export function snimkyDruhu(grafika, listi, model, zblizka, bunka) {
   Object.assign(karta.userData, { opada: model.userData.opada, nasazeni: model.userData.nasazeni });
   return {
     karta, opada, listi: listi.karta(plna), hola: opada ? listi.karta(hola, true) : null,
-    vyfotHolou() { if (!hola.barva.value) dosad(hola, vypujc(grafika, klic + ':h', a => a.vyfot([{ geo: model, mapa: atlas, vetvicky, listi: -1 }], rozmer, bunka))); },
+    // Strom s vlastními holými větvemi dá na snímek jen kmen, ostatní druhy mají větvičky na trsech.
+    vyfotHolou(vetve) {
+      if (hola.barva.value) return;
+      if (vetve) hola.obrys.value = obrysStromu([model, vetve], rozmer, true);
+      dosad(hola, vypujc(grafika, klic + ':h', a => a.vyfot([{ geo: model, mapa: atlas, vetvicky, listi: vetve ? 0 : -1 }, ...vetve ? [{ geo: vetve, mapa: atlas, vetvicky: listi.zimni(), listi: -2 }] : []], rozmer, bunka)));
+    },
     pamet: () => pujcene.reduce((s, q) => s + q.bajtu, 0),
     zrus() { karta.dispose(); for (const q of pujcene) q.vrat(); },
   };

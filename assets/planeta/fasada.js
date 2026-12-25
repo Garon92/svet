@@ -1,15 +1,16 @@
-import { kresbaObrubniku } from './znaceni.js?v=e7a19b01';
-import { povrchStrechy } from './krytina.js?v=e7a19b01';
-import { okno } from './okna.js?v=e7a19b01';
-import { rozmery } from './ctvrt.js?v=e7a19b01';
-import { parapetKod } from './parapet.js?v=e7a19b01';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=e7a19b01';
-import { kresbaDveri } from './dvere.js?v=e7a19b01';
-import { zdivo } from './ornament.js?v=e7a19b01';
-import { kresbaChodniku } from './dlazba.js?v=e7a19b01';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=e7a19b01';
-import { kresbaPlotu } from './plot-kresba.js?v=e7a19b01';
-import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=e7a19b01';
+import { kresbaObrubniku } from './znaceni.js?v=bfd31c0c';
+import { povrchStrechy } from './krytina.js?v=bfd31c0c';
+import { okno } from './okna.js?v=bfd31c0c';
+import { rozmery } from './ctvrt.js?v=bfd31c0c';
+import { parapetKod } from './parapet.js?v=bfd31c0c';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=bfd31c0c';
+import { kresbaDveri } from './dvere.js?v=bfd31c0c';
+import { zdivo } from './ornament.js?v=bfd31c0c';
+import { kresbaChodniku } from './dlazba.js?v=bfd31c0c';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=bfd31c0c';
+import { kresbaSypke } from './sypke-cesty.js?v=bfd31c0c';
+import { kresbaPlotu } from './plot-kresba.js?v=bfd31c0c';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=bfd31c0c';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -37,7 +38,7 @@ const pilir=(pul,vystup,jas=.05)=>`{
 // -1 doplněk, -5 čára, -6 kámen, -7 dveře, -8 zábradlí, -9 markýza, -10 lucerna.
 // Hodnoty pod -17 se používají pro podrobnosti přízemí a zahrad.
 export const fasada=`
-  float sparaChodniku=0., skenPlotu=0.;
+  float sparaChodniku=0., skenPlotu=0., silaSterku=1.;
 if (patro.x>=0. && dal<1640.) {
   float poleX=naStene.x, kodTypu=floor(naStene.z+.5);
   float druh=floor(mod(kodTypu,64.)*.5);
@@ -680,16 +681,7 @@ if (patro.x>=0. && dal<1640.) {
   float zrnko=(noise2(misto.xz*45.)-.5)*(1.-smoothstep(7.,32.,dal));
   float vada=noise2(misto.xz*1.3)-.5;
   if(typPovrchu>=79.) {
-    // Prašná cesta nemá rovný okraj ani obrubník. Příčná poloha je −1 až 1 a vyjeté koleje
-    // jsou o něco tmavší a hladší než krajnice.
-    float napric=(patro.x+typPovrchu)*2.381, okraj=abs(napric)+.24*(noise2(misto.xz*.7)-.5)+.13*(noise2(misto.xz*3.1)-.5);
-    if(okraj>.93) discard;
-    float koleje=(1.-smoothstep(.05,.2,abs(abs(napric)-.42)))*(1.-smoothstep(60.,150.,dal));
-    diffuseColor.rgb*=1.-.1*koleje+.07*smoothstep(.7,.95,okraj);
-    float sterk=step(79.5,typPovrchu);
-    vec2 sut=misto.xz*vec2(16.,17.);
-    float kaminek=hash2(floor(sut+noise2(sut)))-.5;
-    diffuseColor.rgb*=.98+.27*vada+.25*zrnko+.52*kaminek*(1.-.73*sterk)*(1.-smoothstep(6.,29.,dal));
+    ${kresbaSypke}
   }else{
     bool dlazba=typPovrchu==76.;
     bool beton=typPovrchu==78.;

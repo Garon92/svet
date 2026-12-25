@@ -151,6 +151,22 @@ test('Pěšina mezi hliněnými ulicemi je hliněná, schody a pěšina ve vydl�
   assert.equal(mali.roads.at(-1).povrch, undefined); assert.equal(cesko.roads.at(-2).povrch, undefined);
 });
 
+test('Pěšina v parku bez údaje má povrch jako známé pěšiny kolem, městský chodník zůstane', () => {
+  const size = 321, step = 8, park = (znamy, stat = 'CZE', kod = 30) => {
+    const d = { origin: [14.4, 50.1], meta: {}, buildings: [], size, step, cover: new Uint8Array(size * size).fill(kod), roads: [] };
+    for (let i = 0; i < 24; i++) d.roads.push({ trida: 'path', podtrida: 'footway', w: 1.65, p: [[-300 + 25 * i, 0], [-300 + 25 * i, 40], [-300 + 25 * i, 80]], ...(i % 2 && znamy ? { dlazdeni: znamy } : {}) });
+    doplnPovrchyUlic(d, { stat, pas: 'mirne' });
+    return d.roads.filter((_, i) => !(i % 2 && znamy));
+  };
+  const jako = (d, druhy) => d.filter(t => druhy.includes(t.dlazdeni)).length / d.length;
+  assert.ok(jako(park('sett'), ['sett']) > .7); assert.ok(jako(park('fine_gravel'), ['compacted']) > .7);
+  assert.ok(park('asphalt').filter(t => t.dlazdeni === 'asphalt').every(t => t.povrch === 'paved' && !t.odhadPovrchu));
+  // Bez známých pěšin asfalt nebo mlat, v Mali hlína. V zástavbě povrch určí chodník.
+  assert.equal(jako(park(), ['asphalt', 'compacted']), 1);
+  assert.ok(jako(park(undefined, 'MLI'), ['dirt', 'compacted']) > .7);
+  assert.ok(park(undefined, 'CZE', 50).every(t => t.dlazdeni === undefined));
+});
+
 test('Čáry leží na vozovce, krajní chybí u chodníku a úzkou japonskou ulici lemují', () => {
   for (const trida of ['trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service']) for (const stat of ['USA', 'CZE', 'JPN', 'ZAF']) for (const w of [3.5, 4.4, 5.6, 7, 9.7, 14]) for (const pruhy of [undefined, 1, 2, 3, 4])
     for (const [a, b] of znaceniVozovky({ trida, pruhy }, w, stat, [0, 0])) assert.ok(a < b && a >= -w / 2 && b <= w / 2, `${trida} ${stat} ${w}`);

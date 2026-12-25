@@ -1,9 +1,9 @@
 // Kresba zdí, plotů, živých plotů a vrat kolem domů. Síť je úsporná: plot je jediná plocha
 // a prkna, tvárnice, vlny plechu nebo mříž do ní kreslí shader v metrech. Souřadnice nesou
 // výšku nad zemí (-87,9 + 0,4 × metry) a metry podél plotu, vedlejší údaje druh, výšku a náhodné číslo.
-import { smichej } from './barvy-mapy.js?v=e7a19b01';
-import { cihlyKraje } from './kraje.js?v=e7a19b01';
-import { barvyHliny, stavebniBarva } from './domy.js?v=e7a19b01';
+import { smichej } from './barvy-mapy.js?v=bfd31c0c';
+import { cihlyKraje } from './kraje.js?v=bfd31c0c';
+import { barvyHliny, stavebniBarva } from './domy.js?v=bfd31c0c';
 
 const kody = { omitka:0, tvarnice:1, cihla:2, hlina:3, kamen:4, dilce:5, plech:6, vlnity:7, prkna:8, lamely:9, planky:10,
   mriz:11, pletivo:12, panely:13, rakos:14, vrataPlech:15, vrataMriz:16, vrataDrevo:17, zivy:18, zaluzie:19, sloupek:20 };

@@ -1,3 +1,6 @@
+// Stromy se kreslí až po zemi, ulicích a měkkém stínu pod korunou.
+export const PORADI_STROMU=1;
+
 // Keře jsou vidět jen zblízka, nízké patro má proto vlastní menší dlaždice.
 // Po pohybu kamery se aktualizuje jen viditelnost již hotové geometrie.
 export function rozdelPatra(les,kapradi,detail) {

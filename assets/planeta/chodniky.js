@@ -1,8 +1,8 @@
-import { omez, meze, vBudove } from './prostor.js?v=e7a19b01';
+import { omez, meze, vBudove } from './prostor.js?v=bfd31c0c';
 
-import { schodyTribuny } from './sport.js?v=e7a19b01';
-import { vyskaMola } from './nalodeni.js?v=e7a19b01';
-import { BYDLENI, AREAL } from './puda.js?v=e7a19b01';
+import { schodyTribuny } from './sport.js?v=bfd31c0c';
+import { vyskaMola } from './nalodeni.js?v=bfd31c0c';
+import { BYDLENI, AREAL } from './puda.js?v=bfd31c0c';
 
 const klic=(x,z)=>Math.floor(x/24)*65536+Math.floor(z/24);
 function index(){
@@ -227,6 +227,38 @@ export function rozlisChodniky(data) {
     });
   }
   if(data.meta)Object.assign(data.meta,{oddeleneChodniky:oddelene,mimoObec});
+}
+
+// Čára schodů vede v mapě až doprostřed ulice, na kterou navazuje. Stupně ale končí u jejího
+// kraje, jinak by na vozovce ležely jako kvádry.
+export function zkratSchody(roads) {
+  const schody=roads.filter(t=>t.podtrida==='steps' && !t.most), ulice=index();
+  if(!schody.length) return;
+  for(const t of roads) if(!t.most && !t.tunel && !t.koleje && t.trida!=='path' && t.w>=2.6) useky(t.p,(s,i)=>{
+    const chodnik=t.w>=5 ? t.kraje?.[i] || [1.53,1.53] : [0,0];
+    ulice.pridej({...s,r:chodnik.map(k=>t.w/2+k+.05),vrstva:t.vrstva||0},t.w/2+1.7);
+  });
+  const naUlici=(t,x,z)=>(ulice.v(x,z)||[]).some(q=>{
+    if(q.vrstva!==(t.vrstva||0)) return false;
+    const u=(x-q.x)*q.dx+(z-q.z)*q.dz, bok=(x-q.x)*q.dz-(z-q.z)*q.dx;
+    return u>-.5 && u<q.d+.5 && Math.abs(bok)<q.r[bok>0?0:1];
+  });
+  for(const t of schody) for(const odKonce of [false,true]) {
+    const p=odKonce ? t.p.slice().reverse() : t.p;
+    if(!naUlici(t,...p[0])) continue;
+    for(let i=1;i<p.length;i++) {
+      const [x,z]=p[i-1], dx=p[i][0]-x, dz=p[i][1]-z, n=Math.ceil(Math.hypot(dx,dz)/.2);
+      let k=1;
+      while(k<=n && naUlici(t,x+dx*k/n,z+dz*k/n)) k++;
+      if(k>n) continue;
+      // Kdyby zbyl jen kousek, zůstane čára celá a schody se srovnají se zemí.
+      const zbytek=[[x+dx*k/n,z+dz*k/n],...p.slice(i)];
+      const delka=zbytek.reduce((s,b,j)=>j ? s+Math.hypot(b[0]-zbytek[j-1][0],b[1]-zbytek[j-1][1]) : 0,0);
+      if(delka>.8) t.p=odKonce ? zbytek.reverse() : zbytek;
+      else t.podtrida='footway';
+      break;
+    }
+  }
 }
 
 // Lokální okraj malého mola i sedadla v tribunách musí zůstat pochozí

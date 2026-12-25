@@ -1,7 +1,7 @@
 // Najde na leteckém snímku letadla, která na něm stála, aby jejich modely ve hře parkovaly
 // na stejných místech. Hledá se podobnost s celým vykresleným půdorysem ve čtyřiadvaceti
 // směrech. Body půdorysů jsou v metrech od středu křídla, u dopředu, v do strany.
-import { TYPY } from './letadlo-tvar.js?v=e7a19b01';
+import { TYPY } from './letadlo-tvar.js?v=bfd31c0c';
 
 const obe = p => [p, p.map(([u, v]) => [u, -v])];
 const trup = (nos, ocas, r, od, k = 2) => [[nos, 0], [nos - k, r], [ocas + od, r], [ocas, .25 * r], [ocas, -.25 * r], [ocas + od, -r], [nos - k, -r]];

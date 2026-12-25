@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
-import { vyskovaMapa, vyskaVMape, vyskaZabalene, zabal } from '../assets/planeta/vyskova-mapa.js';
+import { METRU_KORUN, korunaZabalene, vyskovaMapa, vyskaVMape, vyskaZabalene, zabal } from '../assets/planeta/vyskova-mapa.js';
 import { naraz, veStinu, podilStinu, cilovyJas, prizpusobeni } from '../assets/planeta/oko.js';
 
 const size = 321, step = 8, rovina = { size, step, heights: new Float32Array(size * size).fill(5) };
@@ -34,6 +34,37 @@ test('Podíl stínu pozná ulici ve stínu, poledne, otevřené pole i nebe', ()
   assert.equal(podilStinu(p, oko(1.2), slunce(20, 90)), undefined);
   // Východní zeď ulice je odpoledne na slunci, západní ve stínu sama od sebe.
   assert.ok(!veStinu(h, [6.8, 20, 0], slunce(35, 270)) && veStinu(h, [-6.8, 20, 0], slunce(35, 270)));
+});
+
+// Les: koruny od čtyř do dvanácti metrů, v mapě zapsané po dvou metrech. V zimě zůstanou jen stálezelené.
+const les = (vrchol, stalezelene = 0) => { const m = zabal(pole); for (let k = 0; k < m.body.length; k += 4) { m.body[k + 2] = Math.round(stalezelene / METRU_KORUN * 255); m.body[k + 3] = Math.round(vrchol / METRU_KORUN * 255); } return m; };
+
+test('Pod korunami je stín, na louce a mezi holými stromy světlo', () => {
+  const s = slunce(35, 90), podil = (mapa, listi) => podilStinu(vyskaZabalene(mapa), oko(), s, korunaZabalene(mapa), listi);
+  assert.ok(Math.abs(korunaZabalene(les(12))(3, 4) - 12) < .2);
+  assert.ok(podil(les(12)) > .6, 'letní les ' + podil(les(12)));
+  assert.equal(podil(les(0)), 0);
+  assert.ok(podil(les(12), .42) < podil(les(12)) - .15, 'holý les ' + podil(les(12), .42));
+  assert.ok(podil(les(12, 12), .42) > .6, 'smrčina v zimě ' + podil(les(12, 12), .42));
+  // Nízké zimní slunce: mezi stromy si oko na šero zvykne, z výšky zůstane obraz, jaký je.
+  const nizko = slunce(16, 180), shora = oko(-1);
+  shora.position.y = 90;
+  const zima = k => podilStinu(vyskaZabalene(les(12)), k, nizko, korunaZabalene(les(12)), .42);
+  assert.ok(zima(oko()) > .65 && zima(oko()) < .8, 'zimní les ze země ' + zima(oko()));
+  assert.ok(Math.abs(zima(shora) - .42) < .01 && cilovyJas(zima(shora), nizko, 0) === 1, 'zimní les z výšky ' + zima(shora));
+  // Dům za stromy zastaví světlo úplně, samotná koruna jen zčásti.
+  const h = vyskaZabalene(les(12)), k = korunaZabalene(les(12)), stin = veStinu(h, [0, 5, 0], s, k);
+  assert.ok(stin > .5 && stin < 1, 'pod stromem ' + stin);
+  assert.equal(veStinu(vyskaVMape(ulice), [0, 5, 0], slunce(20, 90)), 1);
+});
+
+test('Paprsek skončí v koruně, pod ní proletí a z koruny vyletí', () => {
+  const m = les(12), h = vyskaZabalene(m), k = korunaZabalene(m);
+  const nahoru = naraz(h, { x: 0, y: 6.7, z: 0 }, new T.Vector3(0, .6, -1).normalize(), k);
+  assert.ok(nahoru && nahoru[1] > 8 && nahoru[1] < 10.5, 'nahoru ' + nahoru);
+  assert.equal(naraz(h, { x: 0, y: 6.7, z: 0 }, new T.Vector3(0, 0, -1), k), undefined);
+  assert.ok(naraz(h, { x: 0, y: 6.7, z: 0 }, new T.Vector3(0, .6, -1).normalize(), k, true) === undefined, 'holé stromy jsou průhledné');
+  assert.ok(naraz(h, { x: 0, y: 13, z: 0 }, new T.Vector3(0, 0, -1), k));
 });
 
 test('Obraz se ve stínu do tří sekund zesvětlí, na slunci rychleji vrátí a v noci se nemění', () => {

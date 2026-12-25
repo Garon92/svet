@@ -5,7 +5,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const poradi=['Ground037','Ground020','Ground080','Rock063','PaintedPlaster017','Bricks105','Asphalt033','PavingStones036'];
+const poradi=['Ground037','Ground020','Ground080','Rock063','PaintedPlaster017','Bricks105','Asphalt033','PavingStones036','Gravel032','Ground067'];
 const n=384, velikost=n*n*3;
 
 // Jas i odstín se řídí barvou konkrétní parcely. Každý snímek nese jen
@@ -35,7 +35,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     for(let i=2;i<velikost;i+=3) normala[i]=drsnost[i];
     listy.push(relativniBarva(vrstva('Color'),vrstva('AmbientOcclusion')),normala);
   }
-  // 16 vrstev v pořadí barevnost / normála a drsnost. Každá má samostatné mipmapy.
+  // 20 vrstev v pořadí barevnost / normála a drsnost. Každá má samostatné mipmapy.
   const hlavicka=Buffer.from([83,86,80,1,n&255,n>>8,listy.length,0]);
   const webp=execFileSync('magick',['-size',n+'x'+(n*listy.length),'-depth','8','rgb:-','-quality','85','-define','webp:method=6','webp:-'],
     {input:Buffer.concat(listy),maxBuffer:8000000});

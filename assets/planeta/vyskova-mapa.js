@@ -1,6 +1,6 @@
 // Výšková mapa města po metru: terén a na něm střechy i se sklonem. Podle ní hra počítá
 // dlouhé stíny (dlouhe-stiny.js) a zastínění ulic (horizont.js).
-import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=e7a19b01';
+import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=bfd31c0c';
 
 // Půl strany mapy v metrech, stejně daleko sahá i samotná krajina.
 export const PUL = 1280;
@@ -95,6 +95,9 @@ export function zabal({ H, n, krok }) {
   return { body: new Uint8Array(slova.buffer), n, krok, dno, rozsah };
 }
 // Výška ze zabalené mapy bez korun, za okrajem v krajní buňce.
+// Vrchol koruny nad povrchem v metrech, stálezelené zvlášť. Koruny se do mapy dopisují s díly krajiny.
+export const korunaZabalene = ({ body, n, krok }) => (x, z, stalezelena) =>
+  body[4 * vysek(n, Math.floor((x + PUL) / krok), Math.floor((z + PUL) / krok)) + (stalezelena ? 2 : 3)] * METRU_KORUN / 255;
 export const vyskaZabalene = ({ body, n, krok, dno, rozsah }) => (x, z) => {
   const k = 4 * vysek(n, Math.floor((x + PUL) / krok), Math.floor((z + PUL) / krok));
   return dno + (body[k] * 256 + body[k + 1]) * rozsah / 65535;

@@ -1,7 +1,7 @@
 // Větvičky s listy pro koruny zblízka. Každá buňka nese jednu větev, patu má dole
 // uprostřed. Kreslíme jen jas a drobný posun odstínu, barvu dodá druh stromu.
 // Obrázek vznikne při prvním použití a nic se kvůli němu nestahuje.
-import { generator } from './prostor.js?v=e7a19b01';
+import { generator } from './prostor.js?v=bfd31c0c';
 
 export const VETVE = { listnac: 0, siroke: 1, drobne: 2, uzke: 3, tropy: 4, smrk: 5, borovice: 6, akacie: 7, palma: 8, vejir: 9, ker: 10, kvety: 11 };
 const B = 512;
@@ -204,11 +204,11 @@ function kresli(g, seme) {
   return {
     palma, vejir, kvety,
     ker: () => vetev({ vyhonu: 12, delka: .5, uhel: .72, rozestup: 27, list: [38, 15], vrstev: 2, bricho: .46 }),
-    listnac: () => vetev({ vyhonu: 9, delka: .56, uhel: .92, rozestup: 37, list: [50, 15] }),
-    siroke: () => vetev({ vyhonu: 7, delka: .54, uhel: .96, rozestup: 56, list: [70, 27], bricho: .34 }),
+    listnac: () => vetev({ vyhonu: 12, delka: .56, uhel: .92, rozestup: 26, list: [36, 11.5] }),
+    siroke: () => vetev({ vyhonu: 10, delka: .54, uhel: .96, rozestup: 36, list: [46, 18], bricho: .34 }),
     drobne: () => vetev({ vyhonu: 10, delka: .6, uhel: .84, rozestup: 25, list: [31, 11], visi: .12 }),
     uzke: () => vetev({ vyhonu: 9, delka: .56, uhel: .82, rozestup: 25, list: [58, 6.6], bricho: .42 }),
-    tropy: () => vetev({ vyhonu: 6, delka: .46, uhel: .95, rozestup: 50, list: [98, 22], bricho: .44 }),
+    tropy: () => vetev({ vyhonu: 9, delka: .48, uhel: .95, rozestup: 36, list: [68, 17], bricho: .44 }),
     smrk, borovice, akacie,
   };
 }

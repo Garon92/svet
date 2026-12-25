@@ -1,6 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=e7a19b01';
-import { barvaSnehu } from './snih.js?v=e7a19b01';
+import { barvaVody } from './letecky-kresba.js?v=bfd31c0c';
+import { barvaSnehu } from './snih.js?v=bfd31c0c';
+import { POMER, ROZSAH } from './vlnobiti.js?v=bfd31c0c';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -11,22 +12,40 @@ export function hladina() {
   return geo;
 }
 
-// Tři směry vln a jejich svislý sklon. Vlny se při břehu zmenšují.
+// Sklon a výška vln. Dlaždice s polem vln leží přes sebe ve dvou velikostech a směrech, a tak
+// se vzor neopakuje. Větší kus hladiny vítr čeří silněji a jiný slaběji. Vlny se při břehu
+// zmenšují, na jezeře jsou kratší a nižší. Do kanálu se dlouhá vlna nedostane.
 export const vlny = `
+uniform sampler2D vlnobiti;
 vec3 vlna(vec2 p,float h){
-  p+=(texture2D(poleSumu,(p*.117+cas*.047)/256.).gb-.5)*3.2;
-  vec3 faze=vec3(dot(p,vec2(.31,.73)),dot(p,vec2(-1.04,.91)),dot(p,vec2(1.86,.34)))-
-    cas*vec3(2.79,3.68,4.31);
-  vec3 amplituda=vec3(.116,.059,.034)*(jezero?.29:1.)*(.44+.66*vitr)*smoothstep(-.03,1.3,h)*(1.-(jezero?zamrz.x:zamrz.y));
-  vec3 derivace=amplituda*cos(faze);
-  return vec3(dot(derivace,vec3(.31,-1.04,1.86)),dot(derivace,vec3(.73,.91,.34)),
-    dot(amplituda,sin(faze)));
+  float volno=rozbehVln(p), delka=jezero?.42:1., naraz=texture2D(vlnobiti,p.yx/2300.+cas*.0009).b;
+  vec3 a=(texture2D(vlnobiti,(p/61./delka-vec2(cas*.071/sqrt(delka),0.))).rgb-.50196)*${(2 * ROZSAH).toFixed(1)};
+  vec3 b=(texture2D(vlnobiti,(vec2(.766*p.x+.643*p.y,.766*p.y-.643*p.x)/22.7/delka-vec2(cas*.117/sqrt(delka),0.))).rgb-.50196)*${(2 * ROZSAH).toFixed(1)};
+  a*=.3+.7*volno;
+  float sila=(jezero?mix(.14,.4,volno):mix(.2,1.,volno))*(.44+.66*vitr)*(.3+1.4*naraz)*smoothstep(-.03,1.3,h)*(1.-(jezero?zamrz.x:zamrz.y));
+  return sila*vec3(.069*a.xy+.069*vec2(.766*b.x-.643*b.y,.643*b.x+.766*b.y),
+    ${(.069 * 61 * POMER).toFixed(4)}*delka*a.z+${(.069 * 22.7 * POMER).toFixed(4)}*delka*b.z);
+}
+// Příboj doráží zhruba po sedmi vteřinách, na každém kusu pláže v jinou chvíli. Vlna vyběhne
+// na písek a zase steče. Dál od moře má volnost nulu, a tak se nikdy nerozlije do vnitrozemí.
+float raz(vec2 p){ return cas*.88+9.*texture2D(vlnobiti,p/850.).b; }
+float nabeh(vec2 p,float h,float volno){
+  float vlnka=texture2D(vlnobiti,p/52.+.3).b-.502;
+  return jezero ? 0. : volno*(.15*sin(raz(p)-.6)+.34*vlnka)*(1.-smoothstep(.3,2.4,h))*(1.-zamrz.y);
 }`;
 
 // Barvu hloubky, mělčiny i dna určí skutečný snímek místa, rybník proto není
 // tyrkysový a nemá pěnu. Bez snímku zůstanou barvy odhadnuté podle hloubky.
 // Scéna se posouvá s hráčem, snímek proto čteme v souřadnicích výřezu p.
 export const voda = barvaVody+barvaSnehu+`
+// Čerstvá pěna je souvislá, starší se trhá do krajky. Vlákna vedou tam, kde pole vln prochází nulou.
+float pena(vec2 p,float kolik){
+  float a=abs(texture2D(vlnobiti,p/5.3).b-.502), b=abs(texture2D(vlnobiti,p.yx/3.1+.37).b-.502);
+  float bod=max(length(dFdx(p)),length(dFdy(p))), jemne=1.-smoothstep(.035,.22,bod), bubliny=1.-smoothstep(.012,.05,bod);
+  float c=mix(.1,abs(texture2D(vlnobiti,p/1.17).b-.502),bubliny);
+  float vlakno=1.-min(1.,7.*min(min(a,1.6*b),2.4*c+.02));
+  return mix(.8*kolik,smoothstep(.9-1.25*kolik,1.2-1.25*kolik,vlakno)*smoothstep(.0,.1,kolik)*(.8+.2*smoothstep(.09,.0,c)),jemne);
+}
 uniform vec3 svitLedu;
 // Led zarůstá od břehu, uprostřed zůstává volná voda nejdéle.
 float pokryvLedu(vec2 p, float h, float sila){
@@ -116,9 +135,11 @@ vec3 vykresli(vec3 dir){
   vec2 drobne=texture2D(poleSumu,(p*vec2(4.2,12.42)-proud*1.72)/256.).gb-.5;
   vec2 vrasky=velke*.19+stredni*.144+drobne*.094;
   vec3 vlneni=vlna(p,h)*detail;
-  vec2 sklon=(vrasky*(.35+.91*vitr)*(jezero?.82:1.)+vlneni.xy)*(.24+.76*dal);
+  // Širé moře 1, jezero a voda sevřená břehy 0.
+  float more=jezero?0.:rozbehVln(p);
+  vec2 sklon=(vrasky*(.35+.91*vitr)*mix(.82,1.,more)+vlneni.xy)*(.24+.76*dal);
   // Dlouhé vlny nezmizí za hranicí detailu jemných vrásek.
-  if(!jezero)sklon+=vec2(.079,.148)*velke*(.68+vitr)*(1.-dal);
+  sklon+=more*vec2(.079,.148)*velke*(.68+vitr)*(1.-dal);
   // Větrné vlnky se skládají s kruhy dešťových kapek. V dálce
   // zůstane drobná textura bez blikajících hřbetů.
   if(d<48.){
@@ -163,6 +184,18 @@ vec3 vykresli(vec3 dir){
     dno*=.76+.35*pisek+.46*pow(vrchol,5.)*den*(1.-mraky);
   }
   barva=mix(barva,dno,exp(-draha*1.77)*.71);
+  // Pláž pokračuje pod vodu. Vlny z ní zvedají písek, a tak má mělčina jeho barvu.
+  // Vzorek leží na souši kousek nad čarou, ke které tu voda sahá.
+  vec2 kHlubine=vec2(hloubkaVody(p+vec2(24.,0.)),hloubkaVody(p+vec2(0.,24.)))-hloubkaVody(p);
+  float spadDna=length(kHlubine);
+  float melcinaPlaze=more*exp(-.6*max(h,0.))*(1.-smoothstep(3.,5.,h))*smoothstep(.13,.36,spadDna);
+  if(melcinaPlaze>.004){
+    vec4 souse=barvaBrehu(p-kHlubine/max(.05,spadDna)*(24.*max(h,0.)/max(.3,spadDna)+8.));
+    // Tráva ani střecha u vody dno nepřebarví, vezme se z nich hlavně jas.
+    souse.rgb=mix(vec3(dot(souse.rgb,vec3(.2126,.7152,.0722))),souse.rgb,.6);
+    vec3 pisekDna=mix(vec3(.47,.38,.26),min(souse.rgb,vec3(.6)),souse.a);
+    barva=mix(barva,pisekDna*mix(vec3(.74,.75,.67),vec3(.36,.66,.57),smoothstep(.2,2.5,h)),melcinaPlaze);
+  }
   float trsy=sum(p*.076+velke*.67);
   barva*=.8+.28*trsy+.36*vlneni.z+.11*velke.x;
   vec3 svetlo=mix(vec3(.016,.039,.096),vec3(1.),den);
@@ -175,17 +208,19 @@ vec3 vykresli(vec3 dir){
   if(zrcadlit>.001){
     vec4 q=promitni*vec4(svet,1.);
     vec2 uv=q.xy/max(.01,q.w)*.5+.5;
-    uv+=vec2(.068,.135)*sklon*(.53+.47*dal);
+    // Nakloněná vlna uhne odrazu o dvojnásobek svého sklonu, do stran jen při pohledu shora.
+    // Na moři se tak mrak i břeh roztříští, klidné jezero je zrcadlí vcelku.
+    uv+=mix(vec2(.068,.135),vec2(.07+.95*cosinus,.42),more)*sklon*(.53+.47*dal);
     vec2 okraj=min(uv,1.-uv);
     float vaha=smoothstep(.002,.066,min(okraj.x,okraj.y))*step(.01,q.w);
     // Drobné vlnky, které už nejsou vidět, obraz rozostří a hlavně svisle protáhnou.
     // Mrak by jinak na moři vypadal jako písečná mělčina. Klidné jezero zrcadlí ostře.
-    float drsnost=smoothstep(.12,jezero?1.5:.6,vitr)*(jezero?.8:1.), uroven=3.4*drsnost;
-    vec2 rozmaz=vec2(0.,(jezero?0.:.012)+.06*max(drsnost,.8*(1.-dal)));
+    float drsnost=smoothstep(.12,mix(1.5,.6,more),vitr)*mix(.8,1.,more), uroven=3.4*drsnost;
+    vec2 rozmaz=vec2(0.,.012*more+.06*max(drsnost,.8*(1.-dal)));
     vec3 okoli=.28*textureLod(zrcadlo,uv,uroven).rgb+
       .22*(textureLod(zrcadlo,uv+rozmaz,uroven).rgb+textureLod(zrcadlo,uv-rozmaz,uroven).rgb)+
       .14*(textureLod(zrcadlo,uv+2.*rozmaz,uroven).rgb+textureLod(zrcadlo,uv-2.*rozmaz,uroven).rgb);
-    obraz=mix(obraz,okoli,zrcadlit*vaha*mix(jezero?.75:.3,1.,dal));
+    obraz=mix(obraz,okoli,zrcadlit*vaha*mix(mix(.75,.3,more),1.,dal));
   }
   // Při pohledu shora vrací hladina jen dvě procenta světla. Modř oblohy je tu
   // zesílená, aby voda nezčernala. Mraky by s ní zesílily také a bílá
@@ -205,18 +240,17 @@ vec3 vykresli(vec3 dir){
     dlouhaStopa*teplo*smoothstep(.15,.83,stredni.x+.5)*.74*smoothstep(-.49,-.13,dir.y));
   // Pásy příboje vycházejí z izobat výškové sítě, nikoli ze vzdálenosti od kamery.
   // Laguna s rovným dnem je nemá, jinak by zbělala celá najednou.
-  float vzor=h*4.05+cas*1.97+1.6*velke.y+.54*stredni.x+.89*trsy;
-  float spadDna=length(vec2(hloubkaVody(p+vec2(24.,0.)),hloubkaVody(p+vec2(0.,24.)))-hloubkaVody(p));
-  float pena=smoothstep(.64,.99,sin(vzor)+.27*drobne.x)*melko*smoothstep(.13,.36,spadDna);
-  float breh=1.-smoothstep(.04,.44,h+.1*stredni.y);
-  // Příboj dorazí jen tam, kde se dno brzy svažuje do hloubky. V kanálu ne.
-  if(!jezero && breh>.01) breh*=smoothstep(.7,1.5,max(max(hloubkaVody(p+vec2(90.,0.)),hloubkaVody(p-vec2(90.,0.))),
+  float prival=raz(p), vzor=h*4.05+prival+1.1*velke.y+.54*stredni.x;
+  // Hřeben se láme do bílé, za ním na hladině zůstává síť pěny. Na jezeře se vlny nelámou.
+  float hreben=jezero ? 0. : max(smoothstep(.7,.99,sin(vzor)+.27*drobne.x),.5*smoothstep(-.35,.95,sin(vzor-.95)))*melko*smoothstep(.13,.36,spadDna);
+  float sloupec=h+nabeh(p,h,more)+.07*stredni.y;
+  float breh=max(1.-smoothstep(.015,.075,sloupec),(.62+.2*sin(prival-.2))*(1.-smoothstep(.05,.5,sloupec)));
+  // Příboj dorazí jen tam, kde se dno brzy svažuje do hloubky. V kanálu ani v mělkém rybníku ne.
+  if(breh>.01) breh*=smoothstep(.7,1.5,max(max(hloubkaVody(p+vec2(90.,0.)),hloubkaVody(p-vec2(90.,0.))),
     max(hloubkaVody(p+vec2(0.,90.)),hloubkaVody(p-vec2(0.,90.)))));
-  float bile=clamp(breh+.94*pena,.0,1.)*(.75+.42*stredni.y);
+  float bile=clamp(max(breh,hreben)*(.9+.4*stredni.y),.0,1.);
   float hrebinek=smoothstep(.57,.84,abs(sklon.x)+abs(sklon.y)+drobne.x*.48)*smoothstep(.72,1.81,vitr);
-  float trhani=smoothstep(.11,.58,sum(p*4.9+proud)+.44*stredni.x);
-  float bubliny=mix(.53,1.1,trhani);
-  rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,clamp((bile*bubliny+hrebinek)*(jezero?mix(.25,.04,foto.a):1.),.0,1.));
+  rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,clamp((pena(p+.9*velke,bile)+hrebinek)*(jezero?mix(.25,.04,foto.a):mix(.06,1.,more)),.0,1.));
   rgb=mix(rgb,zmrzla,led);
   // Opar je společný se zemí.
   return mix(rgb,vzduch(normalize(vec3(dir.x,max(0.,dir.y),dir.z))),podilOparu(cameraPosition,bod));

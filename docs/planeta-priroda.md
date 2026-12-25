@@ -138,13 +138,15 @@ Jde o fotografie typů povrchu. Nezachycují konkrétní ulici ani konkrétní f
 | Cihly | [Bricks105](https://ambientcg.com/a/Bricks105) |
 | Asfalt | [Asphalt033](https://ambientcg.com/a/Asphalt033) |
 | Dlažba | [PavingStones036](https://ambientcg.com/a/PavingStones036) |
+| Štěrk | [Gravel032](https://ambientcg.com/a/Gravel032) |
+| Udusaná hlína | [Ground067](https://ambientcg.com/a/Ground067) |
 
 [Generátor](../tools/priprav_planeta_povrchy.mjs) očekává rozbalené sady 1K-JPG
 v jednom adresáři a ImageMagick s podporou WebP. Do dvou vrstev pro každý
 povrch balí odchylku od průměrného odstínu s okolním zastíněním, normálu
 a drsnost. Průměr červené, zelené i modré odchylky musí vyjít stejně. Starší
 verze generátoru to nedodržela, asfalt byl proto fialový a písek nažloutlý.
-[Společný soubor](../data/planeta/povrchy.bin) má asi 700 kB.
+[Společný soubor](../data/planeta/povrchy.bin) má asi 900 kB.
 Používá se i v režimu bez internetu. Při výpadku zůstane procedurální materiál.
 
 ```sh
@@ -154,7 +156,7 @@ node --test tools/test_planeta_priroda.mjs
 
 Hlína, písek a štěrk se neopakují v pravidelném rastru: místa s posunutou kopií téže fotografie do sebe
 plynule přecházejí. Spáry dlažby se v dálce slévají s povrchem a hranice dvou povrchů vede šikmo,
-ne po dvoumetrových schodech. Asfalt a dlažba si ze snímku berou odstín, ale nikdy nezezelenají,
+ne po dvoumetrových schodech. Štěrková cesta nemá ostrý kraj, posledních asi 17 cm se rozpadá do trávy po kamíncích. Asfalt a dlažba si ze snímku berou odstín, ale nikdy nezezelenají,
 i když nad nimi na snímku leží koruny stromů.
 
 ## Hnědá zem v suchých krajích

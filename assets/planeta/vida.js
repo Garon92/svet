@@ -2,10 +2,10 @@
 // https://data.source.coop/vida/google-microsoft-osm-open-buildings/README.md
 // Pouze možné nové půdorysy. Neobsahují spolehlivou výšku ani účel stavby.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=e7a19b01';
-import { meze, vBudove } from './prostor.js?v=e7a19b01';
-import { plocha, vyberSektory } from './zastavba.js?v=e7a19b01';
-import { slepSvy } from './svy-dlazdic.js?v=e7a19b01';
+import { archiv } from './archiv.js?v=bfd31c0c';
+import { meze, vBudove } from './prostor.js?v=bfd31c0c';
+import { plocha, vyberSektory } from './zastavba.js?v=bfd31c0c';
+import { slepSvy } from './svy-dlazdic.js?v=bfd31c0c';
 
 const URL='https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/vida/google-microsoft-osm-open-buildings/pmtiles/goog_msft_osm.pmtiles';
 const VRSTVA='goog_msft_osm_building_footprints';
@@ -148,7 +148,7 @@ function silnice(cesty) {
   const m=new Map();
   for(const c of cesty || []) {
     if(c.tunel || !(c.w>=2.2) || !c.p) continue;
-    const r=Math.min(c.w*.45,12);
+    const r=c.pul || Math.min(c.w*.45,12);
     for(let i=1;i<c.p.length;i++) {
       const [x,z]=c.p[i-1], [xx,zz]=c.p[i], dx=xx-x, dz=zz-z;
       const n=dx*dx+dz*dz;
@@ -169,11 +169,17 @@ function silnice(cesty) {
   };
 }
 
+// Betonovou dráhu ani pojezdovou cestu rozpoznávání z družice občas nerozezná od střechy haly.
+function letistniDrahy(l) {
+  return [...(l?.drahy || []).map(({p})=>({p,w:45,pul:22})), ...(l?.pojezdy || []).map(({p})=>({p,w:20,pul:10}))];
+}
+
 // Podíl střech je družicová mapa zástavby. Bez ní zůstanou jen jisté půdorysy.
 export function doplnVIDA(data,pudorysy,podilStrech) {
   if(!pudorysy?.length || data.meta?.zaloha || data.buildings.length>=18000) return;
   const {size,step,cover,heights,buildings}=data;
-  const mrizka=new Map(), navic=[], cesta=silnice(data.roads);
+  const mrizka=new Map(), navic=[], cesta=silnice([...(data.roads || []),...letistniDrahy(data.letiste)]);
+  const drahy=(data.letiste?.plochy || []).filter(q=>q.druh==='runway' || q.druh==='taxiway');
   let vrcholy=0;
   for(const b of buildings) {
     pridej(mrizka,obalka(b));
@@ -190,7 +196,7 @@ export function doplnVIDA(data,pudorysy,podilStrech) {
       delete b.nejisty;
     }
     const i=(size**2-1)/2+Math.round(x/step)+size*Math.round(z/step);
-    if(heights?.[i]<=0 || cover?.[i]===80 || cover?.[i]===70 || cover?.[i]===101 || cesta(x,z)) continue;
+    if(heights?.[i]<=0 || cover?.[i]===80 || cover?.[i]===70 || cover?.[i]===101 || cesta(x,z) || drahy.some(q=>vBudove(q,x,z))) continue;
     const o=orizni(mrizka,b);
     if(!o) continue;
     pridej(mrizka,o);

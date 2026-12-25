@@ -40,6 +40,11 @@ uniform vec4 zamrz;
 float hloubkaVody(vec2 p){
   return (texture2D(hloubka, p/sirka + .5).r * 255. - 128.) * .125;
 }
+// Jak volně se na hladině rozběhne vlna. V kanálu a v přístavu skoro vůbec, na širém moři naplno.
+float rozbehVln(vec2 p){
+  float o=smoothstep(.13,.4,texture2D(hloubka, p/sirka + .5).g);
+  return jezero ? o : mix(o,1.,smoothstep(sirka*.5-70.,sirka*.5+128.,max(abs(p.x),abs(p.y))));
+}
 float sum(vec2 p) { return texture2D(poleSumu,(p+.5)/256.).r; }
 ${vzduchKod}`;
 

@@ -81,6 +81,7 @@ Nad vodou tě jetpack udrží ve vzduchu. V nápovědě můžeš kdykoli obnovit
 Zobrazí také rozdíl mezi zapsanou výškou domu a odhadem. Na každém místě ukazují, které
 [mapy, družicové snímky a fotografie](planeta-snimky.md) se podařilo použít.
 [Podrobné mapy okolí](planeta-podrobnosti.md), [budovy](planeta-budovy.md) a [porost](planeta-porost.md) mají podle lokality různou přesnost.
+[Vlny, příboj a pláže](planeta-voda.md) počítá hra všude stejně.
 Kde v mapě domy chybějí, hra je [obkreslí ze snímku](planeta-chybejici-domy.md).
 Samostatně popisujeme [průčelí domů](planeta-pruceli.md), [okna a dveře podle zemí](planeta-okna-dvere.md), [zdi a ploty](planeta-ploty.md), [vjezdy a garáže](planeta-vjezdy.md), [haly, dílny a skleníky](planeta-haly.md), [letiště](planeta-letiste.md), [barvy a stavivo stěn](planeta-steny.md), [chrámy, mešity a pagody](planeta-svatyne.md), [zdi a průchody](planeta-zdi.md) a [známé stavby světa](planeta-stavby.md).
 Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra. Provoz lanovky je modelový.
@@ -156,8 +157,8 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   [větviček s listy](../assets/planeta/vetve-atlas.js). Dostane je nejvýš 54 nejbližších stromů
   do 44 m a 130 keřů do 32 m, při úspornějším obrazu méně. Větvičky stojí na místech, kde
   má trsy vzdálený model, a oba se na posledních metrech prolnou. V hustém lese se dosah
-  zkrátí, aby žádný strom nezůstal bez koruny. V telefonu a u stromů bez listí zůstává
-  vzdálený model. [Materiál listí](../assets/planeta/listi.js) je pro obě podoby společný.
+  zkrátí, aby žádný strom nezůstal bez koruny. Telefon jich kreslí nejvýš 26 do 27 m. Strom bez listí
+  má místo nich [holé větve](planeta-porost.md#stromy-v-zimě). [Materiál listí](../assets/planeta/listi.js) je pro obě podoby společný.
   Na jihu kvete asi 40 % okrasných a volných keřů, v mírném pásu 30 %. Podíl i barvy jsou odhad.
 - [Osvětlení](../assets/planeta/ovzdusi.js), [obloha](../assets/planeta/obloha.js)
   a [voda](../assets/planeta/hladina.js) sdílejí směr slunce, čas a stav počasí.
@@ -165,7 +166,8 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   v úsporném režimu 240 px. Při nízkém výkonu a vysoko nad hladinou zůstává odraz oblohy.
 - [Přizpůsobení oka](../assets/planeta/oko.js) zesvětlí obraz až 2,4krát, když je v záběru hlavně stín, a na slunci
   ho zase vrátí. Ve stínu dopadá 4,5krát míň světla než na slunci, oko i fotoaparát si na to ale zvyknou. Bez toho byly
-  ulice ve stínu domů šedé a ponuré. Kolik stínu je vidět, odhadne šestkrát za vteřinu 30 paprsků ve výškové mapě města.
+  ulice ve stínu domů šedé a ponuré. Kolik stínu je vidět, odhadne šestkrát za vteřinu 30 paprsků ve výškové mapě města
+  i s korunami stromů. V olistěném lese se proto obraz rozjasní. Mezi holými stromy také, z výšky ale ne, tam jsou vidět osvětlené vršky.
   Zesvětlování začíná, když je ve stínu polovina záběru. V noci a pod mraky se jas nemění.
 - [Příprava souseda](../assets/planeta/proud.js) začíná podle toho, kde hráč při dnešní rychlosti bude za 8 sekund.
   Chodec se blíží k výměně až od 560 m, při letu 29 m/s se soused chystá od 330 m a při 120 m/s hned. Z možných

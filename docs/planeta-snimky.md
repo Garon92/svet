@@ -131,6 +131,8 @@ a při úspoře dat zůstane povrch nakreslený podle mapy, světlo a vzduch jso
 - **Skála ve velehorách.** Obě mozaiky jsou na sněhu přesvícené a bílá je v nich i skála na slunci. Nad čarou
   trvalého sněhu proto hra na svahu prudším než asi 50 stupňů ukáže mezi zasněženými lavicemi kámen v odstínu okolí,
   zblízka i na obzoru. Které lavice jsou bílé, je odhad. Čela ledovců u moře a jezer zůstanou bílá.
+- **Zeleň.** Louky, lesy a hřiště bývají na snímcích tyrkysové, protože barvu posouvá vzduch pod letadlem i zpracování.
+  Hra vrátí listí obvyklý poměr barev a nechá mu jas. Moře, střechy ani modrá hřiště se nemění.
 - **Expozice.** Tmavé místo hra zesvětlí nejvýš o 40 %, jako by ho fotil někdo přímo tam.
 - **Stín na svahu.** Severní svah je na snímku ve stínu a hra by mu dala stín podruhé, stěna Eigeru tak
   bývala skoro černá. [Hra](../assets/planeta/letecky-kresba.js) proto podle sklonu a obvyklé polohy slunce
@@ -196,6 +198,10 @@ proto z výřezu fotky připraví zem bez nich, 512 × 512 bodů po třech metre
    25 metrů od domů se berou jako stíny staveb, které v mapě chybějí. Tmavá zeleň zůstane, bývají to koruny stromů.
 3. **Pod střechou a zdí** se doplní barva nejbližší země. Vynechá se celá cesta od půdorysu k posunuté střeše,
    takže chodník už nemá barvu sousedních tašek. Dvůr zůstane podle snímku.
+
+4. **Pod korunami** je na fotce jen tmavé listí shora. Kolem jednotlivého stromu pod ním pokračuje barva okolní země,
+   v souvislém lese leží lesní půda: hnědá hrabanka, rezavé jehličí, v pralese tmavá hlína. Její barva je odhad podle
+   kraje a druhu stromů. Z výšky přes sto metrů se koruny z fotky vrátí, les by jinak vypadal řídký.
 
 [Shader](../assets/planeta/letecky-kresba.js) si z čisté země bere barvu a z fotky ostrou kresbu. Kde domy ve hře ještě
 nestojí, ukazuje fotku i se střechami, jinak by na jejich místě byla šedá skvrna. Barvy pod střechami a ve stínu jsou odhad.
@@ -279,6 +285,9 @@ Hra proto při startu [vyzkouší](../assets/planeta/presna-hloubka.js), jestli
 zařízení umí obrácenou hloubku v plovoucí čárce. Na počítačích Mac s čipem Apple ji umí
 a stejný pohled na Marrákeš se kreslí za 6 ms místo 21 ms. Kde ji zařízení nemá,
 zůstane logaritmická a hra běží jako dřív. Obě varianty dávají stejný obraz.
+
+Plátno hry je neprůhledné. Listí a větvičky do něj kvůli hladkým okrajům zapisují jen částečné krytí
+a mezerami v korunách dřív prosvítalo tmavě modré pozadí stránky. V lese tak bylo zakalených až 35 % obrazu.
 
 Část ušetřeného výkonu jde do [ostrosti](../assets/planeta/rozliseni.js). Na jemném
 displeji hra začíná s 2,25 milionu bodů jako dřív. Když tři vteřiny běží bez zaváhání,

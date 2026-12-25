@@ -1,28 +1,28 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=e7a19b01';
-import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=e7a19b01';
-import { prizemi, prvkySteny } from './parter.js?v=e7a19b01';
-import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=e7a19b01';
-import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=e7a19b01';
-import { cihlyKraje } from './kraje.js?v=e7a19b01';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=bfd31c0c';
+import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=bfd31c0c';
+import { prizemi, prvkySteny } from './parter.js?v=bfd31c0c';
+import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=bfd31c0c';
+import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=bfd31c0c';
+import { cihlyKraje } from './kraje.js?v=bfd31c0c';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=e7a19b01';
-import { zed, jeSin, vMetrech } from './ucel.js?v=e7a19b01';
-import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=e7a19b01';
-import { stavPodloubi } from './podloubi.js?v=e7a19b01';
-import { vykresliSloupky } from './pristresky.js?v=e7a19b01';
-import { barvyVyplne } from './mistni-raz.js?v=e7a19b01';
-import { vykresliNastavby } from './vybaveni-strech.js?v=e7a19b01';
-import { klenba, rezyZdi } from './klenba.js?v=e7a19b01';
-import { stenaProdejny } from './obchodni-dum.js?v=e7a19b01';
-import { cimburi } from './cimburi.js?v=e7a19b01';
-import { dilVzoru } from './vasil.js?v=e7a19b01';
-import { kodSteny } from './slepa-pole.js?v=e7a19b01';
-import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=e7a19b01';
-import { kodBalkonu } from './balkony.js?v=e7a19b01';
-import { smichej } from './barvy-mapy.js?v=e7a19b01';
-import { postavSklenik } from './sklenik.js?v=e7a19b01';
-import { vrataGaraze } from './vjezd-kresba.js?v=e7a19b01';
+import { bodySedla, svahySedla } from './prostor.js?v=bfd31c0c';
+import { zed, jeSin, vMetrech } from './ucel.js?v=bfd31c0c';
+import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=bfd31c0c';
+import { stavPodloubi } from './podloubi.js?v=bfd31c0c';
+import { vykresliSloupky } from './pristresky.js?v=bfd31c0c';
+import { barvyVyplne } from './mistni-raz.js?v=bfd31c0c';
+import { vykresliNastavby } from './vybaveni-strech.js?v=bfd31c0c';
+import { klenba, rezyZdi } from './klenba.js?v=bfd31c0c';
+import { stenaProdejny } from './obchodni-dum.js?v=bfd31c0c';
+import { cimburi } from './cimburi.js?v=bfd31c0c';
+import { dilVzoru } from './vasil.js?v=bfd31c0c';
+import { kodSteny } from './slepa-pole.js?v=bfd31c0c';
+import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=bfd31c0c';
+import { kodBalkonu } from './balkony.js?v=bfd31c0c';
+import { smichej } from './barvy-mapy.js?v=bfd31c0c';
+import { postavSklenik } from './sklenik.js?v=bfd31c0c';
+import { vrataGaraze } from './vjezd-kresba.js?v=bfd31c0c';
 
 // Dva sousedé se stejným nátěrem nejsou nikdy stejně staří ani čistí. Pět stupňů jasu.
 function stari(rgb,volba) {
@@ -201,6 +201,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const krytina=d.kamen || d.schody || (d.clanek && !d.stit && d.barvaStrechy==null) ? c :
       zeSnimku ? barva(syta(barvaKrytiny)) :
       barva(d.sklenik ? 0xdddfe2 : d.glazura ? barvaKrytiny : stavebniBarva(barvaKrytiny));
+    // Boky vikýřů bývají oplechované nebo obložené krytinou, omítnuté jen občas.
+    const bokVikyre=styl*9.7%1<.28 ? c : barva(smichej(barvaKrytiny,0x55575a,.5));
     const cx = (d.x0 + d.x1) / 2, cz = (d.z0 + d.z1) / 2;
     const vektory = ring => ring.map(([x,z]) => new Vector2(x,z));
     const obrys = vektory(p);
@@ -385,7 +387,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         else if (t.material===4) bod(x,y+h,z,barva(0xd0a550),-1,0,1.08);
         else if (t.material===5) bod(x,y+h,z,krytina,otvorLucerny+l,r);
         else if (t.material===2) bod(x,y+h,z,rimsa,vikyr+l,r,.92);
-        else if (t.material===1) bod(x,y+h,z,c,-1,0,.72);
+        else if (t.material===1) bod(x,y+h,z,bokVikyre,-1,0,.76);
         else if (d.schody) bod(x,y+h,z,c,-49,h,.92);
         else if (d.vzor) {
           // Barvu dostane celý trojúhelník podle svého těžiště, vzor tak má ostré hrany.

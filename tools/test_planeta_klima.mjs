@@ -6,7 +6,7 @@ import { zpevneni } from '../assets/planeta/kraje.js';
 import { mapaDlazby, druhDvora, spojMapy, ASFALT, HLINA, KOSTKY, CIHLY, ZAMKOVA } from '../assets/planeta/dlazba.js';
 import { typ } from '../assets/planeta/ctvrt.js';
 import { sezona } from '../assets/planeta/obdobi.js';
-import { oblast, atlas } from '../assets/planeta/oblasti.js';
+import { oblast, atlas, pasPodleSrazek } from '../assets/planeta/oblasti.js';
 import { teplotaOkoli } from '../assets/planeta/zivot-teplota.js';
 import { doplnDruhy } from '../assets/planeta/skladba.js';
 
@@ -116,6 +116,21 @@ test('Povrch dvorů odpovídá kraji, blok má společnou dlažbu a samostatný 
   assert.equal(spolu[0],77);
   assert.equal(spolu[2*(Math.round(511/2)+512*Math.round(520/2))+1],kde(0,9));
   assert.equal(spojMapy(null,druhy)[0],128);
+});
+
+test('Krajinu, kterou hrubá mapa spletla, opraví srážky',async()=>{
+  const cist=async n=>JSON.parse(await readFile(new URL('../data/'+n+'.json',import.meta.url),'utf8'));
+  const vrstvy={biomy:await cist('biomy'),staty:await cist('staty_hruby'),jizda:await cist('jizda'),teploty:mrizka};
+  const pas=(lon,lat,vyska=30)=>oblast([lon,lat],'online',vrstvy,vyska);
+  // Mogadišo leží v mapě v deštném lese, Manáma v mírném pásu, Káhira v savaně a Washington ve stepi.
+  for(const [lon,lat,ma] of [[45.34,2.04,'savana'],[50.58,26.22,'sucho'],[31.24,30.05,'sucho'],[58.4,23.6,'sucho'],[-77.03,38.9,'mirne'],[-87.65,41.85,'mirne'],[-66.9,10.48,'savana']])
+    assert.equal(pas(lon,lat).pas,ma,`${lon},${lat}`);
+  assert.equal(pas(45.34,2.04).prales,false);
+  // Kde mapa souhlasí, zůstane všechno při starém.
+  for(const [lon,lat,ma] of [[103.85,1.29,'tropy'],[14.42,50.09,'mirne'],[2.35,48.86,'mirne'],[36.82,-1.29,'tropy'],[-104.99,39.74,'step'],[46.72,24.69,'sucho'],[12.5,41.9,'more'],[24.94,60.17,'sever']])
+    assert.equal(pas(lon,lat).pas,ma,`${lon},${lat}`);
+  for(const p of ['hory','tundra','led','sever']) assert.equal(pasPodleSrazek(p,{leden:20,cervenec:20,zima:20,srazky:10}),p);
+  assert.equal(pasPodleSrazek('tropy',null),'tropy');
 });
 
 test('Profil místa nese podnebí, palmy i dlažbu a snese chybějící data',async()=>{

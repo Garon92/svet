@@ -162,12 +162,12 @@ stín čte až při kreslení bodu a barva země ze snímku dokončeného dřív
 U kmene se rozšiřují kořeny. Z větví vyrůstají trsy listí, které se natáčejí ve větru.
 Blízko očí lístky řídnou, aby bylo možné projít pod větvemi i na svahu.
 [Podrost](../assets/planeta/podrost.js) přidává podle pokryvu mimo jiné kapradí,
-květy, kameny a houby. Byliny nesvítí víc než země kolem nich, kameny jsou oblé a mají barvu
+květy, kameny, houby, hnědou hrabanku a spadlé větve. Byliny nesvítí víc než země kolem nich, kameny jsou oblé a mají barvu
 místní půdy, pod sněhem malé rostliny zmizí. V poli vycházejí
 [brázdy a rozestupy rostlin](../assets/planeta/osev.js) ze stejné soustavy souřadnic.
 Pruhy obilí, kukuřice, řepky a rýže jsou ilustrativní.
 Měsíc a polokoule mění barvu a množství listí, v zimě se stonky zkracují.
-Opadavý strom v zimě ztratí většinu lístků a zbydou holé větvičky. Sníh leží v koruně jen
+Opadavý strom v zimě ztratí listí a zbydou [holé větve](#stromy-v-zimě). Asi 7 % stromů, ve skutečnosti hlavně duby a buky, drží hnědé listí do jara. Sníh leží v koruně jen
 místy, tam, kde na větve vidí obloha.
 V tropech a suchých oblastech hra nepoužívá středoevropský cyklus opadávání.
 
@@ -175,6 +175,25 @@ Hrubá mapa krajin řadí k tundře i zalesněné pobřeží Aljašky nebo sever
 pokrývá aspoň desetinu souše, vyrostou skutečné stromy: v Evropě hlavně břízy, jinde
 jehličnany. Vysoký smrk zůstane smrkem. Dřív ho hra v tajze nahrazovala břízou,
 protože její model je vyšší.
+
+## Koruna zblízka
+
+Listí tvoří [chomáče větviček](../assets/planeta/koruny-zblizka.js) na koncích větví. Mezi nimi
+zůstávají mezery a stín, obrys koruny je proto hrbolatý a není vidět žádná rovná plocha. Listy jsou
+dlouhé 8 až 12 cm. Barvu zeleně jsme v prosinci 2026 srovnali s fotkami skutečných ulic: červené má
+listí 85 % a modré 66 % zelené, na fotkách 92 % a 74 %. Dřív to bylo jen 67 % a 47 %.
+
+## Stromy v zimě
+
+[Holá koruna](../assets/planeta/hole-koruny.js) vznikne, teprve když je v krajině zima:
+
+1. V prostoru koruny se rozmístí cíle, každý co nejdál od ostatních.
+2. Od rozsoch modelu k nim doroste souvislá síť větví. Každá další se připojí tam, odkud to má
+   k ní i ke kmeni nejblíž. Silnější je ta, která nese víc ostatních.
+3. Nejtenčí větvičky dokreslí vzor na ploškách. Každá jeho menší úroveň se kreslí znovu, tenká
+   větvička tak v dálce jen zprůhlední a nezhoustne do hnědé skvrny.
+
+Stín holého stromu je řídký podle jeho větviček. Karty pro dálku se vyfotí z téhož stromu.
 
 ## Stromy z dálky
 

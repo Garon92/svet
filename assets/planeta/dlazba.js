@@ -1,7 +1,7 @@
 // Povrch zpevněné země mezi domy. Každý pozemek má jeden druh podle nejbližšího
 // domu, hranice tak vedou středem mezi sousedy. Poměr druhů určuje kraj světa.
-import { omez, generator, klicMista } from './prostor.js?v=e7a19b01';
-import { typ } from './ctvrt.js?v=e7a19b01';
+import { omez, generator, klicMista } from './prostor.js?v=bfd31c0c';
+import { typ } from './ctvrt.js?v=bfd31c0c';
 
 export const KOSTKY = 0, DESKY = 1, ASFALT = 2, HLINA = 3, CIHLY = 4, STERK = 5, CTVERCE = 6, ZAMKOVA = 7, BETON = 8;
 const N = 512, DOSAH = 9;
@@ -130,7 +130,7 @@ if(dlazba>.01 && dal<115.){
     kresbaZeme=.98+.3*(kus-.5)*blizka+.16*(zrnka.g-.5)-.4*sparaZeme;
     tonZeme=druhZeme==4. ? mix(vec3(1.3,.88,.7),vec3(1.12,.94,.82),kus*blizka) : vec3(1.02,1.,.97);
   }else{
-    // Udusaná hlína s kamínky a vyježděnými místy, nebo štěrk.
+    // Udusaná hlína s kamínky a vyježděnými místy, nebo štěrk. Kamínky se kreslí naplno, jen než se načte sken.
     bool sterk=druhZeme==5.;
     vec2 pole=osyZeme*(sterk ? 27. : 13.), bunka=floor(pole);
     float kaminek=hash2(bunka), jeho=hash2(bunka+17.3);
@@ -139,7 +139,7 @@ if(dlazba>.01 && dal<115.){
     float oblazek=1.-smoothstep(.55,1.,length(odKamene)/(.17+.2*fract(jeho*13.3)));
     float vyjezdene=smoothstep(.42,.7,makro.g+.5*(stred.b-.5));
     kresbaZeme=(sterk ? .97 : 1.)+(sterk ? .34 : .3)*(zrnka.g-.5)+.3*(stred.g-.5)-.1*vyjezdene
-      +(sterk ? .5*(kaminek-.5)*(.4+oblazek) : (.36*kaminek+.02)*oblazek*step(.94,kaminek))*ostre(bod*(sterk ? 27. : 13.));
+      +(sterk ? .5*(kaminek-.5)*(.4+oblazek) : (.36*kaminek+.02)*oblazek*step(.94,kaminek))*(1.-.8*zapniSkeny)*ostre(bod*(sterk ? 27. : 13.));
     tonZeme=sterk ? vec3(1.03,1.,.95) : vec3(1.13,.97,.78);
   }
   diffuseColor.rgb*=mix(vec3(1.),kresbaZeme*mix(vec3(1.),tonZeme,.8),dlazba*max(zblizka,.35*step(.5,druhZeme)*(1.-smoothstep(68.,115.,dal))));

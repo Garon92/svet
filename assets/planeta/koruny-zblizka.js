@@ -3,8 +3,9 @@
 // místech, z modelu jim zůstane kmen s větvemi. Stejný strom se vyfotí i pro pohled
 // zdálky (koruny-zdalky.js), tvar i barva tak při přechodu zůstanou.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=e7a19b01';
-import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=e7a19b01';
+import { PORADI_STROMU } from './patro-lesa.js?v=bfd31c0c';
+import { generator } from './prostor.js?v=bfd31c0c';
+import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=bfd31c0c';
 
 // větev v atlasu, počet větviček, poloviční délka v metrech, sklon osy vzhůru, jas.
 // Jas srovná průměrnou barvu s dálkovým modelem, aby strom při přechodu nepotemněl.
@@ -23,7 +24,7 @@ const LIST = {
 };
 // Volně rostoucí keře mají dlouhé výhony, okrasné jsou hustě sestříhané.
 const KER = ['listnac', 120, .36, .55, 1.24], OKRASA = ['ker', 130, .27, .4, 1.26], KROVI = {
-  volne: { tropy: ['tropy', 130, .34, .4, 1.02], sucho: ['uzke', 110, .34, .6, 1.22], more: ['uzke', 130, .34, .6, 1.24], step: ['drobne', 110, .34, .6, 1.24] },
+  volne: { tropy: ['tropy', 130, .34, .4, 1.02], sucho: ['uzke', 110, .34, .6, 1.22], more: ['uzke', 130, .34, .6, 1.24], step: ['drobne', 110, .34, .6, 1.24], savana: ['drobne', 115, .34, .5, 1.2] },
   okrasne: { tropy: ['tropy', 120, .27, .35, 1.05], sucho: ['uzke', 120, .28, .5, 1.22] },
 };
 // Kolik stromů a do jaké dálky je prostorových, potom totéž pro keře. Prolnutí se
@@ -85,7 +86,7 @@ export function korunaZblizka(vzor, druh, typ, oblast) {
     for (const k of [0, 1]) index.push(prvni + k, prvni + k + 1, prvni + k + 3, prvni + k + 3, prvni + k + 1, prvni + k + 4);
   }
   // Tenká větev o třech stranách, zakončená do špičky.
-  function prut(a, b, sila) {
+  function prut(a, b, sila, spicka = .3) {
     const prvni = body.length / 3;
     A.copy(b).sub(a).normalize();
     N.set(0, 1, 0).addScaledVector(A, -A.y);
@@ -94,7 +95,7 @@ export function korunaZblizka(vzor, druh, typ, oblast) {
     S.crossVectors(A, N).normalize();
     for (let i = 0; i < 3; i++) {
       n.copy(N).multiplyScalar(Math.cos(i * 2.094)).addScaledVector(S, Math.sin(i * 2.094));
-      for (const [kde, w] of [[a, sila], [b, sila * .3]]) {
+      for (const [kde, w] of [[a, sila], [b, sila * spicka]]) {
         body.push(kde.x + n.x * w, kde.y + n.y * w, kde.z + n.z * w);
         normaly.push(n.x, n.y, n.z);
         odstiny.push(tvar.kura.r * .8, tvar.kura.g * .8, tvar.kura.b * .8);
@@ -135,6 +136,84 @@ export function korunaZblizka(vzor, druh, typ, oblast) {
       uv.push(KURA / SIRKA / 2, 1 - KURA / VYSKA / 2);
     }
     for (let i = 0; i < 4; i++) { const k = 1 + i, l = 1 + (i + 1) % 4; index.push(prvni, prvni + l, prvni + k, prvni + 5, prvni + k, prvni + l); }
+  }
+
+  // Koruna jsou chomáče větviček na koncích větví. Mezi nimi zůstávají mezery a stín, obrys je
+  // hrbolatý a nikde není vidět rovná plocha trsu ani paprsky větví z jednoho bodu.
+  function chomace() {
+    const ploche = druh === 'akacie' || druh === 'borovice', plocha = trsy.map(t => t.w * Math.hypot(t.vyska, t.sklon)), celkem = plocha.reduce((s, q) => s + q, 0);
+    const vnitrnich = Math.round(pocet * .1), kolik = Math.max(5, Math.round(pocet / 12.5)), K = [];
+    const nahodnyTrs = () => { let q = los() * celkem, i = 0; while (i < trsy.length - 1 && (q -= plocha[i]) > 0) i++; return trsy[i]; };
+    // Konec každé větve nese chomáč. Další přibývají tam, kde je do hotových nejdál, koruna se tak
+    // zaplní rovnoměrně.
+    for (const t of trsy) if (t.konec) K.push({ misto: new T.Vector3(...t.konec), trs: t });
+    for (let k = K.length; k < kolik; k++) {
+      let nej = null, dal = -1;
+      for (let j = 0; j < 12; j++) {
+        const t = nahodnyTrs(), dx = Math.cos(t.a), dz = Math.sin(t.a), u = los() * 6.283, m = .86 * Math.sqrt(los()), e = Math.cos(u) * m, f = Math.sin(u) * m;
+        Q.set(t.x + dx * e * t.w - dz * f * t.sklon, t.y + f * t.vyska, t.z + dz * e * t.w + dx * f * t.sklon);
+        const kraj = ven(), mez = kraj > .84 ? .84 / kraj : kraj < .5 ? .5 / Math.max(.05, kraj) : 1;
+        Q.sub(stred).multiplyScalar(mez).add(stred);
+        const d = Math.min(9, ...K.map(c => c.misto.distanceTo(Q)));
+        if (d > dal) { dal = d; nej = { misto: Q.clone(), trs: t }; }
+      }
+      K.push(nej);
+    }
+    const osaU = new T.Vector3(), osaV = new T.Vector3(), osaW = new T.Vector3(), C = new T.Vector3(), koruna = new T.Vector3(), pul = new T.Vector3();
+    const naChomac = (pocet - vnitrnich) / K.length;
+    for (const [k, { misto, trs: t }] of K.entries()) {
+      Q.copy(misto);
+      ven();
+      koruna.copy(O);
+      const polomer = r * (ploche ? .25 : .23) * (.8 + .45 * los()), n = Math.round(naChomac * (k + 1)) - Math.round(naChomac * k);
+      osaW.copy(koruna).multiplyScalar(.6); osaW.y += .85; osaW.normalize();
+      osaU.set(1, 0, 0).addScaledVector(osaW, -osaW.x).normalize();
+      osaV.crossVectors(osaW, osaU);
+      // Větev k chomáči vychází z konce rozsochy a cestou se zvedá.
+      a.set(t.x, t.y - .1 * t.vyska, t.z).lerp(stred, .18);
+      b.copy(misto).addScaledVector(osaW, -polomer * .35);
+      const daleko = a.distanceTo(b);
+      if (daleko > .5) {
+        pul.copy(a).lerp(b, .55); pul.y += daleko * .1 * (ploche ? .3 : 1); pul.x += (los() - .5) * .16 * daleko; pul.z += (los() - .5) * .16 * daleko;
+        const sila = .016 + .011 * Math.min(3, daleko);
+        prut(a, pul, sila, .72);
+        prut(pul, b, sila * .72, .5);
+      }
+      for (let i = 0; i < n; i++) {
+        const cy = 1 - 1.62 * (i + .5) / n, u = i * 2.4 + k + los() * .8, c = Math.sqrt(Math.max(0, 1 - cy * cy)), m = polomer * (.5 + .55 * los());
+        C.copy(osaW).multiplyScalar(cy).addScaledVector(osaU, Math.cos(u) * c).addScaledVector(osaV, Math.sin(u) * c);
+        Q.copy(misto).addScaledVector(C, m); Q.y -= C.y * m * (ploche ? .55 : .18);
+        let kraj = ven();
+        if (kraj > 1.05) { Q.sub(stred).multiplyScalar(1.05 / kraj).add(stred); kraj = ven(); }
+        nahodny(N).multiplyScalar(.75).addScaledVector(C, .45).addScaledVector(O, .35);
+        N.y += .3;
+        N.normalize();
+        nahodny(A).multiplyScalar(.55).addScaledVector(C, .9).addScaledVector(O, .2);
+        A.y += vzhuru;
+        A.addScaledVector(N, -A.dot(N)).normalize();
+        const mira = .8 + .4 * los(), d = delka * mira;
+        // Chomáč má osvětlený vršek a tmavší spodek, celá koruna navíc tmavne dovnitř a dolů.
+        const jas = (.5 + .54 * T.MathUtils.smoothstep(kraj, .3, .95)) * (.86 + .18 * T.MathUtils.smoothstep(O.y, -.7, .6)) * (.76 + .34 * T.MathUtils.smoothstep(C.y, -.7, .7)) * (.92 + .16 * los());
+        if (i % 3 === 0) {
+          pul.copy(Q).addScaledVector(A, -d * .85);
+          const [ax, ay, az] = A, [nx, ny, nz] = N;
+          prut(b, pul, .013, .45);
+          A.set(ax, ay, az); N.set(nx, ny, nz);
+        }
+        // Světlo určuje hlavně chomáč, teprve potom celá koruna.
+        O.multiplyScalar(.45).addScaledVector(C, .7).normalize();
+        vetvicka(d, d * .94, jas, (los() - .5) * 1.1 + (C.y - .1) * .45);
+      }
+    }
+    // Řídký tmavý vnitřek, aby strom nebyl skrz průhledný.
+    for (let k = 0; k < vnitrnich; k++) {
+      nahodny(Q).multiply(rozmer).multiplyScalar(.46).add(stred);
+      ven();
+      nahodny(N).normalize();
+      nahodny(A).addScaledVector(N, -A.dot(N)).normalize();
+      const d = delka * 1.4;
+      vetvicka(d, d * .94, .48 + .1 * los(), -1);
+    }
   }
 
   if (tvar.vejir) {
@@ -220,40 +299,7 @@ export function korunaZblizka(vzor, druh, typ, oblast) {
         vetvicka(.72, Math.min(.72, R * .7), .36, -1);
       }
     }
-  } else {
-    const plocha = trsy.map(t => t.w * Math.hypot(t.vyska, t.sklon)), celkem = plocha.reduce((s, q) => s + q, 0);
-    for (const [i, t] of trsy.entries()) {
-      const dx = Math.cos(t.a), dz = Math.sin(t.a), vyklon = Math.hypot(t.vyska, t.sklon);
-      // Kolmice trsu. Větvičky z jeho roviny trochu vystoupí a vyplní prostor mezi trsy.
-      const kx = -dz * t.vyska / vyklon, kz = dx * t.vyska / vyklon, ky = -t.sklon / vyklon;
-      const kolik = Math.max(1, Math.round(pocet * plocha[i] / celkem));
-      for (let k = 0; k < kolik; k++) {
-        const u = los() * 6.283, m = .9 * Math.sqrt((k + los()) / kolik), e = Math.cos(u) * m, f = Math.sin(u) * m, vys = (los() + los() - 1) * .85;
-        Q.set(t.x + dx * e * t.w - dz * f * t.sklon + kx * vys, t.y + f * t.vyska + ky * vys, t.z + dz * e * t.w + dx * f * t.sklon + kz * vys);
-        let kraj = ven();
-        // Osamělá větvička daleko od koruny by se vznášela ve vzduchu.
-        if (kraj > 1.06) { Q.sub(stred).multiplyScalar(1.06 / kraj).add(stred); kraj = ven(); }
-        const uvnitr = kraj < .42;
-        nahodny(N).multiplyScalar(.6).addScaledVector(O, .8);
-        N.y += .42;
-        N.normalize();
-        nahodny(A).multiplyScalar(.8).addScaledVector(O, .85);
-        A.y += vzhuru;
-        A.addScaledVector(N, -A.dot(N)).normalize();
-        const mira = (.82 + .36 * los()) * (uvnitr ? 1.45 : 1);
-        // Hlouběji v koruně a zespodu je málo světla.
-        const jas = (.4 + .66 * T.MathUtils.smoothstep(kraj, .3, 1)) * (.84 + .2 * T.MathUtils.smoothstep(O.y, -.7, .6)) * (.92 + .16 * los());
-        if (!uvnitr && (k % 4 === 0 || kraj > 1)) {
-          a.set(t.x, t.y - .15 * t.vyska, t.z).lerp(stred, .25);
-          b.copy(Q).addScaledVector(A, -delka * mira * .8);
-          const [ax, ay, az] = A, [nx, ny, nz] = N;
-          prut(a, b, .022);
-          A.set(ax, ay, az); N.set(nx, ny, nz);
-        }
-        vetvicka(delka * mira, delka * mira * .94, jas, uvnitr ? -1 : (los() - .5) * 1.1 + (O.y - .1) * .45);
-      }
-    }
-  }
+  } else chomace();
   // Model stromu změřeného z fotky má jiné nasazení i šířku koruny.
   uprava?.(body);
   const geo = new T.BufferGeometry();
@@ -303,6 +349,7 @@ export function blizkeKoruny(scena, druhy, latky, blizko, meze) {
     m.count = 0;
     m.visible = m.frustumCulled = false;
     m.castShadow = m.receiveShadow = true;
+    m.renderOrder = PORADI_STROMU;
     m.customDepthMaterial = stin;
     m.raycast = () => {};
     m.userData.druh = 'koruny';
@@ -316,6 +363,13 @@ export function blizkeKoruny(scena, druhy, latky, blizko, meze) {
     verze = -1;
   }
   for (const [typ, d] of druhy) pridej(typ, d);
+  // Holé větve přibudou, teprve když je zima. Stojí na stejných místech jako kostra.
+  function pridejHolou(typ, geo) {
+    const s = site.get(typ);
+    if (!s || s.hola) return;
+    s.hola = sit(geo, latky.vetve, typ, UROVNE.at(-1)[jeKer(typ) ? 2 : 0], s.kostra);
+    verze = -1;
+  }
   function vyber(kamera, dily, uroven) {
     const dosahy = UROVNE[uroven], blizke = [[], []];
     for (const { detail, skupina } of dily) if (detail) for (const m of skupina.children) {
@@ -343,15 +397,15 @@ export function blizkeKoruny(scena, druhy, latky, blizko, meze) {
         c.obal.array[4 * k + q] = obal ? obal.array[4 * i + q] : 0;
       }
     }
-    for (const { kostra: m, vetvicky } of site.values()) {
+    for (const { kostra: m, vetvicky, hola } of site.values()) {
       m.visible = m.count > 0;
       if (m.count) for (const a of [m.instanceMatrix, m.instanceColor, m.geometry.attributes.opada, m.geometry.attributes.obal]) a.needsUpdate = true;
-      if (vetvicky) { vetvicky.count = m.count; vetvicky.visible = m.visible; }
+      for (const s of [vetvicky, hola]) if (s) { s.count = m.count; s.visible = m.visible; }
     }
   }
-  const vsechny = () => [...site.values()].flatMap(({ kostra, vetvicky }) => vetvicky ? [kostra, vetvicky] : [kostra]);
+  const vsechny = () => [...site.values()].flatMap(({ kostra, vetvicky, hola }) => [kostra, vetvicky, hola].filter(Boolean));
   return {
-    pridej,
+    pridej, pridejHolou,
     // Kamera je v souřadnicích výřezu, počátek posunu odečte materiál s celou scénou.
     krok(kamera, pocatek, dily, uroven, zmena) {
       const posun = Math.hypot(kamera.x - x0, kamera.y - y0, kamera.z - z0);

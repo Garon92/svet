@@ -7,7 +7,7 @@ import {
 } from '../assets/planeta/arealy-data.js';
 import { mola, rozmisteni, vykresliArealy } from '../assets/planeta/arealy.js';
 import { rozmisteniPlotu, kolizePlotu } from '../assets/planeta/oploceni.js';
-import { rozlisChodniky, povrchArealu } from '../assets/planeta/chodniky.js';
+import { rozlisChodniky, zkratSchody, povrchArealu } from '../assets/planeta/chodniky.js';
 import { rozmerHriste, pripravSport, srovnejHriste, lajny, misto, kurty, drahy } from '../assets/planeta/sport.js';
 import { doMapy, metry, meze, vBudove } from '../assets/planeta/prostor.js';
 import { povrchCesty } from '../assets/planeta/meritko.js';
@@ -246,6 +246,25 @@ test('Chodník má stejnou světovou stranu i při opačném směru mapové čá
     rozlisChodniky({roads:[t]});
     assert.deepEqual(t.kraje[1],[0,0]);
   }
+});
+
+test('Schody končí u kraje ulice, ne uprostřed vozovky',()=>{
+  const schody=p=>({p,w:2,trida:'path',podtrida:'steps'}), silnice=ulice([[-35,0],[35,0]]);
+  silnice.w=6; silnice.kraje=[,[1.53,0]];
+  // Na severní straně je chodník, na jižní ne. Směr čáry schodů na výsledku nic nemění.
+  for(const [z,mez] of [[-9,-4.53],[9,3]]) for(const obratit of [false,true]) {
+    const p=[[2,0],[2,z]], s=schody(obratit ? p.reverse() : p);
+    zkratSchody([silnice,s]);
+    const konec=s.p.map(b=>b[1]).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
+    assert(Math.abs(konec)>=Math.abs(mez) && Math.abs(konec)<Math.abs(mez)+.3,`konec ${konec}, okraj ${mez}`);
+    blizko(Math.max(...s.p.map(b=>Math.abs(b[1]))),9);
+  }
+  // Schody mimo ulici, na mostě nad ní ani krátký kousek se nemění na kvádr.
+  const mimo=schody([[2,-20],[2,-9]]), nad={...schody([[2,0],[2,-9]]),vrstva:1}, kousek=schody([[2,0],[2,-4.7]]);
+  zkratSchody([silnice,mimo,nad,kousek]);
+  assert.deepEqual(mimo.p,[[2,-20],[2,-9]]);
+  assert.deepEqual(nad.p,[[2,0],[2,-9]]);
+  assert.equal(kousek.podtrida,'footway');
 });
 
 test('Souběžná pěší cesta nahradí chodník na své straně, cyklostezka ani krátký překryv jej nesmažou',()=>{

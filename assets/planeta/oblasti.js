@@ -1,12 +1,13 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=e7a19b01';
-import { lhuta } from './sit.js?v=e7a19b01';
-import { klima, palmyMesta } from './klima.js?v=e7a19b01';
-import { mistniRaz } from './mistni-raz.js?v=e7a19b01';
-import { staveni, barvaMesta, cihlyKraje, dreviny, druhPalmy, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=e7a19b01';
-import { omitkyZeme } from './omitky-zeme.js?v=e7a19b01';
-import { obkladKraje } from './stavivo-kraje.js?v=e7a19b01';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=bfd31c0c';
+import { lhuta } from './sit.js?v=bfd31c0c';
+import { klima, palmyMesta } from './klima.js?v=bfd31c0c';
+import { vlaha } from './mapa-travy.js?v=bfd31c0c';
+import { mistniRaz } from './mistni-raz.js?v=bfd31c0c';
+import { staveni, barvaMesta, cihlyKraje, dreviny, druhPalmy, podilBaobabu, podilHrazdeni, zpevneni } from './kraje.js?v=bfd31c0c';
+import { omitkyZeme } from './omitky-zeme.js?v=bfd31c0c';
+import { obkladKraje } from './stavivo-kraje.js?v=bfd31c0c';
 
 let cteni;
 export function atlas() {
@@ -210,6 +211,20 @@ export function vyskovaPasma([lon, lat]) {
   return { hranice: podleSirky(LES[les], s), snih: podleSirky(SNIH[snih], s) };
 }
 
+// Hrubá mapa krajin vede deštný les i podél somálské pouště a Washington má za step. Kolik vody
+// příroda opravdu má, řekne podnebí: pod pětinou možného výparu je poušť, pod polovinou deštný
+// les neroste a tam, kde srážky výpar pokryjí celý, stojí běžné stromy. Hranice jsou odhad.
+export function pasPodleSrazek(pas, podnebi) {
+  if (!podnebi || !['tropy', 'savana', 'mirne', 'step', 'more', 'sucho'].includes(pas)) return pas;
+  const v = vlaha(podnebi);
+  if (v < .18) return 'sucho';
+  if (pas === 'tropy' && v < .5) return 'savana';
+  if (pas === 'mirne' && v < .35) return 'step';
+  if (pas === 'sucho' && v > .5) return podnebi.zima > 12 ? 'savana' : 'step';
+  if (pas === 'step' && v > 1) return 'mirne';
+  return pas;
+}
+
 export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [lon, lat] = bod;
   const pasmo = Math.abs(lat);
@@ -234,14 +249,16 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
     biom = vyskovyPas;
     nazev = biom === 15 ? 'Led a skály' : 'Horské louky a pastviny';
   }
-  const pas = pasy[biom || blizkaKrajina(vrstvy.biomy, bod)] || (pasmo > 70 ? 'tundra' : pasmo > 57 ? 'sever' : pasmo < 24 ? 'tropy' : 'mirne');
-  const [styl, ...mistni] = staveni(stat || odhadJizdy, pas, bod, nadMorem);
+  const podnebi = klima(vrstvy.teploty, bod, nadMorem);
+  const pasMapy = pasy[biom || blizkaKrajina(vrstvy.biomy, bod)] || (pasmo > 70 ? 'tundra' : pasmo > 57 ? 'sever' : pasmo < 24 ? 'tropy' : 'mirne');
+  // Srážky opravují jen přírodu. Styl domů drží širší kraj, hliněné domy v Santa Fe stojí i nad stepí.
+  const pas = pasPodleSrazek(pasMapy, podnebi);
+  const [styl, ...mistni] = staveni(stat || odhadJizdy, pasMapy, bod, nadMorem);
   const [podil, omitky, krytiny, cihlyMesta] = barvaMesta(bod) || [], cihly = cihlyMesta || cihlyKraje(stat || odhadJizdy, styl);
   const zeme = [, omitkyZeme(stat || odhadJizdy)];
   const [valba, fasady, strechy] = palety[styl].map((v, i) => [podil, omitky, krytiny][i] ?? mistni[i] ?? zeme[i] ?? v);
   const [zaklad, louka, les, skala, hlina] = krajiny[pas];
   const [prvni, druhy, podilDruhe] = dreviny(zaklad, pas, Number(biom), styl, bod, nadMorem);
-  const podnebi = klima(vrstvy.teploty, bod, nadMorem);
   const obklad = obkladKraje(stat || odhadJizdy, bod, nadMorem, !!omitky && !cihlyMesta), raz = mistniRaz(stat || odhadJizdy, styl, podnebi, bod);
   // V kamenném kraji zbude na holé cihly a tvárnice méně domů.
   if (raz?.neomitka && obklad?.kamen > .3) raz.neomitka = [raz.neomitka[0] * (1 - obklad.kamen), raz.neomitka[1]];

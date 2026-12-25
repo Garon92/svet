@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=e7a19b01';
-import { generator } from './prostor.js?v=e7a19b01';
-import { lezici } from './snih.js?v=e7a19b01';
+import { tropickeRostliny } from './dzungle.js?v=bfd31c0c';
+import { generator } from './prostor.js?v=bfd31c0c';
+import { lezici } from './snih.js?v=bfd31c0c';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -55,14 +55,14 @@ export function trsPodrostu(typ,tropy) {
     }
   }
   if(typ===16) {
-    // Lodyhy s páry protilehlých lístků v podrostu a při okraji lesa.
+    // Lodyhy s páry protilehlých lístků v podrostu a při okraji lesa. Ke špičce se listy zmenšují.
     for(let i=0;i<7;i++){
       const a=i*2.39, h=.52+rng()*.8, r=.19+.36*rng();
-      const c=i%2?0x44732c:0x68843b;
-      vyhon(h,.009,a,r,0,c);
-      for(let j=2;j<=6;j++)for(const s of [-1,1]){
-        const t=j/7;
-        vyhon(.082,.069,a+s*1.17,.113,.14,c,t,r*t*Math.cos(a),r*t*Math.sin(a),h*t,.17);
+      const c=i%2?0x4a6b33:0x647a40;
+      vyhon(h,.007,a,r,0,c);
+      for(let j=2;j<=8;j++)for(const s of [-1,1]){
+        const t=j/8.6, m=1.25-.75*t;
+        vyhon(.035*m,.029*m,a+s*(1.05+.3*rng()),.07*m,.05*m,c,t,r*t*Math.cos(a),r*t*Math.sin(a),h*t,.06*m);
       }
     }
   }else if(typ>=8) tropickeRostliny(typ,bod,rng);
@@ -89,12 +89,28 @@ export function trsPodrostu(typ,tropy) {
       bochanek(x,h,z,.064+.023*rng(),.051,0x98532a,8);
     }
   } else {
-    // Mrtvé dřevo a listový opad.
+    // Listový opad a spadlá větev. Kroutí se po zemi, ke špičce se tenčí a má pár větviček.
     for(let i=0;i<21;i++) {
       const x=rng()-.5,z=rng()-.5;
-      vyhon(.016,.038,i*2.4,.087,.015,i%4?0x845326:0xd19a38,0,x,z,.021,.027);
+      vyhon(.012,.026,i*2.4,.06,.012,[0x7a5836,0x8e6c46,0x664a30,0xa88448][i%4],0,x,z,.016,.02);
     }
-    for(let j=0;j<4;j++) bochanek(.18*j,.033,.039*j,.049,.048,0x483525,5);
+    const klacek=(x,z,a,delka,r,n)=>{
+      let od=[x,r,z];
+      for(let i=0;i<n;i++) {
+        a+=(rng()-.5)*.55;
+        const dx=Math.cos(a),dz=Math.sin(a),l=delka/n,r0=r*(1-.8*i/n),r1=r*(1-.8*(i+1)/n),kam=[od[0]+l*dx,r1+.02*rng(),od[2]+l*dz];
+        const prstenec=(p,q)=>[[p[0],p[1]+q,p[2]],[p[0]-dz*q*.87,p[1]-q*.5,p[2]+dx*q*.87],[p[0]+dz*q*.87,p[1]-q*.5,p[2]-dx*q*.87]];
+        const A=prstenec(od,r0),B=prstenec(kam,r1);
+        for(let j=0;j<3;j++) {
+          const k=(j+1)%3,s=[1.05,.5,.85][j];
+          bod(A[j],0x5a4836,s);bod(A[k],0x5a4836,s);bod(B[j],0x5a4836,s);
+          bod(A[k],0x5a4836,s);bod(B[k],0x5a4836,s);bod(B[j],0x5a4836,s);
+        }
+        if(n>3 && i) klacek(kam[0],kam[2],a+(i%2?.8:-.7),delka*.34,r1*.7,2);
+        od=kam;
+      }
+    };
+    klacek(-.5,-.2,.45,1.15,.017,5);
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(pozice,3));

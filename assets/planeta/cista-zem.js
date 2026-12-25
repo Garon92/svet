@@ -2,8 +2,8 @@
 // se na snímku naklonily stranou. Hra má vlastní slunce i domy, obojí by tam tedy bylo dvakrát
 // a země by zůstala černá. Podle výškové mapy najdeme, kam ten den svítilo slunce, stín
 // zesvětlíme na barvu osvětlené země a pod střechy doplníme barvu z okolí.
-import { PUL } from './vyskova-mapa.js?v=e7a19b01';
-import { linearni, obrazovkove, zpetOdstin } from './letecky-mapa.js?v=e7a19b01';
+import { PUL } from './vyskova-mapa.js?v=bfd31c0c';
+import { linearni, obrazovkove, zpetOdstin } from './letecky-mapa.js?v=bfd31c0c';
 
 const RAD = Math.PI/180, JAS = [.2126,.7152,.0722];
 // Od jaké shody stínů s tmavou zemí směru slunce věříme.
@@ -196,9 +196,54 @@ function bezVody({W,n,krok},{dx,dz},hloubka) {
     if(hloubka((i+1-n/2)*krok-dx,(j+1-n/2)*krok-dz)>0) { const k = i+j*n; W[k] = W[k+1] = W[k+n] = W[k+n+1] = 0; }
 }
 
+// Pod korunou na snímku zem není, jen listí. Kolem jednotlivého stromu pod ní pokračuje zem
+// z okolí, v souvislém lese leží lesní půda. Vrátí barvu a jako krytí sílu, s jakou platí.
+export const KORUNA = 2.6;
+export function podKorunami({n,krok,B,W},{dx,dz},koruna,puda) {
+  const N = n*n, K = new Uint8Array(N), ven = new Uint8Array(4*N);
+  let korun = 0;
+  for(let j=0,k=0;j<n;j++) for(let i=0;i<n;i++,k++)
+    if(koruna((i+.5-n/2)*krok-dx,(j+.5-n/2)*krok-dz)>=KORUNA) { K[k] = 1; korun++; }
+  if(!korun) return ven;
+  // Kraj koruny je na snímku tmavý i kousek za ní.
+  const kolem = rozsir(K,n), volna = new Float32Array(N);
+  for(let k=0;k<N;k++) if(!kolem[k]) volna[k] = W[k];
+  const zem = dopln(B,volna,n), podil = prumerKolem(K,n,Math.round(16/krok));
+  for(let k=0;k<N;k++) {
+    if(!kolem[k]) continue;
+    const les = zem[3*k]+zem[3*k+1]+zem[3*k+2]>0 ? hladce(.55,.9,podil[k]) : 1;
+    for(let c=0;c<3;c++) ven[4*k+c] = zem[3*k+c]*(1-les)+puda[c]*les+.5;
+    ven[4*k+3] = K[k] ? 255 : 150;
+  }
+  // Barva pokračuje i za okraj korun, při vyhlazení textury by k nim jinak přitekla černá.
+  for(let k=0;k<N;k++) if(!kolem[k]) for(let c=0;c<3;c++) ven[4*k+c] = zem[3*k+c]+.5;
+  return ven;
+}
+// Podíl jedniček ve čtverci o straně 2r+1 kolem každé buňky.
+function prumerKolem(M,n,r) {
+  const S = new Uint32Array((n+1)*(n+1)), P = new Float32Array(n*n);
+  for(let j=0;j<n;j++) for(let i=0,s=0;i<n;i++) { s += M[i+j*n]; S[(j+1)*(n+1)+i+1] = S[j*(n+1)+i+1]+s; }
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++) {
+    const a = Math.max(0,i-r), b = Math.min(n,i+r+1), c = Math.max(0,j-r)*(n+1), d = Math.min(n,j+r+1)*(n+1);
+    P[i+j*n] = (S[d+b]-S[d+a]-S[c+b]+S[c+a])/((b-a)*(d-c)/(n+1));
+  }
+  return P;
+}
+
+// Barva půdy v souvislém lese: hrabanka z listí je hnědá, pod jehličnany leží rezavé jehličí
+// a mech, v suchých krajích světlá opadanka a v pralese tmavá vlhká hlína.
+const PUDY = {tropy:[98,80,62],savana:[136,115,85],sucho:[146,125,97],step:[130,112,82],more:[130,110,84]};
+export function lesniPuda({pas,stromy=[],prales}={}) {
+  if(prales) return [90,73,57];
+  if(PUDY[pas]) return PUDY[pas];
+  const jehlicnatych = stromy.filter(s => s==='smrk' || s==='borovice').length/Math.max(1,stromy.length);
+  return [114,95,74].map((v,c) => Math.round(v*(1-.75*jehlicnatych)+[96,86,62][c]*.75*jehlicnatych));
+}
+
 // Vrátí barvu čisté země v buňkách po dvou bodech snímku. Ostrou kresbu do nich vrátí až
-// shader ze samotné fotky, podle krytí pozná, jak moc ji má zesvětlit.
-export function cistaZem(domy,obraz,mapa,sirka,voda) {
+// shader ze samotné fotky, podle krytí pozná, jak moc ji má zesvětlit. S lesy {koruna, puda}
+// je v druhé polovině textury zem pod korunami.
+export function cistaZem(domy,obraz,mapa,sirka,voda,lesy) {
   const b = bunky(obraz,rozsir(naklonDomu(domy,obraz),obraz.n),mapa), {n,B,W,V,Z,druh} = b, N = n*n;
   if(voda) bezVody(b,obraz,voda);
   const slunce = slunceFotky(b,sirka), svetlo = new Float32Array(N).fill(1), ven = new Uint8Array(4*N);
@@ -211,13 +256,16 @@ export function cistaZem(domy,obraz,mapa,sirka,voda) {
     for(let k=0;k<N;k++) if(S[k]>Z[k]+.6) pruh[k] = 1;
     podil = zesvetli(b,rozsir(pruh,n),svetlo);
   }
-  const zem = dopln(B,W,n), zpet = obraz.odstiny && zpetOdstin(obraz.odstiny);
+  const zem = dopln(B,W,n), zpet = obraz.odstiny && zpetOdstin(obraz.odstiny), pod = lesy?.koruna && podKorunami(b,obraz,lesy.koruna,lesy.puda);
   for(let k=0;k<N;k++) {
     const z = W[k] ? B : zem;
     for(let c=0;c<3;c++) { const v = z[3*k+c]+.5|0; ven[4*k+c] = zpet ? zpet[c][v] : v; }
     ven[4*k+3] = druh[k]===BEZ_SNIMKU ? 255 : druh[k] ? 0 : Math.round(PLNE*Math.max(.16,svetlo[k]));
   }
-  return {body:ven,n,krok:b.krok,dx:obraz.dx,dz:obraz.dz,
+  const body = new Uint8Array(8*N);
+  body.set(ven);
+  if(pod) body.set(pod,4*N);
+  return {body,n,krok:b.krok,dx:obraz.dx,dz:obraz.dz,
     zprava:slunce && {azimut:Math.round((slunce.azimut/RAD+360)%360),vyska:Math.round(slunce.vyska/RAD),shoda:+slunce.skore.toFixed(2),stin:podil}};
 }
 

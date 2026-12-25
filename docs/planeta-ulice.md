@@ -20,10 +20,20 @@ Známý povrch z OpenStreetMap se nikdy nemění. Kde chybí, [odhadne ho hra](.
   a ulice téže čtvrti se spíš shodují.
 - Polní a lesní cesty bez údaje jsou z hlíny nebo štěrku, stejně tak pěšiny, parkoviště
   a dvory mezi hliněnými ulicemi.
+- Pěšina v parku nebo v lese bez údaje má povrch známých pěšin do 300 m. Kde žádné nejsou, je
+  z asfaltu nebo mlatu, v zemích s hliněnými ulicemi z hlíny. Dřív tam ležela zámková dlažba.
 - Hliněná ulice nemá chodník, obrubník, čáry ani vyasfaltovaná parkovací stání. Má vyježděné
-  koleje a roztřepený okraj. Barvu bere ze zdejší půdy.
+  koleje a roztřepený okraj. Barvu bere ze zdejší půdy. Mezi kolejemi polní cesty roste tráva.
 - Chodník chybí v části obytných ulic podle podílu v zemi: v Japonsku ve většině, v Česku
   hlavně na vsi.
+
+### Ohyby a konce
+
+Ulice se kreslí po rovných úsecích. Do prosince 2026 každý končil kolmo a na vnější straně ohybu
+zůstal klín bez povrchu. Ve 28 místech jsme jich napočítali obvykle 11 na kilometr, většina byla
+širší než 30 cm. Teď se oba úseky [seříznou v ose úhlu](../assets/planeta/ohyby.js), a to i tam,
+kde mapa ulici rozdělila na dvě linky. Pěšiny a cesty bez asfaltu končí půlkruhem.
+Kontrola: `node --test tools/test_planeta_ohyby.mjs`.
 
 ### Jak přesné to je
 
