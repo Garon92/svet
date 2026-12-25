@@ -62,6 +62,14 @@ v OpenStreetMap, © přispěvatelé, ODbL. Součty za země poskytuje
 [taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 24. 12. 2026. Zvyklosti zemí jsme
 sepsali ručně a hranice pozemků hra odhaduje, viz [Zdi a ploty kolem domů](planeta-ploty.md).
 
+### Tvary střech
+
+[Podíly štítů a valeb ve 200 zemích](../assets/planeta/strechy-zeme.js) vycházejí ze značek `roof:shape`
+v OpenStreetMap, © přispěvatelé, ODbL. Součty za země poskytuje
+[taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 25. 12. 2026. Sklony v 11 zemích jsme
+změřili na domech, u kterých mapa uvádí výšku střechy. Komíny a vikýře jsou odhad, viz
+[Střechy, komíny a vikýře](planeta-strechy.md).
+
 ### Vjezdy k domům
 
 [Povrchy vjezdů ve 132 zemích](../assets/planeta/vjezdy-zeme.js) vycházejí ze značky `surface` u příjezdů

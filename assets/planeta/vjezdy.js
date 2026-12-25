@@ -1,11 +1,11 @@
 // Vjezdy k domům. Kde má dům před sebou nebo vedle sebe místo na auto, vede k němu z ulice zpevněný pruh.
 // Polohu prozradí letecký snímek: dlažba, beton i asfalt mají méně barvy než trávník a záhony. Kde snímek
 // nic neukazuje, zbývá odhad podle místa kolem domu a podle toho, kolik aut v zemi mají (docs/planeta-vjezdy.md).
-import { generator, klicMista, omez, uvnitr } from './prostor.js?v=bfd31c0c';
-import { typ } from './ctvrt.js?v=bfd31c0c';
-import { motorizace } from './ulice-kraje.js?v=bfd31c0c';
-import { bezAut, sirkaChodniku } from './pozemky.js?v=bfd31c0c';
-import { VJEZDY_ZEMI } from './vjezdy-zeme.js?v=bfd31c0c';
+import { generator, klicMista, omez, uvnitr } from './prostor.js?v=423d6fd3';
+import { typ } from './ctvrt.js?v=423d6fd3';
+import { motorizace } from './ulice-kraje.js?v=423d6fd3';
+import { bezAut, sirkaChodniku } from './pozemky.js?v=423d6fd3';
+import { VJEZDY_ZEMI } from './vjezdy-zeme.js?v=423d6fd3';
 
 // Jak silně stopa na snímku mění pravděpodobnost, že u domu vjezd je, a jaká bývá běžně.
 const SMERNICE = .5, BEZNE = .9;

@@ -1,9 +1,11 @@
 // Jednotky větrání, strojovny a komíny jsou stylizované. Je-li v mapě
 // komín, dostane přednost jeho poloha. Výšku střechy pod všemi rohy
 // spočteme ze stejných trojúhelníků jako při chůzi po střeše.
-import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=bfd31c0c';
-import { typ } from './ctvrt.js?v=bfd31c0c';
-import { zed } from './ucel.js?v=bfd31c0c';
+import { DIL, omez, generator, vBudove, vyskaStitu } from './prostor.js?v=423d6fd3';
+import { typ } from './ctvrt.js?v=423d6fd3';
+import { zed } from './ucel.js?v=423d6fd3';
+import { kominyDomu, zvykKominu } from './kominy.js?v=423d6fd3';
+import { vikyreDomu, zvykPodkrovi, kresliVikyr } from './vikyre.js?v=423d6fd3';
 
 // Osa podél nejdelší stěny, směr dovnitř a průměrná hloubka domu.
 function osaDomu(p){
@@ -18,19 +20,20 @@ function osaDomu(p){
 }
 
 export function pripravStrechy(domy,profil,strecha,meta){
-  const chladno=['stred','sever','vysocina'].includes(profil.region);
-  const mirne=chladno || ['GBR','IRL','USA','CAN','FRA','BEL','NLD','NZL','AUS'].includes(profil.stat);
+  const chladno=['stred','sever','vysocina'].includes(profil.region), sirkaZeme=profil.bod?.[1] ?? 50;
+  const zvyk=zvykKominu(profil.stat,profil.region,sirkaZeme), podkrovi=zvykPodkrovi(profil.stat,profil.region,sirkaZeme);
   const dlazdice=new Map();
-  let celkem=0,kominy=0,primo=0,pokusy=0;
+  let celkem=0,kominy=0,primo=0,pokusy=0,naStrese=0,vikyre=0;
   // Známé polohy mají přednost i v dlaždici plné střech bez údajů.
   const prednost=domy.filter(d=>d.komin);
   for(const d of prednost.length ? prednost.concat(domy.filter(d=>!d.komin)) : domy){
     if(celkem>=3100 || pokusy>23800)break;
     if(d.nastavby || d.svatyne || d.zed && d.zed!==zed.svetlik && d.zed!==zed.terminal && d.zed!==zed.vetrani ||
        d.clanek || d.podchod && !d.pruchod || d.sklenik || d.kamen || d.hospodarska || d.stadion ||
-       d.arch===typ.chram || d.p.length>62 || d.diry?.length>6 || d.vyska<3.6 && !d.komin ||
+       d.arch===typ.chram || d.p.length>62 || d.diry?.length>6 || d.vyska<(d.krov ? 2.2 : 3.6) && !d.komin ||
        Math.min(d.x1-d.x0,d.z1-d.z0)<4 || ['jehlan','pagoda','dome','onion','valena'].includes(d.modelStrechy))continue;
-    const komin=d.komin || d.stit && mirne && d.arch!==typ.hala && d.arch!==typ.dvorec && d.arch!==typ.novy &&
+    if(d.krov && !d.komin){ osadStrechu(d); continue; }
+    const komin=d.komin || d.stit && zvyk[0]>=.3 && d.arch!==typ.hala && d.arch!==typ.dvorec && d.arch!==typ.novy &&
       d.styl<(chladno || d.arch===typ.radovy?.83:.44);
     const vytah=!d.stit && d.vyska>=13 && (d.bytovy || [typ.bytovy,typ.novy,typ.letovisko].includes(d.arch) || d.rada);
     const vzduch=!d.stit && !vytah && (d.vyska>=19 || d.obchodniDum || d.arch===typ.hala ||
@@ -80,7 +83,27 @@ export function pripravStrechy(domy,profil,strecha,meta){
     }
     dlazdice.set(id,zbyva);
   }
-  if(meta)Object.assign(meta,{nastavby:celkem,kominy,kominyMapa:primo});
+  // Komíny a vikýře nad krovem. Bývá je nosit většina domů ve čtvrti, mají proto vlastní rozpočet.
+  function osadStrechu(d){
+    const cx=(d.x0+d.x1)*.5,cz=(d.z0+d.z1)*.5;
+    if(naStrese>=9000 || Math.max(Math.abs(cx),Math.abs(cz))>1152)return;
+    const volno=(o,v)=>{
+      for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+        const x=o.x+a*o.r*o.dx-b*o.s*o.dz, z=o.z+a*o.r*o.dz+b*o.s*o.dx;
+        if(!vBudove(d,x,z) || strecha(x,z)>v+.03)return false;
+      }
+      return !d.nastavby?.some(a=>Math.hypot(a.x-o.x,a.z-o.z)<Math.hypot(a.r,a.s)+Math.hypot(o.r,o.s)+.25);
+    };
+    const pridej=o=>{ (d.nastavby??=[]).push(o); d.dosah=Math.max(d.dosah || d.y+d.hreben,o.vrch); naStrese++; };
+    const m2=(d.x1-d.x0)*(d.z1-d.z0);
+    if(m2>=44)for(const o of kominyDomu(d,zvyk)){
+      o.od=Math.min(...[-1,1].map(a=>d.y+vyskaStitu(d,o.x-a*o.s*o.dz,o.z+a*o.s*o.dx)),...[-1,1].map(a=>d.y+vyskaStitu(d,o.x+a*o.r*o.dx,o.z+a*o.r*o.dz)))-.3;
+      if(!volno(o,d.y+d.hreben))continue;
+      o.druh='komin'; pridej(o); kominy++;
+    }
+    if(m2>=40)for(const o of vikyreDomu(d,podkrovi))if(volno(o,o.vrch)){ pridej(o); vikyre++; }
+  }
+  if(meta)Object.assign(meta,{nastavby:celkem+naStrese,kominy,kominyMapa:primo,vikyre});
 }
 
 // Ploché střechy světa: výlez na střechu, nádrže na vodu, sluneční ohřev, satelity,
@@ -278,12 +301,46 @@ function kresliVystroj(d,a,bod,barva,detail,hladce){
   }
 }
 
+// Komín nad krovem. Cihlový má skutečnou spárořez jako zeď, na britském stojí řada keramických
+// nástavců, italský kryje stříška z tašek.
+const cihly=[0x9c5a45,0x8a4c3a,0xa96a50,0x8f5b46], omitky=[0xd9d3c4,0xcfc8b8,0xe3dfd4];
+function kresliKomin(d,{x,z,dx,dz,r,s,od,vrch,hlavic:n},bod,barva,detail,c){
+  const zdeny=n>0, l=d.styl*31.7%1, vlastni=c && (d.arch===typ.cihla || d.arch===typ.radovy || d.obklad==='cihla');
+  const telo=!zdeny ? barva(n<0 && c && l<.6 ? c : omitky[Math.floor(l*3)]) : vlastni ? c : barva(cihly[Math.floor(l*4)]);
+  const blok=(u,w,y0,y1,A,B,b,jas,kod=-1,vicko)=>{
+    const q=[[u-A,w-B],[u+A,w-B],[u+A,w+B],[u-A,w+B]], P=([a,e],y,k,t,j)=>bod(x+a*dx-e*dz,y,z+a*dz+e*dx,b,k,t,j);
+    for(let i=0;i<4;i++){ const [e,f]=[q[i],q[(i+1)%4]]; for(const [m,y] of [[e,y0],[f,y0],[f,y1],[e,y0],[f,y1],[e,y1]]) P(m,y,kod,kod<-1 ? 12.5 : 0,i%2 ? jas : jas*.9); }
+    if(vicko)for(const i of [0,1,2,0,2,3])P(q[i],y1,-1,0,jas*1.05);
+  };
+  const zdivo=zdeny ? -zed.cihla : -1;
+  if(!detail){ blok(0,0,od,vrch,r,s,telo,.9,-1,true); return; }
+  if(n<0){
+    blok(0,0,od,vrch-.3,r,s,telo,.95);
+    blok(0,0,vrch-.3,vrch-.12,r-.05,s-.05,barva(0x3a3632),.6);
+    blok(0,0,vrch-.12,vrch-.03,r+.08,s+.08,barva(0xb3694a),.95,-1,true);
+  } else if(!n){
+    blok(0,0,od,vrch-.2,r,s,telo,.95);
+    blok(0,0,vrch-.2,vrch-.08,r-.07,s-.07,barva(0x2f2f30),.6);
+    blok(0,0,vrch-.08,vrch,r+.07,s+.07,barva(0x8b8f91),.95,-1,true);
+  } else {
+    // Vyložené řady cihel pod hlavou a betonová deska, ze které rostou nástavce.
+    const hlava=vrch-(n>1 ? .44 : .2);
+    blok(0,0,od,hlava-.24,r,s,telo,.95,zdivo);
+    blok(0,0,hlava-.24,hlava-.06,r+.05,s+.05,telo,.88,zdivo);
+    blok(0,0,hlava-.06,hlava,r+.02,s+.02,barva(0xa9a59a),.95,-1,true);
+    const hlina=barva(n>1 && l<.75 ? 0xb9734f : 0xc7b38d);
+    for(let i=0;i<n;i++)blok(n>1 ? (i+.5)/n*2*(r-.06)-(r-.06) : 0,0,hlava,vrch,.105,.105,hlina,.95,-1,true);
+  }
+}
+
 // Nízký i blízký model mají totožnou výšku, včetně krycí desky.
-export function vykresliNastavby(d,bod,barva,detail,hladce){
+export function vykresliNastavby(d,bod,barva,detail,hladce,plast={}){
   const plech=barva(0x646665),beton=barva(0xc8c5b9),kov=barva(0xa6a7a4);
   const komin=barva(d.styl<.43?0xa36954:d.styl<.7?0x945b49:0xc2af95);
   for(const a of d.nastavby){
     const {x,z,dx,dz,r,s,od,vrch,druh}=a;
+    if(druh==='vikyr'){ kresliVikyr(d,a,bod,barva,detail,plast); continue; }
+    if(a.hlavic!=null){ kresliKomin(d,a,bod,barva,detail,plast.c); continue; }
     if(!['komin','vytah','vzduch'].includes(druh)){ kresliVystroj(d,a,bod,barva,detail,hladce); continue; }
     const k=druh==='komin',v=druh==='vytah';
     const stena=k?komin:v?beton:kov;

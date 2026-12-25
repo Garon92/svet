@@ -1,21 +1,23 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=bfd31c0c';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=423d6fd3';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=bfd31c0c';
-import { bezOmitky } from './mistni-raz.js?v=bfd31c0c';
-import { lzeZastresit } from './domy.js?v=bfd31c0c';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=bfd31c0c';
-import { sikmyPrurez } from './strechy.js?v=bfd31c0c';
-import { podSklem, vyskaSkleniku } from './sklenik.js?v=bfd31c0c';
-import { oznacUcel } from './stavby-popisy.js?v=bfd31c0c';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=bfd31c0c';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=bfd31c0c';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=bfd31c0c';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=bfd31c0c';
-import { kodOken } from './okna-zeme.js?v=bfd31c0c';
-import { barvaZMapy } from './barvy-mapy.js?v=bfd31c0c';
-import { jeKulna, vzhledKulny } from './kulny.js?v=bfd31c0c';
-import { obkladDomu } from './stavivo-kraje.js?v=bfd31c0c';
-import { druhStavby, smisenyDum, rokStavby, stavivo, tvarStrechy } from './znacky-domu.js?v=bfd31c0c';
+import { meze, omez, generator, vBudove } from './prostor.js?v=423d6fd3';
+import { bezOmitky } from './mistni-raz.js?v=423d6fd3';
+import { lzeZastresit } from './domy.js?v=423d6fd3';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=423d6fd3';
+import { sikmyPrurez, ulozKrov } from './strechy.js?v=423d6fd3';
+import { krov } from './krov.js?v=423d6fd3';
+import { volbaKrovu } from './krov-domu.js?v=423d6fd3';
+import { podSklem, vyskaSkleniku } from './sklenik.js?v=423d6fd3';
+import { oznacUcel } from './stavby-popisy.js?v=423d6fd3';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=423d6fd3';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=423d6fd3';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=423d6fd3';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=423d6fd3';
+import { kodOken } from './okna-zeme.js?v=423d6fd3';
+import { barvaZMapy } from './barvy-mapy.js?v=423d6fd3';
+import { jeKulna, vzhledKulny } from './kulny.js?v=423d6fd3';
+import { obkladDomu } from './stavivo-kraje.js?v=423d6fd3';
+import { druhStavby, smisenyDum, rokStavby, stavivo, tvarStrechy } from './znacky-domu.js?v=423d6fd3';
 
 function cislo(h, max) {
   if(typeof h==='number') return h>0 && h<max ? h : 0;
@@ -448,6 +450,10 @@ export function modelDomu(b, data, profil, teren, okoli) {
     (sklon==null || sklon>=.7 && sklon<1.65 ? b.podkrovi || nahoda()<sklonStrechy(arch,mistni,profil,v,kostra) : sklon>=1.65);
   const stit = !b.kamen && !b.greenhouse && v>=2.6 && rozpeti>=(sikma && b.vyskaStrechy>0 ? .23 : 1.8) &&
     pocetVrcholu(b)<=(b.hrad ? 200 : 144) && (sikma || odhadSklonu);
+  // Obyčejný dům dostane střechu složenou podle půdorysu a společných zdí.
+  const volba = stit && povrch==null && !clanek && !spodek && !pagoda && !b.schody && !b.vrsek && !b.hrad && (!celek || b.rodic==='omt/'+b.id) ?
+    volbaKrovu(b,data,profil,arch,v) : undefined;
+  const slozena = volba && krov(b.p,volba.volby);
   let hreben=0;
   if (stit) {
     // Dům kolem dvora nebývá širší než řadový. Plocha/obvod je měřítkem
@@ -461,8 +467,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
     const zeZdi=zdroj==='ghsl' || zdroj==='registr' || zdroj==='patra' || zdroj==='okoli' || zdroj==='podobne' && shoda.zeZdi ||
       (zdroj==='odhad' && !spodek && !b.zvoniceVez && !b.zvoniceLod && !odhadLodi);
     const statek=arch===typ.statek;
-    const odhad=Math.min(zeZdi ? v*(statek ? .99 : .61) : (v-spodek)*(statek ? .445 : .35),
-      7.5,sirka*(statek ? .42 : stred ? .31 : .21));
+    const odhad=Math.min(zeZdi ? v*(statek ? .99 : .61) : (v-spodek)*(statek ? .445 : slozena ? .42 : .35),
+      7.5,slozena ? slozena.rozpon*volba.sklon : sirka*(statek ? .42 : stred ? .31 : .21));
     const patra=b.levels || (interval ? rozsah[0] : 0);
     const patroMin=b.dmp ? 2.55 : 2.35;
     const misto=(!zeZdi && !spodek && patra) ? Math.max(.19,v-patra*patroMin) : Infinity;
@@ -564,7 +570,11 @@ export function modelDomu(b, data, profil, teren, okoli) {
       delete d.prodejna;
     }
   }
-  if (stit) {
+  if (slozena) {
+    d.modelStrechy='krov';
+    d.krov=volba.volby;
+    ulozKrov(d,slozena);
+  } else if (stit) {
     const jednoducha = !b.diry?.length && lzeZastresit(b.p,x,z);
     const mansarda = b.tvar==='mansard' || b.tvar==='gambrel';
     if (!jednoducha) d.modelStrechy=mansarda ? 'mansard' : 'sit';
@@ -582,7 +592,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
     else if (b.p.length>4 && b.tvar!=='pyramidal') d.modelStrechy='sit';
   }
   if (!celek?.fialy && d.modelStrechy==='jehlan' && stred && hreben>12 && b.p.length===8) d.fialy=true;
-  if (stit && (!d.modelStrechy || d.modelStrechy==='mansarda') && b.p.length===4 && b.tvar!=='pyramidal') {
+  if (stit && !slozena && (!d.modelStrechy || d.modelStrechy==='mansarda') && b.p.length===4 && b.tvar!=='pyramidal') {
     const [a,c,e]=b.p;
     const delka=Math.hypot(c[0]-a[0],c[1]-a[1]), sirka=Math.hypot(e[0]-c[0],e[1]-c[1]);
     // Při výrazném zkosení obrysu ponecháme společný vrchol.
@@ -607,7 +617,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
       }
     }
   }
-  if (stit && d.sedlo==null && d.osa==null && (b.tvar==='skillion' || b.tvar==='gabled')) {
+  if (stit && !slozena && d.sedlo==null && d.osa==null && (b.tvar==='skillion' || b.tvar==='gabled')) {
     const svah=sikmyPrurez(b,celek,m2);
     if (svah) {
       d.svah=svah;

@@ -1,8 +1,8 @@
 // Krátký výhled na chodník. Všechny odhady směru vycházejí ze stavu
 // předchozího snímku, takže se chodci při míjení rozhodují zároveň.
-import { omez } from './prostor.js?v=bfd31c0c';
-import { doprava, pripravVuz } from './zivot-doprava.js?v=bfd31c0c';
-import { prekazky as prekazkyMapy } from './prekazky.js?v=bfd31c0c';
+import { omez } from './prostor.js?v=423d6fd3';
+import { doprava, pripravVuz } from './zivot-doprava.js?v=423d6fd3';
+import { prekazky as prekazkyMapy } from './prekazky.js?v=423d6fd3';
 
 const bunka=x=>Math.floor(x/6);
 const id=(a,b)=>a*65536+b;

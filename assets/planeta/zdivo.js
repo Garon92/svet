@@ -1,8 +1,9 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed, vMetrech } from './ucel.js?v=bfd31c0c';
-import { typ } from './ctvrt.js?v=bfd31c0c';
-import { omez } from './prostor.js?v=bfd31c0c';
+import { zed, vMetrech } from './ucel.js?v=423d6fd3';
+import { typ } from './ctvrt.js?v=423d6fd3';
+import { omez } from './prostor.js?v=423d6fd3';
+import { hranyStitu } from './strechy.js?v=423d6fd3';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -110,7 +111,7 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha,typZeme) {
   if (!hlavni && !foto) {
     // Prodejna má výlohy jen do ulice a sklad okna jen na některých stěnách.
     if (a===typ.obchod && !dvur || a===typ.hala && (d.styl*97+i*.381)%1<.58) { f.kod=plna; return; }
-    const stit=d.sedlo!=null && !dvur && (i+d.sedlo)%2===1;
+    const stit=!dvur && (d.krov ? hranyStitu(d).has(i) : d.sedlo!=null && (i+d.sedlo)%2===1);
     const kratka=L<nej*(dvur ? .21 : .52);
     const bocni=kratka && !dvur && L<15.5 && !vezak;
     const konecBloku=bocni && (a===typ.bytovy && d.styl<.74 && !clenity || a===typ.radovy || a===typ.dvorec);

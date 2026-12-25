@@ -1,28 +1,31 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=bfd31c0c';
-import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=bfd31c0c';
-import { prizemi, prvkySteny } from './parter.js?v=bfd31c0c';
-import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=bfd31c0c';
-import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=bfd31c0c';
-import { cihlyKraje } from './kraje.js?v=bfd31c0c';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=423d6fd3';
+import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=423d6fd3';
+import { prizemi, prvkySteny } from './parter.js?v=423d6fd3';
+import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=423d6fd3';
+import { sitStrechy, rohy, vyplneStitu, celeStity, krovDomu, sklonKrovu } from './strechy.js?v=423d6fd3';
+import { stityKrovu } from './krov.js?v=423d6fd3';
+import { stitove, kresliOkraje } from './krov-kresba.js?v=423d6fd3';
+import { stresniOkna, zvykPodkrovi } from './vikyre.js?v=423d6fd3';
+import { cihlyKraje } from './kraje.js?v=423d6fd3';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=bfd31c0c';
-import { zed, jeSin, vMetrech } from './ucel.js?v=bfd31c0c';
-import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=bfd31c0c';
-import { stavPodloubi } from './podloubi.js?v=bfd31c0c';
-import { vykresliSloupky } from './pristresky.js?v=bfd31c0c';
-import { barvyVyplne } from './mistni-raz.js?v=bfd31c0c';
-import { vykresliNastavby } from './vybaveni-strech.js?v=bfd31c0c';
-import { klenba, rezyZdi } from './klenba.js?v=bfd31c0c';
-import { stenaProdejny } from './obchodni-dum.js?v=bfd31c0c';
-import { cimburi } from './cimburi.js?v=bfd31c0c';
-import { dilVzoru } from './vasil.js?v=bfd31c0c';
-import { kodSteny } from './slepa-pole.js?v=bfd31c0c';
-import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=bfd31c0c';
-import { kodBalkonu } from './balkony.js?v=bfd31c0c';
-import { smichej } from './barvy-mapy.js?v=bfd31c0c';
-import { postavSklenik } from './sklenik.js?v=bfd31c0c';
-import { vrataGaraze } from './vjezd-kresba.js?v=bfd31c0c';
+import { bodySedla, svahySedla } from './prostor.js?v=423d6fd3';
+import { zed, jeSin, vMetrech } from './ucel.js?v=423d6fd3';
+import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=423d6fd3';
+import { stavPodloubi } from './podloubi.js?v=423d6fd3';
+import { vykresliSloupky } from './pristresky.js?v=423d6fd3';
+import { barvyVyplne } from './mistni-raz.js?v=423d6fd3';
+import { vykresliNastavby } from './vybaveni-strech.js?v=423d6fd3';
+import { klenba, rezyZdi } from './klenba.js?v=423d6fd3';
+import { stenaProdejny } from './obchodni-dum.js?v=423d6fd3';
+import { cimburi } from './cimburi.js?v=423d6fd3';
+import { dilVzoru } from './vasil.js?v=423d6fd3';
+import { kodSteny } from './slepa-pole.js?v=423d6fd3';
+import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=423d6fd3';
+import { kodBalkonu } from './balkony.js?v=423d6fd3';
+import { smichej } from './barvy-mapy.js?v=423d6fd3';
+import { postavSklenik } from './sklenik.js?v=423d6fd3';
+import { vrataGaraze } from './vjezd-kresba.js?v=423d6fd3';
 
 // Dva sousedé se stejným nátěrem nejsou nikdy stejně staří ani čistí. Pět stupňů jasu.
 function stari(rgb,volba) {
@@ -85,9 +88,9 @@ export function lucerna(x, y, z, bod, barva, vyska=4.36) {
 // Obydlené podkroví má ve štítě okna, podle šířky jedno nebo dvě, a nad nimi
 // okénko na půdu. Do štítu, ke kterému přiléhá jiný dům, okno nepatří.
 const bezOkenVeStitu=new Set([typ.sklo,typ.hala,typ.chram,typ.zdeny,typ.dvorec,typ.tovarna,typ.obchod]);
-export function oknaStitu(d,[x,z],[u,v],y,strecha) {
-  const w=Math.hypot(u-x,v-z), h=d.hreben, okna=[];
-  if(!(w>=4.6 && h>=2) || d.modelStrechy && !d.svah || d.zed || d.kamen || d.clanek || d.sklenik || d.schody || d.podchod ||
+export function oknaStitu(d,[x,z],[u,v],y,strecha,h=d.hreben) {
+  const w=Math.hypot(u-x,v-z), okna=[];
+  if(!(w>=4.6 && h>=2) || d.modelStrechy && !d.svah && !d.krov || d.zed || d.kamen || d.clanek || d.sklenik || d.schody || d.podchod ||
     d.povrch===4 || bezOkenVeStitu.has(d.arch) || d.vyska<2.4) return okna;
   const ex=(u-x)/w, ez=(v-z)/w, mx=(x+u)/2, mz=(z+v)/2, ven=(mx-(d.x0+d.x1)/2)*-ez+(mz-(d.z0+d.z1)/2)*ex<0 ? -1 : 1;
   const nx=-ez*ven, nz=ex*ven;
@@ -141,7 +144,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     [typ.prosty]:[0xd9cdb4,0xcfc4ae,0xc9c3b6,0xd8c6a0,0xc7b59a,...profil.fasady]};
   slohove[typ.hlineny]=barvyHliny[profil.stat || profil.odhadJizdy] || barvyHliny.MLI;
   const cesta=domy.length ? ulice(cesty) : null;
-  const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880,krovy:118};
+  const podkrovi=zvykPodkrovi(profil.stat || profil.odhadJizdy,profil.region,profil.bod?.[1]);
+  const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880,krovy:118,okraje:900};
   let zbyva=domy.length;
   const kamen = [0xc59c71, 0xd9b690, 0xd3a675, 0xe7c494];
   const sklenene = [0x64879f, 0x7b919d, 0x567683, 0x8a9aa1, 0x6c8a8c];
@@ -224,7 +228,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       const l=Math.hypot(dx,dz);
       if (l>nej) { nej=l; sx=dx/l; sz=dz/l; }
     }
-    const clenity=jeClenity(d,nej), smerCela=celo && smerHrany(p,celo.i);
+    const clenity=jeClenity(d,nej), smerCela=celo && smerHrany(p,celo.i), zdi=d.krov ? [] : null;
     // Zeď k sousedovi bývá jen nahozená, nátěr průčelí na ni nedošel.
     let nahoz;
     okoli?.dum?.(d,sx,sz);
@@ -305,15 +309,16 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       const ux = (xx - x) / delka, uz = (zz - z) / delka;
       const nx = uz * smer, nz = -ux * smer;
       const vstup=celo?.i===i ? celo : celo?.vedlejsi.find(q=>q.i===i);
-      const okna=fasada({p,i,x,z,xx,zz,delka,ux,uz,nx,nz,nej,clenity,hlavni:!!vstup,dvur:false,podelCela:jePodel(smerCela,ux,uz),
-        prodej:vstup?.prodej,druh:vstup?.druh,sloupec:vstup?.sloupec});
+      const zed_={p,i,x,z,xx,zz,delka,ux,uz,nx,nz,nej,clenity,hlavni:!!vstup,dvur:false,podelCela:jePodel(smerCela,ux,uz),
+        prodej:vstup?.prodej,druh:vstup?.druh,sloupec:vstup?.sloupec}, okna=fasada(zed_);
+      if(zdi) zdi[i]=zed_;
       if (d.stit && d.sedlo == null && !d.modelStrechy) {
         const hloubka = Math.hypot((cx-x)*nx + (cz-z)*nz, hreben);
         bod(x, y, z, krytina, povrch, 0);
         bod(cx, y + hreben, cz, krytina, povrch + (cx-x)*ux + (cz-z)*uz, hloubka, 1.08);
         bod(xx, y, zz, krytina, povrch + delka, 0);
       }
-      if (detail && rozpocet.okapy && okna) {
+      if (detail && rozpocet.okapy && okna && !zdi) {
         rozpocet.okapy--;
         // Před sluncem a deštěm kryje verandu šikmý přesah. Průsečík
         // odsazených hran u nároží spojí obě desky střechy bez mezery.
@@ -388,6 +393,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         else if (t.material===5) bod(x,y+h,z,krytina,otvorLucerny+l,r);
         else if (t.material===2) bod(x,y+h,z,rimsa,vikyr+l,r,.92);
         else if (t.material===1) bod(x,y+h,z,bokVikyre,-1,0,.76);
+        else if (t.material===6) bod(x,y+h,z,krytina,povrch+l,r,.85+.23*h/hreben);
         else if (d.schody) bod(x,y+h,z,c,-49,h,.92);
         else if (d.vzor) {
           // Barvu dostane celý trojúhelník podle svého těžiště, vzor tak má ostré hrany.
@@ -408,6 +414,14 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         for (const [i,h] of [[1,0],[2,1],[2,0],[2,0],[2,1],[3,1],[2,0],[3,1],[3,0],[3,0],[3,1],[0,0]]) {
           bod(q[i][0],y+h*hreben,q[i][1],d.glazura ? krytina : c,d.schody ? -6 : -1);
         }
+      }
+      if (zdi) {
+        stitove(d,zdi,bod,c,nahoz,okoli?.pole);
+        // Slepý štít nemá okna ani v podkroví.
+        for(const s of stityKrovu(krovDomu(d))) if(!s.hrany.every(i=>zdi[i]?.kod))
+          for(const o of oknaStitu(d,s.a,s.b,y,okoli?.strecha,s.vyska*sklonKrovu(d))) oknoStitu(bod,o,barva);
+        if(detail && rozpocet.okraje) rozpocet.okraje-=kresliOkraje(d,bod,barva,profil.stat || profil.odhadJizdy,rozpocet.okraje);
+        if(detail) stresniOkna(d,podkrovi[2],bod,barva);
       }
       if (d.svah) vyplneStitu(d,(a,b,e)=>{
         for(const [x,z,h,u] of [a,b,e]) {
@@ -454,7 +468,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     }
     if(d.sloupky) vykresliSloupky(d,bod,barva);
     if(d.cimburi && !d.stit) cimburi(d,smer,bod,c,detail);
-    if(d.nastavby)vykresliNastavby(d,bod,barva,detail,okoli?.hladce);
+    if(d.nastavby)vykresliNastavby(d,bod,barva,detail,okoli?.hladce,{c,krytina,povrch});
     if (vchod) {
       rozpocet.vchody-=1+vedlejsi.length;
       // Z větší dávky nevyčerpáme vše na prvních pár domech. Rezerva na

@@ -6,18 +6,20 @@
 //   0–3  kolik polí z šestnácti nemá okno,
 //   4    prázdné jsou celé sloupce přes všechna patra, jinak každé pole zvlášť,
 //   5–7  kolik ze zbylých šestnáctin má malé okno (koupelna, spíž, komora).
+// Patnáct v prvních čtyřech bitech znamená zeď bez jediného okna, třeba štít nad okapem.
 // Geometrie i materiál čtou stejné číslo, proto musí losovat stejně. Počítá se v celých číslech.
-import { typ } from './ctvrt.js?v=bfd31c0c';
-import { omez } from './prostor.js?v=bfd31c0c';
-import { podilyUlic } from './ulice-kraje.js?v=bfd31c0c';
+import { typ } from './ctvrt.js?v=423d6fd3';
+import { omez } from './prostor.js?v=423d6fd3';
+import { podilyUlic } from './ulice-kraje.js?v=423d6fd3';
 
-export const BEZNE = 0, MALE = 1, PRAZDNE = 2;
+export const BEZNE = 0, MALE = 1, PRAZDNE = 2, BEZ_OKEN = 15;
 export const NASOBEK = 128;
 // Přízemí domů, kde každé pole losuje zvlášť, má prázdných polí o tři šestnáctiny víc.
 const VIC_V_PRIZEMI = 3;
 
 export function druhPole(sloupec, patro, kod) {
   if (!(kod & 15)) return BEZNE;
+  if ((kod & 15) === BEZ_OKEN) return PRAZDNE;
   const poSloupcich = kod & 16;
   let h = Math.imul(sloupec + 7, 73856093) ^ Math.imul((poSloupcich ? 97 : patro) + 3, 19349663);
   h = Math.imul(h ^ h >>> 15, 1274126177);
@@ -29,6 +31,7 @@ export function druhPole(sloupec, patro, kod) {
 // Totéž pro materiál. Celá čísla v shaderu přetékají stejně jako Math.imul.
 export const druhPoleGlsl = `
 int druhPole(vec2 k,int kod){
+  if((kod&15)==${BEZ_OKEN}) return ${PRAZDNE};
   if((kod&15)==0 || k.x<0. || k.y<0.) return 0;
   bool poSloupcich=(kod&16)!=0;
   uint h=(uint(k.x+.5)+7u)*73856093u^((poSloupcich ? 97u : uint(k.y+.5))+3u)*19349663u;

@@ -1,7 +1,7 @@
 // Odhad svislé vzdálenosti od paty zdi k horní siluetě.
 // Každá kamera hlasuje jednou. Pruh oblohy nemusí být modrý.
-import { pohledyDomu, promitni } from './foto-rovina.js?v=bfd31c0c';
-import { povrch, omez } from './prostor.js?v=bfd31c0c';
+import { pohledyDomu, promitni } from './foto-rovina.js?v=423d6fd3';
+import { povrch, omez } from './prostor.js?v=423d6fd3';
 
 const median=a=>a.sort((x,y)=>x-y)[a.length>>1];
 function obrys(k,x){

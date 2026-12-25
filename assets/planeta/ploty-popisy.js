@@ -1,5 +1,5 @@
 // Karty zdí, plotů, branek a vrat.
-import { druhyPlotu } from './ploty-zeme.js?v=bfd31c0c';
+import { druhyPlotu } from './ploty-zeme.js?v=423d6fd3';
 
 const popisy = {
   omitka:'Zeď z cihel nebo tvárnic pokrytá omítkou. Omítka ji chrání před deštěm.',

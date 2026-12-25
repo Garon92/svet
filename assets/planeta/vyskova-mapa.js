@@ -1,6 +1,7 @@
 // Výšková mapa města po metru: terén a na něm střechy i se sklonem. Podle ní hra počítá
 // dlouhé stíny (dlouhe-stiny.js) a zastínění ulic (horizont.js).
-import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=bfd31c0c';
+import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=423d6fd3';
+import { svahyKrovu } from './strechy.js?v=423d6fd3';
 
 // Půl strany mapy v metrech, stejně daleko sahá i samotná krajina.
 export const PUL = 1280;
@@ -64,7 +65,15 @@ export function vyskovaMapa(domy, data, krok = 1) {
     const prstence = d.diry?.length ? [d.p, ...d.diry] : [d.p];
     // Základ je rovina okapu, sklon střechy ji převýší. Úzký dům by jinak mezi středy buněk mohl vypadnout.
     rovne(prstence, d.y);
-    if (d.stit && d.modelStrechy) vypln(prstence, n, krok, (j, z, i0, i1) => {
+    if (d.stit && d.krov) for (let a = svahyKrovu(d), i = 0; i < a.length; i += 4 + 2 * a[i]) {
+      const h = d.y + a[i + 1], hx = a[i + 2], hz = a[i + 3], obrys = [];
+      for (let k = i + 4; k < i + 4 + 2 * a[i]; k += 2) obrys.push([a[k], a[k + 1]]);
+      vypln([obrys], n, krok, (j, z, i0, i1) => {
+        let y = h + hx * ((i0 + .5) * krok - PUL) + hz * z;
+        for (let k = i0 + j * n; k <= i1 + j * n; k++, y += hx * krok) if (H[k] < y) H[k] = y;
+      });
+    }
+    else if (d.stit && d.modelStrechy) vypln(prstence, n, krok, (j, z, i0, i1) => {
       for (let i = i0; i <= i1; i++) { const y = d.y + vyskaStitu(d, (i + .5) * krok - PUL, z), k = i + j * n; if (H[k] < y) H[k] = y; }
     });
     else if (d.stit && d.sedlo != null) {

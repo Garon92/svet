@@ -2,16 +2,16 @@
 // prostorového modelu, dál ho nahradí snímek na kartě (koruny-zdalky.js). Vítr, sezóna,
 // sníh i barva z leteckého snímku jsou pro všechny stejné, proto se strom při přiblížení
 // nepohne ani nezmění odstín.
-import { stinKod } from './stin-kod.js?v=bfd31c0c';
+import { stinKod } from './stin-kod.js?v=423d6fd3';
 import * as T from '../vendor/three-187/three.module.js';
-import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=bfd31c0c';
-import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=bfd31c0c';
-import { hloubkaKarty, kresbaKarty, vrcholKarty } from './koruny-zdalky.js?v=bfd31c0c';
-import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=bfd31c0c';
-import { snimekKoruny } from './letecky-kresba.js?v=bfd31c0c';
-import { vetvickyHole } from './hole-koruny.js?v=bfd31c0c';
-import { lezici } from './snih.js?v=bfd31c0c';
-import { sOparem } from './opar.js?v=bfd31c0c';
+import { atlasListi, opadKoruny, vetvicky, zimniKoruna } from './vegetace.js?v=423d6fd3';
+import { atlasVetvi, kvetouci, PROLNUTI } from './koruny-zblizka.js?v=423d6fd3';
+import { hloubkaKarty, kresbaKarty, vrcholKarty } from './koruny-zdalky.js?v=423d6fd3';
+import { KURA, RADY, SIRKA, SLOUPCE, VETVE, VYSKA } from './vetve-atlas.js?v=423d6fd3';
+import { snimekKoruny } from './letecky-kresba.js?v=423d6fd3';
+import { vetvickyHole } from './hole-koruny.js?v=423d6fd3';
+import { lezici } from './snih.js?v=423d6fd3';
+import { sOparem } from './opar.js?v=423d6fd3';
 
 // TRSY jsou tráva a kapradí, KOSTRA kmen s větvemi, BLIZKE větvičky, VETVE holá koruna a KARTA snímek stromu.
 const promenne='uniform sampler2D vetvicky; uniform vec3 sezona, blizko; uniform vec2 smerVetru, mezeKorun; uniform vec4 snih; varying vec3 mistoListu; varying float stinListi, snihKoruny, opadavost, viditelnost, prusvit, mezera; uniform float dosah;\n';

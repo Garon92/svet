@@ -8,6 +8,7 @@ import { modelDomu } from '../assets/planeta/zastavba.js';
 import { postavDomy } from '../assets/planeta/domy.js';
 import { celoDomu } from '../assets/planeta/pruceli.js';
 import { osazeni } from '../assets/planeta/ctvrt.js';
+import { hrebenDomu } from '../assets/planeta/strechy.js';
 import { pruchody } from '../assets/planeta/pruchody.js';
 import {fotodomy} from '../assets/planeta/fotodomy.js';
 import {fotovysky} from '../assets/planeta/fotovyska.js';
@@ -99,7 +100,9 @@ test('Dvě šikmé hrany odlišují vrchol sedla od posledního patra, známé v
   assert.equal(b.fotosteny[0].rady.length,3);
   assert.equal(b.fotosteny[0].prvky,undefined);
   const model=modelDomu(b,d,profil,teren);
-  assert.equal(model.sedlo,1);
+  const [x,z,,u,w]=hrebenDomu(model), {hrana}=model.fotosteny?.[0] || b.fotosteny[0];
+  const [s,t]=[b.p[hrana],b.p[(hrana+1)%4]];
+  assert.ok(Math.abs((u-x)*(t[0]-s[0])+(w-z)*(t[1]-s[1]))<1e-6,'hřeben míří ke štítu, který je na fotce');
   const original={id:1,p:b.p,h:15.8,tvar:'flat'};
   fotovysky({...d,buildings:[original]},f,{snimky:{}});
   assert.equal(original.h,15.8);

@@ -1,8 +1,59 @@
 // Nepravidelné půdorysy, věže a báně. Souřadnice jsou [x,z,výška nad okapem].
 // Jediná síť pro vykreslení, pohyb i vrstvu původu. Po zániku domu se uvolní.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
+import { krov, stityKrovu, hrebenKrovu } from './krov.js?v=423d6fd3';
 
 const ulozene = new WeakMap();
+// Rozvržený krov se počítá z obrysu a uložených voleb. Při stavbě domu ho čte víc míst za sebou,
+// pamatovat si stačí poslední.
+let posledni, rozvrzeny;
+export function krovDomu(d) {
+  if (posledni!==d) { rozvrzeny=krov(d.p,d.krov); posledni=d; }
+  return rozvrzeny;
+}
+export const sklonKrovu = d => d.hreben/krovDomu(d).rozpon;
+// Svahy všech krovů drží jediné pole čísel na dům, jinak by deset tisíc střech zabralo stovky
+// megabajtů. Každý svah: počet vrcholů, výška nad okapem jako h + hx·x + hz·z a vrcholy obrysu.
+const svahyDomu = new WeakMap(), hrebeny = new WeakMap();
+export function ulozKrov(d,k) {
+  const m=d.hreben/k.rozpon, {c,s}=k.z, ven=[];
+  for (const {telo,r:[a,b,e]} of k.plochy) {
+    ven.push(telo.length,m*e,m*(a*c-b*s),m*(a*s+b*c));
+    for (const [u,v] of telo) ven.push(u*c-v*s,u*s+v*c);
+  }
+  svahyDomu.set(d,ven);
+  hrebeny.set(d,hrebenKrovu(k).flatMap(({bod,typ})=>[...bod,typ]));
+  return ven;
+}
+// Hřeben hlavní hmoty: x, z a druh konce, dvakrát.
+export function hrebenDomu(d) {
+  if (!hrebeny.has(d)) ulozKrov(d,krovDomu(d));
+  return hrebeny.get(d);
+}
+export const svahyKrovu = d => svahyDomu.get(d) || ulozKrov(d,krovDomu(d));
+// Hrany půdorysu, nad kterými stojí štít.
+export function hranyStitu(d) {
+  const k=krovDomu(d);
+  return k.stitove ??= new Set(stityKrovu(k).flatMap(s=>s.hrany));
+}
+// Výška krovu nad okapem, mimo střechu nula.
+function vyskaKrovu(d,x,z) {
+  const a=svahyKrovu(d);
+  let nej=0;
+  for (let i=0;i<a.length;) {
+    const n=a[i], od=i+4, konec=od+2*n, h=a[i+1]+a[i+2]*x+a[i+3]*z;
+    i=konec;
+    if (h<=nej) continue;
+    let strana=0, uvnitr=true;
+    for (let j=od,k=konec-2;j<konec && uvnitr;k=j,j+=2) {
+      const s=(a[j]-a[k])*(z-a[k+1])-(a[j+1]-a[k+1])*(x-a[k]);
+      if (Math.abs(s)<1e-7) continue;
+      if (strana && s*strana<0) uvnitr=false; else strana=s;
+    }
+    if (uvnitr) nej=h;
+  }
+  return nej;
+}
 const kriz = (a,b,c) => (b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1]);
 const delka2 = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2;
 const hrana = (i,j) => i>j ? i*65536+j : j*65536+i;
@@ -323,6 +374,21 @@ function podkrovi(d,vloz) {
   svah(e,c,d.styl>.68 ? pocet : 0);
 }
 
+// Trojúhelníky krovu. Ke každému vrcholu patří místo na svahu v metrech: podél okapu a od okapu
+// nahoru, řady tašek tak leží na každé ploše správně.
+function sitKrovu(d,vloz) {
+  const a=svahyKrovu(d), cx=(d.x0+d.x1)/2, cz=(d.z0+d.z1)/2;
+  for (let i=0;i<a.length;) {
+    const [n,h,hx,hz]=[a[i],a[i+1],a[i+2],a[i+3]], l=Math.hypot(hx,hz) || 1, sikmo=Math.sqrt(1+l*l)/l, body=[];
+    for (let j=i+4;j<i+4+2*n;j+=2) {
+      const x=a[j], z=a[j+1], y=h+hx*x+hz*z;
+      body.push([x,z,y,(hx*(z-cz)-hz*(x-cx))/l,y*sikmo]);
+    }
+    for (let j=2;j<n;j++) vloz(body[0],body[j-1],body[j],6);
+    i+=4+2*n;
+  }
+}
+
 export function sitStrechy(d) {
   if (ulozene.has(d)) return ulozene.get(d);
   const troj = [];
@@ -335,6 +401,7 @@ export function sitStrechy(d) {
     }
   }
   const profil = d.lucerna ? tvary.lucerna : tvary[d.bane || d.modelStrechy];
+  if (d.krov) { sitKrovu(d,vloz); return troj; }
   if (d.svah) sikmeSvahy(d,vloz);
   else if (d.modelStrechy==='vikyre') podkrovi(d,vloz);
   else if (d.osa!=null) valba(d,vloz);
@@ -392,6 +459,7 @@ function krajeSite(sit) {
 }
 
 export function vyskaStrechy(d,x,z) {
+  if (d.krov) return vyskaKrovu(d,x,z);
   const v=[x,z];
   // U převisů leží první průsečík shora na nejvyšším prstenci.
   const sit=sitStrechy(d), m=krajeSite(sit), shora=d.modelStrechy==='pagoda' || d.lucerna || zlataSpicka.has(d.bane);

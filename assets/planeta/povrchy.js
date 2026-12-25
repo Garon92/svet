@@ -1,21 +1,21 @@
-import { bezStinu } from './dlouhe-stiny.js?v=bfd31c0c';
-import { N, prameny, osvetli, predSvetly } from './horizont.js?v=bfd31c0c';
-import { povetrnost, jemnyRelief } from './materialy.js?v=bfd31c0c';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=bfd31c0c';
-import { texturaTerenu } from './podlozi.js?v=bfd31c0c';
-import { fasada } from './fasada.js?v=bfd31c0c';
-import { miraVrcholu } from './mira-sten.js?v=bfd31c0c';
-import { sOparem } from './opar.js?v=bfd31c0c';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=bfd31c0c';
-import { prazdneSnimky } from './letecky.js?v=bfd31c0c';
-import { suchoKraje } from './mapa-travy.js?v=bfd31c0c';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=bfd31c0c';
-import { druhPoleGlsl } from './slepa-pole.js?v=bfd31c0c';
-import { pomuckyDveri } from './dvere.js?v=bfd31c0c';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=bfd31c0c';
-import { kresbaDlazby } from './dlazba.js?v=bfd31c0c';
-import { lezici } from './snih.js?v=bfd31c0c';
-import { stinPlotu } from './plot-kresba.js?v=bfd31c0c';
+import { bezStinu } from './dlouhe-stiny.js?v=423d6fd3';
+import { N, prameny, osvetli, predSvetly } from './horizont.js?v=423d6fd3';
+import { povetrnost, jemnyRelief } from './materialy.js?v=423d6fd3';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=423d6fd3';
+import { texturaTerenu } from './podlozi.js?v=423d6fd3';
+import { fasada } from './fasada.js?v=423d6fd3';
+import { miraVrcholu } from './mira-sten.js?v=423d6fd3';
+import { sOparem } from './opar.js?v=423d6fd3';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=423d6fd3';
+import { prazdneSnimky } from './letecky.js?v=423d6fd3';
+import { suchoKraje } from './mapa-travy.js?v=423d6fd3';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=423d6fd3';
+import { druhPoleGlsl } from './slepa-pole.js?v=423d6fd3';
+import { pomuckyDveri } from './dvere.js?v=423d6fd3';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=423d6fd3';
+import { kresbaDlazby } from './dlazba.js?v=423d6fd3';
+import { lezici } from './snih.js?v=423d6fd3';
+import { stinPlotu } from './plot-kresba.js?v=423d6fd3';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -368,4 +368,4 @@ export function stinStaveb() {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=bfd31c0c';
+export { strom } from './vegetace.js?v=423d6fd3';

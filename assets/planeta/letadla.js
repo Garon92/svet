@@ -1,11 +1,11 @@
 // Zaparkovaná letadla. Tvar je z letadlo-tvar.js, okna, dveře, spáry i nátěr kreslí shader
 // podle místa na trupu, a tak drží ostré hrany zblízka a z dálky se neslijí v tečky.
-import { povrch } from './prostor.js?v=bfd31c0c';
-import { mlhaStinu, silaVMlze } from './opar.js?v=bfd31c0c';
-import { pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, zdroje, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=bfd31c0c';
-import { prameny } from './horizont.js?v=bfd31c0c';
-import { TYPY, pudorys, tvarLetadla } from './letadlo-tvar.js?v=bfd31c0c';
-import { nater } from './letadla-natery.js?v=bfd31c0c';
+import { povrch } from './prostor.js?v=423d6fd3';
+import { mlhaStinu, silaVMlze } from './opar.js?v=423d6fd3';
+import { pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, zdroje, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=423d6fd3';
+import { prameny } from './horizont.js?v=423d6fd3';
+import { TYPY, pudorys, tvarLetadla } from './letadlo-tvar.js?v=423d6fd3';
+import { nater } from './letadla-natery.js?v=423d6fd3';
 
 const POPISY = {
   uzky: ['Dopravní letadlo', 'V řadě sedí tři a tři lidé a mezi nimi vede jedna ulička. Dohromady se jich vejde kolem 180.'],
@@ -321,7 +321,7 @@ export function postavLetadlo(T, a, teren) {
 export function letadla(T, scena, data, uspora, svetla, svetlo) {
   const mista = data.letadla?.mista;
   if (!mista?.length) return null;
-  const teren = povrch(data), stat = data.oblast?.stat, skupina = new T.Group(), site = new Map();
+  const teren = povrch(data), stat = data.oblast?.stat || data.oblast?.odhadJizdy, skupina = new T.Group(), site = new Map();
   const letadla = mista.map(a => ({ ...a, matice: postavLetadlo(T, a, teren), ...nater(a, stat) }));
   // Podrobný tvar mají jen nejbližší letadla, prostřední do několika set metrů a nejhrubší zbytek.
   const blizko = uspora ? 90 : 170, stredne = uspora ? 240 : 420, nejvic = uspora ? 4 : 12, posledni = new T.Vector3(1e9, 0, 0);

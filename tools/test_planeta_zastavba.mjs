@@ -99,9 +99,9 @@ test('Šířka ulice zůstává v metrech a provoz dostane skutečný směr i om
 test('Složitý obrys, dvůr, mansarda i báň sdílí stejné plochy střechy pro vykreslení a přistání',()=>{
   const vez=Array.from({length:8},(_,i)=>[4*Math.cos(i*Math.PI/4),4*Math.sin(i*Math.PI/4)]);
   for (const [b,obsah] of [
-    [{p:[[0,0],[12,0],[12,4],[4,4],[4,12],[0,12]],tvar:'hipped'},80],
+    [{p:[[0,0],[12,0],[12,4],[4,4],[4,12],[0,12]],tvar:'hipped',spodek:2},80],
     [{p:obrys(0,0,9),diry:[obrys(0,0,5)],tvar:'mansard'},224],
-    [{tvar:'onion'},100], [{tvar:'dome'},100], [{tvar:'mansard'},100],
+    [{tvar:'onion'},100], [{tvar:'dome'},100], [{tvar:'mansard',spodek:2},100],
     [{p:vez,h:80,vyskaStrechy:22,tvar:'pyramidal'},32*Math.SQRT2],
   ]) {
     const d=model({h:15,vyskaStrechy:4,...b}), f=indexBudov([d]);

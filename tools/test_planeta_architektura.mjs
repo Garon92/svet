@@ -206,10 +206,11 @@ test('Předzahrádka nechává volný chodník, vodu, vchod i sousední půdorys
 });
 
 test('Kolize a obrys přesně odpovídají valbě, pultu, mansardě a vystouplým vikýřům',()=>{
-  for(const [tvar,nazev] of [['hipped','valba'],['skillion','pult'],['mansard','mansardaHreben'],['gabled','vikyre']]) {
+  // Část stavby, která začíná nad zemí, si nechává jednoduchou střechu bez krovu.
+  for(const [tvar,nazev,vic] of [['hipped','valba',{spodek:3}],['skillion','pult'],['mansard','mansardaHreben',{spodek:3}],['gabled','vikyre',{spodek:3}]]) {
     for(const p of [obrys(),obrys().reverse(),obrys(0,0,9,18)]) {
       let d;
-      for(let id=10;id<70 && d?.modelStrechy!==nazev;id++) d=model({id,p,h:14,vyskaStrechy:4,tvar});
+      for(let id=10;id<70 && d?.modelStrechy!==nazev;id++) d=model({id,p,h:14,vyskaStrechy:4,tvar,...vic});
       assert.equal(d.modelStrechy,nazev);
       const f=indexBudov([d]);
       let obsah=0, nejvyssi=0;

@@ -8,7 +8,7 @@ import { bezOtvoru } from '../assets/planeta/zdivo.js';
 import { typ, upravPruceli, osazeni } from '../assets/planeta/ctvrt.js';
 import { postavDomy, stavebniBarva } from '../assets/planeta/domy.js';
 import { atributyBudovy, modelDomu, okoliDomu, plocha } from '../assets/planeta/zastavba.js';
-import { sitStrechy, vyskaStrechy } from '../assets/planeta/strechy.js';
+import { sitStrechy, vyskaStrechy, hrebenDomu } from '../assets/planeta/strechy.js';
 import { povrch, indexBudov } from '../assets/planeta/prostor.js';
 import { rozbor, spojRozvrhy } from '../assets/planeta/okenni-rytmus.js';
 import { fasada } from '../assets/planeta/fasada.js';
@@ -170,7 +170,11 @@ test('Nepravidelné sedlo i pult zachovají plochu a výšku ze všech trojúhel
     const s=stena(vykresli(d,false),'x',0);
     assert(s.some(b=>druh(b.u,48) && b.y>d.y+4));
   }
-  assert.equal(model({tvar:'gabled',orientaceStrechy:'across',vyskaStrechy:2}).sedlo,1);
+  // Samostatnému domu složí střechu krov, části většího celku zůstává jednoduché sedlo.
+  for(const orientaceStrechy of ['across','along']) {
+    const [x,z,,u,v]=hrebenDomu(model({tvar:'gabled',orientaceStrechy,vyskaStrechy:2,p:obrys(0,0,14,9)}));
+    assert.equal(Math.abs(x-u)>Math.abs(z-v),orientaceStrechy==='along');
+  }
   const f=indexBudov([model({tvar:'skillion',smerStrechy:0,h:10,vyskaStrechy:4})]);
   assert(f(5,.1)<f(5,9.9));
 });

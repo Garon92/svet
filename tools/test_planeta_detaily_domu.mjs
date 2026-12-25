@@ -190,12 +190,16 @@ test('Úzké přilehlé křídlo nepřevezme výšku hlavního sálu a velká č
   assert.equal(osazeni(q).patra,2);
 });
 
-test('Blízký dům dostane přesah i po vyčerpání rozpočtu v pořadí dat. Seznam se nemění',()=>{
-  const domy=Array.from({length:126},(_,i)=>({...dum({id:i,p:obrys(0,i*20,13,i*20+10),tvar:'hipped',h:8}),arch:typ.veranda}));
+test('Blízký dům dostane žlab a podbití i po vyčerpání rozpočtu v pořadí dat. Seznam se nemění',()=>{
+  const domy=Array.from({length:260},(_,i)=>dum({id:i,p:obrys(0,i*20,13,i*20+10),tvar:'hipped',h:8}));
   const pred=structuredClone(domy);
   const k=domy.length-1,z=20*k+5;
   const {body}=vykresli(domy,true,7,z);
-  assert(body.some(b=>Math.abs(b.v.z-z)<7 && b.v.x<-.69 && b.u< -100));
+  const zlab=z=>body.some(b=>Math.abs(b.v.z-z)<7 && b.v.x<-.3 && b.u===-1 && b.v.y>domy[k].y-1);
+  assert(zlab(z));
+  assert(!zlab(5),'na domy daleko od hráče už rozpočet nezbyl');
+  // Střecha sama přečnívá zeď všude, i tam, kde žlab není.
+  assert(body.some(b=>Math.abs(b.v.z-5)<7 && b.v.x<-.3 && b.u< -100));
   assert.deepEqual(domy,pred);
   assert.deepEqual(meze(domy[k].p),{x0:0,x1:13,z0:z-5,z1:z+5});
 });

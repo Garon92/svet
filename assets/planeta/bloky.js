@@ -1,8 +1,8 @@
 // Souvislá zástavba. Domy, které se dotýkají stěnami, tvoří jeden celek.
 // Uzavřený blok činžáků je široký a hustě zastavěný, panelový pás úzký.
 // Rozdíl je vidět na půdorysech kdekoli na světě, i bez údaje o stáří.
-import { meze, uvnitr } from './prostor.js?v=bfd31c0c';
-import { plocha } from './zastavba.js?v=bfd31c0c';
+import { meze, uvnitr } from './prostor.js?v=423d6fd3';
+import { plocha } from './zastavba.js?v=423d6fd3';
 
 const BUNKA=48, index=(x,z)=>x*4096+z;
 
@@ -45,17 +45,22 @@ export function oznacBloky(buildings) {
     for (let i=0,j=p.length-1;i<p.length;j=i++) {
       const [x,z]=p[j], dx=p[i][0]-x, dz=p[i][1]-z, l=Math.hypot(dx,dz);
       o.obvod+=l;
-      if (l<2.2) continue;
+      if (l<1) continue;
+      let spolecne=0;
       const nx=.45*smer*dz/l, nz=-.45*smer*dx/l, body=l>9 ? [.2,.5,.8] : [.5];
       for (const t of body) {
         const u=x+dx*t+nx, v=z+dz*t+nz;
         const q=pole.get(index(Math.floor(u/BUNKA),Math.floor(v/BUNKA)))?.find(q=>q!==o &&
           u>=q.m.x0 && u<=q.m.x1 && v>=q.m.z0 && v<=q.m.z1 && uvnitr(q.b.p,u,v));
         if (!q) continue;
+        if (q.m2>=45) spolecne++;
+        if (l<2.2) continue;
         o.dotyk+=l/body.length;
         // Kůlna u zdi dva domy nespojí, garáž mezi vilami z nich blok neudělá.
         if (Math.min(o.m2,q.m2)>=45) predek[koren(o.id)]=koren(q.id);
       }
+      // Podle společných zdí se řídí směr hřebene (krov.js).
+      if (2*spolecne>=body.length) (o.b.spolecne??=[]).push(j);
     }
   }
   const celky=new Map();
@@ -68,7 +73,10 @@ export function oznacBloky(buildings) {
     const r=n>=3 ? rozmery(c) : null;
     const zaplneni=r ? c.reduce((a,o)=>a+o.m2,0)/Math.max(1,r.sirka*r.delka) : 0;
     const celek=r && {n,...r,zaplneni,blok:n>=4 && r.sirka>=28 && zaplneni>=.36,rada:r.sirka<24};
+    // Spojené domy mívají stejnou střechu. O jejím tvaru rozhodne místo toho nejzápadnějšího.
+    const kraj=c.length>1 ? c.reduce((a,o)=>o.m.x0<a.m.x0 ? o : a).m : null;
     for (const o of c) {
+      if (kraj) o.b.mistoRady=[kraj.x0,kraj.z0];
       o.b.dotyk=o.obvod ? Math.min(1,o.dotyk/o.obvod) : 0;
       if (celek) o.b.celek=celek;
     }

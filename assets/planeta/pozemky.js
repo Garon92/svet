@@ -1,8 +1,8 @@
 // Pozemky kolem domů. Volný katastr pro celý svět není, hranice jsou proto odhad. Blok mezi ulicemi
 // se dělí rovnými řezy podél a napříč domů, nejširší mezerou napřed. Vyjdou z toho pravoúhlé parcely
 // se společnou zadní hranicí a bočními ploty kolmo k ulici, jak se čtvrti dělí i doopravdy.
-import { omez } from './prostor.js?v=bfd31c0c';
-import { plocha } from './zastavba.js?v=bfd31c0c';
+import { omez } from './prostor.js?v=423d6fd3';
+import { plocha } from './zastavba.js?v=423d6fd3';
 
 const KROK = 2, BUNKA = 32, PUL = Math.PI / 2, DILKU = 18;
 // Do téhle vzdálenosti od domu sahá pozemek k ulici a k sousedovi. Dál už zahradu uzavře vlastní plot.

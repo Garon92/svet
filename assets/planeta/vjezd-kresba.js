@@ -1,6 +1,6 @@
 // Kresba vjezdů a garážových vrat. Kudy vjezd vede, rozhoduje vjezdy.js.
-import { barvaUlice } from './ulice-data.js?v=bfd31c0c';
-import { GARAZOVE, kodDveri } from './dvere.js?v=bfd31c0c';
+import { barvaUlice } from './ulice-data.js?v=423d6fd3';
+import { GARAZOVE, kodDveri } from './dvere.js?v=423d6fd3';
 
 // Zpevněný pruh od domu k chodníku nebo k silnici. Leží na terénu stejně jako ulice.
 export function kresliVjezd(V, krok, { bod, barva, teren, orez, rozdelPruh }) {

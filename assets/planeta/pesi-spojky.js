@@ -1,8 +1,8 @@
 // Krátký pěší tunel se může na rozhraní dlaždic rozpadnout. Sjednotíme
 // jen dvě větve pokračující v témže směru. ID sama nestačí, po agregaci
 // v mapě je sdílejí i vzdálené spojky.
-import { typ } from './ctvrt.js?v=bfd31c0c';
-import { vBudove } from './prostor.js?v=bfd31c0c';
+import { typ } from './ctvrt.js?v=423d6fd3';
+import { vBudove } from './prostor.js?v=423d6fd3';
 
 export function celeSpojky(tunely,konce,klic){
   const vetve=new Map();
