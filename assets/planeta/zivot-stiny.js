@@ -1,6 +1,6 @@
 // Jediný průchod pro kontaktní stíny a odlesky světel na silnici. Rovina se přizpůsobí
 // podélnému i příčnému sklonu. Stíny neúčinkují při fotografickém průzkumu.
-import { mlhaStinu, silaVMlze } from './opar.js?v=ee586d93';
+import { mlhaStinu, silaVMlze } from './opar.js?v=0e2abc97';
 
 const rozmery={
   autobus:[3.02,9.49], dodavka:[2.59,5.67], kolo:[.85,2.38],
@@ -10,7 +10,7 @@ const rozmery={
 };
 const chodec=[1.11,1.34];
 
-export function kontaktniStiny(T,scena,teren,uspora) {
+export function kontaktniStiny(T,scena,teren,uspora,limit=uspora ? 60 : 160) {
   const geo=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
   const material=new T.ShaderMaterial({
     ...mlhaStinu(T), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
@@ -53,7 +53,6 @@ export function kontaktniStiny(T,scena,teren,uspora) {
       ${silaVMlze}
     }`,
   });
-  const limit=uspora ? 60 : 160;
   const sit=new T.InstancedMesh(geo,material,limit), matice=new T.Object3D(), barva=new T.Color();
   sit.name='Kontaktní stíny';
   sit.frustumCulled=false;

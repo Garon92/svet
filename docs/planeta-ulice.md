@@ -70,6 +70,51 @@ střední čára není, pokud nemá víc než dva pruhy nebo není širší než
 Seznamy zemí jsou odhad. V pramenech jsme ověřili jen
 [žlutou čáru](https://en.wikipedia.org/wiki/Yellow_line_(road_marking)) v USA, Kanadě a Norsku.
 
+## Jak jsou ulice široké
+
+Mapa zná skoro vždy jen druh ulice. Dřív proto měla každá obytná ulice 5,5 metru. Na leteckých
+snímcích jsme změřili 278 úseků ulic v 84 čtvrtích po celém světě. Polovina vozovek měla od obrubníku
+k obrubníku víc než osm metrů, protože k ní patří i místo pro stojící auta.
+
+[Odhad šířky](../assets/planeta/sirky-ulic.js) vychází z těchto měření a skládá se z několika kroků:
+
+1. Podél ulice se po osmi metrech změří vzdálenost domů na obou stranách.
+2. Ze vzdálenosti průčelí, hustoty obyvatel, druhu ulice, bohatství země a přirážky země vyjde šířka.
+   U zemí, kde jsme neměřili, je přirážka odhadnutá podle sousedů.
+3. Navazující kusy téže ulice se vyrovnají, aby se obrubník nelámal u každého domu.
+4. Vozovka se nerozšíří přes nejbližší dům ani do vody, do protisměru vedeného zvlášť a do chodníku
+   s vlastní osou. Domů, které trčí do vozovky, tím ve sto zkušebních čtvrtích ubyla zhruba polovina.
+   Ty zbylé stojí v silnici už podle mapy.
+
+Kde je mezi domy méně než sedm metrů, sahá dlažba od zdi ke zdi a chodí se po ní. Chodník v bloku
+vysokých domů vede až k průčelí, před nízkými domy zbývá místo na předzahrádku. Šířku uvedenou v mapě hra nemění.
+Mimo zástavbu zůstává obvyklá šířka silnice, v Severní Americe a v Austrálii větší.
+
+Na týchž 278 úsecích klesla průměrná chyba z 3,1 na 1,9 metru. Polovina ulic sedí do metru a půl,
+73 % do dvou metrů. Rozdíly mezi ulicemi hra spíš zmírňuje, takže hodně široké ulice vycházejí užší.
+
+## Auta u obrubníku
+
+Na 253 úsecích jsme spočítali i stojící auta. Z toho vznikla [pravidla pro řady](../assets/planeta/rady-aut.js):
+
+- Čím širší ulice, hustší čtvrť a bohatší země, tím víc míst je obsazených. V jednosměrkách
+  a mezi souvislými domy bývá plněji.
+- Vždycky zbude místo na jízdu. V obytné ulici je to aspoň 3,6 metru, v jednosměrce tři.
+- V Česku, Polsku a na Slovensku se v širokých ulicích často stojí kolmo nebo šikmo, v Německu,
+  Británii a v Americe téměř nikdy.
+- V Japonsku auta na ulici skoro nestojí.
+- Zákaz stání a vyznačené stání z mapy mají přednost.
+
+Podíl obsazených míst se od skutečnosti v jedné ulici liší v průměru o pětinu. Kde a jaká auta doopravdy
+stojí, hra neví. Jednotlivá [stání](../assets/planeta/zivot-parkovani.js) se počítají od začátku mapové
+ulice, takže po přeletu do sousedního výřezu zůstanou auta na svých místech. Vynechají se křižovatky,
+přechody, zastávky, vjezdy na dvory a svahy. Jízdní pruh, čáry i dráhy aut a kol se posunou do místa,
+které vedle nich zbylo.
+
+Stojící auta kreslí [samostatná vrstva](../assets/planeta/zivot-stojici.js). Výšku a sklon každého auta
+určí jednou a seznam pro grafiku mění, jen když hráč popojde nebo se otočí. Najednou jich ukáže nejvýš 420,
+na telefonu 90.
+
 ## Kolik je kde aut
 
 V chudších zemích je vozidel na silnici i na parkovištích méně a chodců víc. Násobek vychází

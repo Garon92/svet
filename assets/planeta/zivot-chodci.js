@@ -1,8 +1,8 @@
 // Krátký výhled na chodník. Všechny odhady směru vycházejí ze stavu
 // předchozího snímku, takže se chodci při míjení rozhodují zároveň.
-import { omez } from './prostor.js?v=ee586d93';
-import { doprava, pripravVuz } from './zivot-doprava.js?v=ee586d93';
-import { prekazky as prekazkyMapy } from './prekazky.js?v=ee586d93';
+import { omez } from './prostor.js?v=0e2abc97';
+import { doprava, pripravVuz } from './zivot-doprava.js?v=0e2abc97';
+import { prekazky as prekazkyMapy } from './prekazky.js?v=0e2abc97';
 
 const bunka=x=>Math.floor(x/6);
 const id=(a,b)=>a*65536+b;
@@ -60,9 +60,8 @@ function kudy(o,p,sousedi,prekazky,teren,budova,vlevo) {
     const mez=Math.max(.08,trasa.w*.5-.34);
     min=-mez-o.pruh; max=mez-o.pruh;
   } else if(!trasa.plaz && (trasa.silnice || trasa.w>=5)) {
-    const stred=(trasa.w/2+.83)*Math.sign(o.pruh)-o.pruh;
-    min=stred-.635; max=stred+.71;
-    if(stred<0) { min-=.075; max-=.075; }
+    const [od,do_]=o.meze;
+    min=(o.pruh<0 ? -do_ : od)-o.pruh; max=(o.pruh<0 ? -od : do_)-o.pruh;
   } else if(!trasa.plaz && trasa.w<3) {
     min=-trasa.w*.5-o.pruh; max=trasa.w*.5-o.pruh;
   }

@@ -97,7 +97,7 @@ function ctvrt(origin,i) {
   const pridej=(id,a,b,navic={})=>{
     const q=[a,b].map(([x,z])=>[Math.max(-1280,Math.min(1280,x-dx)),z]);
     if(q[0][0]===q[1][0] && a[0]!==b[0] || Math.abs(q[0][0])===1280 && a[0]===b[0]) return;
-    trasy.push({id,w:7,trida:'minor',chodnik:true,kotva:[a[0]/100,a[1]/100,b[0]/100,b[1]/100],p:q,...navic});
+    trasy.push({id,w:8,trida:'minor',chodnik:true,rady:[2.05,.7,2.05,.4],usek:[a[0]===b[0] ? 0 : q[0][0]+dx-a[0],0],kotva:[a[0]/100,a[1]/100,b[0]/100,b[1]/100],p:q,...navic});
   };
   for(let s=-12;s<=12;s++) for(let r=-12;r<24;r+=3) pridej(1000+s*50+r,[r*100,s*100],[(r+3)*100,s*100]);
   for(let r=-12;r<=24;r+=3) for(let s=-12;s<12;s+=2) pridej(9000+r*50+s,[r*100,s*100],[r*100,(s+2)*100],{w:6});
@@ -126,7 +126,7 @@ test('Zaparkovaná auta u hráče stojí po přeletu na stejných místech',()=>
     const scena=new T.Group(), hra=zivot(T,scena,ctvrt(origin,i),'online',false), kamera=new T.Vector3(562-i*KROK,6,0);
     const m=new T.Matrix4(), seznam=[];
     hra.krok(40,kamera,14.5);
-    for(const s of scena.children) if(s.name==='stani' || s.name==='zaliv') for(let k=0;k<s.count;k++) {
+    for(const s of scena.children) if(s.name==='stani') for(let k=0;k<s.count;k++) {
       s.getMatrixAt(k,m);
       const [x,,z]=m.elements.slice(12);
       if(Math.hypot(x-kamera.x,z)<75) seznam.push(Math.round(x-kamera.x)+' '+Math.round(z));

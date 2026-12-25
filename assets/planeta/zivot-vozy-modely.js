@@ -1,10 +1,10 @@
 // Auta se skutečnými tvary z balíku data/planeta/vozy.bin. Rozměry, kola, světla,
 // lak i řízení zůstávají podle tabulky v zivot-vozy.js, mění se jen síť a materiál.
 // Autory modelů uvádí docs/planeta-zivot.md. Značky a nápisy odstranil už převod.
-import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=ee586d93';
-import { vozy, tabulka } from './zivot-vozy.js?v=ee586d93';
-import { sedadla, parametrySkla, lakVozu } from './zivot-modely.js?v=ee586d93';
-import { svetlaUlice, svetlaRidice, pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=ee586d93';
+import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=0e2abc97';
+import { vozy, tabulka } from './zivot-vozy.js?v=0e2abc97';
+import { sedadla, parametrySkla, lakVozu } from './zivot-modely.js?v=0e2abc97';
+import { svetlaUlice, svetlaRidice, pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=0e2abc97';
 
 // [tvar v balíku, nejnižší a nejvyšší stáří]. Starší auta tak vypadají starší.
 const podoby={
@@ -235,30 +235,6 @@ function barevne(a) {
   return ven;
 }
 
-// Dlažba a dvě čáry pod autem na vyznačeném stání.
-export function stani(T,pocet) {
-  const s=skladacka();
-  function plocha(y,z,a,b,barva) {
-    const i=s.z.length;
-    for(const [p,q] of [[-1,-1],[-1,1],[1,1],[1,-1]]) s.vrchol(p*a,y,z+q*b,0,1,0,barva);
-    s.ix.push(i,i+1,i+2,i,i+2,i+3);
-  }
-  plocha(-.005,0,1.17,2.52,[.176,.171,.169]);
-  for(const t of [-1,1]) plocha(0,t*2.41,1.088,.042,[.77,.72,.6]);
-  const geo=new T.BufferGeometry();
-  geo.setIndex(s.ix);
-  geo.setAttribute('position',new T.Float32BufferAttribute(s.p,3));
-  geo.setAttribute('normal',new T.Float32BufferAttribute(s.n,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(s.b,3));
-  const sit=new T.InstancedMesh(geo,new T.MeshLambertMaterial({vertexColors:true}),pocet);
-  sit.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  sit.receiveShadow=true;
-  sit.count=0;
-  sit.raycast=()=>{};
-  sit.name='Plocha stání';
-  return sit;
-}
-
 const kolemOsy=`
 attribute vec4 kloub, provozZ;
 attribute vec3 zivot;
@@ -280,6 +256,7 @@ const spolecne=`
 varying vec3 zPoloha;
 varying vec4 zKolem, zStav;
 uniform vec3 zObalka;
+uniform vec2 zDohled;
 ${ulice}
 `;
 
@@ -297,6 +274,8 @@ const vrchol=`
   if(povrchZ==59. || povrchZ==60.) zKolem.xyz=-normalize(vztah[2].xyz);
   mat4 umisteni=modelMatrix*instanceMatrix;
   zMisto=vec4((umisteni*vec4(position,1.)).xyz+zPocatek,length(vztah[3].xyz));
+  // Na konci dohledu se vůz rozplyne, místo aby naráz zmizel.
+  zStav.w*=1.-smoothstep(zDohled.x,zDohled.y,zMisto.w);
   zVenek=normalize(mat3(umisteni)*normal);
   zUlice=svetloUlice();
 `;
@@ -378,12 +357,12 @@ vec4 svitilna(vec3 u) {
 `;
 
 // Materiál všech převedených aut má jediný program. Rozdíly nesou uniformy.
-function material(T,{cas,noc,svetla,misto,obalka,kabina,kolo,jede}) {
+function material(T,{cas,noc,svetla,misto,obalka,kabina,kolo,jede,dohled}) {
   const mat=new T.MeshPhongMaterial({vertexColors:true,shininess:260,specular:0x0b0b0c,side:T.DoubleSide});
   mat.customProgramCacheKey=()=>'vozy-modely';
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{zCas:cas,zNoc:noc,zKolo:kolo,zObalka:{value:obalka},zSedadlo:{value:misto},
-      zKabina:{value:kabina},zJede:{value:jede}});
+      zKabina:{value:kabina},zJede:{value:jede},zDohled:{value:dohled}});
     pridejSvetla(T,shader,svetla);
     shader.vertexShader=kolemOsy+parametrySkla+spolecne+uliceVrcholu+shader.vertexShader
       .replace('#include <color_vertex>',`#include <color_vertex>
@@ -481,7 +460,7 @@ function material(T,{cas,noc,svetla,misto,obalka,kabina,kolo,jede}) {
 
 // Síť se stejnými vstupy jako kreslená: matice, fáze kol, stáří, znak a provoz.
 // Sklad drží vrcholy společné pro jedoucí a zaparkovaná auta jedné krajiny.
-export function vuzZModelu(T,{typ,druh,podoba,pocet,cas,noc,vlevo,stat,daleko=false,svetla=svetlaUlice(T),sklad}) {
+export function vuzZModelu(T,{typ,druh,podoba,pocet,cas,noc,vlevo,stat,daleko=false,dohled=1e6,svetla=svetlaUlice(T),sklad}) {
   const v=tvarVozu(druh,podoba,daleko,stat);
   let data=sklad?.get(v);
   if(!data) {
@@ -503,7 +482,7 @@ export function vuzZModelu(T,{typ,druh,podoba,pocet,cas,noc,vlevo,stat,daleko=fa
   const kabina=new T.Vector4(k0,k1,dole,druh==='dodavka'?dole:nahore);
   const misto=new T.Vector4((vlevo?1:-1)*W*.208,nahore-.2,sedi,stoji ? -1 : bus ? 1 : 0);
   const kolo={value:v.pomer};
-  const mat=material(T,{cas,noc,misto,kabina,svetla,obalka:new T.Vector3(W/2,H/2,L/2),kolo,jede:stoji?0:1});
+  const mat=material(T,{cas,noc,misto,kabina,svetla,obalka:new T.Vector3(W/2,H/2,L/2),kolo,jede:stoji?0:1,dohled:new T.Vector2(dohled-26,dohled-3)});
   const sit=new T.InstancedMesh(geo,mat,pocet);
   sit.onBeforeRender=srovnejPocatek(T);
   sit.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});

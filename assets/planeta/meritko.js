@@ -1,8 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=ee586d93';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=0e2abc97';
 
-import { stupne, nastup } from './mosty.js?v=ee586d93';
-import { vyskaLoze } from './koleje.js?v=ee586d93';
-import { obruba } from './krizovatka.js?v=ee586d93';
+import { stupne, nastup } from './mosty.js?v=0e2abc97';
+import { vyskaLoze } from './koleje.js?v=0e2abc97';
+import { obruba } from './krizovatka.js?v=0e2abc97';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -90,7 +90,7 @@ export function povrchCesty(data) {
     const dx = xx-x, dz = zz-z, delka2 = dx*dx+dz*dz;
     if (delka2 < .0025) continue;
     if (!niveleta && !chodnik && podtrida!=='steps' && w < 3 && pokryv(data, x+dx/2,z+dz/2) === 102) continue;
-    const r = w/2, kraj = w >= 5 && trida!=='path' && trida!=='track' && povrch!=='unpaved' ? r+1.53 : r;
+    const r = w/2, siroke = kraje?.[i], kraj = w >= 5 && trida!=='path' && trida!=='track' && povrch!=='unpaved' ? r+(siroke ? Math.max(...siroke) : 1.53) : r;
     const usek = { x, z, dx, dz, delka2, r, kraj, sypky:povrch==='unpaved'||trida==='track'&&povrch!=='paved', chodnik:chodnik && povrch!=='unpaved', kraje:kraje?.[i], prechody:zebry?.[i] };
     if(loze?.[i]) usek.loze=loze[i];
     if(podtrida==='steps' && !niveleta) usek.schody=stupne(teren(x,z),teren(xx,zz),Math.sqrt(delka2));
@@ -135,7 +135,7 @@ export function povrchCesty(data) {
       }
       if (d <= u.r**2) return u.schody ? nastup(u.schody,t) : .048;
       if (d <= u.kraj**2) {
-        if(u.kraje && !u.kraje[dx*u.dz-dz*u.dx>0?0:1])continue;
+        if(u.kraje) { const k=u.kraje[dx*u.dz-dz*u.dx>0?0:1]; if(!k || d>(u.r+k)**2) continue; }
         let hrana=.17;
         if(u.prechody) for(const poloha of u.prechody) hrana=obruba(t*Math.sqrt(u.delka2),poloha,hrana);
         if(dvory) for(const v of dvory) if(v.chodnik) {

@@ -1,7 +1,7 @@
 // Stromy, keře a byliny kolem hráče předává starý svět sousednímu. Oba by je sice osadily
 // podle stejné náhody, druh povrchu i koruny ale zpřesňují z letecké fotky, a tu má každý jinak
 // oříznutou. Před očima by se tak po přeletu proměnila většina stromů.
-import { druhStromu } from './skladba.js?v=ee586d93';
+import { druhStromu } from './skladba.js?v=0e2abc97';
 
 // Fotka pokrývá 768 m na každou stranu od středu světa. Dál je porost jen odhad a nový svět ho zná líp.
 // Přesto mu předáme i odtud všechno, co hráč viděl zblízka.

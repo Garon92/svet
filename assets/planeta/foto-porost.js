@@ -1,9 +1,9 @@
 // Po sloučení fotografií ještě může přibýt nábřeží, upravený terén
 // nebo vybavení ulice. Teprve tady se potvrdí místo pro každý kmen.
-import { omez, vPlose } from './prostor.js?v=ee586d93';
-import { souhrnPorostu } from './fotovegetace.js?v=ee586d93';
-import { podilPalem } from './skladba.js?v=ee586d93';
-import { HRISTE, SAD, LES } from './puda.js?v=ee586d93';
+import { omez, vPlose } from './prostor.js?v=0e2abc97';
+import { souhrnPorostu } from './fotovegetace.js?v=0e2abc97';
+import { podilPalem } from './skladba.js?v=0e2abc97';
+import { HRISTE, SAD, LES } from './puda.js?v=0e2abc97';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const podily=[.16,.33,.49,.63];
@@ -43,6 +43,14 @@ export function rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ}
         Math.abs(teren(x+d,z)-h)>.94 || Math.abs(teren(x,z+d)-h)>.94)return false;
     return !dil(x,z).lampy?.some(([a,b])=>(x-a)**2+(z-b)**2<1.6);
   };
+  // Šířku vozovky hra jen odhaduje. Strom, který by podle ní stál na asfaltu, patří k nejbližšímu obrubníku.
+  const kObrubniku=(x,z,r)=>{
+    if(uCesty(x,z,r)) for(let d=.6;d<=3;d+=.6) for(let i=0;i<12;i++) {
+      const u=x+d*Math.cos(i*Math.PI/6), v=z+d*Math.sin(i*Math.PI/6);
+      if(!uCesty(u,v,r+.15)) return [u,v];
+    }
+    return [x,z];
+  };
   for(const b of zaznam.objekty) {
     const k=index(b.x,b.z);
     const palma=podilPalem(profil,data.pasBrehu?.d[k]??Infinity,typ(b.x,b.z),data.uziti?.[k],
@@ -53,7 +61,7 @@ export function rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ}
     const kusy=[];
     for(let i=0;i<n;i++) {
       const od=n>1?((i+.5)/n-.5)*b.delka:0;
-      const x=b.x+(od?od*Math.sin(b.uhel):0),z=b.z+(od?od*Math.cos(b.uhel):0);
+      const [x,z]=n>1 ? [b.x+od*Math.sin(b.uhel),b.z+od*Math.cos(b.uhel)] : kObrubniku(b.x,b.z,r);
       if(!volne(x,z,r))break;
       kusy.push({x,z,h:teren(x,z)});
     }

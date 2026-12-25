@@ -8,9 +8,9 @@
 //   5–7  kolik ze zbylých šestnáctin má malé okno (koupelna, spíž, komora).
 // Patnáct v prvních čtyřech bitech znamená zeď bez jediného okna, třeba štít nad okapem.
 // Geometrie i materiál čtou stejné číslo, proto musí losovat stejně. Počítá se v celých číslech.
-import { typ } from './ctvrt.js?v=ee586d93';
-import { omez } from './prostor.js?v=ee586d93';
-import { podilyUlic } from './ulice-kraje.js?v=ee586d93';
+import { typ } from './ctvrt.js?v=0e2abc97';
+import { omez } from './prostor.js?v=0e2abc97';
+import { podilyUlic } from './ulice-kraje.js?v=0e2abc97';
 
 export const BEZNE = 0, MALE = 1, PRAZDNE = 2, BEZ_OKEN = 15;
 export const NASOBEK = 128;

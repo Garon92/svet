@@ -1,6 +1,6 @@
 // Pes patří jedinému člověku. Aktualizuje se pouze tehdy, když vidíme
 // i chovatele. Vzdálenost, krok a vodítko se počítají ve stejných metrech.
-import { omez } from './prostor.js?v=ee586d93';
+import { omez } from './prostor.js?v=0e2abc97';
 
 export function venci(o) {
   if(!(o.rychlost>0) || (o.typ!=='cesta' && o.typ!=='vylet')) return false;
@@ -23,7 +23,7 @@ function misto(o,p,t,cesta,budova,prujezd) {
     const d=i<2 ? daleko : i<4 ? .88 : .7;
     const k=i===0 ? strana : i===1 ? .085 : i===2 ? .27 : i===3 ? -.21 : i===4 ? .51 : -.51;
     const a=x+d*dx-k*dz, b=z+d*dz+k*dx;
-    if(ulice && Math.abs(o.pruh+o.bok+k)<u.w/2+.24) continue;
+    if(ulice && Math.abs(o.pruh+o.bok+k)<o.meze[0]+.04) continue;
     if(!ulice && !u.plaz && u.w<3.6 && Math.abs(o.pruh+o.bok+k)>u.w*.5-.16) continue;
     if(!p.leti && Math.abs(p.y-o.y)<1.9 && (a-p.x)**2+(b-p.z)**2<.88**2) continue;
     if(o.most && Math.abs(o.pruh+o.bok+k)>u.w*.5-.4) continue;

@@ -4,7 +4,7 @@
 // využije pracovní vlákno pro geometrii i hlavní vlákno pro sedící postavu.
 export function smerMobiliaru(p,cesty,strecha,teren) {
   const {x,z,druh}=p;
-  let a=1,b=0,nej=24*24,okraj=24,w=0;
+  let a=1,b=0,nej=24*24,okraj=24,w=0,sirka=1.53;
   for(const r of cesty || []) {
     if(r.len<.01 || ((druh==='bus'||druh==='taxi') && r.w<3)) continue;
     const t=Math.max(0,Math.min(1,((x-r.x)*r.dx+(z-r.z)*r.dz)/r.len**2));
@@ -14,9 +14,11 @@ export function smerMobiliaru(p,cesty,strecha,teren) {
     nej=d;
     a=strana*r.dx/r.len; b=strana*r.dz/r.len;
     okraj=Math.sqrt(d)-r.w/2; w=r.w;
+    // Kladná strana úseku leží vlevo, stejně jako první číslo šířky chodníku.
+    sirka=r.trasa?.kraje?.[r.i]?.[strana<0 ? 0 : 1] ?? 1.53;
   }
   p.a=a; p.b=b;
-  p.chodnik=w>=5 && okraj>=0 && okraj<=1.53;
+  p.chodnik=w>=5 && okraj>=0 && okraj<=sirka;
   p.okraj=okraj;
   p.misto=true;
   const volnaPlocha=druh==='bus'||druh==='bicycle_parking'||druh==='bicycle_rental'||druh==='bench';

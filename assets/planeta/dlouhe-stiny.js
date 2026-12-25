@@ -4,7 +4,7 @@
 // průchod zdvojnásobí dosah a deset jich stačí na kilometr. Kreslí se po jednom za snímek.
 // Střed mapy jde za hráčem, stíny proto má kolem sebe i na okraji krajiny.
 import * as T from '../vendor/three-187/three.module.js';
-import { METRU_KORUN, PUL } from './vyskova-mapa.js?v=ee586d93';
+import { METRU_KORUN, PUL } from './vyskova-mapa.js?v=0e2abc97';
 
 const NEJNIZ = .045, PRUCHODU = 10, OTOCENI = .0012, POSUN = 48;
 const smerSvetla = new T.Vector3();

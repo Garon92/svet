@@ -1,9 +1,9 @@
 // Lomené a rozvětvené průchody. Na chodbu do dvora za roh nebo na pasáž se třemi vchody
 // jeden rovný řez nestačí. Skládá se proto z pruhů, které se uvnitř domu překrývají,
 // a stěny se kreslí jen tam, kde do nich neústí jiný pruh.
-import { omez, vBudove, podhled } from './prostor.js?v=ee586d93';
-import { prekryv } from './rez-pruchodu.js?v=ee586d93';
-import { zed } from './ucel.js?v=ee586d93';
+import { omez, vBudove, podhled } from './prostor.js?v=0e2abc97';
+import { prekryv } from './rez-pruchodu.js?v=0e2abc97';
+import { zed } from './ucel.js?v=0e2abc97';
 
 const NEJVIC=16, KROK=.45;
 const plne=new Set([zed.zvonice,zed.pavilon,zed.podstavec,zed.sloup,zed.vetrani,zed.silo,zed.sport]);

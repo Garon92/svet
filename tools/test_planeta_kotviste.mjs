@@ -3,7 +3,7 @@ import assert from './tvrzeni.mjs';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { lode, rozmisteniLodi } from '../assets/planeta/zivot-lode.js';
 import { navrhStani } from '../assets/planeta/zivot-stani.js';
-import { naParkovisti } from '../assets/planeta/zivot-parkovani.js';
+import { mistaStani } from '../assets/planeta/zivot-parkovani.js';
 import { teplotaProOdev, postavCloveka } from '../assets/planeta/zivot-lide.js';
 import { vozy, vyberVozu, vozidloUlice } from '../assets/planeta/zivot-vozy.js';
 import { modelZivota } from '../assets/planeta/zivot-modely.js';
@@ -71,10 +71,10 @@ test('Parkování respektuje obrys, vnitřní ostrovy a průjezd v obou směrech
     for(const t of stani.slice(0,i)) assert.ok(Math.hypot(s.x-t.x,s.z-t.z)>2.63);
   }
   assert.ok(navrhStani([plocha],[]).length>0);
-  const auta=naParkovisti({origin:[0,0],stani},()=>2,()=>-Infinity,()=>.83).flatMap(u=>u.lide);
+  const auta=mistaStani({origin:[0,0],stani},()=>2,()=>-Infinity,null,()=>.83).flatMap(u=>u.auta());
   assert.ok(auta.length>10 && auta.length<stani.length);
   for(const a of auta) assert.ok(stani.some(t=>Math.hypot(t.x-a.x,t.z-a.z)<.061 && Math.abs(a.dx*t.dx+a.dz*t.dz)>.999));
-  assert.deepEqual(naParkovisti({origin:[0,0],stani},()=>2,()=>25,()=>1),[]);
+  assert.deepEqual(mistaStani({origin:[0,0],stani},()=>2,()=>25,null,()=>1).flatMap(u=>u.auta()),[]);
 });
 
 test('Karoserie používají vlastní profily i rozvory. Směs závisí na okolí',()=>{

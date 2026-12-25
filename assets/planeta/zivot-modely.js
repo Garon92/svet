@@ -1,7 +1,7 @@
-import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=ee586d93';
-import { autobus, dodavka } from './zivot-autobusy.js?v=ee586d93';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=ee586d93';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=ee586d93';
+import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=0e2abc97';
+import { autobus, dodavka } from './zivot-autobusy.js?v=0e2abc97';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=0e2abc97';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=0e2abc97';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
@@ -426,7 +426,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
   else if (typ === 'racek' || typ === 'volavka') ptak(m, typ === 'volavka');
   else if (typ==='stani' && typVozu==='dodavka') dodavka(m);
   else if (typ==='stani' && typVozu==='terenni') karoserie(m,'suv','terenni',stat);
-  else if (['auto','stani','zaliv'].includes(typ)) karoserie(m,typVozu,typ,stat);
+  else if (typ==='auto' || typ==='stani') karoserie(m,typVozu,typ,stat);
   else if (typ==='skutr') skutr(m);
   else if (typ==='riksa') riksa(m);
   else if (typ==='terenni') karoserie(m,'suv',typ,stat);
@@ -438,7 +438,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
   const jeClovek=lide.has(typ);
   if(jeClovek) geo.setAttribute('gestoZ',new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
   if(jeClovek) geo.setAttribute('vzhledZ',new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
-  const vozidloSeSklem=['autobus','dodavka','auto','skutr','riksa','terenni','stani','zaliv'].includes(typ);
+  const vozidloSeSklem=['autobus','dodavka','auto','skutr','riksa','terenni','stani'].includes(typ);
   for(const jmeno of jeClovek ? ['levaZ','pravaZ','postojZ'] : ['provozZ']) {
     geo.setAttribute(jmeno,new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
   }
@@ -453,7 +453,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
     kachna:[.113,.129,.247], pes:[.162,.317,.423], motyl:[.05,.02,.025], morfo:[.05,.02,.025],
     racek:[.15,.22,.38], volavka:[.22,.42,.41]
   };
-  const karoserieVozu=typ==='auto'||typ==='stani'||typ==='zaliv' ? vozy[typVozu] : null;
+  const karoserieVozu=typ==='auto'||typ==='stani' ? vozy[typVozu] : null;
   const obalka=new T.Vector3(...(rozmery[typ] || (jeClovek ? [.24,.887,.226] : [.946,.814,2.03])));
   const misto=new T.Vector4(0,0,0,0);
   if(karoserieVozu) {
@@ -464,7 +464,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
   else if(typ==='dodavka'||typVozu==='dodavka') misto.set(.411,1.599,-1.272,0);
   else if(typ==='terenni'||typVozu==='terenni') misto.set(.398,1.358,-.412,0);
   if(!vlevo) misto.x*=-1;
-  if(typ==='stani'||typ==='zaliv') misto.w=-1;
+  if(typ==='stani') misto.w=-1;
   const mat = vozidloSeSklem ? new T.MeshPhongMaterial({vertexColors:true,shininess:54,specular:0x171b21}) :
     new T.MeshLambertMaterial({vertexColors:true});
   mat.customProgramCacheKey=()=>jeClovek ? 'chodci' : vozidloSeSklem ? 'karoserie' : zPrirody ? 'priroda' : 'zvirata';

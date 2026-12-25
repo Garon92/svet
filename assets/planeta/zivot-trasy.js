@@ -1,7 +1,8 @@
 // Jedna ulice může v mapě končit na hraně dlaždice nebo uprostřed
 // křižovatky. Pro pohyb spojíme pouze odpovídající konce jejích os.
 // Původní polylinie (i fyzika, dlažba a mosty v mapě) se nemění.
-import { generator, omez, klicMista } from './prostor.js?v=ee586d93';
+import { generator, omez, klicMista } from './prostor.js?v=0e2abc97';
+import { jizdniPas } from './rady-aut.js?v=0e2abc97';
 
 const klic=(x,z)=>Math.floor(x)*65536+Math.floor(z);
 function konec(silnice,i) {
@@ -16,13 +17,8 @@ function konec(silnice,i) {
 function souhlas(a,b) {
   const u=a.silnice, v=b.silnice;
   if(u===v || !!u.bezPesich!==!!v.bezPesich || u.trida!==v.trida ||
-    u.podtrida!==v.podtrida || Math.abs(u.w-v.w)>.05 ||
+    u.podtrida!==v.podtrida || Math.abs(u.w-v.w)>(u.trida==='path' ? .05 : 4) ||
     (a.x-b.x)**2+(a.z-b.z)**2>.42**2) return false;
-  // Zákaz stání z jedné části ulice nesmí zmizet po spojení se
-  // sousední osou. U protisměrných linií jsou levá a pravá opačně.
-  if(u.parkovani || v.parkovani) {
-    for(let i=0;i<2;i++) if((u.parkovani?.[i]||0)!==(v.parkovani?.[a.i===b.i?1-i:i]||0)) return false;
-  }
   const tam=(u.jednosmerka||0)*(a.i ? 1 : -1);
   const odtud=(v.jednosmerka||0)*(b.i ? -1 : 1);
   return tam===odtud;
@@ -32,13 +28,14 @@ function souhlas(a,b) {
 // i ulice useknutá okrajem jiného výřezu dostane skoro vždy totéž a s ním stejná auta i lidi.
 const losUlice=u=>generator(['ulice',u.id,...(u.kotva || u.p[0])])();
 function spoj(casti) {
-  const puvod=casti[0].silnice, p=[], vysky=[], zebry={}, kraje={};
+  const puvod=casti[0].silnice, p=[], vysky=[], zebry={}, kraje={}, sirky=[], pasy=[];
   let prechod=false, most=false;
   for(const {silnice:u,i:obracene} of casti) {
-    const k=obracene ? u.p.length-1 : 0;
+    const k=obracene ? u.p.length-1 : 0, [volno,posun]=jizdniPas(u), pas=[volno,obracene ? -posun : posun];
     if(!p.length) p.push(u.p[k]);
     for(let n=1;n<u.p.length;n++) {
       const i=obracene ? k-n+1 : n;
+      sirky[p.length]=u.w; pasy[p.length]=pas;
       if(u.kraje?.[i]) kraje[p.length]=obracene ? [...u.kraje[i]].reverse() : u.kraje[i];
       if(u.zebry?.[i]) {
         const [x,z]=u.p[i], [a,b]=u.p[i-1];
@@ -50,13 +47,14 @@ function spoj(casti) {
       p.push(u.p[obracene ? i-1 : i]);
     }
   }
-  return {...puvod,los:Math.min(...casti.map(k=>losUlice(k.silnice))),p,most,kraje:Object.keys(kraje).length ? kraje : undefined,
-    parkovani:puvod.parkovani && casti[0].i ? [...puvod.parkovani].reverse() : puvod.parkovani,
+  return {...puvod,los:Math.min(...casti.map(k=>losUlice(k.silnice))),p,most,kraje:Object.keys(kraje).length ? kraje : undefined,sirky,pasy,
     usekyMostu:most ? vysky : undefined,
     jednosmerka:(puvod.jednosmerka||0)*(casti[0].i ? -1 : 1),zebry:prechod ? zebry : undefined};
 }
 
-export function spojTrasy(trasy) {
+export function spojTrasy(vsechny) {
+  // Záporná šířka chodníku znamená, že se chodí po vozovce u zdi.
+  const trasy=vsechny.map(t=>t.odZdi ? {...t,kraje:t.p.map(()=>[-1.2,-1.2])} : t);
   const uzly=new Map(), konce=new Map();
   for(const u of trasy) {
     if(!u.trida || u.zakaz || u.p.length<2) continue;
@@ -111,14 +109,58 @@ export function spojTrasy(trasy) {
   return vysledek;
 }
 
+// Volný pás pro jízdu podél celé ulice. Kde se navazující kusy liší šířkou nebo řadou stojících aut,
+// přejede vůz do nového pásu plynule. Krátká spojka na křižovatce ho nevychýlí.
+export function pasUlice(usek,s) {
+  const [volno,posun]=jizdniPas(usek), {pasy}=usek;
+  if(!pasy) return {volno,posun,nejuz:volno};
+  const body=[];
+  let nejdelsi=0, hlavni=[volno,posun];
+  for(let od=1,i=2;i<=s.length;i++) {
+    if(i<s.length && pasy[i]===pasy[od]) continue;
+    const a=s[od-1], b=s[i-1], l=b-a, pas=pasy[od];
+    if(l>nejdelsi) { nejdelsi=l; hlavni=pas; }
+    if(l>18) body.push([a+Math.min(6,l/2),...pas],[b-Math.min(6,l/2),...pas]);
+    od=i;
+  }
+  if(body.length<3) return {volno:hlavni[0],posun:hlavni[1],nejuz:hlavni[0]};
+  return {volno:hlavni[0],posun:hlavni[1],nejuz:Math.min(...body.map(b=>b[1])),body};
+}
+// Půlka vozovky a šířka chodníku v místě chodce. Na rozhraní dvou kusů ulice se krátce prolnou,
+// aby neuskočil, a z nich vyjde pás od osy, kterého se drží i jeho doprovod a pes.
+const pulka=(t,i)=>(t.sirky?.[i] ?? t.w)/2, chodnik=(t,i,k)=>t.kraje?.[i]?.[k] ?? 1.53;
+export function pasChodce(trasa,i,d,strana,o) {
+  const {s}=trasa, k=strana>0 ? 1 : 0, a=s[i-1], b=s[i], r=Math.min(1.6,(b-a)/2);
+  const j=d-a<r ? i-1 : b-d<r ? i+1 : 0;
+  let pul=pulka(trasa,i), kraj=chodnik(trasa,i,k);
+  if(j>0 && j<s.length && r>0) {
+    const u=.5-.5*(j<i ? d-a : b-d)/r;
+    pul+=(pulka(trasa,j)-pul)*u; kraj+=(chodnik(trasa,j,k)-kraj)*u;
+  }
+  const meze=o.meze ||= [0,0];
+  meze[0]=kraj<0 ? pul+kraj-.1 : pul+.2;
+  meze[1]=kraj<0 ? pul-.28 : pul+Math.max(.5,kraj);
+  // Na širokém chodníku si každý najde své místo mezi obrubníkem a domy.
+  return pul+(kraj<1.7 ? kraj/2 : .85+.82*o.barva*(kraj-1.7));
+}
+export function vPasu({volno,posun,body},d,ven) {
+  ven[0]=volno; ven[1]=posun;
+  if(!body) return ven;
+  let i=1;
+  while(i<body.length-1 && body[i][0]<d) i++;
+  const [a,u,x]=body[i-1], [b,v,y]=body[i], t=omez((d-a)/(b-a || 1),0,1);
+  ven[0]=u+(v-u)*t; ven[1]=x+(y-x)*t;
+  return ven;
+}
+
 // Cesta k přechodu vede nejprve po chodníku, pokračuje přes snížené
 // obruby a na druhé straně znovu po chodníku. Souřadnice zebra pochází
 // ze stejného segmentu jako pruhy na asfaltu, nikoli z rastru terénu.
 export function presUlici(data,usek,lide,cesta,teren,budova,intenzita) {
-  const {p,zebry,w,zakaz,bezPesich}=usek;
+  const {p,zebry,zakaz,bezPesich}=usek;
   if(!zebry || zakaz || bezPesich) return;
   for(const i of Object.keys(zebry).map(Number)) {
-    const [a,b]=p[i-1], [c,d]=p[i], delka=Math.hypot(c-a,d-b);
+    const [a,b]=p[i-1], [c,d]=p[i], delka=Math.hypot(c-a,d-b), w=usek.sirky?.[i] ?? usek.w;
     if(delka<5) continue;
     const dx=(c-a)/delka, dz=(d-b)/delka;
     for(const r of zebry[i]) {
@@ -272,10 +314,12 @@ export function poChodniku(usek,trasa,cesta,pridej) {
   let od=0,strany=-1;
   for(let i=1;i<=usek.p.length;i++) {
     const okraj=usek.kraje[i];
-    const dalsi=!okraj ? 3 : Number(okraj[0]>.4)+2*Number(okraj[1]>.4);
+    const dalsi=!okraj ? 3 : Number(Math.abs(okraj[0])>.4)+2*Number(Math.abs(okraj[1])>.4);
     if(strany===dalsi && i<usek.p.length) continue;
     if(strany>0 && trasa.s[i-1]-trasa.s[od]>13) {
       const o=cesta(trasa.p.slice(od,i),trasa.w);
+      o.sirky=trasa.sirky?.slice(od,i);
+      o.kraje=Array.from({length:i-od},(_,k)=>usek.kraje[od+k]);
       if(trasa.usekyMostu) o.usekyMostu=trasa.usekyMostu.slice(od,i);
       o.silnice=true;
       o.most=trasa.most;

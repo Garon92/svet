@@ -1,11 +1,11 @@
 // Zdi, ploty a živé ploty kolem domů. Hranice pozemků odhadne pozemky.js, druh plotu zvyklosti
 // země (ploty-zeme.js). Každý plot má do ulice branku nebo vrata, aby se k domu dalo dojít.
-import { generator, klicMista, omez, uvnitr } from './prostor.js?v=ee586d93';
-import { typ } from './ctvrt.js?v=ee586d93';
-import { podilyUlic } from './ulice-kraje.js?v=ee586d93';
-import { rozdelPozemky } from './pozemky.js?v=ee586d93';
-import { zvykPlotu, vyberPlot, druhyPlotu } from './ploty-zeme.js?v=ee586d93';
-import { vjezdyDomu, PRICKA } from './vjezdy.js?v=ee586d93';
+import { generator, klicMista, omez, uvnitr } from './prostor.js?v=0e2abc97';
+import { typ } from './ctvrt.js?v=0e2abc97';
+import { podilyUlic } from './ulice-kraje.js?v=0e2abc97';
+import { rozdelPozemky } from './pozemky.js?v=0e2abc97';
+import { zvykPlotu, vyberPlot, druhyPlotu } from './ploty-zeme.js?v=0e2abc97';
+import { vjezdyDomu, PRICKA } from './vjezdy.js?v=0e2abc97';
 
 const DIL = 256, KUS = 5, U_ZDI = .55, ZATKA = 1.7;
 const rodinne = new Set([typ.omitka, typ.cihla, typ.drevo, typ.veranda, typ.hlineny, typ.posuvne, typ.radovy, typ.vila,
@@ -397,15 +397,6 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda, obraz, body,
       }
       dily.set(k, ven);
       return ven;
-    },
-    // Uliční hranice zahrad. Odhadnuté parkování za chodníkem do nich nepatří, ani když je nezavírá plot.
-    hranice(a, b) {
-      const x0 = a * DIL, z0 = b * DIL, ven = [];
-      for (const cislo of priprav().kolem(x0, z0, x0 + DIL, z0 + DIL)) for (const l of priprav().spocti(cislo).linie) {
-        const x = (l.ax + l.bx) / 2, z = (l.az + l.bz) / 2;
-        if (l.predni && l.osa && l.A?.oploceny && Math.floor(x / DIL) === a && Math.floor(z / DIL) === b) ven.push(l.ax, l.az, l.bx, l.bz);
-      }
-      return Float32Array.from(ven);
     },
     zvyk, obvykle, vjezdy,
   };

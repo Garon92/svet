@@ -241,7 +241,7 @@ test('Cestující nastoupí otevřenými dveřmi na straně chodníku, i vlevo',
 });
 
 test('Volný výhled na přechod zůstane i mezi zaparkovanými auty',()=>{
-  const d=mesto([{...ulice,p:[[-108,0],[-1,0],[108,0]],zebry:{2:[1]}}]);
+  const d=mesto([{...ulice,w:9,rady:[2.05,.9,2.05,.9],p:[[-108,0],[-1,0],[108,0]],zebry:{2:[1]}}]);
   d.domy=Array.from({length:11},(_,i)=>{
     const x=i*20-104;
     return {x0:x,x1:x+12,z0:13,z1:28,y:14,p:[[x,13],[x,28],[x+12,28],[x+12,13]]};
@@ -250,8 +250,8 @@ test('Volný výhled na přechod zůstane i mezi zaparkovanými auty',()=>{
   let stoji=0;
   hra.krok(4,hrac,12);
   projdi(s,(typ,x)=>{
-    if(typ!=='stani' && typ!=='zaliv') return;
-    assert.ok(Math.abs(x)>=6.4);
+    if(typ!=='stani') return;
+    assert.ok(Math.abs(x)>=5.6);
     stoji++;
   });
   assert.ok(stoji>2);

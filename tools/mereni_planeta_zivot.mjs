@@ -49,7 +49,7 @@ export function veHre(data) {
     if(!soucet)continue;
     snimek.trojuhelniky+=velikost(sit)*sit.count;
     snimek.vPlnemDetailu+=velikost(zaklad.get(klic(sit)))*sit.count;
-    if(sit.name==='stani'||sit.name==='zaliv') snimek.stani+=sit.count;
+    if(sit.name==='stani') snimek.stani+=sit.count;
     else soucet[sit.name]=(soucet[sit.name]||0)+sit.count;
     if(!sit.instanceMatrix.array.every(Number.isFinite)) snimek.chyby++;
   }

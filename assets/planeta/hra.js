@@ -1,34 +1,34 @@
-import { napoveda } from './ovladani.js?v=ee586d93';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=ee586d93';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=ee586d93';
+import { napoveda } from './ovladani.js?v=0e2abc97';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=0e2abc97';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=0e2abc97';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=ee586d93';
-import { nastup, pobliz } from './rizeni.js?v=ee586d93';
-import { interier } from './kabina.js?v=ee586d93';
-import { modelRidice } from './zivot-ridic.js?v=ee586d93';
-import { zaZady } from './zivot-modely.js?v=ee586d93';
-import { zdrojeModelu } from './zivot-nahrada.js?v=ee586d93';
-import { panel } from './panel.js?v=ee586d93';
-import { mapaPuvodu } from './puvod.js?v=ee586d93';
-import { srazky } from './srazky.js?v=ee586d93';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=ee586d93';
-import { muzeSnezit } from './snih.js?v=ee586d93';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=ee586d93';
-import { ozvuceni } from './zvuky.js?v=ee586d93';
-import { zacatek } from './cesta.js?v=ee586d93';
-import { proud } from './proud.js?v=ee586d93';
-import { letecky } from './letecky.js?v=ee586d93';
-import { ORTOFOTA } from './ortofota.js?v=ee586d93';
-import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=ee586d93';
-import { sestup, DOBA } from './sestup.js?v=ee586d93';
-import { presnaHloubka } from './presna-hloubka.js?v=ee586d93';
-import { rozliseni, JEMNE } from './rozliseni.js?v=ee586d93';
-import { vytvorCestovatele } from './cestovatel.js?v=ee586d93';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=ee586d93';
-import { polarniNazev } from './ulice.js?v=ee586d93';
-import { evidence } from './evidence.js?v=ee586d93';
+import { tipNaZvire } from './zivot.js?v=0e2abc97';
+import { nastup, pobliz } from './rizeni.js?v=0e2abc97';
+import { interier } from './kabina.js?v=0e2abc97';
+import { modelRidice } from './zivot-ridic.js?v=0e2abc97';
+import { zaZady } from './zivot-modely.js?v=0e2abc97';
+import { zdrojeModelu } from './zivot-nahrada.js?v=0e2abc97';
+import { panel } from './panel.js?v=0e2abc97';
+import { mapaPuvodu } from './puvod.js?v=0e2abc97';
+import { srazky } from './srazky.js?v=0e2abc97';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=0e2abc97';
+import { muzeSnezit } from './snih.js?v=0e2abc97';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=0e2abc97';
+import { ozvuceni } from './zvuky.js?v=0e2abc97';
+import { zacatek } from './cesta.js?v=0e2abc97';
+import { proud } from './proud.js?v=0e2abc97';
+import { letecky } from './letecky.js?v=0e2abc97';
+import { ORTOFOTA } from './ortofota.js?v=0e2abc97';
+import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=0e2abc97';
+import { sestup, DOBA } from './sestup.js?v=0e2abc97';
+import { presnaHloubka } from './presna-hloubka.js?v=0e2abc97';
+import { rozliseni, JEMNE } from './rozliseni.js?v=0e2abc97';
+import { vytvorCestovatele } from './cestovatel.js?v=0e2abc97';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=0e2abc97';
+import { polarniNazev } from './ulice.js?v=0e2abc97';
+import { evidence } from './evidence.js?v=0e2abc97';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=ee586d93';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=0e2abc97';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -495,6 +495,8 @@ export function otevri(api) {
       if (v.vida) radek('Další půdorysy', 'Z mapy VIDA pochází ' + v.vida + ' půdorysů. Některé vznikly automaticky ze snímků.');
       if (v.obkres) radek('Domy ze snímku', 'V mapě tu chybí část domů, které jsou vidět z družice. Hra jich ' + v.obkres + ' obkreslila z leteckého snímku. Místo sedí na pár metrů, přesný tvar, výšku a vzhled odhaduje.');
       if (v.parkoviste || v.parkovaniUlice) radek('Parkoviště', 'V mapě hledáme obrysy parkovišť a omezení stání na ulicích. Značky jednotlivých míst, počet aut a jejich rozmístění odhaduje hra.');
+      if (v.odhadSirek || v.radyAut) radek('Šířka ulic a stojící auta', 'Jak široká ulice je, mapa většinou neříká. Hra to odhaduje z mezery mezi domy, hustoty obyvatel a zvyklostí země. Obvykle se splete asi o metr, někdy i o několik. ' +
+        'Podle šířky a země pak k obrubníkům postaví auta. Kde doopravdy parkují, hra neví.');
       if(v.mistaMapa || v.mistaOdhad) radek('Vybavení okolí',
         (v.mistaMapa ? 'Počet modelů umístěných přímo podle OpenStreetMap je ' + v.mistaMapa + '. ' : '') +
         (v.mistaOdhad ? 'U některých modelů (' + v.mistaOdhad + ') hra polohu odhaduje podle okolí v mapě. ' : '') +

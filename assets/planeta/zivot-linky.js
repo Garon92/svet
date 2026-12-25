@@ -1,6 +1,6 @@
 // Pro každou mapovou zastávku hledáme jedinou vhodnou ulici a správný
 // směr jízdy podél nástupiště. Doba stání a pohyb autobusu jsou herní.
-import { omez } from './prostor.js?v=ee586d93';
+import { omez } from './prostor.js?v=0e2abc97';
 
 export function zastavky(data,vlevo) {
   const linky=new Map(), bunky=new Map();
@@ -14,14 +14,14 @@ export function zastavky(data,vlevo) {
   }
   if(!bunky.size) return linky;
   for(const usek of data.trasy || []) {
-    const {w,p,trida,zakaz,bezPesich,jednosmerka}=usek;
-    if(trida==='rail' || usek.koleje || zakaz || bezPesich || w<(jednosmerka ? 3.3 : 5.8) ||
+    const {p,trida,zakaz,bezPesich,jednosmerka}=usek;
+    if(trida==='rail' || usek.koleje || zakaz || bezPesich || usek.w<(jednosmerka ? 3.3 : 5.8) ||
         ['path','motorway','trunk','track','service'].includes(trida)) continue;
     const delka=p.reduce((l,[x,z],i)=>i ? l+Math.hypot(x-p[i-1][0],z-p[i-1][1]) : 0,0);
     if(delka<74) continue;
     let od=0;
     for(let i=1;i<p.length;i++) {
-      const [x,z]=p[i-1], [xx,zz]=p[i], dx=xx-x, dz=zz-z;
+      const [x,z]=p[i-1], [xx,zz]=p[i], dx=xx-x, dz=zz-z, w=usek.sirky?.[i] ?? usek.w;
       const len=Math.hypot(dx,dz), r=w/2+5.25;
       if(len<.002) continue;
       for(let a=bunka(Math.min(x,xx)-r); a<=bunka(Math.max(x,xx)+r); a++)
@@ -37,7 +37,8 @@ export function zastavky(data,vlevo) {
             if(jednosmerka && Math.abs(strana)>.3 && smer!==jednosmerka) continue;
             const dalka=Math.hypot(u-d*dx/len,v-d*dz/len);
             if(dalka>r) continue;
-            const chyba=Math.abs(dalka-w/2-1)+(trida==='busway' ? -1.6 : 0);
+            // Boční ulička dostane zastávku, jen když žádná větší ulice nevyhovuje podobně dobře.
+            const chyba=Math.abs(dalka-w/2-1)+(trida==='busway' ? -1.6 : trida==='minor' ? .9 : 0);
             if(chyba>=stojan.nej) continue;
             stojan.nej=chyba;
             stojan.usek=usek;
@@ -56,7 +57,7 @@ export function zastavky(data,vlevo) {
 }
 
 export function linka(trasa,lide,stanice,nahoda) {
-  const auta=lide.filter(a=>a.auto && !a.stoji && a.typ!=='kolo');
+  const auta=lide.filter(a=>a.auto && a.typ!=='kolo');
   if(!auta.length) {
     const bus={ trasa, typ:'autobus', auto:true, start:0, velikost:1, barva:nahoda() };
     auta.push(bus);

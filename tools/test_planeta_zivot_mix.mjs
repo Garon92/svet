@@ -8,7 +8,7 @@ import { postavCloveka } from '../assets/planeta/zivot-lide.js';
 import { flotila } from '../assets/planeta/zivot-flotila.js';
 import { vozy, vlastnostiVozu, vyberVozu, puvodVozu } from '../assets/planeta/zivot-vozy.js';
 import { spolecnost, uVyloh, doprovod } from '../assets/planeta/zivot-setkani.js';
-import { parkovani } from '../assets/planeta/zivot-parkovani.js';
+import { mistaStani } from '../assets/planeta/zivot-parkovani.js';
 import { navrhStani } from '../assets/planeta/zivot-stani.js';
 import { vystup } from '../assets/planeta/zivot-linky.js';
 import { meze } from '../assets/planeta/prostor.js';
@@ -104,15 +104,12 @@ test('Úzké parkoviště u silnice má kolmou či podélnou řadu. Izolovaná p
 });
 
 test('Souběžná samostatná pěší osa nezruší řadu aut. Kolmá pěší cesta zůstává volná',()=>{
-  const sil={...silnice,zebry:{1:[113]},parkovani:[1,-1]};
+  const sil={...silnice,zebry:{1:[113]},rady:[2.05,.9,0,0]};
   const data=mesto([sil,{trida:'path',p:[[-118,-5.75],[118,-5.75]],w:1.65},
     {trida:'path',p:[[-24,-10],[-24,0]],w:1.65}]);
-  const lide=[{typ:'kolo'}],trasa={s:[0,226],delka:226};
-  parkovani(data,()=>3,()=>-Infinity,false,()=>1)(sil,trasa,lide);
-  assert.ok(lide.length>8);
-  assert.equal(trasa.prujezd,5.34);
-  assert.ok(lide.slice(1).every(o=>o.stoji && o.z<0 && Math.abs(o.z)<3 &&
-    Math.abs(o.x)>6.4 && Math.abs(o.x+24)>3.92));
+  const auta=mistaStani(data,()=>3,()=>-Infinity,false,()=>1).flatMap(u=>u.auta());
+  assert.ok(auta.length>12);
+  assert.ok(auta.every(o=>o.stoji && o.z<-1.9 && o.z>-3 && Math.abs(o.x)>5.5 && Math.abs(o.x+24)>3.2));
 });
 
 test('Rodina při průchodu městem neztrácí kontakt. V noci ani na vozovce nezůstane dítě samo',()=>{
@@ -141,7 +138,7 @@ test('Rodina při průchodu městem neztrácí kontakt. V noci ani na vozovce ne
   hra.zrus();
   const o={typ:'cesta',trasa:{silnice:true,w:7.5,p:[[0,0],[16,0]],s:[0,16]},rychlost:1.2};
   for(let i=0;i<100 && !o.vyprava;i++) {o.barva=i/100;o.vyprava=spolecnost(o);}
-  Object.assign(o,{x:6,z:4.25,dx:1,dz:0,pruh:4.25,strana:1,usek:1,krok:1,ujeto:3,tempo:1});
+  Object.assign(o,{x:6,z:4.25,dx:1,dz:0,pruh:4.25,meze:[3.95,5.28],strana:1,usek:1,krok:1,ujeto:3,tempo:1});
   const vysledek=[];
   doprovod(o,hrac,1,()=>3,()=>-Infinity,()=>true,vysledek);
   assert.ok(vysledek.length && vysledek.every(a=>a.z>3.97 && a.z<5.19));
@@ -268,15 +265,15 @@ test('Změna úrovně detailu zachová rozměry, správné osy, převzetí auta 
     hra.krok(1,p,9);
     const auta=hra.auta.okoli(p,140).filter(o=>o.stoji);
     assert.ok(auta.length>9);
-    assert.ok(auta.length<=(uspora?18:50));
+    assert.ok(auta.length<=42);
     const vuz=auta[0];
     const zobrazeni=zdalky=>scena.children.find(m=>m.name==='stani'&&m.userData.karoserie===vuz.druh&&
       !!m.userData.zdalky===zdalky);
     const najdi=m=>Array.from({length:m.count},(_,i)=>Math.abs(m.geometry.attributes.zivot.getZ(i)-vuz.barva)<1e-6).some(Boolean);
     assert.ok(najdi(zobrazeni(true)));
-    assert.ok(zobrazeni(true).geometry.index.count<.29*zobrazeni(false).geometry.index.count);
     hra.krok(1.05,vuz,9);
     assert.ok(najdi(zobrazeni(false))&&!najdi(zobrazeni(true)));
+    assert.ok(zobrazeni(true).geometry.index.count<.29*zobrazeni(false).geometry.index.count);
     assert.ok(hra.auta.prevez(vuz));
     assert.ok(!najdi(zobrazeni(false)));
     hra.zrus();
@@ -297,7 +294,7 @@ test('V noci se na vozovce rozsvítí krátké kužely jen u vozidel se zapnutý
     hra.krok(1+2*i,hrac,23);
     const n=svetla().length;
     sviti+=n;
-    const pohyb=scena.children.filter(m=>m.userData.objev?.id==='auto'&&m.name!=='stani'&&m.name!=='zaliv');
+    const pohyb=scena.children.filter(m=>m.userData.objev?.id==='auto'&&m.name!=='stani');
     assert.ok(n<=pohyb.reduce((a,m)=>a+m.count,0));
   }
   assert.ok(sviti>0);

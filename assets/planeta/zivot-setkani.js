@@ -1,7 +1,7 @@
 // Kamarádi i rodiny sdílejí cíl a odchod. Doprovod se zařadí až po
 // vykreslení vedoucího, takže ani při plném limitu nezůstane dítě samo.
-import { generator, omez, klicMista } from './prostor.js?v=ee586d93';
-import { pokryv } from './meritko.js?v=ee586d93';
+import { generator, omez, klicMista } from './prostor.js?v=0e2abc97';
+import { pokryv } from './meritko.js?v=0e2abc97';
 const odstupy=[.777,.522,.247,.037,-.321,-.619];
 
 export function spolecnost(o) {
@@ -47,7 +47,7 @@ export function doprovod(o,p,t,zem,budova,prujezd,vysledek) {
     };
     for(let j=0;j<6;j++) {
       const bok=s*(odstupy[j]+.043*Math.sin(t*1.14+q.barva*17));
-      if(chodnik && (Math.abs(pruh+bok)<u.w/2+.24 || Math.abs(pruh+bok)>u.w/2+1.314)) continue;
+      if(chodnik && (Math.abs(pruh+bok)<o.meze[0]+.04 || Math.abs(pruh+bok)>o.meze[1]-.216)) continue;
       if(!chodnik && Math.abs(pruh+bok)>sirka*.5-.234) continue;
       const d=(j===0 ? (dite?.164:-.27):j===1?-.675:-.941)-.17*i;
       let a=x+dx*d-dz*bok, b=z+dz*d+dx*bok;
@@ -57,7 +57,7 @@ export function doprovod(o,p,t,zem,budova,prujezd,vysledek) {
         const [u0,v0]=u.p[o.usek-1], [u1,v1]=u.p[o.usek];
         const str=(u1-u0)*(b-v0)-(v1-v0)*(a-u0);
         const od=str*o.strana/(u.s[o.usek]-u.s[o.usek-1]||1);
-        if(od<u.w/2+.202 || od>u.w/2+1.436) continue;
+        if(od<o.meze[0] || od>o.meze[1]-.094) continue;
       }
       if(!volno(a,b)) continue;
       if(dt>=0 && dt<.38) {

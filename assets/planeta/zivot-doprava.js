@@ -1,6 +1,6 @@
 // Jednotky jsou metry a sekundy. Každý vůz dostane vlastní omezení
 // rychlosti. Pořadí vyhodnocení sousedů ani pořadí vykreslení nerozhoduje.
-import { omez } from './prostor.js?v=ee586d93';
+import { omez } from './prostor.js?v=0e2abc97';
 
 const tridy = {motorway:6,trunk:5,primary:4,secondary:3,busway:3,tertiary:2,minor:1};
 const rozmer = {
@@ -67,7 +67,7 @@ function krizeni(a,b,x,z,sinus,vlevo) {
 
   const o=prednost ? b : a, druhy=prednost ? a : b;
   const smer=(prednost ? 1 : -1)*Math.sign(sinus);
-  const okraj=Math.max(druhy.polovina,druhy.trasa.w*.5+smer*druhy.pruh);
+  const okraj=Math.max(druhy.polovina,(druhy.pul ?? druhy.trasa.w*.5)+smer*druhy.pruh);
   const dDoStredu=prednost ? e : d;
   zastav(o,dDoStredu-o.predni-okraj/k-.74);
 }

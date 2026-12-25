@@ -1,6 +1,6 @@
 // Jak široké a hluboké bývají domy v místech, kde je mapa nemá. Dlouhý obrys z leteckého
 // snímku je v Argentině řada domků, v Číně jeden panelák. Jde o odhad podle zvyklostí země.
-import { generator } from './prostor.js?v=ee586d93';
+import { generator } from './prostor.js?v=0e2abc97';
 
 // Šířka a hloubka jednoho domu i s mezerou, samotná mezera, průměrná výška čtvrti, od které
 // se staví ve velkém, a délka takových domů. Všechno v metrech.

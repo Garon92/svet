@@ -224,9 +224,9 @@ směr nejdelší hrana plochy. Mezi protilehlými řadami se nechává ulička �
 přibližně šest metrů. Jedno stání zabírá 2,64 × 5,2 m. Hra kontroluje rohy,
 vnitřní ostrovy a odstup od dalších řad i vozovky.
 Na úzkém pásu těsně podél silnice mohou auta stát kolmo nebo podélně
-a zajíždět přímo z vozovky. Souběžný chodník z mapy ponechá hře prostor
-pro stání u obrubníku. Tam, kde auta stojí v ulici, se cyklisté i řidiči
-drží ve zbývající části vozovky.
+a zajíždět přímo z vozovky. Řady u obrubníků v ulicích popisuje
+[kapitola o ulicích](planeta-ulice.md#auta-u-obrubníku). Cyklisté i řidiči se drží
+ve zbývající části vozovky.
 
 Značení a [zaparkovaná auta](../assets/planeta/zivot-parkovani.js) používají
 stejný návrh. Auta se mohou lišit směrem zaparkování a drobným natočením.

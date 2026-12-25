@@ -1,149 +1,130 @@
-// Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
-// zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez, klicMista } from './prostor.js?v=ee586d93';
-import { pokryv } from './meritko.js?v=ee586d93';
+// Kde v ulici a na parkovišti stojí auta. Řady u obrubníku určil rady-aut.js, tady z nich vzniknou
+// jednotlivá stání. Předem vyřadíme křižovatky, přechody, zastávky a svahy, kde by vozu viselo kolo.
+import { generator, omez, klicMista } from './prostor.js?v=0e2abc97';
+import { pokryv } from './meritko.js?v=0e2abc97';
 
-export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
-  if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
-  const bunky = new Map(), index = x => Math.floor(x/20);
-  function uloz(x,z,u,v,r,objekt) {
-    for (let i=index(Math.min(x,u)-r); i<=index(Math.max(x,u)+r); i++)
-      for (let j=index(Math.min(z,v)-r); j<=index(Math.max(z,v)+r); j++) {
-        const k = i*65536+j;
-        if (!bunky.has(k)) bunky.set(k,[]);
-        bunky.get(k).push(objekt);
-      }
-  }
-  for (const usek of data.trasy || []) for (let i=1; i<usek.p.length; i++) {
-    const [x,z] = usek.p[i-1], [u,v] = usek.p[i], dx=u-x, dz=v-z;
-    const r = usek.w/2 + (usek.w >= 3 ? 5 : 3.2);
-    uloz(x,z,u,v,r,{ usek, i, x,z, dx,dz, l:dx*dx+dz*dz, r2:r*r });
-  }
-  for (const d of data.domy) {
-    if (d.sklenik || d.kamen) continue;
-    const x=(d.x0+d.x1)/2, z=(d.z0+d.z1)/2;
-    uloz(x,z,x,z,43,{ x,z, dum:true });
-  }
-  function prekazka(x,z,r) {
-    uloz(x,z,x,z,r,{ x,z, r2:r*r });
-  }
-  for (const {x,z,druh} of data.vybaveni || []) prekazka(x,z,druh==='bus' ? 11 : 3.3);
-  if (data.spawn) prekazka(...data.spawn,3.8);
-  for(const {x,z} of data.stani||[]) prekazka(x,z,5.1);
+// Auto v podélné řadě zabere i s mezerou šest metrů, kolmo k obrubníku 2,65 a šikmo 2,95.
+const PODELNE = 6.1, KOLME = 2.65, SIKME = 2.95, USEK = 96, B = 24;
 
-  function vObci(x,z,usek,i,tx,tz) {
-    const okoli = bunky.get(index(x)*65536+index(z));
-    let obec = false;
-    for (const b of okoli || []) {
-      if (b.usek === usek && Math.abs(i-b.i)<=1) continue;
-      const a = x-b.x, c = z-b.z;
-      if (b.dum) {
-        if (a*a+c*c < 43**2) obec=true;
-      } else if (b.usek) {
-        const t = omez((a*b.dx+c*b.dz)/(b.l || 1),0,1);
-        // Samostatná osa souběžného chodníku nemá vyřadit celý blok.
-        // Kolmý přístup k přechodu naopak potřebuje volný průchod i výhled.
-        const chodnik=b.usek.trida==='path' && Math.abs(tx*b.dz-tz*b.dx)<.11*Math.sqrt(b.l);
-        const rezerva=chodnik ? (b.usek.w/2+1.49)**2 : b.r2;
-        if ((a-t*b.dx)**2+(c-t*b.dz)**2 < rezerva) return false;
-      } else if (a*a+c*c < b.r2) return false;
-    }
-    return obec;
-  }
+// Auta vznikají po kusech ulice, až když se hráč přiblíží. Kusy i místa v nich počítáme od začátku celé
+// mapové ulice, ne od okraje výřezu, takže v sousedním světě stojí na stejném místě tatáž auta.
+export function mistaStani(data, teren, budova, vlevo, intenzita, motory = 1) {
+  const ukoly = [], osy = new Map(), bunka = (x, z) => Math.floor(x / B) * 65536 + Math.floor(z / B);
+  const zastavky = (data.vybaveni || []).filter(v => v.druh === 'bus');
 
-  return function zaparkuj(usek,trasa,lide) {
-    const {w,p,trida,most,bezPesich,podtrida} = usek;
-    const {jednosmerka} = trasa;
-    if (most || usek.zakaz || bezPesich || w>11 || w<(jednosmerka ? 4.3 : 5) ||
-        (trida && !['minor','tertiary','secondary','service'].includes(trida)) ||
-        ['pedestrian','cycleway','footway','steps','parking_aisle','driveway','alley'].includes(podtrida)) return;
-    // Osa může být proti zdrojové linii otočená. Worker už přepočetl
-    // levou (-1) a pravou (+1) stranu na směr zdejších bodů.
-    const [leva,prava]=usek.parkovani || [0,0];
-    if(leva<0 && prava<0) return;
-    const odhad = jednosmerka ? jednosmerka*(vlevo ? -1 : 1) : (usek.los ?? generator(['strana',usek.id,p[0]])())*997%1<.5 ? -1 : 1;
-    const strana=leva===prava?odhad:leva>prava?-1:1;
-    // Na úzké obousměrné silnici lze stát jen mimo chodník. Jinak vyčleníme
-    // pás 2,16 m u obrubníku a jízdní dráhy posuneme do zbývajícího prostoru.
-    const zaliv = Math.max(leva,prava)===2 || (!jednosmerka && w<(trasa.stanice?7.46:6.8));
-    const obe = !zaliv && w>=8.85 && leva===prava;
-    // Na hliněné ulici auta stojí prostě na krajnici, bez vyasfaltovaného stání.
-    const krajnice = zaliv && usek.povrch==='unpaved', bok = krajnice ? w/2+.98 : zaliv ? w/2+2.76 : w/2-1.08;
-    // U přechodu potřebuje řidič vidět i člověka čekajícího na chodníku.
-    // Měříme podél celé osy, pruhy mohou být až na sousedním segmentu.
-    const zebry=Object.entries(usek.zebry || {}).flatMap(([i,body])=>body.map(d=>trasa.s[i-1]+d));
-    for (let i=1; i<p.length; i++) {
-      const [u,v]=p[i-1], delka=trasa.s[i]-trasa.s[i-1];
-      if (delka<7) continue;
-      const tx=(p[i][0]-u)/delka, tz=(p[i][1]-v)/delka;
-      for (const s of obe ? [-1,1] : [strana]) {
-        const rng = generator(['u obrubníku',klicMista(data,u,v),s]);
-        const smer = jednosmerka || (vlevo ? -s : s), dx=tx*smer, dz=tz*smer;
-        for (let d=3.35+2.5*rng(); d<delka-3; d+=6.15+.62*rng()) {
-          const obsazeni=rng(), barva=rng();
-          if (trasa.s[i-1]+d<8 || trasa.delka-trasa.s[i-1]-d<8) continue;
-          if (zebry.some(k=>Math.abs(k-trasa.s[i-1]-d)<6.4)) continue;
-          const x=u+tx*d-tz*bok*s, z=v+tz*d+tx*bok*s;
-          const dolozeno=(s<0?leva:prava)>0;
-          if (obsazeni > motory*(.13+.65*intenzita(x,z))*(dolozeno ? 1.24 : zaliv ? .68 : 1)) continue;
-          if (!vObci(x,z,usek,i,tx,tz) || pokryv(data,x,z)===102) continue;
-          if (zaliv && [10,20,40,41,70,80,90,95,101].includes(pokryv(data,x,z))) continue;
-          const y=teren(x,z);
-          const sklon=(teren(x+1.25*dx,z+1.25*dz)-teren(x-1.25*dx,z-1.25*dz))/2.5;
-          const pricny=(teren(x-.85*dz,z+.85*dx)-teren(x+.85*dz,z-.85*dx))/1.7;
-          if (y<.45 || Math.abs(sklon)>.17 || Math.abs(pricny)>.085) continue;
-          let volno=true;
-          for (const a of [-2.38,0,2.38]) for (const b of [-1.17,0,1.17]) {
-            const X=x+dx*a-dz*b, Z=z+dz*a+dx*b;
-            if (budova(X,Z)>y || Math.abs(teren(X,Z)-y-a*sklon-b*pricny)>.063) volno=false;
+  // Osy cest se do mřížky zapíšou, až když je první řada potřebuje.
+  function pripravOsy() {
+    for (const t of data.trasy || []) {
+      if (t.most || t.koleje || t.trida === 'rail') continue;
+      const cesta = t.trida === 'path', prijezd = t.trida === 'service' || ['driveway', 'alley', 'parking_aisle'].includes(t.podtrida);
+      const r = t.w / 2 + (cesta ? 2.7 : prijezd ? 2.8 : 4.8);
+      for (let i = 1; i < t.p.length; i++) {
+        const [x, z] = t.p[i - 1], [u, v] = t.p[i], l = Math.hypot(u - x, v - z);
+        if (l < .05) continue;
+        const s = { t, x, z, dx:(u - x) / l, dz:(v - z) / l, l, r, cesta };
+        for (let a = Math.floor((Math.min(x, u) - r) / B); a <= Math.floor((Math.max(x, u) + r) / B); a++)
+          for (let b = Math.floor((Math.min(z, v) - r) / B); b <= Math.floor((Math.max(z, v) + r) / B); b++) {
+            const k = a * 65536 + b;
+            if (!osy.has(k)) osy.set(k, []);
+            osy.get(k).push(s);
           }
-          if (!volno) continue;
-          if (!zaliv) {
-            trasa.posun = obe ? 0 : -s*1.08;
-            trasa.prujezd = w - (obe ? 4.32 : 2.16);
-          }
-          lide.push({ typ:zaliv && !krajnice ? 'zaliv' : 'stani', stoji:true, auto:true, trasa, x,z,dx,dz,
-            ujeto:0, krok:0, velikost:1, barva, pricny:Math.atan(pricny) });
-          prekazka(x,z,5.78);
-        }
       }
     }
-  };
-}
-
-// Polygon parkoviště a polohy průjezdů jsou z mapy. Na dlažbě i v živé
-// scéně používáme stejné osy míst z navrhStani(), aby se kola vešla mezi čáry.
-export function naParkovisti(data,teren,budova,intenzita,motory=1) {
-  const skupiny=new Map();
-  for(const {x,z,dx,dz} of data.stani||[]) {
-    const nahoda=generator(['stani',klicMista(data,x,z)]);
-    const ruch=intenzita(x,z);
-    if(nahoda()>(.3+.7*motory)*(.31+.46*ruch)) continue;
-    if(data.spawn && Math.hypot(data.spawn[0]-x,data.spawn[1]-z)<3.15) continue;
-    const smer=nahoda()<.31 ? -1 : 1;
-    const y=teren(x,z);
-    const p=(teren(x+1.33*dx,z+1.33*dz)-teren(x-1.33*dx,z-1.33*dz))/2.66;
-    const q=(teren(x-.85*dz,z+.85*dx)-teren(x+.85*dz,z-.85*dx))/1.7;
-    if(y<.08 || Math.abs(p)>.16 || Math.abs(q)>.12) continue;
-    let volno=true;
-    for(const a of [-2.32,0,2.32]) for(const b of [-1,0,1]) {
-      const px=x+dx*a-dz*b,pz=z+dz*a+dx*b;
-      if(budova(px,pz)>y || Math.abs(teren(px,pz)-y-a*p-b*q)>.107) volno=false;
-    }
-    if(!volno) continue;
-    const i=Math.floor(x/50),j=Math.floor(z/50),k=i*65536+j;
-    if(!skupiny.has(k)) skupiny.set(k,{x0:i*50,z0:j*50,x1:i*50+50,z1:j*50+50,lide:[]});
-    const odchylka=.032*(nahoda()-.5),u=.116*(nahoda()-.5);
-    skupiny.get(k).lide.push({typ:'stani',stoji:true,auto:true,parkoviste:true,trasa:{plaz:true,w:6.7,ruch},
-      x:x-dz*u,z:z+dx*u,dx:smer*(dx-odchylka*dz),dz:smer*(dz+odchylka*dx),
-      ujeto:0,krok:0,velikost:1,barva:nahoda(),pricny:smer*Math.atan(q)});
   }
-  return [...skupiny.values()];
+  function mimoKrizovatku(x, z, t, tx, tz, bok) {
+    if (!osy.size) pripravOsy();
+    for (const s of osy.get(bunka(x, z)) || []) {
+      const a = x - s.x, b = z - s.z, u = omez(a * s.dx + b * s.dz, 0, s.l), d2 = (a - u * s.dx) ** 2 + (b - u * s.dz) ** 2;
+      if (d2 >= s.r ** 2) continue;
+      const soubezne = Math.abs(s.dx * tx + s.dz * tz) > .9;
+      if (s.t === t) { if (d2 < (bok - .5) ** 2) return false; continue; }
+      // Chodník s vlastní osou řadu neruší a stejně tak ne pokračování téže ulice.
+      if (soubezne && (s.cesta || Math.abs(Math.abs(a * s.dz - b * s.dx) - bok) < .9 || d2 > (s.t.w / 2 + .9) ** 2)) continue;
+      return false;
+    }
+    return !zastavky.some(v => (v.x - x) ** 2 + (v.z - z) ** 2 < 121);
+  }
+
+  function rada(t, S, posun, j, k, ven) {
+    const hloubka = t.rady[2 * k], podil = t.rady[2 * k + 1], strana = k ? 1 : -1, napric = hloubka > 3;
+    const sikmo = napric && t.jednosmerka, krok = napric ? sikmo ? SIKME : KOLME : PODELNE, delka = S.at(-1), okraj = napric ? 1.6 : 2.5;
+    const zebry = Object.entries(t.zebry || {}).flatMap(([i, body]) => body.map(d => S[i - 1] + d));
+    const naOse = s => { let i = 1; while (i < S.length - 1 && S[i] < s) i++;
+      const u = (s - S[i - 1]) / (S[i] - S[i - 1] || 1), [x, z] = t.p[i - 1]; return [x + u * (t.p[i][0] - x), z + u * (t.p[i][1] - z)]; };
+    for (let n = Math.ceil(j * USEK / krok - .5); (n + .5) * krok < (j + 1) * USEK; n++) {
+      let s = (n + .5) * krok - posun;
+      if (s < okraj || s > delka - okraj) continue;
+      const rng = generator(['auto', ...(t.kotva || [klicMista(data, ...t.p[0])]), k, n]);
+      if (rng() > podil) continue;
+      const barva = rng(), odchylka = rng() - .5;
+      if (!napric) s = omez(s + .7 * (rng() - .5), okraj, delka - okraj);
+      if (zebry.some(d => Math.abs(d - s) < (napric ? 4.4 : 5.6))) continue;
+      const [ax, az] = naOse(Math.max(0, s - 2.2)), [bx, bz] = naOse(Math.min(delka, s + 2.2)), l = Math.hypot(bx - ax, bz - az);
+      // V ostrém ohybu by auto trčelo do jízdního pruhu.
+      if (l < (napric ? 3 : 4.3)) continue;
+      const tx = (bx - ax) / l, tz = (bz - az) / l, bok = t.w / 2 - (napric ? 2.42 : hloubka / 2) + .1 * odchylka;
+      const x = (ax + bx) / 2 - tz * bok * strana, z = (az + bz) / 2 + tx * bok * strana;
+      if (!mimoKrizovatku(x, z, t, tx, tz, bok) || pokryv(data, x, z) === 102) continue;
+      if (data.spawn && Math.hypot(data.spawn[0] - x, data.spawn[1] - z) < 3.8) continue;
+      const smer = t.jednosmerka || (vlevo ? -strana : strana);
+      let dx = tx * smer, dz = tz * smer;
+      if (napric) {
+        // Kolmo se zajíždí předkem k chodníku, jen občas couvá. Šikmo vždycky po směru jízdy.
+        const u = sikmo ? .5 : 0, c = Math.sqrt(1 - u * u), nx = -tz * strana, nz = tx * strana, otoc = !sikmo && rng() < .28 ? -1 : 1;
+        [dx, dz] = [otoc * (c * nx + u * dx), otoc * (c * nz + u * dz)];
+      }
+      const e = .045 * odchylka;
+      [dx, dz] = [dx - e * dz, dz + e * dx];
+      const o = stoji(x, z, dx, dz, { w:t.w, ruch:intenzita(x, z) }, barva, .17, .085);
+      if (o) { o.napric = napric; ven.push(o); }
+    }
+  }
+
+  // Auto patří jen na rovný kus země, kam nezasahuje dům.
+  function stoji(x, z, dx, dz, trasa, barva, nejvicPodel, nejvicPricne) {
+    const y = teren(x, z), podel = (teren(x + 1.25 * dx, z + 1.25 * dz) - teren(x - 1.25 * dx, z - 1.25 * dz)) / 2.5;
+    const pricny = (teren(x - .85 * dz, z + .85 * dx) - teren(x + .85 * dz, z - .85 * dx)) / 1.7;
+    if (y < .08 || Math.abs(podel) > nejvicPodel || Math.abs(pricny) > nejvicPricne) return;
+    for (const a of [-2.2, 0, 2.2]) for (const b of a ? [-.85, .85] : [0]) {
+      const u = x + dx * a - dz * b, v = z + dz * a + dx * b;
+      if (budova(u, v) > y || a && Math.abs(teren(u, v) - y - a * podel - b * pricny) > .09) return;
+    }
+    return { typ:'stani', stoji:true, auto:true, trasa, x, z, dx, dz, ujeto:0, krok:0, velikost:1, barva, pricny:Math.atan(pricny) };
+  }
+
+  if (typeof vlevo === 'boolean') for (const t of data.trasy || []) {
+    if (!t.rady || t.zakaz || t.most) continue;
+    const S = [0], posun = t.usek?.[0] || 0;
+    for (let i = 1; i < t.p.length; i++) S.push(S[i - 1] + Math.hypot(t.p[i][0] - t.p[i - 1][0], t.p[i][1] - t.p[i - 1][1]));
+    for (let j = Math.floor(posun / USEK); j * USEK < posun + S.at(-1); j++) {
+      const od = Math.max(0, j * USEK - posun), do_ = Math.min(S.at(-1), (j + 1) * USEK - posun);
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      t.p.forEach(([x, z], i) => { if ((S[i + 1] ?? S[i]) >= od && (S[i - 1] ?? 0) <= do_) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } });
+      ukoly.push({ x0, x1, z0, z1, auta() { const ven = []; for (const k of [0, 1]) if (t.rady[2 * k]) rada(t, S, posun, j, k, ven); return ven; } });
+    }
+  }
+
+  // Polygon parkoviště a polohy průjezdů jsou z mapy. Na dlažbě i v živé scéně používáme stejné osy míst
+  // z navrhStani(), aby se kola vešla mezi čáry.
+  const skupiny = new Map();
+  for (const misto of data.stani || []) {
+    const i = Math.floor(misto.x / 48), j = Math.floor(misto.z / 48), k = i * 65536 + j;
+    if (!skupiny.has(k)) { const mista = []; skupiny.set(k, mista); ukoly.push({ x0:i * 48, x1:i * 48 + 48, z0:j * 48, z1:j * 48 + 48, auta:() => mista.flatMap(naParkovisti) }); }
+    skupiny.get(k).push(misto);
+  }
+  function naParkovisti({ x, z, dx, dz }) {
+    const nahoda = generator(['stani', klicMista(data, x, z)]), ruch = intenzita(x, z);
+    if (nahoda() > (.3 + .7 * motory) * (.31 + .46 * ruch) || data.spawn && Math.hypot(data.spawn[0] - x, data.spawn[1] - z) < 3.15) return [];
+    const smer = nahoda() < .31 ? -1 : 1, odchylka = .032 * (nahoda() - .5), u = .116 * (nahoda() - .5);
+    const o = stoji(x - dz * u, z + dx * u, smer * (dx - odchylka * dz), smer * (dz + odchylka * dx), { plaz:true, w:6.7, ruch }, nahoda(), .16, .12);
+    return o ? [Object.assign(o, { parkoviste:true })] : [];
+  }
+  return ukoly;
 }
 
 // Zasahuje do plotu půdorys stojícího auta?
-export function zavazi({x,z,dx,dz},naraz,teren) {
-  const y=teren(x,z);
-  for(const a of [-2.1,-1.05,0,1.05,2.1]) for(const b of [-.6,0,.6]) if(naraz(x+dx*a-dz*b,z+dz*a+dx*b,y,.3)) return true;
+export function zavazi({ x, z, dx, dz }, naraz, teren) {
+  const y = teren(x, z);
+  for (const a of [-2.1, -1.05, 0, 1.05, 2.1]) for (const b of [-.6, 0, .6]) if (naraz(x + dx * a - dz * b, z + dz * a + dx * b, y, .3)) return true;
   return false;
 }

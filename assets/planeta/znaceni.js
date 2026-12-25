@@ -1,4 +1,7 @@
 // Čáry na vozovce a nátěr obrubníků podle země. Zvyklosti zemí jsou odhad, mapa je neuvádí.
+import { jizdniPas } from './rady-aut.js?v=0e2abc97';
+import { podilyUlic } from './ulice-kraje.js?v=0e2abc97';
+
 const zeme = s => new Set(s.split(' '));
 // Žlutá odděluje protisměry skoro v celé Americe, v Norsku a ve východní Asii, jinde bílá.
 const zlutyStred = zeme('USA CAN MEX GTM HND SLV NIC CRI PAN CUB DOM HTI PRI COL VEN ECU PER BOL PRY URY ARG BRA NOR CHN KOR TWN THA VNM');
@@ -13,27 +16,33 @@ const kostky = new Set(['sett', 'stone', 'cobblestone', 'unhewn_cobblestone', 'b
 export const BILA = 0xe9e5d7, ZLUTA = 0xd6a62c;
 
 // Pruhy [od, do, barva, kód] napříč vozovkou, kladné jsou vlevo. Kód −5 je přerušovaná čára, −1 plná.
-// Chodník nebo parkování u kraje čáru vynechá.
+// Čáry pruhů dělí jen místo, které vedle stojících aut zbývá na jízdu. Chodník nebo parkování u kraje čáru vynechá.
 export function znaceniVozovky(ulice, w, stat, [vlevo, vpravo] = [0, 0]) {
-  const { trida, podtrida, pruhy, jednosmerka, parkovani } = ulice, ven = [], r = w / 2, hl = hlavni.has(trida);
+  const { trida, podtrida, pruhy, jednosmerka, parkovani, rady } = ulice, ven = [], r = w / 2, hl = hlavni.has(trida);
+  const [volno, posun] = jizdniPas({ w, rady });
   if (podtrida === 'parking_aisle' || trida === 'path' || kostky.has(ulice.dlazdeni) && !hl) return ven;
-  const n = pruhy ?? (w < 6 ? 1 : w > 9.6 ? Math.round(w / 3.5) : 2);
+  const n = pruhy ?? (volno < 6 ? 1 : volno > 9.6 ? Math.round(volno / 3.5) : 2);
   // V obytné ulici střední čára nebývá. Udaný počet pruhů nebo velká šířka ji prozradí.
   // U počtu pruhů odděleného od skutečné šířky hlídáme fyzickou mez.
-  if (w >= 5.6 && (hl || trida !== 'service' && (pruhy > 2 || w > 9.6)) && w / n >= 2.25) for (let l = 1; l < n; l++) {
-    const u = w * (l / n - .5), osa = !jednosmerka && 2 * l === n, c = osa && zlutyStred.has(stat) ? ZLUTA : BILA;
+  if (volno >= 5.6 && (hl || trida !== 'service' && (pruhy > 2 || volno > 9.6)) && volno / n >= 2.25) for (let l = 1; l < n; l++) {
+    const u = volno * (l / n - .5) - posun, osa = !jednosmerka && 2 * l === n, c = osa && zlutyStred.has(stat) ? ZLUTA : BILA;
     if (osa && (n >= 4 || dvojity.has(stat) && trida !== 'tertiary')) for (const s of [-.11, .11]) ven.push([u + s - .052, u + s + .052, c, -1]);
     else ven.push([u - .063, u + .063, c, -5]);
   }
   const kraj = zlutyKraj.has(stat) ? ZLUTA : 0xe0ded3;
   if (w >= 6 && hl && trida !== 'tertiary') for (const str of [-1, 1]) {
-    if ((str > 0 ? vlevo : vpravo) || parkovani?.[str > 0 ? 0 : 1] > 0) continue;
+    if ((str > 0 ? vlevo : vpravo) || parkovani?.[str > 0 ? 0 : 1] > 0 || rady?.[str > 0 ? 0 : 2]) continue;
     const u = (r - .2) * str;
     ven.push([u - .066, u + .066, kraj, -1]);
   }
+  // Na větší ulici v bohatší zemi odděluje stojící auta od jízdního pruhu tenká čára.
+  if (hl && rady && volno >= 5 && podilyUlic(stat)?.[6] > .14) for (const str of [-1, 1]) {
+    const hloubka = rady[str > 0 ? 0 : 2], u = (r - hloubka) * str;
+    if (hloubka) ven.push([u - .05, u + .05, BILA, -1]);
+  }
   // Japonská obytná ulice nemívá chodník, chodce chrání jen bílá čára u kraje.
   if (stat === 'JPN' && trida === 'minor' && w >= 3.4 && w < 7) for (const str of [-1, 1]) {
-    if (str > 0 ? vlevo : vpravo) continue;
+    if ((str > 0 ? vlevo : vpravo) || rady?.[str > 0 ? 0 : 2]) continue;
     const u = (r - .55) * str;
     ven.push([u - .07, u + .07, 0xe0ded3, -1]);
   }

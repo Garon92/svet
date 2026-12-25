@@ -3,8 +3,8 @@
 // k ní i ke kmeni nejblíž, stejně jako u skutečného stromu, a silnější je ta, která nese víc
 // ostatních. Nejtenčí větvičky dokreslí vzor na ploškách, které z nich vyrůstají.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=ee586d93';
-import { jeKer } from './koruny-zblizka.js?v=ee586d93';
+import { generator } from './prostor.js?v=0e2abc97';
+import { jeKer } from './koruny-zblizka.js?v=0e2abc97';
 
 // Kolik uzlů má síť, poloviční délka plošky s větvičkami v metrech a sklon jejích větviček vzhůru.
 const DRUH = { listnac: [190, .58, .2], ovocny: [120, .46, .25], briza: [200, .56, -.4], ker: [64, .3, .55] };

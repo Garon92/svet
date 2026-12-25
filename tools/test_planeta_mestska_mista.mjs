@@ -10,7 +10,8 @@ import { vykresliArealy } from '../assets/planeta/arealy.js';
 import { osy } from '../assets/planeta/sport.js';
 import { rozmisteniPlotu, kolizePlotu } from '../assets/planeta/oploceni.js';
 import { priradVozovky, podrobnostCesty, barvaUlice } from '../assets/planeta/ulice-data.js';
-import { parkovani } from '../assets/planeta/zivot-parkovani.js';
+import { mistaStani } from '../assets/planeta/zivot-parkovani.js';
+import { radyUlice } from '../assets/planeta/rady-aut.js';
 
 const origin=[-58.38,-34.608], teren=()=>6;
 const obdelnik=(a,b,x=0,z=0)=>[[x-a,z-b],[x+a,z-b],[x+a,z+b],[x-a,z+b]];
@@ -121,17 +122,16 @@ test('Obrácená osa obrátí strany parkování i chodníky, křížení a soub
 test('Parkování na ulici patří jen na povolenou stranu včetně omezení u obslužné silnice',()=>{
   function auta(park,navic={}){
     const t={trida:'minor',w:9.1,p:[[-38,0],[38,0]],parkovani:park,...navic};
+    t.rady=radyUlice(t,{mezi:24,lide:20000,stat:'CZE',vlevo:false});
     const data={origin,domy:[{x0:-20,z0:15,x1:20,z1:25}],trasy:[t],size:41,step:4,kod:new Uint8Array(41**2).fill(50)};
-    const lide=[];
-    parkovani(data,teren,()=>-Infinity,false,()=>2)(t,{s:[0,76],delka:76},lide);
-    return lide;
+    return mistaStani(data,teren,()=>-Infinity,false,()=>2).flatMap(u=>u.auta());
   }
   assert.equal(auta([-1,-1]).length,0);
   assert.equal(auta([1,1],{zakaz:true}).length,0);
   assert.equal(auta([1,1],{trida:'service',podtrida:'driveway'}).length,0);
   for(const s of [-1,1]){
     const vozy=auta(s===1?[-1,1]:[1,-1]);
-    assert(vozy.length>4 && vozy.every(a=>a.z*s>1));
+    assert(vozy.length>2 && vozy.every(a=>a.z*s>1));
   }
 });
 

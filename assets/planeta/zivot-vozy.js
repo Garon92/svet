@@ -1,4 +1,4 @@
-import { flotila } from './zivot-flotila.js?v=ee586d93';
+import { flotila } from './zivot-flotila.js?v=0e2abc97';
 
 // Jednotkou je metr, příď vozu směřuje k −Z. Tytéž rozměry řídí
 // geometrii kol, polohu na svahu, odstup za autem i vůli v parkovacím místě.
@@ -148,13 +148,12 @@ function vuzZdalky(m,druh,typ) {
   const [delka,sirka,H,r,rozvor,a,b,c,d]=vozy[druh];
   const L=delka*.5,W=sirka*.5, R=r+.043;
   const pickup=druh==='pickup', dodavka=druh==='mpv'||druh==='minibus', sport=druh==='kupe'||druh==='fastback';
-  const stoji=typ==='stani'||typ==='zaliv';
+  const stoji=typ==='stani';
   const kapota=(dodavka?.479:druh==='mikro'?.507:.552)*H+.046;
   const nos=kapota-(pickup||druh==='klasik'||druh==='mikro'?.091:druh==='suv'?.145:.186);
   const hrana=z=>kapota+(druh==='klasik'?.016:sport?.097:.068)*(z/L+.5);
   const A=a*delka,B=b*delka,C=c*delka,D=d*delka;
   const vrch=H-.072,sklon=dodavka||druh==='mikro'?.83:.766;
-  if(typ==='zaliv') box(0x747573,0,-.076,0,1.17,.071,2.52);
   const podlaha=pickup||druh==='suv'?.23:.156;
   box(plast,0,podlaha+.066,0,W*.74,.052,L*.978);
   const zad=hrana(L)-.056;
@@ -216,7 +215,7 @@ export function karoserie(m,druh,typ,stat) {
   const {pas,tyc,box,oval,plech}=m;
   const [delka,sirka,H,r,rozvor,a,b,c,d]=vozy[druh];
   const W=sirka*.5,L=delka*.5, R=r+.043;
-  const stoji=typ==='stani'||typ==='zaliv', suv=druh==='suv', pickup=druh==='pickup', kombi=druh==='kombi';
+  const stoji=typ==='stani', suv=druh==='suv', pickup=druh==='pickup', kombi=druh==='kombi';
   const mikro=druh==='mikro', klasik=druh==='klasik', fastback=druh==='fastback', minibus=druh==='minibus';
   const kupe=druh==='kupe', mpv=druh==='mpv'||minibus, sport=kupe||fastback;
   const vysoke=suv||pickup||minibus;
@@ -231,10 +230,6 @@ export function karoserie(m,druh,typ,stat) {
     tyc(guma,[0,H*.46,L+.012],[0,H*.46,L+.252],r*.95);
     tyc(kov,[0,H*.46,L+.197],[0,H*.46,L+.262],r*.518);
     for(const z of [-.174*L,.338*L]) box(plast,0,H+.072,z,W*.771,.022,.042);
-  }
-  if(typ==='zaliv') {
-    box(0x747573,0,-.076,0,1.17,.071,2.52);
-    for(const s of [-1,1]) box(0xe4ddca,0,-.003,s*2.41,1.088,.003,.042);
   }
   box(plast,0,podlaha+.066,0,W*.75,.052,L*.978);
   // Tvar boků opisuje výřezy nad pneumatikami, vlastní ramena karoserie
