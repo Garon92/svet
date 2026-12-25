@@ -1,7 +1,7 @@
 // Letecké snímky úřadů, které je dovolují zobrazit zdarma, bez klíče a s uvedením
 // zdroje. Podmínky a stav služeb popisuje docs/planeta-zdroje.md. Bez prohlížeče,
 // výběr zdroje ověřuje tools/test_planeta_ortofota.mjs.
-import { UZEMI } from './ortofota-uzemi.js?v=27da7ac0';
+import { UZEMI } from './ortofota-uzemi.js?v=12371438';
 
 // Kde se území překrývají, má přednost dřívější zdroj, proto stojí města před
 // státem. Adresa s {x} a {y} vede na hotové dlaždice, s {box} na mapový server,

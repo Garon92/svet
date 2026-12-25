@@ -1,34 +1,34 @@
-import { napoveda } from './ovladani.js?v=27da7ac0';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=27da7ac0';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=27da7ac0';
+import { napoveda } from './ovladani.js?v=12371438';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=12371438';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=12371438';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=27da7ac0';
-import { nastup, pobliz } from './rizeni.js?v=27da7ac0';
-import { interier } from './kabina.js?v=27da7ac0';
-import { modelRidice } from './zivot-ridic.js?v=27da7ac0';
-import { zaZady } from './zivot-modely.js?v=27da7ac0';
-import { zdrojeModelu } from './zivot-nahrada.js?v=27da7ac0';
-import { panel } from './panel.js?v=27da7ac0';
-import { mapaPuvodu } from './puvod.js?v=27da7ac0';
-import { srazky } from './srazky.js?v=27da7ac0';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=27da7ac0';
-import { muzeSnezit } from './snih.js?v=27da7ac0';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=27da7ac0';
-import { ozvuceni } from './zvuky.js?v=27da7ac0';
-import { zacatek } from './cesta.js?v=27da7ac0';
-import { proud } from './proud.js?v=27da7ac0';
-import { letecky } from './letecky.js?v=27da7ac0';
-import { ORTOFOTA } from './ortofota.js?v=27da7ac0';
-import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=27da7ac0';
-import { sestup, DOBA } from './sestup.js?v=27da7ac0';
-import { presnaHloubka } from './presna-hloubka.js?v=27da7ac0';
-import { rozliseni, JEMNE } from './rozliseni.js?v=27da7ac0';
-import { vytvorCestovatele } from './cestovatel.js?v=27da7ac0';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=27da7ac0';
-import { polarniNazev } from './ulice.js?v=27da7ac0';
-import { evidence } from './evidence.js?v=27da7ac0';
+import { tipNaZvire } from './zivot.js?v=12371438';
+import { nastup, pobliz } from './rizeni.js?v=12371438';
+import { interier } from './kabina.js?v=12371438';
+import { modelRidice } from './zivot-ridic.js?v=12371438';
+import { zaZady } from './zivot-modely.js?v=12371438';
+import { zdrojeModelu } from './zivot-nahrada.js?v=12371438';
+import { panel } from './panel.js?v=12371438';
+import { mapaPuvodu } from './puvod.js?v=12371438';
+import { srazky } from './srazky.js?v=12371438';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=12371438';
+import { muzeSnezit } from './snih.js?v=12371438';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=12371438';
+import { ozvuceni } from './zvuky.js?v=12371438';
+import { zacatek } from './cesta.js?v=12371438';
+import { proud } from './proud.js?v=12371438';
+import { letecky } from './letecky.js?v=12371438';
+import { ORTOFOTA } from './ortofota.js?v=12371438';
+import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=12371438';
+import { sestup, DOBA } from './sestup.js?v=12371438';
+import { presnaHloubka } from './presna-hloubka.js?v=12371438';
+import { rozliseni, JEMNE } from './rozliseni.js?v=12371438';
+import { vytvorCestovatele } from './cestovatel.js?v=12371438';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=12371438';
+import { polarniNazev } from './ulice.js?v=12371438';
+import { evidence } from './evidence.js?v=12371438';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=27da7ac0';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=12371438';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -272,7 +272,7 @@ export function otevri(api) {
       fotostromy:snimky.fotovegetace?.stromy||0, fotokere:snimky.fotovegetace?.kere||0,
       fotoploty:snimky.fotovegetace?.ploty||0, fotomerene:snimky.fotovegetace?.merene||0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
-      ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','sloupyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
+      ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','sloupyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','plotyDomu','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
         'mistaMapa','mistaOdhad','povrchyCest','odhadPovrchu','sirkyCest','parkovaniUlice','obchodniDomy','odhadZony','obkres','obkresEsri','haly'].map(k=>[k,data.meta?.[k]||0])),
       mista:data.meta?.mista||{},
       zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
@@ -501,10 +501,11 @@ export function otevri(api) {
         'Podobu a barvy doplňuje hra. Stánky a venkovní posezení tu nemusí být po celý rok.');
       if (v.sportoviste) radek('Sportoviště', 'Hra zná polohu hřišť. Čáry, vybavení a tvar tribun odhaduje podle sportu a rozměrů plochy.');
       if (v.pristavy) radek('V přístavu', 'Na mapě hledáme mola, přístaviště a kotviště. Lodě a jejich místa vybírá hra. Skutečné lodě odsud mohou odplout.');
-      if (v.plotyMapa || v.plotyOdhad) radek('Ploty a zídky',
+      if (v.plotyMapa || v.plotyOdhad || v.plotyDomu) radek('Ploty a zídky',
         (v.plotyMapa ? 'Mapa ukazuje průběh asi ' + v.plotyMapa + ' m oplocení. ' : '') +
-        (v.plotyOdhad ? 'Podle zeleně, cest a budov hra odhadla dalších ' + v.plotyOdhad + ' m. Odhadovanými ploty můžeš projít. ' : '') +
-        'Podle hry se nedá určit, kam se ve skutečnosti smí vstoupit.');
+        (v.plotyOdhad ? 'Kolem hřišť a areálů hra odhadla dalších ' + v.plotyOdhad + ' m. ' : '') +
+        (v.plotyDomu ? 'Zahrady u domů hra rozdělila podle mezer mezi domy a druh plotu vybrala podle toho, jaké se v zemi stavějí. Skutečné hranice pozemků nezná. ' : '') +
+        'Plotem neprojdeš, brankou a vraty ano. Podle hry se nedá určit, kam se ve skutečnosti smí vstoupit.');
       if(v.obchodniDomy || v.odhadZony)radek('Typy budov',
         'Mapa rozlišuje i obchodní a průmyslové zóny. Když chybí účel domu, hra ho někdy odhadne podle těchto ploch, rozměrů a tvaru budovy.');
       const haly = v.haly ? [['Skleníky', v.haly.skleniky], ['Haly', v.haly.haly], ['Dílny a sklady', v.haly.dilny], ['Prodejny', v.haly.prodejny]].filter(q=>q[1]) : [];

@@ -1,7 +1,7 @@
 // Sloupy a dráty nad ulicemi. V Japonsku, Indii, Vietnamu, Latinské Americe nebo na
 // předměstích USA vede proud nad zemí, v evropských městech pod chodníkem. Mapa vede
 // jen velká vedení, proto podíl ulic a podobu sloupů odhadujeme podle země.
-import { generator, klicMista, omez } from './prostor.js?v=27da7ac0';
+import { generator, klicMista, omez } from './prostor.js?v=12371438';
 
 const drevene = new Set('USA CAN AUS NZL GBR IRL NOR SWE FIN EST LVA LTU RUS UKR BLR KEN UGA TZA RWA BDI GHA NGA ETH MDG ZMB ZWE MWI MOZ CMR'.split(' '));
 // Kde se na sloupech hromadí svazky telefonních a internetových kabelů.

@@ -1,5 +1,5 @@
 // Jak se stavba jmenuje na kartě a co k ní říct. Účel zná mapa, nebo ho hra odhadla.
-import { FOLIE } from './sklenik.js?v=27da7ac0';
+import { FOLIE } from './sklenik.js?v=12371438';
 
 const druhy = {
   sklenik: ['Skleník', 'Sklem projde slunce dovnitř a teplo zůstane uvnitř. Zelenina a květiny tu rostou i v zimě.'],

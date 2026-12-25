@@ -1,7 +1,7 @@
 // Jednopodlažní sál na náměstí může mít za sebou vyšší domy a stromy.
 // Pokud není vidět souvislý obrys proti nebi, hledáme nad opakovanými
 // velkými otvory zlom, za nímž se ve více pohledech změní i barva pozadí.
-import { promitni, jas, vzorek } from './foto-rovina.js?v=27da7ac0';
+import { promitni, jas, vzorek } from './foto-rovina.js?v=12371438';
 
 const stred=a=>a.sort((x,y)=>x-y)[a.length>>1];
 

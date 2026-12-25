@@ -1,14 +1,15 @@
-import { kresbaObrubniku } from './znaceni.js?v=27da7ac0';
-import { povrchStrechy } from './krytina.js?v=27da7ac0';
-import { okno } from './okna.js?v=27da7ac0';
-import { rozmery } from './ctvrt.js?v=27da7ac0';
-import { parapetKod } from './parapet.js?v=27da7ac0';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=27da7ac0';
-import { kresbaDveri } from './dvere.js?v=27da7ac0';
-import { zdivo } from './ornament.js?v=27da7ac0';
-import { kresbaChodniku } from './dlazba.js?v=27da7ac0';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=27da7ac0';
-import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=27da7ac0';
+import { kresbaObrubniku } from './znaceni.js?v=12371438';
+import { povrchStrechy } from './krytina.js?v=12371438';
+import { okno } from './okna.js?v=12371438';
+import { rozmery } from './ctvrt.js?v=12371438';
+import { parapetKod } from './parapet.js?v=12371438';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=12371438';
+import { kresbaDveri } from './dvere.js?v=12371438';
+import { zdivo } from './ornament.js?v=12371438';
+import { kresbaChodniku } from './dlazba.js?v=12371438';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=12371438';
+import { kresbaPlotu } from './plot-kresba.js?v=12371438';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=12371438';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -36,7 +37,7 @@ const pilir=(pul,vystup,jas=.05)=>`{
 // -1 doplněk, -5 čára, -6 kámen, -7 dveře, -8 zábradlí, -9 markýza, -10 lucerna.
 // Hodnoty pod -17 se používají pro podrobnosti přízemí a zahrad.
 export const fasada=`
-  float sparaChodniku=0.;
+  float sparaChodniku=0., skenPlotu=0.;
 if (patro.x>=0. && dal<1640.) {
   float poleX=naStene.x, kodTypu=floor(naStene.z+.5);
   float druh=floor(mod(kodTypu,64.)*.5);
@@ -587,6 +588,7 @@ if (patro.x>=0. && dal<1640.) {
   totalEmissiveRadiance+=barvaZarovek*noc;
 } else if (patro.x < -89.5) {
   diffuseColor.rgb*=.87+.2*noise2(misto.xz*.53)+.14*(noise2(misto.xz*36.)-.5)*(1.-smoothstep(8.,30.,dal));
+} else if (patro.x < -85.6) {${kresbaPlotu}
 } else if (patro.x < -84.5) {
   // Schodiště metra. V lokálních osách měříme průsečík pohledu s
   // klesajícím ramenem, obložením boků a tmavým otvorem pod stropem.

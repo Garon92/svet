@@ -55,6 +55,13 @@ vycházejí ze značek `building:colour` a `building:material` v OpenStreetMap, 
 poskytuje [taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 23. 12. 2026. Obojí jsme ručně
 upravili a u jednotlivého domu jde o odhad, viz [Barvy a stavivo stěn](planeta-steny.md).
 
+### Zdi a ploty
+
+[Podíly druhů oplocení](../assets/planeta/ploty-podily.js) vycházejí ze značek `barrier` a `fence_type`
+v OpenStreetMap, © přispěvatelé, ODbL. Součty za země poskytuje
+[taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 24. 12. 2026. Zvyklosti zemí jsme
+sepsali ručně a hranice pozemků hra odhaduje, viz [Zdi a ploty kolem domů](planeta-ploty.md).
+
 ### Povrch ulic
 
 [Tabulka zemí](../assets/planeta/ulice-zeme.js) vychází ze značek `surface` a `sidewalk` u obytných

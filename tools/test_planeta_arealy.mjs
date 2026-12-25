@@ -6,7 +6,7 @@ import {
   okrajeOSM, podrobneArealy, pripojArealy, SERVERY_OSM
 } from '../assets/planeta/arealy-data.js';
 import { mola, rozmisteni, vykresliArealy } from '../assets/planeta/arealy.js';
-import { rozmisteniPlotu, kolizePlotu, predzahradky } from '../assets/planeta/oploceni.js';
+import { rozmisteniPlotu, kolizePlotu } from '../assets/planeta/oploceni.js';
 import { rozlisChodniky, povrchArealu } from '../assets/planeta/chodniky.js';
 import { rozmerHriste, pripravSport, srovnejHriste, lajny, misto, kurty, drahy } from '../assets/planeta/sport.js';
 import { doMapy, metry, meze, vBudove } from '../assets/planeta/prostor.js';
@@ -298,7 +298,7 @@ test('Průchozí branka, pevný plot a únik od zdi odpovídají výšce hráče
   }
 });
 
-test('Odhadovaná hranice pozemku neblokuje pohyb ani nekopíruje šev dlaždice',()=>{
+test('Odhadovaná hranice areálu není mezi zakreslenými ploty ani nekopíruje šev dlaždice',()=>{
   const d=svet(),useky=[];
   d.hranicePozemku=[obrys('school',[obdelnik(32,20)],{box:[-16,-100,100,100]})];
   rozmisteniPlotu(d,[],{...volno,uCesty:(x,z)=>Math.abs(z)<2},(x,z,b)=>useky.push(b));
@@ -320,18 +320,6 @@ test('Odhadnutý plot nestojí u místa přistání, zakreslený v mapě zůstan
   mapa.ploty=[{p:[[-60,30],[60,30]],druh:'fence'}];
   rozmisteniPlotu(mapa,[],volno,(x,z,q)=>b.push(q));
   assert(b.some(q=>!q.odhad && daleko(q)<8));
-});
-
-test('Předzahrádka patří jen k nízkému domu, ponechá otevřený přístup z ulice',()=>{
-  const p=obdelnik(12,9,0,16),d={p,...meze(p),vyska:6};
-  const okoli=()=>[{trida:'minor',trasa:{},w:6,len:50,x:-25,z:0,dx:50,dz:0}];
-  const ploty=predzahradky([d],okoli,()=>30,()=>5);
-  assert.equal(ploty.length,2);
-  assert(ploty.every(b=>b.odhad && b.p[0][0]*b.p[1][0]>0));
-  assert.equal(predzahradky([d],okoli,()=>50,()=>5).length,0);
-  for(const zmena of [{vyska:21},{sportovniHala:true},{obchody:[{}]},{podchod:true}]){
-    assert.equal(predzahradky([{...d,...zmena}],okoli,()=>30,()=>5).length,0);
-  }
 });
 
 test('Molo leží na hladině, výšku paluby při pohybu neovlivní hloubka vody',()=>{

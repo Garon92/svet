@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez, klicMista } from './prostor.js?v=27da7ac0';
-import { pokryv } from './meritko.js?v=27da7ac0';
+import { generator, omez, klicMista } from './prostor.js?v=12371438';
+import { pokryv } from './meritko.js?v=12371438';
 
 export function parkovani(data, teren, budova, vlevo, intenzita, motory=1) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
@@ -139,4 +139,11 @@ export function naParkovisti(data,teren,budova,intenzita,motory=1) {
       ujeto:0,krok:0,velikost:1,barva:nahoda(),pricny:smer*Math.atan(q)});
   }
   return [...skupiny.values()];
+}
+
+// Zasahuje do plotu půdorys stojícího auta?
+export function zavazi({x,z,dx,dz},naraz,teren) {
+  const y=teren(x,z);
+  for(const a of [-2.1,-1.05,0,1.05,2.1]) for(const b of [-.6,0,.6]) if(naraz(x+dx*a-dz*b,z+dz*a+dx*b,y,.3)) return true;
+  return false;
 }

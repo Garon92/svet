@@ -73,7 +73,7 @@ float lesk=0.;
     lesk=.086+zvlhceni*.21;
   } else {
     drsne*=zrnoZdi;
-    nerovnost+=.0023*detailKamene*(1.-mapaLesku);
+    nerovnost+=.0023*detailKamene*(1.-mapaLesku)+reliefStrechy;
     diffuseColor.rgb*=1.+blizkost*(1.-mapaLesku)*(.15+.85*drsne)*(.138*detailKamene+.147*(makroDetail.r-.5));
     lesk=.018;
   }

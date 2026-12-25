@@ -1,16 +1,32 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
-import { druhStromu } from './skladba.js?v=27da7ac0';
-import { kolizePlotu } from './oploceni.js?v=27da7ac0';
-import { kolizeLetadla } from './letadlo-tvar.js?v=27da7ac0';
-import { povrch } from './prostor.js?v=27da7ac0';
+import { druhStromu } from './skladba.js?v=12371438';
+import { kolizePlotu } from './oploceni.js?v=12371438';
+import { kolizeLetadla } from './letadlo-tvar.js?v=12371438';
+import { povrch } from './prostor.js?v=12371438';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 
 export function prekazky(data){
   if(data[kmeny]) return data[kmeny];
   const oploceni=kolizePlotu(data.plotoveUseky);
-  const dilky=new Map(), okoli=new Map();
+  const dilky=new Map(), okoli=new Map(), kolemDomu=new Map();
+
+  // Zdi a ploty zahrad přicházejí s dílem krajiny, řádek má osm čísel.
+  function ploty(id,pole){
+    kolemDomu.delete(id);
+    if(!pole?.length) return;
+    const useky=[], q={x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
+    for(let i=0;i<pole.length;i+=8) {
+      const u=pole.subarray(i,i+8);
+      useky.push(u);
+      q.x0=Math.min(q.x0,u[0]-1,u[2]-1); q.x1=Math.max(q.x1,u[0]+1,u[2]+1);
+      q.z0=Math.min(q.z0,u[1]-1,u[3]-1); q.z1=Math.max(q.z1,u[1]+1,u[3]+1);
+    }
+    q.naraz=kolizePlotu(useky);
+    kolemDomu.set(id,q);
+    return q;
+  }
 
   function odeber(id){
     const bunky=dilky.get(id);
@@ -67,6 +83,7 @@ export function prekazky(data){
 
   function naraz(x,z,y,r=.265,odX,odZ){
     if(oploceni?.(x,z,y,r,odX,odZ)) return true;
+    for(const q of kolemDomu.values()) if(x>q.x0 && x<q.x1 && z>q.z0 && z<q.z1 && q.naraz(x,z,y,r,odX,odZ)) return true;
     const body=okoli.get(bunka(x,z));
     if(!body) return false;
     for(const p of body){
@@ -95,7 +112,7 @@ export function prekazky(data){
       }
     return vybrany;
   }
-  const vystup={pridej,odeber,naraz,kmen};
+  const vystup={pridej,odeber,ploty,naraz,kmen};
   Object.defineProperty(data,kmeny,{value:vystup});
   return vystup;
 }

@@ -2,11 +2,11 @@
 // hlubší přízemní stavba proto není obytný dům: je to hala, prodejna nebo skleník. Slepený blok
 // domků pozná hra podle pestré střechy na leteckém snímku a nechá ho být. Prahy vycházejí z 1 200
 // velkých staveb se známým účelem ve 153 místech světa. Zařazení je odhad.
-import { meze, uvnitr, generator } from './prostor.js?v=27da7ac0';
-import { plocha } from './zastavba.js?v=27da7ac0';
-import { typZony } from './provoz.js?v=27da7ac0';
-import { svepomoc } from './slepa-pole.js?v=27da7ac0';
-import { podSklem } from './sklenik.js?v=27da7ac0';
+import { meze, uvnitr, generator } from './prostor.js?v=12371438';
+import { plocha } from './zastavba.js?v=12371438';
+import { typZony } from './provoz.js?v=12371438';
+import { svepomoc } from './slepa-pole.js?v=12371438';
+import { podSklem } from './sklenik.js?v=12371438';
 
 const HLOUBKA = 9.5, HRANY = 12;
 const PRUMYSL = typZony('industrial'), PRODEJ = new Set([typZony('retail'),typZony('commercial')]);

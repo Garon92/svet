@@ -1,20 +1,21 @@
-import { bezStinu } from './dlouhe-stiny.js?v=27da7ac0';
-import { N, prameny, osvetli, predSvetly } from './horizont.js?v=27da7ac0';
-import { povetrnost, jemnyRelief } from './materialy.js?v=27da7ac0';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=27da7ac0';
-import { texturaTerenu } from './podlozi.js?v=27da7ac0';
-import { fasada } from './fasada.js?v=27da7ac0';
-import { miraVrcholu } from './mira-sten.js?v=27da7ac0';
-import { sOparem } from './opar.js?v=27da7ac0';
-import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=27da7ac0';
-import { prazdneSnimky } from './letecky.js?v=27da7ac0';
-import { suchoKraje } from './mapa-travy.js?v=27da7ac0';
-import { krabice, uniformyRazu } from './mistni-raz.js?v=27da7ac0';
-import { druhPoleGlsl } from './slepa-pole.js?v=27da7ac0';
-import { pomuckyDveri } from './dvere.js?v=27da7ac0';
-import { texturaNapisu, kresbaNapisu } from './napisy.js?v=27da7ac0';
-import { kresbaDlazby } from './dlazba.js?v=27da7ac0';
-import { lezici } from './snih.js?v=27da7ac0';
+import { bezStinu } from './dlouhe-stiny.js?v=12371438';
+import { N, prameny, osvetli, predSvetly } from './horizont.js?v=12371438';
+import { povetrnost, jemnyRelief } from './materialy.js?v=12371438';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=12371438';
+import { texturaTerenu } from './podlozi.js?v=12371438';
+import { fasada } from './fasada.js?v=12371438';
+import { miraVrcholu } from './mira-sten.js?v=12371438';
+import { sOparem } from './opar.js?v=12371438';
+import { cteniStaveb, cteniZeme, kresbaSkal, snimekZeme, snimekStaveb } from './letecky-kresba.js?v=12371438';
+import { prazdneSnimky } from './letecky.js?v=12371438';
+import { suchoKraje } from './mapa-travy.js?v=12371438';
+import { krabice, uniformyRazu } from './mistni-raz.js?v=12371438';
+import { druhPoleGlsl } from './slepa-pole.js?v=12371438';
+import { pomuckyDveri } from './dvere.js?v=12371438';
+import { texturaNapisu, kresbaNapisu } from './napisy.js?v=12371438';
+import { kresbaDlazby } from './dlazba.js?v=12371438';
+import { lezici } from './snih.js?v=12371438';
+import { stinPlotu } from './plot-kresba.js?v=12371438';
 import * as T from '../vendor/three-187/three.module.js';
 
 export const sum = `
@@ -352,4 +353,15 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni, shor
   return mat;
 }
 
-export { strom } from './vegetace.js?v=27da7ac0';
+// Stín staveb. Mříží, pletivem ani mezi plaňkami slunce nezastíní.
+export function stinStaveb() {
+  const mat = new T.MeshDepthMaterial({ depthPacking:T.RGBADepthPacking });
+  mat.customProgramCacheKey = () => 'stinStaveb';
+  mat.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute vec2 naklon; varying vec2 patro, posunFoto;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n patro=uv; posunFoto=naklon*.01;');
+    shader.fragmentShader = 'varying vec2 patro, posunFoto;\n' + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + stinPlotu);
+  };
+  return mat;
+}
+
+export { strom } from './vegetace.js?v=12371438';

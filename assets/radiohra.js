@@ -1,10 +1,10 @@
 // Hra „Odkud hraje tohle rádio?“: zazní živé vysílání náhodného rádia ze světa a hádá se, ze kterého je státu.
 // Po odpovědi glóbus přiletí k místu, odkud rádio vysílá. Pět kol; rádio, které nehraje, se tiše vymění za jiné.
 // Zvuk jde přímo ze serveru rádia a pustí se až po klepnutí na „Začít“ (prohlížeč jinak zvuk nedovolí).
-import { h } from './dom.js?v=27da7ac0';
-import { mluv } from './hlas.js?v=27da7ac0';
-import { titulek } from './titulky.js?v=27da7ac0';
-import { oslava, zvuk } from './efekty.js?v=27da7ac0';
+import { h } from './dom.js?v=12371438';
+import { mluv } from './hlas.js?v=12371438';
+import { titulek } from './titulky.js?v=12371438';
+import { oslava, zvuk } from './efekty.js?v=12371438';
 
 const KOL = 5;
 const LIMIT = 9000; // ms – když rádio do té doby nezačne hrát, zkusí se jiné

@@ -70,6 +70,11 @@ float podilSkenu=0.;
     vahaSkenu*=mapaLesku>.03 ? 0. : cihly ? .69 : .48*zrnoZdi;
     // Hladký štuk si vystačí s jednou texturou. Dva další vzorky by na něm nebyly vidět.
     if(vahaSkenu<.1) vahaSkenu=0.;
+  }else if(skenPlotu>0.){
+    vec3 nPlochy=normalize(vNormal*mat3(viewMatrix));
+    vrstvaSkenu=skenPlotu; metrySkenu=skenPlotu==5. ? 2.4 : 2.;
+    sourSkenu=vec2(dot(sourSkenu,vec2(nPlochy.z,-nPlochy.x)), -misto.y*(skenPlotu==5. ? 2. : 1.));
+    vahaSkenu*=skenPlotu==5. ? .69 : skenPlotu==3. ? .6 : .48;
   }else if(patro.x> -3.4 && patro.x< -2.6 || abs(patro.x+65.)<.48 || abs(patro.x+69.)<.48){
     vrstvaSkenu=6.; metrySkenu=2.5;
   }else if(patro.x> -4.4 && patro.x< -3.6){

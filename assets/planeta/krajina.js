@@ -1,33 +1,33 @@
-import { prekazky } from './prekazky.js?v=27da7ac0';
-import { predejPorost } from './porost-souseda.js?v=27da7ac0';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=27da7ac0';
-import { detaily } from './podrost.js?v=27da7ac0';
-import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=27da7ac0';
-import { materialyListi } from './listi.js?v=27da7ac0';
-import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=27da7ac0';
-import { snimkyDruhu } from './koruny-zdalky.js?v=27da7ac0';
-import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=27da7ac0';
-import { prizpusobeni } from './oko.js?v=27da7ac0';
-import { druhStromu } from './skladba.js?v=27da7ac0';
-import { obzor } from './obzor.js?v=27da7ac0';
-import { zivot } from './zivot.js?v=27da7ac0';
-import { pobrezi } from './pobrezi.js?v=27da7ac0';
-import { zareLamp } from './osvetleni.js?v=27da7ac0';
-import { dratyNadUlici } from './dratovi.js?v=27da7ac0';
-import { atrakce } from './atrakce.js?v=27da7ac0';
-import { tramvaje } from './tramvaj.js?v=27da7ac0';
-import { lanovka } from './lanovka.js?v=27da7ac0';
+import { prekazky } from './prekazky.js?v=12371438';
+import { predejPorost } from './porost-souseda.js?v=12371438';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=12371438';
+import { detaily } from './podrost.js?v=12371438';
+import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=12371438';
+import { materialyListi } from './listi.js?v=12371438';
+import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=12371438';
+import { snimkyDruhu } from './koruny-zdalky.js?v=12371438';
+import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=12371438';
+import { prizpusobeni } from './oko.js?v=12371438';
+import { druhStromu } from './skladba.js?v=12371438';
+import { obzor } from './obzor.js?v=12371438';
+import { zivot } from './zivot.js?v=12371438';
+import { pobrezi } from './pobrezi.js?v=12371438';
+import { zareLamp } from './osvetleni.js?v=12371438';
+import { dratyNadUlici } from './dratovi.js?v=12371438';
+import { atrakce } from './atrakce.js?v=12371438';
+import { tramvaje } from './tramvaj.js?v=12371438';
+import { lanovka } from './lanovka.js?v=12371438';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=27da7ac0';
-import { sOparem } from './opar.js?v=27da7ac0';
-import { postavPamatky } from './pamatky.js?v=27da7ac0';
-import { postavModel } from './pamatky-modely.js?v=27da7ac0';
-import { materialSvatyn } from './svatyne-kresba.js?v=27da7ac0';
-import { DIL, klic } from './prostor.js?v=27da7ac0';
-import { travnik } from './trava.js?v=27da7ac0';
+import { materialPovrchu, strom, osvit, stinStaveb } from './povrchy.js?v=12371438';
+import { sOparem } from './opar.js?v=12371438';
+import { postavPamatky } from './pamatky.js?v=12371438';
+import { postavModel } from './pamatky-modely.js?v=12371438';
+import { materialSvatyn } from './svatyne-kresba.js?v=12371438';
+import { DIL, klic } from './prostor.js?v=12371438';
+import { travnik } from './trava.js?v=12371438';
 
-import { ovzdusi } from './ovzdusi.js?v=27da7ac0';
-import { vodopady } from './vodopady-kresba.js?v=27da7ac0';
+import { ovzdusi } from './ovzdusi.js?v=12371438';
+import { vodopady } from './vodopady-kresba.js?v=12371438';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -69,6 +69,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora, letecky, grafika, p
   obyvatele.osvetli(osvetleni.uniformy,noc,vzduch.svetla.svetlo);
   vzduch.uniformy.odrazBrehu.value=1;
   const zeme = materialPovrchu(false, zaklad.data.oblast, noc, osvetleni), domy = materialPovrchu(true, zaklad.data.oblast, noc, osvetleni);
+  const stinDomu = stinStaveb();
   const svatyne = materialSvatyn(T, { pocasiZeme:osvetleni.uniformy.pocasiZeme, sNoc:noc }, shader => sOparem(shader,vzduch.uniformy));
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
@@ -165,6 +166,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
       else m.geometry.dispose();
     }
     kmeny.odeber(id);
+    kmeny.ploty(id);
     stebla.odeber(id);
     zmenaDilu++;
     stary.skupina.removeFromParent();
@@ -181,10 +183,23 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
       if (d.body.length) {
         const m = sit(d, domy);
         m.castShadow = d.detail;
-        m.userData.druh = 'stavba';
-        m.userData.predmety = d.predmety;
+        Object.assign(m.userData, { druh:'stavba', predmety:d.predmety });
         animace=atrakce(m.geometry,d.predmety);
         skupina.add(m);
+        // Mříže, pletivo a plaňky leží na konci sítě. Jen ony potřebují stín s mezerami.
+        if (d.detail && !uspora && 9 * d.prosvita < d.body.length) {
+          const ploty = new T.BufferGeometry();
+          for (const [jmeno, pole] of Object.entries(m.geometry.attributes)) ploty.setAttribute(jmeno, pole);
+          m.geometry.setDrawRange(0, 3 * d.prosvita);
+          ploty.setDrawRange(3 * d.prosvita, Infinity);
+          m.geometry.computeBoundingSphere();
+          ploty.boundingSphere = m.geometry.boundingSphere;
+          const p = new T.Mesh(ploty, domy);
+          p.castShadow = p.receiveShadow = true;
+          p.customDepthMaterial = stinDomu;
+          p.userData = m.userData;
+          skupina.add(p);
+        }
       }
       if (d.svatyne) {
         const { pozice, normaly, barvy, vzor, predmety } = d.svatyne, geo = new T.BufferGeometry();
@@ -194,6 +209,7 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
         Object.assign(m.userData, { druh:'stavba', predmety });
         skupina.add(m);
       }
+      obyvatele.uhniPlotu(kmeny.ploty(d.id,d.ploty));
       sousedniKoruny(d.les,zaklad.data.oblast);
       if (d.detail) { podrost.pridej(skupina, d.les,d.fotoStromy); kmeny.pridej(d.id,d.les); }
       const p = new T.Object3D(), c = new T.Color();

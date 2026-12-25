@@ -1,13 +1,13 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=27da7ac0';
-import { spodekOkna } from './parapet.js?v=27da7ac0';
-import { znak } from './sloh.js?v=27da7ac0';
-import { vstupProdejny } from './obchodni-dum.js?v=27da7ac0';
-import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=27da7ac0';
-import { svepomoc } from './slepa-pole.js?v=27da7ac0';
-import { plnyParapet } from './balkony-zeme.js?v=27da7ac0';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=12371438';
+import { spodekOkna } from './parapet.js?v=12371438';
+import { znak } from './sloh.js?v=12371438';
+import { vstupProdejny } from './obchodni-dum.js?v=12371438';
+import { dvereDomu, kodDveri, KRIDLO, PRKENNE, OTEVRENE } from './dvere.js?v=12371438';
+import { svepomoc } from './slepa-pole.js?v=12371438';
+import { plnyParapet } from './balkony-zeme.js?v=12371438';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];

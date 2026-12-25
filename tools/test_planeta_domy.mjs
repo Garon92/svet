@@ -134,9 +134,9 @@ test('Mobiliář pouze zblízka, bez dvojníka přes hranici dílu, mimo vodu a 
       return odpoved;
     }
     assert.equal((await dil(-1,true)).body.length,0);
-    const {body,uv,predmety: rozsahy}=await dil(0,true);
+    const {body,uv,predmety: vsechny}=await dil(0,true), rozsahy=vsechny.filter(p=>p.druh!=='plot');
     assert.equal(rozsahy.length,4);
-    assert.ok(rozsahy.every((p,i) => p.od < p.do && p.do <= body.length/9 && (!i || rozsahy[i-1].do === p.od)));
+    assert.ok(rozsahy.every((p,i) => p.od < p.do && p.do <= body.length/9 && (!i || rozsahy[i-1].do <= p.od)));
     assert.ok(body.every(Number.isFinite));
     const uZastavky=uv.filter((u,i)=>i%2===0 && u < -14 && u > -17);
     assert.equal(uZastavky.length,24);
