@@ -1,8 +1,8 @@
 // U samostatného kostela často existuje jediný půdorys bez dílčích
 // objemů. Oddělit lze jen výstupek, jehož všechny čtyři rohy známe.
 // Půdorysy s mapovanými částmi zpracovává místo toho ucel-map.js.
-import { meze, vBudove } from './prostor.js?v=12371438';
-import { plocha } from './zastavba.js?v=12371438';
+import { meze, vBudove } from './prostor.js?v=e7a19b01';
+import { plocha } from './zastavba.js?v=e7a19b01';
 
 const kostely=new Set(['church','chapel','basilica']);
 const vzd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);

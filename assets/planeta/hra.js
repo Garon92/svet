@@ -1,34 +1,34 @@
-import { napoveda } from './ovladani.js?v=12371438';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=12371438';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=12371438';
+import { napoveda } from './ovladani.js?v=e7a19b01';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=e7a19b01';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=e7a19b01';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=12371438';
-import { nastup, pobliz } from './rizeni.js?v=12371438';
-import { interier } from './kabina.js?v=12371438';
-import { modelRidice } from './zivot-ridic.js?v=12371438';
-import { zaZady } from './zivot-modely.js?v=12371438';
-import { zdrojeModelu } from './zivot-nahrada.js?v=12371438';
-import { panel } from './panel.js?v=12371438';
-import { mapaPuvodu } from './puvod.js?v=12371438';
-import { srazky } from './srazky.js?v=12371438';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=12371438';
-import { muzeSnezit } from './snih.js?v=12371438';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=12371438';
-import { ozvuceni } from './zvuky.js?v=12371438';
-import { zacatek } from './cesta.js?v=12371438';
-import { proud } from './proud.js?v=12371438';
-import { letecky } from './letecky.js?v=12371438';
-import { ORTOFOTA } from './ortofota.js?v=12371438';
-import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=12371438';
-import { sestup, DOBA } from './sestup.js?v=12371438';
-import { presnaHloubka } from './presna-hloubka.js?v=12371438';
-import { rozliseni, JEMNE } from './rozliseni.js?v=12371438';
-import { vytvorCestovatele } from './cestovatel.js?v=12371438';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=12371438';
-import { polarniNazev } from './ulice.js?v=12371438';
-import { evidence } from './evidence.js?v=12371438';
+import { tipNaZvire } from './zivot.js?v=e7a19b01';
+import { nastup, pobliz } from './rizeni.js?v=e7a19b01';
+import { interier } from './kabina.js?v=e7a19b01';
+import { modelRidice } from './zivot-ridic.js?v=e7a19b01';
+import { zaZady } from './zivot-modely.js?v=e7a19b01';
+import { zdrojeModelu } from './zivot-nahrada.js?v=e7a19b01';
+import { panel } from './panel.js?v=e7a19b01';
+import { mapaPuvodu } from './puvod.js?v=e7a19b01';
+import { srazky } from './srazky.js?v=e7a19b01';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=e7a19b01';
+import { muzeSnezit } from './snih.js?v=e7a19b01';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=e7a19b01';
+import { ozvuceni } from './zvuky.js?v=e7a19b01';
+import { zacatek } from './cesta.js?v=e7a19b01';
+import { proud } from './proud.js?v=e7a19b01';
+import { letecky } from './letecky.js?v=e7a19b01';
+import { ORTOFOTA } from './ortofota.js?v=e7a19b01';
+import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=e7a19b01';
+import { sestup, DOBA } from './sestup.js?v=e7a19b01';
+import { presnaHloubka } from './presna-hloubka.js?v=e7a19b01';
+import { rozliseni, JEMNE } from './rozliseni.js?v=e7a19b01';
+import { vytvorCestovatele } from './cestovatel.js?v=e7a19b01';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=e7a19b01';
+import { polarniNazev } from './ulice.js?v=e7a19b01';
+import { evidence } from './evidence.js?v=e7a19b01';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=12371438';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=e7a19b01';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -272,7 +272,7 @@ export function otevri(api) {
       fotostromy:snimky.fotovegetace?.stromy||0, fotokere:snimky.fotovegetace?.kere||0,
       fotoploty:snimky.fotovegetace?.ploty||0, fotomerene:snimky.fotovegetace?.merene||0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
-      ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','sloupyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','plotyDomu','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
+      ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','sloupyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','plotyDomu','vjezdy','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
         'mistaMapa','mistaOdhad','povrchyCest','odhadPovrchu','sirkyCest','parkovaniUlice','obchodniDomy','odhadZony','obkres','obkresEsri','haly'].map(k=>[k,data.meta?.[k]||0])),
       mista:data.meta?.mista||{},
       zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
@@ -506,6 +506,8 @@ export function otevri(api) {
         (v.plotyOdhad ? 'Kolem hřišť a areálů hra odhadla dalších ' + v.plotyOdhad + ' m. ' : '') +
         (v.plotyDomu ? 'Zahrady u domů hra rozdělila podle mezer mezi domy a druh plotu vybrala podle toho, jaké se v zemi stavějí. Skutečné hranice pozemků nezná. ' : '') +
         'Plotem neprojdeš, brankou a vraty ano. Podle hry se nedá určit, kam se ve skutečnosti smí vstoupit.');
+      if (v.vjezdy) radek('Vjezdy a garáže', 'Kudy se k domu jezdí, v mapě většinou není. Hra to hledá na leteckém snímku podle barvy dlažby a trávníku. ' +
+        'Kde snímek nic neukáže, vybere místo podle mezer mezi domy. Garážová vrata, auta na dvorech a povrch vjezdů jsou odhad podle zvyků v zemi.');
       if(v.obchodniDomy || v.odhadZony)radek('Typy budov',
         'Mapa rozlišuje i obchodní a průmyslové zóny. Když chybí účel domu, hra ho někdy odhadne podle těchto ploch, rozměrů a tvaru budovy.');
       const haly = v.haly ? [['Skleníky', v.haly.skleniky], ['Haly', v.haly.haly], ['Dílny a sklady', v.haly.dilny], ['Prodejny', v.haly.prodejny]].filter(q=>q[1]) : [];

@@ -2,8 +2,8 @@
 // před domem otevřený a prkenný plot až za ním, v Británii nízká zídka vpředu a dřevěné dílce
 // vzadu. Skupiny a jejich podíly jsou odhad podle zvyklostí. Rozdíly mezi zeměmi ve skupině
 // doplňují statistiky oplocení v OpenStreetMap (ploty-podily.js).
-import { omez } from './prostor.js?v=12371438';
-import { PLOTY_ZEMI } from './ploty-podily.js?v=12371438';
+import { omez } from './prostor.js?v=e7a19b01';
+import { PLOTY_ZEMI } from './ploty-podily.js?v=e7a19b01';
 
 // Druhy oplocení: třída a druh ve statistice, obvyklá výška, tloušťka a jméno na kartě.
 const PLOT = 0, ZED = 1, KER = 2, PLETIVO = 3, MRIZ = 4, DREVO = 5, BETON = 6, PLECH = 7;

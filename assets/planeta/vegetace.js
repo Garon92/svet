@@ -1,11 +1,11 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { dosahPatra } from './patro-lesa.js?v=12371438';
-import { druhStromu } from './skladba.js?v=12371438';
-import { mlhaStinu, silaVMlze } from './opar.js?v=12371438';
-import { generator, povrch } from './prostor.js?v=12371438';
-import { lezici } from './snih.js?v=12371438';
+import { dosahPatra } from './patro-lesa.js?v=e7a19b01';
+import { druhStromu } from './skladba.js?v=e7a19b01';
+import { mlhaStinu, silaVMlze } from './opar.js?v=e7a19b01';
+import { generator, povrch } from './prostor.js?v=e7a19b01';
+import { lezici } from './snih.js?v=e7a19b01';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí

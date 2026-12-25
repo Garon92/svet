@@ -1,12 +1,12 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=12371438';
-import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=12371438';
-import { spodekOkna } from './parapet.js?v=12371438';
-import { zed } from './ucel.js?v=12371438';
-import { druhPole } from './slepa-pole.js?v=12371438';
-import { zacatekBalkonu } from './balkony.js?v=12371438';
+import { omez } from './prostor.js?v=e7a19b01';
+import { typ, rozvrh, krajOkna, stredOkna, osazeniSteny } from './ctvrt.js?v=e7a19b01';
+import { spodekOkna } from './parapet.js?v=e7a19b01';
+import { zed } from './ucel.js?v=e7a19b01';
+import { druhPole } from './slepa-pole.js?v=e7a19b01';
+import { zacatekBalkonu } from './balkony.js?v=e7a19b01';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -142,6 +142,17 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
           }
         }
       } else s=stredOkna(osy,sloupec);
+    }
+    // Dveře nemohou být ve vratech garáže. Doložený vchod má přednost, jinak se posune na nejbližší volnou osu.
+    const g=d.vrataGaraze;
+    if(g?.i===i && Math.abs(s-g.s)<g.w/2+.95){
+      let k=-1;
+      if(!vybrane) for(let j=0;j<osy.n;j++){
+        const t=stredOkna(osy,j);
+        if(Math.abs(t-g.s)>=g.w/2+.95 && t>=.78 && delka-t>=.78 && (k<0 || Math.abs(t-s)<Math.abs(stredOkna(osy,k)-s))) k=j;
+      }
+      if(k<0) d.vrataGaraze=undefined;
+      else { sloupec=k; s=stredOkna(osy,k); }
     }
     if (s<.78 || delka-s<.78) continue;
     const x0=x+ux*s, z0=z+uz*s;

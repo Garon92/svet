@@ -1,5 +1,5 @@
 // Karty zdí, plotů, branek a vrat.
-import { druhyPlotu } from './ploty-zeme.js?v=12371438';
+import { druhyPlotu } from './ploty-zeme.js?v=e7a19b01';
 
 const popisy = {
   omitka:'Zeď z cihel nebo tvárnic pokrytá omítkou. Omítka ji chrání před deštěm.',
@@ -26,6 +26,19 @@ const popisy = {
   vrata:'Vraty projede na dvůr auto. Projít můžeš i ty.',
 };
 const ostatni = { wall:'Zídka', retaining_wall:'Opěrná zeď', city_wall:'Hradební zeď', railing:'Zábradlí' };
+
+const vjezdy = {
+  asphalt:'Asfalt je směs kamínků a lepkavé hmoty z ropy. Pokládá se horký, a než vystydne, uválcuje se.',
+  concrete:'Beton se nalije měkký jako kaše a pak ztvrdne. Spáry v něm lidé nechávají schválně, aby nepopraskal.',
+  paving_stones:'Dlažební kostky leží v písku bez lepidla. Když se jedna rozbije, dá se vyměnit.',
+  gravel:'Mezi kamínky proteče voda do země, a tak na štěrku nezůstanou velké louže.',
+  dirt:'Kola tu hlínu udusala tak, že na ní tráva neroste.',
+};
+export function popisVjezdu({ povrch, foto }) {
+  return { id:'vjezd', nazev:'Vjezd k domu', popis:vjezdy[povrch] || 'Tudy se jezdí z ulice až k domu.',
+    puvod:foto ? 'Zpevněné místo před domem je vidět na leteckém snímku. Šířku a povrch hra odhaduje.' :
+      'Tady hra jen odhaduje. Vychází z místa kolem domu a z toho, kolik aut v zemi mají. Ve skutečnosti tu vjezd být nemusí.' };
+}
 
 export function popisPlotu({ typ, odhad }) {
   return { id:'oploceni', nazev:typ === 'branka' ? 'Branka' : typ === 'vrata' ? 'Vrata' : druhyPlotu[typ]?.jmeno || ostatni[typ] || 'Oplocení',

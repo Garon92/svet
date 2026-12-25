@@ -1,7 +1,7 @@
 // Záložní výšky NOAA ETOPO 2022, břehy z Natural Earth. Žádné cizí požadavky.
-import { doMapy, omez } from './prostor.js?v=12371438';
-import { atlas, najdi } from './oblasti.js?v=12371438';
-import { lhuta } from './sit.js?v=12371438';
+import { doMapy, omez } from './prostor.js?v=e7a19b01';
+import { atlas, najdi } from './oblasti.js?v=e7a19b01';
+import { lhuta } from './sit.js?v=e7a19b01';
 
 let prehled;
 function otevri(signal) {

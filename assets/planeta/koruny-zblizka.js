@@ -3,8 +3,8 @@
 // místech, z modelu jim zůstane kmen s větvemi. Stejný strom se vyfotí i pro pohled
 // zdálky (koruny-zdalky.js), tvar i barva tak při přechodu zůstanou.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=12371438';
-import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=12371438';
+import { generator } from './prostor.js?v=e7a19b01';
+import { VETVE, KURA, RADY, SIRKA, SLOUPCE, VYSKA, nakresliVetve } from './vetve-atlas.js?v=e7a19b01';
 
 // větev v atlasu, počet větviček, poloviční délka v metrech, sklon osy vzhůru, jas.
 // Jas srovná průměrnou barvu s dálkovým modelem, aby strom při přechodu nepotemněl.

@@ -1,9 +1,9 @@
 // Kresba zdí, plotů, živých plotů a vrat kolem domů. Síť je úsporná: plot je jediná plocha
 // a prkna, tvárnice, vlny plechu nebo mříž do ní kreslí shader v metrech. Souřadnice nesou
 // výšku nad zemí (-87,9 + 0,4 × metry) a metry podél plotu, vedlejší údaje druh, výšku a náhodné číslo.
-import { smichej } from './barvy-mapy.js?v=12371438';
-import { cihlyKraje } from './kraje.js?v=12371438';
-import { barvyHliny, stavebniBarva } from './domy.js?v=12371438';
+import { smichej } from './barvy-mapy.js?v=e7a19b01';
+import { cihlyKraje } from './kraje.js?v=e7a19b01';
+import { barvyHliny, stavebniBarva } from './domy.js?v=e7a19b01';
 
 const kody = { omitka:0, tvarnice:1, cihla:2, hlina:3, kamen:4, dilce:5, plech:6, vlnity:7, prkna:8, lamely:9, planky:10,
   mriz:11, pletivo:12, panely:13, rakos:14, vrataPlech:15, vrataMriz:16, vrataDrevo:17, zivy:18, zaluzie:19, sloupek:20 };
@@ -62,12 +62,14 @@ const deravy = new Set(['planky', 'mriz', 'pletivo', 'panely', 'zaluzie', 'zidka
 const prosvita = q => q.druh === 'vrata' || q.druh === 'branka' ? druhVrat(q) === 'vrataMriz' : deravy.has(q.druh);
 
 // V dálce stačí dlouhé kusy, dokud se koruna plotu neodchýlí od rovné čáry o víc než pár centimetrů.
-function sluc(kusy) {
+// Čára se umí do dílu vrátit z jiné strany, spojit se proto smí jen kusy, které na sebe opravdu sahají.
+const sahaji = (p, q) => Math.hypot(p.b[0] - q.a[0], p.b[1] - q.a[1]) < .05;
+export function sluc(kusy) {
   const ven = [];
   let p, body;
   for (const q of kusy) {
     const d = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
-    if (p && q.linie && q.navazuje && p.linie === q.linie && p.druh === q.druh) {
+    if (p && q.linie && q.navazuje && p.linie === q.linie && p.druh === q.druh && sahaji(p, q)) {
       const t = body.at(-1)[0] + d;
       if (body.every(([s, y]) => Math.abs(p.y0 + (q.y1 - p.y0) * s / t - y) < .13)) {
         Object.assign(p, { b:q.b, y1:q.y1, dalsi:q.dalsi, sloupek1:q.sloupek1 });
@@ -143,7 +145,7 @@ export function kresliPloty(kusy, detail, { bod, barva, udaj, predmety, pozice, 
   }
   function kresli() {
     const { druh, h } = q, los = q.barva.los, od = pozice(), konce = (q.navazuje ? 0 : 1) | (q.dalsi ? 0 : 2);
-    d = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]); ux = (q.b[0] - q.a[0]) / d; uz = (q.b[1] - q.a[1]) / d; zacatek = q.prubeh || 0;
+    d = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]); if (!(d > .01)) return; ux = (q.b[0] - q.a[0]) / d; uz = (q.b[1] - q.a[1]) / d; zacatek = q.prubeh || 0;
     const uvnitr = q.uvnitr || 1;
     if (druh === 'vrata' || druh === 'branka') vrata();
     else if (druh === 'zivy') zivyPlot(h, barva(nater('zivy', q.barva)), los);

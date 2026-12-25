@@ -1,22 +1,25 @@
 // Pozemky kolem domů. Volný katastr pro celý svět není, hranice jsou proto odhad. Blok mezi ulicemi
 // se dělí rovnými řezy podél a napříč domů, nejširší mezerou napřed. Vyjdou z toho pravoúhlé parcely
 // se společnou zadní hranicí a bočními ploty kolmo k ulici, jak se čtvrti dělí i doopravdy.
-import { omez } from './prostor.js?v=12371438';
-import { plocha } from './zastavba.js?v=12371438';
+import { omez } from './prostor.js?v=e7a19b01';
+import { plocha } from './zastavba.js?v=e7a19b01';
 
 const KROK = 2, BUNKA = 32, PUL = Math.PI / 2, DILKU = 18;
 // Do téhle vzdálenosti od domu sahá pozemek k ulici a k sousedovi. Dál už zahradu uzavře vlastní plot.
-const K_ULICI = 22, K_SOUSEDOVI = 20, ZAHRADA = 9, NEJDAL = 26;
+const K_ULICI = 22, K_SOUSEDOVI = 20, ZAHRADA = 9, NEJDAL = 26, ZA_CHODNIKEM = 17;
 const klic = (i, j) => (i + 512) * 1024 + j + 512;
 
 // Příjezd k domu ani ulička na parkovišti blok nedělí, most a tunel vedou jinou vrstvou.
 const oddeluje = t => !t.most && !t.tunel && !t.niveleta && !['driveway', 'parking_aisle', 'platform'].includes(t.podtrida);
 const pesina = t => t.trida === 'path';
+export const bezAut = t => t.koleje || pesina(t) || t.trida === 'motorway' || t.trida === 'trunk' ||
+  ['pedestrian', 'footway', 'cycleway', 'steps', 'corridor', 'platform'].includes(t.podtrida);
 
 // Mezera mezi vozovkou a plotem. Kde hra kreslí chodník, stojí plot až za ním.
+const jeSypka = t => t.povrch === 'unpaved' || t.trida === 'track' && t.povrch !== 'paved';
+export const sirkaChodniku = (t, i, vlevo) => t.w >= 5 && !pesina(t) && !t.koleje && !jeSypka(t) ? (t.kraje?.[i] || [1.53, 1.53])[vlevo ? 0 : 1] : 0;
 export function krajUlice(t, i, vlevo) {
-  const sypka = t.povrch === 'unpaved' || t.trida === 'track' && t.povrch !== 'paved';
-  const chodnik = t.w >= 5 && !pesina(t) && !t.koleje && !sypka ? (t.kraje?.[i] || [1.53, 1.53])[vlevo ? 0 : 1] : 0;
+  const sypka = jeSypka(t), chodnik = sirkaChodniku(t, i, vlevo);
   // U hliněné ulice zbývá mezi kolejemi a zdí pruh, na kterém stojí auta.
   return chodnik ? chodnik + .25 : t.w >= 5 ? sypka ? 2 : 1.1 : t.w >= 3 ? .9 : .5;
 }
@@ -188,11 +191,12 @@ export function rozdelPozemky({ domy, cesty, vhodny = () => true, dvur, odstup =
       vlozDo(sit, x, z, x + dx, z + dz, 3 + t.w / 2, s);
     }
   }
+  let hledani = 0;
   const pobliz = (x0, z0, x1, z1, r = 0) => {
-    const ven = new Set();
+    const ven = [], ted = ++hledani;
     for (let i = Math.floor((Math.min(x0, x1) - r) / BUNKA); i <= Math.floor((Math.max(x0, x1) + r) / BUNKA); i++)
       for (let j = Math.floor((Math.min(z0, z1) - r) / BUNKA); j <= Math.floor((Math.max(z0, z1) + r) / BUNKA); j++)
-        for (const s of sit.get(klic(i, j)) || []) ven.add(s);
+        for (const s of sit.get(klic(i, j)) || []) if (s.videno !== ted) { s.videno = ted; ven.push(s); }
     return ven;
   };
 
@@ -363,14 +367,27 @@ export function rozdelPozemky({ domy, cesty, vhodny = () => true, dvur, odstup =
     return P;
   }
 
-  // Průčelím je strana k nejbližší ulici. Pěšina za domem ulici nepřebije.
+  // První vozovka ve směru od pozemku. Chodník zakreslený v mapě zvlášť vede mezi ní a plotem.
+  function ulicePred(x, z, nx, nz, nejdal = ZA_CHODNIKEM) {
+    let nej;
+    for (const s of pobliz(x, z, x + nx * nejdal, z + nz * nejdal, 1)) {
+      const D = (nx * s.dz - nz * s.dx) / s.len;
+      if (!s.deli || bezAut(s.t) || Math.abs(D) < .7) continue;
+      const X = s.x - x, Z = s.z - z, t = (X * s.dz - Z * s.dx) / s.len / D, u = (X * nz - Z * nx) / s.len / D;
+      if (t > 0 && t < nejdal && u >= 0 && u <= 1) { nejdal = t; nej = s; }
+    }
+    return nej;
+  }
+
+  // Průčelím je strana k nejbližší ulici. Pěšina za domem ulici nepřebije, chodník podél vozovky k ní patří.
   function najdiCelo(P, ulicni) {
     let nej = Infinity;
     for (const s of P.strany) {
       const L = ulicni.filter(l => Math.abs((l.bx - l.ax) * s.nx + (l.bz - l.az) * s.nz) < .5 * Math.hypot(l.bx - l.ax, l.bz - l.az) &&
         ((l.ax + l.bx) / 2 * s.nx + (l.az + l.bz) / 2 * s.nz) > s.kam - 1);
       if (!L.length) continue;
-      const t = L[0].osa.t, cena = Math.min(...L.map(l => (l.ax + l.bx) / 2 * s.nx + (l.az + l.bz) / 2 * s.nz - s.kam)) + (pesina(t) ? 6 : t.trida === 'service' || t.trida === 'track' ? 3 : 0);
+      const { ax, az, bx, bz, osa } = L[0], t = (pesina(osa.t) && ulicePred((ax + bx) / 2, (az + bz) / 2, s.nx, s.nz) || osa).t;
+      const cena = Math.min(...L.map(l => (l.ax + l.bx) / 2 * s.nx + (l.az + l.bz) / 2 * s.nz - s.kam)) + (pesina(t) ? 6 : t.trida === 'service' || t.trida === 'track' ? 3 : 0);
       if (cena < nej) { nej = cena; P.celo = s; }
     }
   }
@@ -472,7 +489,7 @@ export function rozdelPozemky({ domy, cesty, vhodny = () => true, dvur, odstup =
     return { pozemky, linie };
   }
   return {
-    blok, bloky:[...skupiny.keys()],
+    blok, ulicePred, bloky:[...skupiny.keys()],
     // Všechny stavby, které zasahují do obdélníku.
     domyU(x0, z0, x1, z1) {
       const ven = new Set();

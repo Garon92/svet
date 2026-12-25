@@ -1,9 +1,9 @@
-import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=12371438';
-import { popisPlotu } from './ploty-popisy.js?v=12371438';
-import { popisDomu } from './podklady.js?v=12371438';
-import { popisStavby, popisVozu } from './stavby-popisy.js?v=12371438';
+import { oSvatyni, puvodSvatyne } from './svatyne-popisy.js?v=e7a19b01';
+import { popisPlotu, popisVjezdu } from './ploty-popisy.js?v=e7a19b01';
+import { popisDomu } from './podklady.js?v=e7a19b01';
+import { popisStavby, popisVozu } from './stavby-popisy.js?v=e7a19b01';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=12371438';
+import { vBudove, zMapy } from './prostor.js?v=e7a19b01';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -172,6 +172,7 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       popis:'Jaké tvary a barvy bys na tuhle zeď namaloval?',
       puvod:'Mapa naznačuje, že tady vzniká pouliční umění. Barvy a obrazce vymyslela hra.'};
     if (predmet?.druh === 'plot') return popisPlotu(predmet);
+    if (predmet?.druh === 'vjezd') return popisVjezdu(predmet);
     if (predmet?.druh === 'areal') {
       const t=predmet.typ;
       if(t==='parking') return {id:'parkoviste',nazev:'Parkoviště',popis:'Kudy se jede k parkovacím místům?',

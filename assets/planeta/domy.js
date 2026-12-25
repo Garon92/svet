@@ -1,27 +1,28 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=12371438';
-import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=12371438';
-import { prizemi, prvkySteny } from './parter.js?v=12371438';
-import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=12371438';
-import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=12371438';
-import { cihlyKraje } from './kraje.js?v=12371438';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=e7a19b01';
+import { ulice, celoDomu, stena, poleSteny, vyplneSalu } from './pruceli.js?v=e7a19b01';
+import { prizemi, prvkySteny } from './parter.js?v=e7a19b01';
+import { druhStrechy, izolace, tasky, terasa, vikyr, otvorLucerny, syta } from './krytina.js?v=e7a19b01';
+import { sitStrechy, rohy, vyplneStitu, celeStity } from './strechy.js?v=e7a19b01';
+import { cihlyKraje } from './kraje.js?v=e7a19b01';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=12371438';
-import { zed, jeSin, vMetrech } from './ucel.js?v=12371438';
-import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=12371438';
-import { stavPodloubi } from './podloubi.js?v=12371438';
-import { vykresliSloupky } from './pristresky.js?v=12371438';
-import { barvyVyplne } from './mistni-raz.js?v=12371438';
-import { vykresliNastavby } from './vybaveni-strech.js?v=12371438';
-import { klenba, rezyZdi } from './klenba.js?v=12371438';
-import { stenaProdejny } from './obchodni-dum.js?v=12371438';
-import { cimburi } from './cimburi.js?v=12371438';
-import { dilVzoru } from './vasil.js?v=12371438';
-import { kodSteny } from './slepa-pole.js?v=12371438';
-import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=12371438';
-import { kodBalkonu } from './balkony.js?v=12371438';
-import { smichej } from './barvy-mapy.js?v=12371438';
-import { postavSklenik } from './sklenik.js?v=12371438';
+import { bodySedla, svahySedla } from './prostor.js?v=e7a19b01';
+import { zed, jeSin, vMetrech } from './ucel.js?v=e7a19b01';
+import { rozvrzeniSteny, celaStena, jeClenity, smerHrany, jePodel } from './zdivo.js?v=e7a19b01';
+import { stavPodloubi } from './podloubi.js?v=e7a19b01';
+import { vykresliSloupky } from './pristresky.js?v=e7a19b01';
+import { barvyVyplne } from './mistni-raz.js?v=e7a19b01';
+import { vykresliNastavby } from './vybaveni-strech.js?v=e7a19b01';
+import { klenba, rezyZdi } from './klenba.js?v=e7a19b01';
+import { stenaProdejny } from './obchodni-dum.js?v=e7a19b01';
+import { cimburi } from './cimburi.js?v=e7a19b01';
+import { dilVzoru } from './vasil.js?v=e7a19b01';
+import { kodSteny } from './slepa-pole.js?v=e7a19b01';
+import { balkonyDomu, balkonySteny } from './balkony-zeme.js?v=e7a19b01';
+import { kodBalkonu } from './balkony.js?v=e7a19b01';
+import { smichej } from './barvy-mapy.js?v=e7a19b01';
+import { postavSklenik } from './sklenik.js?v=e7a19b01';
+import { vrataGaraze } from './vjezd-kresba.js?v=e7a19b01';
 
 // Dva sousedé se stejným nátěrem nejsou nikdy stejně staří ani čistí. Pět stupňů jasu.
 function stari(rgb,volba) {
@@ -282,12 +283,16 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         if(f.balkon){ if(!f.dvur) sBalkony.add(f.i); }
         else if(celo?.lodzie?.i!==f.i) f.pole=kodSteny(d,q,profil.stat || profil.odhadJizdy);
       }
+      // Garáž v průčelí, na kterou vede vjezd. Okno pod vraty zmizí i v dálce.
+      const garaz=!f.dvur && d.vrataGaraze?.i===f.i && f.min===d.min && !f.vyrezy;
+      if(garaz) (f.vylohy??=[]).push({x:d.vrataGaraze.s,sirka:d.vrataGaraze.w+.3});
       f.pole ||= 0;
       okoli?.pole?.(f.pole);
       if(f.balkon) okoli?.balkon?.(kodBalkonu(f.balkon));
       stena(d,f.i,vstup,osy,odstin,bod,f.vyrezy ? null : rozpocet,f);
       okoli?.pole?.(0);
       if(f.balkon) okoli?.balkon?.(0);
+      if(garaz) vrataGaraze(d,f,profil.stat || profil.odhadJizdy,bod,barva,teren,okoli);
       return true;
     }
     for (let i = 0; i < p.length; i++) {

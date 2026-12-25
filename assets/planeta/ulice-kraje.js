@@ -1,5 +1,5 @@
-import { losBodu } from './prostor.js?v=12371438';
-import { ULICE_ZEMI } from './ulice-zeme.js?v=12371438';
+import { losBodu } from './prostor.js?v=e7a19b01';
+import { ULICE_ZEMI } from './ulice-zeme.js?v=e7a19b01';
 
 // Povrch ulic, u kterých ho mapa neuvádí. Rozhodují sousední ulice se známým povrchem, a kde
 // žádné nejsou, podíl nezpevněných ulic v zemi a hustota zástavby: v centrech bývá asfalt i tam,
@@ -10,7 +10,9 @@ const tabulka = new Map(ULICE_ZEMI.split(';').map(r => [r.slice(0, 3), r.slice(3
 export const podilyUlic = stat => tabulka.get(stat);
 // V chudší zemi má auto málokdo, prázdnější je ulice i parkoviště. Auta se soustředí do měst,
 // proto odmocnina místo přímé úměry. Odhad z HDP na obyvatele, skutečné počty aut hra nezná.
-export const motorizace = stat => { const v = tabulka.get(stat)?.[6]; return v === undefined ? 1 : omez(Math.sqrt(v / .3), .2, 1); };
+// Kde chybí statistika ulic, chybí v tabulce i HDP. Mezi chudé země patří tyhle, zbytek jsou bohatá drobná území.
+const bezTabulky = { COM:.04, SOL:.03, SAH:.1, KAS:.1 };
+export const motorizace = stat => { const v = tabulka.get(stat)?.[6] ?? bezTabulky[stat]; return v === undefined ? 1 : omez(Math.sqrt(v / .3), .2, 1); };
 
 const hlavni = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const DOSAH = 300, VAHA_ZEME = 1, USTUP = 5.1, HUSTOTA = 1.25, HLAVNI = 2.1;

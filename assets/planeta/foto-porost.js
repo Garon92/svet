@@ -1,9 +1,9 @@
 // Po sloučení fotografií ještě může přibýt nábřeží, upravený terén
 // nebo vybavení ulice. Teprve tady se potvrdí místo pro každý kmen.
-import { omez, vPlose } from './prostor.js?v=12371438';
-import { souhrnPorostu } from './fotovegetace.js?v=12371438';
-import { podilPalem } from './skladba.js?v=12371438';
-import { HRISTE, SAD, LES } from './puda.js?v=12371438';
+import { omez, vPlose } from './prostor.js?v=e7a19b01';
+import { souhrnPorostu } from './fotovegetace.js?v=e7a19b01';
+import { podilPalem } from './skladba.js?v=e7a19b01';
+import { HRISTE, SAD, LES } from './puda.js?v=e7a19b01';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const podily=[.16,.33,.49,.63];
@@ -86,10 +86,11 @@ export function vynechZFotky(data,x,z){
 
 // První instance v poli les nesou ještě index zdroje, po přepnutí
 // detailu se použije stejně vysoká a stejně široká koruna.
-export function vlozZFotky(dil,profil,les,misto) {
+export function vlozZFotky(dil,profil,les,misto,uhni,teren) {
   if(!dil.fotoStromy?.length)return;
   const id=[];
-  for(const {x,z,h,druh,poradi,f,u} of dil.fotoStromy){
+  for(const {x:puvodX,z:puvodZ,h:puvodH,druh,poradi,f,u} of dil.fotoStromy){
+    const [x,z]=uhni ? uhni(puvodX,puvodZ) : [puvodX,puvodZ], h=x===puvodX && z===puvodZ ? puvodH : teren(x,z);
     const b=profil.snimky.fotovegetace.objekty[poradi];
     const strom=b.druh==='strom',s=b.vyska/(strom?12:2);
     misto(x,z,strom?omez(.72*b.polomer,1.75,4.2):.66);

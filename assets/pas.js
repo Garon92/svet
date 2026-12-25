@@ -1,7 +1,7 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h, sTvarem } from './dom.js?v=12371438';
-import { sCtenimDialogu } from './dialog-cteni.js?v=12371438';
-import { blokNalepek } from './nalepky.js?v=12371438';
+import { h, sTvarem } from './dom.js?v=e7a19b01';
+import { sCtenimDialogu } from './dialog-cteni.js?v=e7a19b01';
+import { blokNalepek } from './nalepky.js?v=e7a19b01';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -501,7 +501,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         kniha,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=12371438').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=e7a19b01').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {

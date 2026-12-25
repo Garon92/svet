@@ -1,10 +1,11 @@
 // Zdi, ploty a živé ploty kolem domů. Hranice pozemků odhadne pozemky.js, druh plotu zvyklosti
 // země (ploty-zeme.js). Každý plot má do ulice branku nebo vrata, aby se k domu dalo dojít.
-import { generator, klicMista, omez, uvnitr } from './prostor.js?v=12371438';
-import { typ } from './ctvrt.js?v=12371438';
-import { podilyUlic } from './ulice-kraje.js?v=12371438';
-import { rozdelPozemky } from './pozemky.js?v=12371438';
-import { zvykPlotu, vyberPlot, druhyPlotu } from './ploty-zeme.js?v=12371438';
+import { generator, klicMista, omez, uvnitr } from './prostor.js?v=e7a19b01';
+import { typ } from './ctvrt.js?v=e7a19b01';
+import { podilyUlic } from './ulice-kraje.js?v=e7a19b01';
+import { rozdelPozemky } from './pozemky.js?v=e7a19b01';
+import { zvykPlotu, vyberPlot, druhyPlotu } from './ploty-zeme.js?v=e7a19b01';
+import { vjezdyDomu, PRICKA } from './vjezdy.js?v=e7a19b01';
 
 const DIL = 256, KUS = 5, U_ZDI = .55, ZATKA = 1.7;
 const rodinne = new Set([typ.omitka, typ.cihla, typ.drevo, typ.veranda, typ.hlineny, typ.posuvne, typ.radovy, typ.vila,
@@ -38,9 +39,10 @@ function uDomu(volne, l, p, vlevo, vpravo) {
   return volne;
 }
 
-export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
+export function plotyDomu({ data, domy, cesty, profil, teren, voda, obraz, body, zabrano }) {
   const stat = profil.stat || profil.odhadJizdy, sucho = profil.pas === 'sucho', zvyk = zvykPlotu(stat, sucho);
-  const bohatstvi = podilyUlic(stat)?.[6] ?? 20, sAutem = omez(.25 + .55 * Math.log10(bohatstvi / 2), .2, .92);
+  // Dvůr za zdí mívá vrata i tam, kde k domu nevede zpevněný vjezd. Tabulka počítá HDP ve statisících dolarů.
+  const bohatstvi = 100 * (podilyUlic(stat)?.[6] ?? .2), sVraty = zvyk.dvur ? .7 * omez(.25 + .55 * Math.log10(bohatstvi / 2), .2, .92) : 0;
   const pole = (x, z) => Math.floor(x / 64) * 1024 + Math.floor(z / 64);
   const bloky = new Map(), dily = new Map(), bezPlotu = [...(data.bezPlotu || []).map(p => ({ p })),
     ...(data.hriste || []).filter(b => b.typ !== 'playground' || b.plot), ...(data.parkoviste || [])];
@@ -53,6 +55,10 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
     const c = pole(s.x, s.z);
     (auta.get(c) || auta.set(c, []).get(c)).push(s);
   }
+  // Hřiště a parkoviště po stejných čtvercích, ať je každá čára nehledá všechna.
+  const plochy = new Map();
+  for (const b of bezPlotu) for (let i = Math.floor((b.x0 - 1.5) / 64); i <= Math.floor((b.x1 + 1.5) / 64); i++) for (let j = Math.floor((b.z0 - 1.5) / 64); j <= Math.floor((b.z1 + 1.5) / 64); j++)
+    (plochy.get(i * 1024 + j) || plochy.set(i * 1024 + j, []).get(i * 1024 + j)).push(b);
   const start = data.posunSveta?.[0] || data.posunSveta?.[1] ? undefined : data.spawn;
   // V některých zemích se zahrady neplotí skoro nikdy.
   const obvykle = [...zvyk.predni, ...zvyk.zadni].some(q => q.druh !== 'nic');
@@ -80,10 +86,30 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
     }
     return metru > 60 && metru > 9 * domu;
   };
+  // Přetíná spojnice dvou bodů plot, který je v mapě?
+  const plotVMape = ([ax, az], [bx, bz]) => {
+    if (!zmereno.size) return false;
+    const u = bx - ax, v = bz - az;
+    for (const k of new Set([pole(ax, az), pole((ax + bx) / 2, (az + bz) / 2), pole(bx, bz)])) for (const q of mapa.get(k)?.values() || []) {
+      const D = u * q.uz - v * q.ux, X = q.x - ax, Z = q.z - az;
+      if (Math.abs(D) < 1e-6) continue;
+      const s = (X * q.uz - Z * q.ux) / D, t = (X * v - Z * u) / D;
+      if (s > 0 && s < 1 && t > 0 && t < q.len) return true;
+    }
+    return false;
+  };
+  const vjezdy = vjezdyDomu({ data, stat, cesty, deleni:priprav, obraz, teren, voda, pricka:!!zvyk.pricka, body, plot:plotVMape, zabrano });
   const pocty = new Map();
   if (zmereno.size) for (const d of domy) if (d.vyska <= 11.8) {
     const c = pole((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2);
     pocty.set(c, (pocty.get(c) || 0) + 1);
+  }
+
+  function vOkoli(sit, x0, z0, x1, z1) {
+    const ven = new Set();
+    for (let i = Math.floor(x0 / 64); i <= Math.floor(x1 / 64); i++) for (let j = Math.floor(z0 / 64); j <= Math.floor(z1 / 64); j++)
+      for (const b of sit.get(i * 1024 + j) || []) ven.add(b);
+    return ven;
   }
 
   function zarid(P) {
@@ -126,7 +152,7 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
       volne = uDomu(volne, l, d.p, dum ? k : U_ZDI, dum === false ? k : U_ZDI);
       if (!volne.length) return volne;
     }
-    for (const b of bezPlotu) {
+    if (plochy.size) for (const b of vOkoli(plochy, x0, z0, x1, z1)) {
       if (b.x0 > x1 || b.x1 < x0 || b.z0 > z1 || b.z1 < z0) continue;
       const n = Math.ceil(len / 1.2);
       for (let i = 0; i < n; i++) if (uvnitr(b.p, ax + ux * len * (i + .5) / n, az + uz * len * (i + .5) / n)) volne = odecti(volne, [len * i / n, len * (i + 1) / n]);
@@ -159,9 +185,22 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
     return volne;
   }
 
-  // Vjezd a branka v uliční linii pozemku. Branka je naproti dveřím, vjezd na té straně domu, kde je víc místa.
+  // Kudy vede vjezd, tam plot není. Interval měříme podél linie.
+  function mimoVjezd(l) {
+    const V = l.A.vjezd, { nx, nz } = l.A.celo, tx = -nz, tz = nx, k = l.ux * tx + l.uz * tz;
+    if (Math.abs(k) < .3) return;
+    const u = l.ax * tx + l.az * tz - l.A.q.x * tx - l.A.q.z * tz, a = (V.u - V.W / 2 - u) / k, b = (V.u + V.W / 2 - u) / k;
+    l.volne = odecti(l.volne, [Math.min(a, b) - .04, Math.max(a, b) + .04]);
+  }
+
+  // Vjezd a branka v uliční linii pozemku. Branka je naproti dveřím, vrata tam, kudy vede vjezd.
   function brany(P, linie) {
-    const { nx, nz } = P.celo, { q } = P, tx = -nz, tz = nx;
+    const { nx, nz } = P.celo, { q, vjezd:V } = P, tx = -nz, tz = nx;
+    if (V) {
+      for (const l of linie) mimoVjezd(l);
+      const [[bx, bz], [ax, az]] = V.rohy.slice(2);
+      P.vjezdy = [{ ax, az, bx, bz }];
+    }
     const useky = linie.flatMap(l => l.volne.map(([a, b]) => {
       const u = x => (l.ax + l.ux * x) * tx + (l.az + l.uz * x) * tz;
       return { l, a, b, u:u(a), v:u(b) };
@@ -190,8 +229,8 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
     };
     // Kde příjezd k domu už v mapě je, dostane vrata mezera, kterou v linii nechal.
     const razene = [...useky].sort((a, b) => Math.min(a.u, a.v) - Math.min(b.u, b.v));
-    let vjezd = false;
-    for (let i = 1; i < razene.length; i++) {
+    let vjezd = !!V;
+    if (!V) for (let i = 1; i < razene.length; i++) {
       const A = razene[i - 1], B = razene[i], w = Math.min(B.u, B.v) - Math.max(A.u, A.v);
       if (w < 2.2 || w > 6 || A.l.osa !== B.l.osa) continue;
       const p = A.v > A.u ? A.b : A.a, r = B.v > B.u ? B.a : B.b;
@@ -199,7 +238,7 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
       vjezd = true;
     }
     const L = stred - pul - od, R = po - stred - pul, sirsi = Math.max(L, R);
-    if (!vjezd && po - od > 8.5 && los() < sAutem) {
+    if (!vjezd && po - od > 8.5 && los() < sVraty) {
       const cil = sirsi > 2.6 ? (L > R ? od + L / 2 : po - R / 2) : stred + (los() < .5 ? -1 : 1) * pul * .55;
       vjezd = vlozit(cil, 2.9 + .7 * los(), 'vrata');
     }
@@ -210,6 +249,7 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
     if (bloky.has(cislo)) return bloky.get(cislo);
     const { pozemky, linie } = priprav().spocti(cislo), kusy = [], ulicni = new Map();
     bloky.set(cislo, kusy);
+    vjezdy.blok(cislo);
     if (!obvykle || !pozemky.some(P => P.oploceny)) return kusy;
     for (const P of pozemky) if (P.oploceny) {
       P.zakresleny = zakresleno(P.q.x, P.q.z);
@@ -233,11 +273,13 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
     const hotove = linie.filter(pridej);
     // Dům na trávníku má zahradu vzadu. Od ulice ji zavírá krátký plot s brankou vedle domu.
     if (zvyk.pricka) for (const P of pozemky) if (P.oploceny && P.celo && P.zadni.druh !== 'nic' && !P.zakresleny) {
-      const { nx, nz, kam } = P.celo, c = kam - 1.1, l = { A:P, predni:false, pricka:true, sloh:P.zadni };
+      const { nx, nz, kam } = P.celo, c = kam - PRICKA, l = { A:P, predni:false, pricka:true, sloh:P.zadni };
       const u = primkou(P.p, nx, nz, c);
       if (!u) continue;
       [l.ax, l.az, l.bx, l.bz] = u;
       if (!pridej(l)) continue;
+      if (P.vjezd?.konec < -PRICKA) mimoVjezd(l);
+      if (!l.volne.length) continue;
       const nejsirsi = l.volne.reduce((a, b) => b[1] - b[0] > a[1] - a[0] ? b : a), t = (nejsirsi[0] + nejsirsi[1]) / 2;
       // Úsek přes celou šířku zahrady není příčka, tam dům do řezu nezasahuje.
       if (nejsirsi[1] - nejsirsi[0] > 9) continue;
@@ -261,11 +303,19 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
   function bezPahylu(kusy) {
     const NEJKRATSI = 3.2, uzly = new Map(), skupina = kusy.map((_, i) => i);
     const kdo = i => { while (skupina[i] !== i) i = skupina[i] = skupina[skupina[i]]; return i; };
-    kusy.forEach((q, i) => { for (const [x, z] of [q.a, q.b]) {
+    // Kusy jedné čáry na sebe navazují, sousedy hledáme jen na jejích koncích.
+    const uzel = (u, v) => u * 65536 + v;
+    kusy.forEach((q, i) => {
+      if (q.navazuje) skupina[kdo(i)] = kdo(i - 1);
+      for (const [x, z] of [q.a, q.b]) {
+        const k = uzel(Math.round(x * 2), Math.round(z * 2)), c = { x, z, i }, u = uzly.get(k);
+        if (u) u.push(c); else uzly.set(k, [c]);
+      }
+    });
+    kusy.forEach((q, i) => { for (const [ma, [x, z]] of [[!q.navazuje, q.a], [!kusy[i + 1]?.navazuje, q.b]]) if (ma) {
       const u = Math.round(x * 2), v = Math.round(z * 2);
-      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) for (const c of uzly.get((u + j) * 65536 + v + k) || [])
+      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) for (const c of uzly.get(uzel(u + j, v + k)) || [])
         if ((c.x - x) ** 2 + (c.z - z) ** 2 < .16) skupina[kdo(c.i)] = kdo(i);
-      (uzly.get(u * 65536 + v) || uzly.set(u * 65536 + v, []).get(u * 65536 + v)).push({ x, z, i });
     } });
     const delky = new Map(), clenove = new Map();
     kusy.forEach((q, i) => {
@@ -348,7 +398,16 @@ export function plotyDomu({ data, domy, cesty, profil, teren, voda }) {
       dily.set(k, ven);
       return ven;
     },
-    zvyk, obvykle,
+    // Uliční hranice zahrad. Odhadnuté parkování za chodníkem do nich nepatří, ani když je nezavírá plot.
+    hranice(a, b) {
+      const x0 = a * DIL, z0 = b * DIL, ven = [];
+      for (const cislo of priprav().kolem(x0, z0, x0 + DIL, z0 + DIL)) for (const l of priprav().spocti(cislo).linie) {
+        const x = (l.ax + l.bx) / 2, z = (l.az + l.bz) / 2;
+        if (l.predni && l.osa && l.A?.oploceny && Math.floor(x / DIL) === a && Math.floor(z / DIL) === b) ven.push(l.ax, l.az, l.bx, l.bz);
+      }
+      return Float32Array.from(ven);
+    },
+    zvyk, obvykle, vjezdy,
   };
 }
 

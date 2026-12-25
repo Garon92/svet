@@ -62,6 +62,13 @@ v OpenStreetMap, © přispěvatelé, ODbL. Součty za země poskytuje
 [taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 24. 12. 2026. Zvyklosti zemí jsme
 sepsali ručně a hranice pozemků hra odhaduje, viz [Zdi a ploty kolem domů](planeta-ploty.md).
 
+### Vjezdy k domům
+
+[Povrchy vjezdů ve 132 zemích](../assets/planeta/vjezdy-zeme.js) vycházejí ze značky `surface` u příjezdů
+k domům (`service=driveway`) kolem největších měst v OpenStreetMap, © přispěvatelé, ODbL. Sečetla je
+veřejná služba Esri [Live OpenStreetMap Data in ArcGIS](https://www.esri.com/arcgis-blog/products/arcgis-living-atlas/mapping/live-openstreetmap-data-in-arcgis),
+staženo 25. 12. 2026. Kolik domů vjezd má, je odhad, viz [Vjezdy, garáže a auta na dvorech](planeta-vjezdy.md).
+
 ### Povrch ulic
 
 [Tabulka zemí](../assets/planeta/ulice-zeme.js) vychází ze značek `surface` a `sidewalk` u obytných

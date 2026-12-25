@@ -71,10 +71,11 @@ test('Fort Kochi – asfalt na hlavní ulici vystupuje 48 mm nad terén', async 
     for (const detail of [true,false]) {
       await self.onmessage({data:{druh:'dil',x:-1,z:0,detail}});
       assert.equal(odpoved.druh,'dil',odpoved.chyba);
-      const {uv,body} = odpoved;
+      const {uv,body,predmety} = odpoved, vjezdy = predmety.filter(p => p.druh==='vjezd');
       let pocet = 0;
       for (let i=0; i<uv.length; i+=6) {
-        if (Math.abs(uv[i]+3) > .251) continue;
+        // Asfalt mívají i vjezdy k domům. Ty leží o dva milimetry výš než ulice.
+        if (Math.abs(uv[i]+3) > .251 || vjezdy.some(p => i/6>=p.od && i/6<p.do)) continue;
         const k = i*1.5;
         const [x,y,z] = [0,1,2].map(j => (body[k+j]+body[k+j+3]+body[k+j+6])/3);
         blizko(y-h(x,z),.048,.0001);

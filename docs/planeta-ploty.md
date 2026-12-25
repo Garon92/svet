@@ -15,6 +15,7 @@ jen z obrysů domů a z ulic:
    zadní hranice a boční ploty kolmo k ulici, jak se čtvrti dělí i doopravdy.
 4. K ulici sahá pozemek po kraj chodníku. Kde v zemi stojí zdi až u domů, posune se hranice k nim.
    Kde soused chybí, uzavře se zahrada devět metrů za domem.
+5. Průčelí je strana k nejbližší vozovce. Chodník zakreslený zvlášť k ní patří, pěšina v parku ne.
 
 Počítá se až blok, který hra právě kreslí. Vedlejší výřez za letu vyjde stejně.
 
@@ -31,7 +32,7 @@ V mapě jsou i ohrady pastvin a hřiště, hra proto podíl nepřebírá přímo
 
 [Rozmístění](../assets/planeta/ploty-domu.js) vynechá činžáky, úřady, haly, obchody v přízemí,
 vodu, hřiště, parkoviště a místa, kde oplocení zakreslili lidé. Každý plot má do ulice branku nebo
-vrata. U krámku se plot do ulice nestaví.
+vrata, ta stojí tam, kudy vede [vjezd k domu](planeta-vjezdy.md). U krámku se plot do ulice nestaví.
 
 [Kresba](../assets/planeta/plot-kresba.js) má dvacet druhů od živého plotu po hliněnou zeď.
 Prkna, vlny plechu i pletivo kreslí shader do jediné plochy, v dálce se úseky spojují. Mezi

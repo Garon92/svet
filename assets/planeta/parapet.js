@@ -2,7 +2,7 @@
 // a míst, kde stěna mizí v kopci (spodekOkna). Obyčejné okno v přízemí začíná aspoň metr nad
 // chodníkem a horní hranu nechá v řadě s okny nad ním. Prosklené stěny, vrata hal, posuvné
 // dveře na zahradu a okna apartmánů na terasu sahají níž. Výška je odhad.
-import { typ } from './ctvrt.js?v=12371438';
+import { typ } from './ctvrt.js?v=e7a19b01';
 
 const NAD_ZEMI = 1.05, NEJMENSI = .85;
 const NIZKO = [typ.sklo, typ.hala, typ.chram, typ.posuvne, typ.letovisko, typ.kancelare];

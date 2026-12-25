@@ -4,7 +4,7 @@ import assert from './tvrzeni.mjs';
 import { rozdelPozemky, vPasu } from '../assets/planeta/pozemky.js';
 import { zvykPlotu, vyberPlot, zemePlotu, druhyPlotu } from '../assets/planeta/ploty-zeme.js';
 import { plotyDomu, plotyZMapy, kolizePozemku } from '../assets/planeta/ploty-domu.js';
-import { kresliPloty, barvyPlotu } from '../assets/planeta/plot-kresba.js';
+import { kresliPloty, barvyPlotu, sluc } from '../assets/planeta/plot-kresba.js';
 import { kolizePlotu } from '../assets/planeta/oploceni.js';
 import { typ } from '../assets/planeta/ctvrt.js';
 import { popisPlotu } from '../assets/planeta/ploty-popisy.js';
@@ -226,5 +226,20 @@ test('Stín s mezerami dostanou jen ploty, kterými prosvítá slunce', () => {
     assert.ok(!kody.slice(0, 3 * hranice).some(k => deravy.has(k)), stat + ': mříž mezi plnými ploty');
     const derave = kody.slice(3 * hranice).filter(k => deravy.has(k)).length;
     assert.ok(derave > .1 * (kody.length - 3 * hranice), stat);
+  }
+});
+
+test('V dálce se spojí jen kusy plotu, které na sebe sahají', () => {
+  const linie = {}, kus = (a, b, navazuje) => ({ a, b, y0:3, y1:3, druh:'zivy', h:1.5, linie, navazuje, barva:{ los:.4, styl:.4 } });
+  // Živý plot z dílu odejde a vrátí se do něj jinudy, chybějící část leží v sousedním dílu.
+  const zpet = [kus([0, 0], [6, 0], false), kus([6, 0], [12, 0], true), kus([12, 5], [6, 5], true), kus([6, 5], [0, 5], true)];
+  assert.deepEqual(sluc(zpet).map(q => [q.a, q.b]), [[[0, 0], [12, 0]], [[12, 5], [0, 5]]]);
+  // Konec druhé části přesně na začátku první by po spojení dal plot nulové délky bez směru.
+  const tam = [kus([0, 0], [6, 0], false), kus([9, 0], [0, 0], true)];
+  for (const detail of [false, true]) {
+    const cisla = [];
+    kresliPloty([...tam, kus([4, 4], [4, 4], false)], detail, { barva:h => h, stat:'MAR', nater:() => 0x808080, predmety:[], pozice:() => cisla.length / 3, udaj() {}, bod:(...v) => cisla.push(...v.slice(0, 3)) });
+    assert.ok(cisla.length > 0);
+    assert.ok(cisla.every(Number.isFinite), 'neplatný bod plotu');
   }
 });

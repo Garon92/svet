@@ -1,13 +1,13 @@
 // Vchodové dveře podle země a druhu domu. V Londýně mají jedno křídlo a světlík, v Tokiu hladký plech
 // se svislým madlem, v Káhiře mříž s mléčným sklem, v Pekingu bezpečnostní plech a v Timbuktu prkna
 // s cvočky. Mapa o dveřích mlčí, podíly i barvy podle zemí jsou odhad.
-import { typ } from './ctvrt.js?v=12371438';
-import { generator, omez } from './prostor.js?v=12371438';
-import { stara } from './sloh.js?v=12371438';
-import { svepomoc } from './slepa-pole.js?v=12371438';
+import { typ } from './ctvrt.js?v=e7a19b01';
+import { generator, omez } from './prostor.js?v=e7a19b01';
+import { stara } from './sloh.js?v=e7a19b01';
+import { svepomoc } from './slepa-pole.js?v=e7a19b01';
 
 // Nula nechá dvoukřídlé evropské dveře s kazetami (fasada.js).
-export const KAZETOVE = 0, KRIDLO = 1, HLADKE = 2, MRIZOVE = 3, PRKENNE = 4, PLECHOVE = 5, PANCEROVE = 6, OTEVRENE = 7;
+export const KAZETOVE = 0, KRIDLO = 1, HLADKE = 2, MRIZOVE = 3, PRKENNE = 4, PLECHOVE = 5, PANCEROVE = 6, OTEVRENE = 7, GARAZOVE = 8;
 
 const barvy = {
   brit: [0x1d2a3c, 0x232322, 0x173d31, 0x7c1f1d, 0xd8d5cb, 0x55656c, 0x2f6271],
@@ -225,6 +225,30 @@ export const kresbaDveri = `
         if(hlavni_ && los<.34 && list<.17) kridlo=mix(vec3(.55,.02,.015),vec3(.72,.42,.06),max(cara(abs(list-.15),.006,px),cara(abs(length(vec2(X,D.y-1.45))-.06),.01,px)));
       }
       mapaLesku=.45;
+    } else if(sloh==8){
+      // Vrata garáže. Údaj o šířce je poloviční. Náhodné číslo nese druh: kazety, prolisy, svislé lamely, roleta.
+      W*=2.; D.x*=2.;
+      float druh_=floor(los*4.), q_=fract(los*4.), k_=min(W-abs(D.x),V-D.y);
+      float R=V/4., y_=fract(D.y/R), spara_=min(y_,1.-y_)*R;
+      kridlo*=.96+.07*zrno_;
+      if(druh_<.5){
+        // Kazety: v každé sekci řada lisovaných polí, část vrat má nahoře okénka.
+        float n=max(2.,floor(W*2./.62+.5)), sx=2.*W/n, fx=(abs(fract((D.x+W)/sx)-.5)-.5)*sx+.07, fy=abs(y_-.5)*R-R*.5+.09, o=max(fx,fy);
+        kridlo*=1.-.3*cara(abs(o),.007,px)+.09*cara(o+.03,0.,px);
+        if(q_<.42 && D.y>3.*R && o<-.012) sklo_=1.;
+        kridlo*=1.-.5*cara(spara_,.004,px);
+      } else if(druh_<1.5){
+        float z_=abs(fract(D.y/R*(q_<.5 ? 4. : 1.))-.5)*R/(q_<.5 ? 4. : 1.);
+        kridlo*=1.-.24*cara(z_,.006,px)-.4*cara(spara_,.004,px);
+      } else if(druh_<2.5){
+        kridlo*=1.-.42*cara((.5-abs(fract(D.x/.11)-.5))*.11,.005,px);
+        kridlo*=1.-.3*cara(abs(abs(D.y-V*.5)-V*.5+.1),.006,px);
+      } else kridlo*=mix(.84+.2*sin(D.y*78.),.88,smoothstep(.008,.03,px));
+      // Madlo uprostřed dole, stín nadpraží a guma u země.
+      if(ram_(D-vec2(0.,.62),vec2(.09,.014))<0.) kridlo=kov_*.7;
+      kridlo*=mix(.5,1.,smoothstep(.0,.13,V-D.y))*mix(.55,1.,smoothstep(.02,.05,D.y));
+      if(k_<.02) kridlo*=.6;
+      mapaLesku=.3;
     } else {
       // Krámek dokořán: podlaha, stěny s regály a nahoře svinutá roleta. Paprsek pokračuje dovnitř.
       vec3 kOku_=normalize(vViewPosition)*mat3(viewMatrix), n_=normalize(vNormal)*mat3(viewMatrix);

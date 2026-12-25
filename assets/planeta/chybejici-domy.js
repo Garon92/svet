@@ -1,11 +1,11 @@
 // Domy tam, kde je mapa nemá. Družicová mapa zástavby říká, kolik střech v místě je,
 // půdorysy v datech kolik jich už známe. Kde velká část chybí, obkreslí je hra
 // z leteckého snímku. Poloha je skutečná, tvar, výška a vzhled jsou odhad.
-import { generator, meze, omez } from './prostor.js?v=12371438';
-import { rozdelObrys } from './parcely.js?v=12371438';
-import { plocha } from './zastavba.js?v=12371438';
-import { BYDLENI, HRISTE, PARK, LES } from './puda.js?v=12371438';
-import { typZony } from './provoz.js?v=12371438';
+import { generator, meze, omez } from './prostor.js?v=e7a19b01';
+import { rozdelObrys } from './parcely.js?v=e7a19b01';
+import { plocha } from './zastavba.js?v=e7a19b01';
+import { BYDLENI, HRISTE, PARK, LES } from './puda.js?v=e7a19b01';
+import { typZony } from './provoz.js?v=e7a19b01';
 
 // Buňky navazují i mezi sousedními výřezy, ty jsou od sebe 1024 metrů.
 export const BUNKA = 128, POLOMER = 10, KROK = 1.6, BODU = 1600;

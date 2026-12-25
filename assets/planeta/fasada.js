@@ -1,15 +1,15 @@
-import { kresbaObrubniku } from './znaceni.js?v=12371438';
-import { povrchStrechy } from './krytina.js?v=12371438';
-import { okno } from './okna.js?v=12371438';
-import { rozmery } from './ctvrt.js?v=12371438';
-import { parapetKod } from './parapet.js?v=12371438';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=12371438';
-import { kresbaDveri } from './dvere.js?v=12371438';
-import { zdivo } from './ornament.js?v=12371438';
-import { kresbaChodniku } from './dlazba.js?v=12371438';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=12371438';
-import { kresbaPlotu } from './plot-kresba.js?v=12371438';
-import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=12371438';
+import { kresbaObrubniku } from './znaceni.js?v=e7a19b01';
+import { povrchStrechy } from './krytina.js?v=e7a19b01';
+import { okno } from './okna.js?v=e7a19b01';
+import { rozmery } from './ctvrt.js?v=e7a19b01';
+import { parapetKod } from './parapet.js?v=e7a19b01';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=e7a19b01';
+import { kresbaDveri } from './dvere.js?v=e7a19b01';
+import { zdivo } from './ornament.js?v=e7a19b01';
+import { kresbaChodniku } from './dlazba.js?v=e7a19b01';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=e7a19b01';
+import { kresbaPlotu } from './plot-kresba.js?v=e7a19b01';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=e7a19b01';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -184,7 +184,7 @@ if (patro.x>=0. && dal<1640.) {
   if (moderni) {
     ${pilir(.056,.1)}
     ${rimsa(-.069,0,.12,.04)}
-    if(parter) zed*=1.-pas(-.365,.365,odOsy,hrana.x)*pas(0.,.086,y,hrana.y)*(.82-.36*pulsy(.291,poleX*11.,hrana.x*11.));
+    if(parter && sOknem) zed*=1.-pas(-.365,.365,odOsy,hrana.x)*pas(0.,.086,y,hrana.y)*(.82-.36*pulsy(.291,poleX*11.,hrana.x*11.));
   } else if (druh==23.) {
     if(losBarev<.6) ${pilir(.045,.06,.13)}
     if(strop<2. || losBarev<.3) ${rimsa(-.02,.042,.14,.11)}
@@ -296,9 +296,9 @@ if (patro.x>=0. && dal<1640.) {
       ${rimsa(-.04,-.005,.08,.09)}
   }
   if (druh==16.) {
-    // Statek s bílým orámováním oken a bílými pásy.
+    // Statek s bílými pásy a bílým orámováním oken. Zeď bez okna rám nemá.
     zed=mix(zed,vec3(.95,.86,.744),.78*step(.5,strop)*${vPatre(-.07,.084)});
-    zed=mix(zed,vec3(.95,.885,.726),.83*pas(-pul-.063,pul+.063,odOsy,hrana.x)*pas(spodek-.07,vrsek+.066,y,hrana.y));
+    if (sOknem) zed=mix(zed,vec3(.95,.885,.726),.83*pas(-pul-.063,pul+.063,odOsy,hrana.x)*pas(spodek-.07,vrsek+.066,y,hrana.y));
   }
   if (zdobena) {
     if (parter && (druh!=11. || losBarev<.4)) {
@@ -449,10 +449,11 @@ if (patro.x>=0. && dal<1640.) {
         mapaLesku*=1.-mriz;
       }
     }
-    if (rolety) {
-      // Křídlo okenice je široké jako půl okna. Lamely užší než pixel zůstanou jako průměr.
+    if (rolety && pul*metrPole<.82) {
+      // Křídlo okenice je široké jako půl okna, široká okna je proto nemají a vedle úzkého musí mít místo.
+      // Lamely užší než pixel zůstanou jako průměr.
       float od=P+lem+.006, sirkaKridla=min(pul*.95,.494-od), do_=od+sirkaKridla;
-      if(sirkaKridla>.05) {
+      if(sirkaKridla>pul*.6) {
         float k_=pas(od,do_,dx,hrana.x)*pas(spodek-.01,vrsek+.01,y,hrana.y);
         vec3 natr=losBarev<.34 ? vec3(.024,.115,.075) : losBarev<.56 ? vec3(.15,.068,.031) : losBarev<.78 ? vec3(.19,.275,.31) : vec3(.6,.59,.55);
         float lamely=.66+.4*pulsy(.36,y*31.,hrana.y*31.);

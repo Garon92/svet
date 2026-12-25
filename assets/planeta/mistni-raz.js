@@ -2,8 +2,8 @@
 // a mříže na oknech, cedule nad obchody, zašlá omítka, nádrže a satelity na střechách,
 // dráty nad chodníkem a kolik domů má v přízemí obchod. Mapa nic z toho nezná,
 // hodnoty podle zemí jsou odhad.
-import { omez } from './prostor.js?v=12371438';
-import { podilyUlic } from './ulice-kraje.js?v=12371438';
+import { omez } from './prostor.js?v=e7a19b01';
+import { podilyUlic } from './ulice-kraje.js?v=e7a19b01';
 
 // Pořadí hodnot. Podíly jsou v procentech.
 //   ac      okna s venkovní jednotkou klimatizace

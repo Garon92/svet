@@ -1,8 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=12371438';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=e7a19b01';
 
-import { stupne, nastup } from './mosty.js?v=12371438';
-import { vyskaLoze } from './koleje.js?v=12371438';
-import { obruba } from './krizovatka.js?v=12371438';
+import { stupne, nastup } from './mosty.js?v=e7a19b01';
+import { vyskaLoze } from './koleje.js?v=e7a19b01';
+import { obruba } from './krizovatka.js?v=e7a19b01';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -106,9 +106,15 @@ export function povrchCesty(data) {
       }
     }
   }
+  // Vjezdy na dvory přicházejí až s díly krajiny. Pruh leží pět centimetrů nad zemí a chodník u něj klesá.
+  const vjezdy = new Map(), hotove = new Set();
   const povrch = (x,z) => {
-    const useky = bunky.get(bunka(x)*65536+bunka(z));
+    const k = bunka(x)*65536+bunka(z), useky = bunky.get(k), dvory = vjezdy.get(k);
     let vyska = 0;
+    if (dvory) for (const v of dvory) {
+      const a = x-v.x, b = z-v.z, t = a*v.dx+b*v.dz;
+      if (t >= 0 && t <= v.len && Math.abs(a*v.dz-b*v.dx) <= v.r) vyska = .05;
+    }
     if (useky) for (const u of useky) {
       if(u.most) continue;
       const dx = x-u.x, dz = z-u.z;
@@ -132,6 +138,10 @@ export function povrchCesty(data) {
         if(u.kraje && !u.kraje[dx*u.dz-dz*u.dx>0?0:1])continue;
         let hrana=.17;
         if(u.prechody) for(const poloha of u.prechody) hrana=obruba(t*Math.sqrt(u.delka2),poloha,hrana);
+        if(dvory) for(const v of dvory) if(v.chodnik) {
+          const a=x-v.x-v.dx*v.len, b=z-v.z-v.dz*v.len;
+          if(Math.abs(a*v.tz-b*v.tx)<3.5) hrana=obruba(a*v.tx+b*v.tz,0,hrana,v.pul);
+        }
         vyska=Math.max(vyska,hrana);
       }
     }
@@ -162,6 +172,20 @@ export function povrchCesty(data) {
     }
     return vrch;
   }
+  povrch.vjezdy=(id,pole)=>{
+    if(!pole?.length || hotove.has(id)) return;
+    hotove.add(id);
+    for(let i=0;i<pole.length;i+=9) {
+      const [x,z,a,b,r,tx,tz,pul,chodnik]=pole.subarray(i,i+9), len=Math.hypot(a-x,b-z);
+      if(!(len>.1)) continue;
+      const v={x,z,dx:(a-x)/len,dz:(b-z)/len,len,r,tx,tz,pul,chodnik};
+      for(let c=bunka(Math.min(x,a)-4.5);c<=bunka(Math.max(x,a)+4.5);c++) for(let d=bunka(Math.min(z,b)-4.5);d<=bunka(Math.max(z,b)+4.5);d++) {
+        const k=c*65536+d;
+        if(!vjezdy.has(k)) vjezdy.set(k,[]);
+        vjezdy.get(k).push(v);
+      }
+    }
+  };
   // Pro pneumatiky stačí místní výřez stejného indexu. Zpevněná hlavní
   // cesta má na křížení přednost před polní cestou.
   povrch.sypky=(x,z,y)=>{

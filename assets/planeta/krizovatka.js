@@ -17,8 +17,9 @@ export function prechod(usek, sousedi, konec) {
   return konec ? len-nej-3.1 : nej+3.1;
 }
 
-export function obruba(x, t, vrch) {
+// Stejně se obrubník sníží u vjezdu na dvůr, pul je polovina jeho šířky.
+export function obruba(x, t, vrch, pul=1.51) {
   if(vrch<.058) return vrch;
-  const s=Math.min(1,Math.max(0,(Math.abs(x-t)-1.51)/1.24));
+  const s=Math.min(1,Math.max(0,(Math.abs(x-t)-pul)/1.24));
   return .058+(vrch-.058)*s*s*(3-2*s);
 }
