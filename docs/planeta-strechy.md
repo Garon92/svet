@@ -3,6 +3,24 @@
 Mapa obyčejně zná jen půdorys domu. Střechu si k němu hra skládá sama, na celém světě stejným
 postupem. Co mapa o střeše uvádí, má přednost.
 
+## Plochá, nebo šikmá
+
+O každém domě bez značky v mapě rozhoduje [jedno pravidlo](../assets/planeta/krov-domu.js) pro celý svět.
+Nejvíc váží země, potom velikost a výška domu, nejméně jeho typ. V poušti a u řadových domů na
+severovýchodě Spojených států, v San Francisku a v Québecu přibývá plochých střech. Sousedé mívají střechu
+stejnou, spojené domy ještě častěji.
+
+Váhy vyšly ze 107 tisíc domů ve 155 čtvrtích, u kterých střechu zná mapa nebo ji změřil letecký laser. Každou
+čtvrť pravidlo hádalo, aniž ji předtím vidělo:
+
+| Domy, u kterých sedí plochá i šikmá | Dřív | Teď |
+|---|---|---|
+| 39 čtvrtí změřených laserem | 71 % | 83 % |
+| 94 čtvrtí podle značek v mapě | 75 % | 82 % |
+
+Zkoušeli jsme i neuronovou síť nad leteckým snímkem. Ve městech, která neznala, byla horší než tohle
+pravidlo, proto ve hře není.
+
 ## Jak se střecha složí
 
 [Krov](../assets/planeta/krov.js) rozdělí pravoúhlý půdorys na obdélníky. Nad každým postaví svahy se
@@ -31,14 +49,20 @@ severní Evropě, v Kanadě a Argentině jen občas.
 | Vlastnost | Zdroj |
 |---|---|
 | Podíl štítů a valeb | značky `roof:shape` z OpenStreetMap ve [200 zemích](../assets/planeta/strechy-zeme.js) |
-| Sklon | změřené výšky střech z mapy v 11 zemích, jinde odhad |
+| Podíl plochých střech | tytéž značky, v 98 zemích odhad podle stavebních zvyklostí |
+| Sklon | laser v 5 zemích, výšky střech z mapy v dalších 11, jinde odhad |
 | Přesah okapu a štítu | odhad podle země a typu domu |
 | Mansardy | odhad podle země, u městských domů od tří pater |
 | Komíny, vikýře a střešní okna | odhad podle země |
 
 Podíly připraví [nástroj](../tools/build_planeta_strechy.py) ze statistik
 [taginfo](https://taginfo.geofabrik.de/), © přispěvatelé OpenStreetMap, ODbL. U málo zmapovaných zemí je
-přiblíží k průměru okolí.
+přiblíží k průměru okolí. Ploché střechy mají odhad tam, kde lidé zapsali jen pár domů nebo si vybírali: v Turecku
+hlavně valby, na Slovensku hlavně paneláky.
+
+Sklon na šířce domu skoro nezávisí. Ukázal to laser na 61 tisících domech: české střechy mají prostřední polovinu
+mezi 27° a 36°, nizozemské mezi 32° a 42°, jihofrancouzské kolem 18°. Široký nízký dům má proto střechu vyšší než zdi.
+Haly a velké nízké prodejny mají sklon mírný.
 
 ## Zeď nad okapem
 
@@ -65,8 +89,8 @@ blízko dvě, zůstává země neznámá. Pas a zvířata dál používají jen 
 
 ## Co je odhad
 
-Plochou, nebo šikmou střechu volí hra podle typu domu a kraje. Směr, sklon, přesah, komíny i vikýře jsou
-bez značky v mapě také odhad. Skutečný dům může vypadat jinak.
+Plochá, nebo šikmá střecha bez značky v mapě je odhad, asi u každého pátého až šestého domu nesedí. Směr, sklon,
+přesah, komíny i vikýře jsou bez značky také odhad. Skutečný dům může vypadat jinak.
 
 Tvary, stěny pod střechou, chůzi po ní a umístění komínů hlídá
 [samostatný test](../tools/test_planeta_krov.mjs).

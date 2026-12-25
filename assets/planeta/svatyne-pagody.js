@@ -1,8 +1,8 @@
 // Věžové pagody východní Asie: jak je poznat v mapě a jak vypadají.
 // Dřevěná má široké střechy nad sebou a kovový hrot, zděná krátké okapy a klenutá okna.
 // Počet pater a výška jsou z mapy, když je uvádí. Jinak je hra odhadne z půdorysu.
-import { P, zn, rez, schody } from './svatyne-strechy.js?v=423d6fd3';
-import { omez } from './prostor.js?v=423d6fd3';
+import { P, zn, rez, schody } from './svatyne-strechy.js?v=ee586d93';
+import { omez } from './prostor.js?v=ee586d93';
 
 const PI = Math.PI, kamen = 0xa39d92, zlata = 0xcf9b35, tma = 0x2a2420;
 const vyber = (a, los) => a[Math.min(a.length - 1, Math.floor(los * a.length))];

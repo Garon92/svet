@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from './tvrzeni.mjs';
 import { Color } from '../assets/vendor/three-187/three.core.js';
 import { krov, stenyKrovu, stityKrovu, hrebenKrovu, okrajeKrovu } from '../assets/planeta/krov.js';
-import { konecHrebene, sklonZeme } from '../assets/planeta/krov-domu.js';
+import { konecHrebene, maSikmou, sklonZeme, volbaKrovu } from '../assets/planeta/krov-domu.js';
 import { sitStrechy, vyskaStrechy, svahyKrovu, hrebenDomu, krovDomu, sklonKrovu } from '../assets/planeta/strechy.js';
 import { oznacBloky } from '../assets/planeta/bloky.js';
 import { modelDomu } from '../assets/planeta/zastavba.js';
@@ -160,7 +160,79 @@ test('Tvar a sklon se řídí zemí: štíty v Nizozemsku, valby v Portugalsku, 
   assert.ok(sklonZeme('FRA', 'zapad', 49)[0] > sklonZeme('FRA', 'stredomori', 43.6)[1]);
   const zeme = STRECHY_ZEMI.split(';');
   assert.ok(zeme.length > 190);
-  for (const r of zeme) { assert.match(r, /^[A-Z]{3}\d+,\d+$/); const [a, b] = r.slice(3).split(',').map(Number); assert.ok(a + b <= 100); }
+  for (const r of zeme) { assert.match(r, /^[A-Z]{3}\d+,\d+,\d+$/); const [a, b, c] = r.slice(3).split(',').map(Number); assert.ok(a + b <= 100 && c <= 100); }
+});
+
+// Podíl šikmých střech v pravidelné čtvrti domů, které mapa bez střechy jen obkreslila.
+function podilSikmych(stat, { arch = typ.vila, p = .85, v = 7, m2 = 110, rady = false, misto = [2, 49], podnebi } = {}) {
+  let n = 0;
+  for (let i = 0; i < 600; i++) {
+    const x = i % 30 * 37 - 550, z = Math.floor(i / 30) * 41 - 400;
+    n += maSikmou({ id: i + 1, p: obdelnik(x, z, 11, 9), mistoRady: rady ? [Math.floor(x / 150) * 150, z] : undefined }, { origin: misto }, stat, { arch, p, v, m2, podnebi });
+  }
+  return n / 600;
+}
+
+test('Plochou, nebo šikmou střechu určí země, velikost a výška domu', () => {
+  const cihla = { arch: typ.bytovy, p: .14 };
+  for (const [stat, od, do_] of [['GBR', .95, 1], ['NOR', .9, 1], ['CZE', .8, 1], ['MEX', 0, .15], ['EGY', 0, .06], ['JOR', 0, .06]]) {
+    const u = podilSikmych(stat);
+    assert.ok(u >= od && u <= do_, `${stat} ${u}`);
+  }
+  // Velký a vysoký dům bývá plochý častěji než domek vedle něj, na horách i v paneláku.
+  for (const stat of ['CZE', 'POL', 'ESP', 'CHN']) {
+    const maly = podilSikmych(stat), velky = podilSikmych(stat, { ...cihla, v: 24, m2: 900 });
+    assert.ok(maly > velky + .25, `${stat} ${maly} ${velky}`);
+  }
+  assert.equal(podilSikmych('GBR', { arch: typ.sklo, p: 0 }), 0);
+});
+
+test('Poušť a řadové domy v Severní Americe mají střechu plochou, i když jinde v zemi převažuje sedlo', () => {
+  const sucho = { leden: 23, cervenec: 17, srazky: 12 }, vlhko = { leden: 15, cervenec: 12, srazky: 800 };
+  assert.ok(podilSikmych('PER', { podnebi: vlhko }) > podilSikmych('PER', { podnebi: sucho }) + .1);
+  const cihla = { arch: typ.radovy, p: .82, v: 9 };
+  assert.ok(podilSikmych('USA', { ...cihla, rady: true, misto: [-73.95, 40.68] }) < .3 && podilSikmych('USA', { ...cihla, misto: [-73.95, 40.68] }) > .8);
+  assert.ok(podilSikmych('USA', { ...cihla, rady: true, misto: [-90.06, 29.96] }) > .8);
+  assert.ok(podilSikmych('CAN', { ...cihla, rady: true, misto: [-73.6, 45.5] }) < .35);
+});
+
+test('Sousedé ve spojené řadě mívají střechu stejnou a z vedlejšího světa vyjde totéž', () => {
+  const b = (i, rada) => ({ id: 100 + i, p: obdelnik(i * 6, 0, 6, 9), mistoRady: rada }), volby = { arch: typ.bytovy, p: .3, v: 12, m2: 200 };
+  let stejne = 0, jine = 0;
+  for (let r = 0; r < 60; r++) {
+    const D = { origin: [14 + r * .01, 50] }, rada = Array.from({ length: 6 }, (_, i) => maSikmou({ ...b(i, [0, 0]), id: r * 10 + i }, D, 'POL', volby));
+    const volne = Array.from({ length: 6 }, (_, i) => maSikmou({ ...b(i), id: r * 10 + i, p: obdelnik(i * 200, 0, 6, 9) }, D, 'POL', volby));
+    stejne += rada.filter((v, i) => i && v === rada[i - 1]).length; jine += volne.filter((v, i) => i && v === volne[i - 1]).length;
+  }
+  assert.ok(stejne > jine + 40, `${stejne} proti ${jine}`);
+  // Vedlejší svět má počátek jinde, místo na Zemi je stejné.
+  const k = 111320, D = { origin: [14.4, 50.1] }, posun = [1024, -1024], E = { origin: [14.4 + posun[0] / (k * Math.cos(50.1 * Math.PI / 180)), 50.1 - posun[1] / k] };
+  for (let i = 0; i < 80; i++) {
+    const p = obdelnik(i * 31 % 700, i * 47 % 700, 12, 9);
+    assert.equal(maSikmou({ id: i, p }, D, 'POL', volby), maSikmou({ id: i, p: p.map(([x, z]) => [x - posun[0], z - posun[1]]) }, E, 'POL', volby));
+  }
+});
+
+test('Sklon střechy nezávisí na šířce domu a hřeben nízkého domu smí být vyšší než zdi', () => {
+  const uhel = d => Math.atan(d.hreben / krovDomu(d).rozpon) * 180 / Math.PI;
+  const CZ = profil('CZE', 'stred'), D = { origin: [14.4, 50.1], meta: {} };
+  for (let i = 0; i < 40; i++) {
+    const dum = (w, h) => modelDomu({ id: i, p: obdelnik(0, 0, w * 1.4, w), h, tvar: 'gabled' }, D, CZ, rovina), uzky = uhel(dum(7, 12)), siroky = uhel(dum(12, 16));
+    assert.ok(uzky > 26 && uzky < 38, 'sklon ' + uzky);
+    blizko(uzky, siroky, .5, 'stejný sklon');
+  }
+  // Statek hluboký dvanáct metrů má zeď tři a půl metru vysokou a střechu vyšší než ona.
+  const statek = modelDomu({ id: 3, p: obdelnik(0, 0, 24, 13), h: 8.4, typ: 'farm', tvar: 'gabled' }, D, CZ, rovina);
+  assert.ok(statek.hreben > 3.6 && statek.vyska > 2.4, `${statek.hreben} ${statek.vyska}`);
+});
+
+test('Hala mívá mírný štít, velká hala častěji rovnou střechu', () => {
+  const podil = m2 => podilSikmych('CZE', { arch: typ.hala, p: .5, v: 6, m2 });
+  assert.ok(podil(200) > .6 && podil(5000) < .35, `${podil(200)} ${podil(5000)}`);
+  for (let i = 0; i < 50; i++) {
+    const { sklon } = volbaKrovu({ id: i, p: obdelnik(0, 0, 30, 18) }, { origin: [14, 50] }, profil('CZE', 'stred'), typ.hala, 6), u = Math.atan(sklon) * 180 / Math.PI;
+    assert.ok(u >= 10 && u <= 27, 'sklon haly ' + u);
+  }
 });
 
 const ctvrt = (stat, region, n = 60, vic = {}) => {

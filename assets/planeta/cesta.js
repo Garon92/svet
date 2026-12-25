@@ -1,5 +1,5 @@
 // Posouváme vždy o celé díly. Když se hráč otočí, vrací se ke stejnému středu a stejnému osivu.
-import { DIL, MEZ, doMapy, zMapy } from './prostor.js?v=423d6fd3';
+import { DIL, MEZ, doMapy, zMapy } from './prostor.js?v=ee586d93';
 const KROK = DIL * 4;
 // Na kolik sekund cesty dopředu se rozhoduje. Zhruba tak dlouho se sousední svět chystá.
 const PREDSTIH = 8;

@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=423d6fd3';
+import { omez } from './prostor.js?v=ee586d93';
 
 // Průměrná teplota ledna a července a roční srážky po jednom stupni (University of
 // Delaware V5.01, 1981–2010, NOAA PSL). Teploty jsou přepočtené na hladinu moře,
@@ -25,6 +25,15 @@ export function klima(mrizka, [lon, lat], nadMorem = 0) {
   const srazky = (1.6 * (vzorek(mrizka.srazky, sever, lon, lat) - 35)) ** 2;
   const zimni = mrizka.zimni ? ((vzorek(mrizka.zimni, sever, lon, lat) - 35) / 2.5) ** 2 : srazky / 12;
   return { leden, cervenec, zima: Math.min(leden, cervenec), leto: Math.max(leden, cervenec), srazky, zimni, vyska: Math.max(0, nadMorem) };
+}
+
+// Kolik z možného výparu pokryjí srážky. Výpar podle Holdridge (1967): 58,93 mm ročně na
+// stupeň průměru, do kterého se mráz počítá jako nula. Pod čtvrtinou je poušť, do tří
+// čtvrtin step a savana, od jedné výš louka zůstane zelená většinu roku.
+export function vlaha(podnebi) {
+  if (!podnebi) return 1;
+  const t = (omez(podnebi.leden, 0, 30) + omez(podnebi.cervenec, 0, 30)) / 2;
+  return podnebi.srazky / (58.93 * Math.max(3, t));
 }
 
 // Průměr mezi lednem a červencem podle toho, jak vysoko právě stojí slunce.

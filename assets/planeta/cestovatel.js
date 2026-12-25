@@ -1,5 +1,5 @@
-import { delkaKroku, beh, postoj } from './kroky.js?v=423d6fd3';
-import { POSTAVA, KYCLE } from './meritko.js?v=423d6fd3';
+import { delkaKroku, beh, postoj } from './kroky.js?v=ee586d93';
+import { POSTAVA, KYCLE } from './meritko.js?v=ee586d93';
 // Vlastní model cestovatele. Chodidla v počátku, pohled k −Z, rozměry v metrech.
 // Volba z „Můj cestovatel“ určuje barvu výstroje a doplňky přilby.
 const BARVY = {

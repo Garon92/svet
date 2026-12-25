@@ -2,10 +2,10 @@
 // Evropská komise, JRC, GHSL R2023A (CC BY 4.0), snímky Sentinel-2 z roku 2018.
 // Pesaresi a Politis, GHS-BUILT-S, doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA
 // Pesaresi a Politis, GHS-BUILT-C, doi:10.2905/3C60DDF6-0586-4190-854B-F6AA0EDC2A30
-import { metry } from './prostor.js?v=423d6fd3';
-import { lhuta } from './sit.js?v=423d6fd3';
-import { vyrezSouboru } from './vyrezy.js?v=423d6fd3';
-import { rozbal } from './vysky-domu.js?v=423d6fd3';
+import { metry } from './prostor.js?v=ee586d93';
+import { lhuta } from './sit.js?v=ee586d93';
+import { vyrezSouboru } from './vyrezy.js?v=ee586d93';
+import { rozbal } from './vysky-domu.js?v=ee586d93';
 
 const ROOT = 'https://jrc-ghsl.s3.eu-central-1.amazonaws.com/';
 const STRECHY = { cesta:'ghs-built-s/r2023a/54009/10m/2018/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0.tif',

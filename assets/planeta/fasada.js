@@ -1,16 +1,16 @@
-import { kresbaObrubniku } from './znaceni.js?v=423d6fd3';
-import { povrchStrechy } from './krytina.js?v=423d6fd3';
-import { okno } from './okna.js?v=423d6fd3';
-import { rozmery } from './ctvrt.js?v=423d6fd3';
-import { parapetKod } from './parapet.js?v=423d6fd3';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=423d6fd3';
-import { kresbaDveri } from './dvere.js?v=423d6fd3';
-import { zdivo } from './ornament.js?v=423d6fd3';
-import { kresbaChodniku } from './dlazba.js?v=423d6fd3';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=423d6fd3';
-import { kresbaSypke } from './sypke-cesty.js?v=423d6fd3';
-import { kresbaPlotu } from './plot-kresba.js?v=423d6fd3';
-import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=423d6fd3';
+import { kresbaObrubniku } from './znaceni.js?v=ee586d93';
+import { povrchStrechy } from './krytina.js?v=ee586d93';
+import { okno } from './okna.js?v=ee586d93';
+import { rozmery } from './ctvrt.js?v=ee586d93';
+import { parapetKod } from './parapet.js?v=ee586d93';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=ee586d93';
+import { kresbaDveri } from './dvere.js?v=ee586d93';
+import { zdivo } from './ornament.js?v=ee586d93';
+import { kresbaChodniku } from './dlazba.js?v=ee586d93';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=ee586d93';
+import { kresbaSypke } from './sypke-cesty.js?v=ee586d93';
+import { kresbaPlotu } from './plot-kresba.js?v=ee586d93';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=ee586d93';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)
@@ -190,10 +190,17 @@ if (patro.x>=0. && dal<1640.) {
     if(losBarev<.6) ${pilir(.045,.06,.13)}
     if(strop<2. || losBarev<.3) ${rimsa(-.02,.042,.14,.11)}
     if(strop==2.) ${rimsa(-.14,-.086,.2,.1)}
-    if(sOknem) {
-      float k_=pas(-pul-.061,pul+.061,odOsy,hrana.x)*pas(vrsek+.057,vrsek+.128-.159*dx,y,hrana.y);
-      zed=mix(zed,vec3(.864,.78,.681),.75*k_);
-      primeSvetlo*=1.-.8*kryje*(1.-k_)*pas(-pul-.061,pul+.061,odOsy,hrana.x)*pas(vrsek+.057-kSlunci.y*.12/metrPatra,vrsek+.057,y,hrana.y);
+    float patroPalace=floor(cisloPatra);
+    if(sOknem && patroPalace>.5) {
+      // Hlavní patro má nad okny štíty, trojúhelníkové nebo obloukové, vyšší patra jen rovnou římsu.
+      float sir=pul+.061, d=min(1.,dx/sir), dole=vrsek+.052, tl=.021, sirka_=pas(-sir,sir,odOsy,hrana.x);
+      float stitu=step(patroPalace,1.5)*step(dole+.15,1.), tvar=losBarev<.45 ? sqrt(max(0.,1.-d*d)) : losBarev<.72 && mod(klic.x,2.)<.5 ? sqrt(max(0.,1.-d*d)) : 1.-d;
+      float vrch=dole+tl+.082*tvar*stitu, pole_=stitu*sirka_*pas(dole+tl,vrch,y,hrana.y);
+      float k_=max(sirka_*pas(dole,dole+tl,y,hrana.y),stitu*sirka_*pas(vrch,vrch+tl*1.25,y,hrana.y));
+      zed=mix(zed,vec3(.864,.78,.681),.7*k_);
+      primeSvetlo*=1.-.85*kryje*(1.-k_)*sirka_*pas(dole-kSlunci.y*.14/metrPatra,dole,y,hrana.y);
+      primeSvetlo*=1.-.85*kryje*(1.-k_)*pole_*pas(vrch-kSlunci.y*.1/metrPatra,vrch,y,hrana.y);
+      rozptylene*=1.-.22*kryje*(1.-k_)*pole_;
     }
   } else if (druh==25.) {
     // Novostavba: hladká omítka, spára u stropu a u části domů tmavá pole mezi okny.
@@ -1081,9 +1088,11 @@ if (patro.x>=0. && dal<1640.) {
 } else if (patro.x < -8.5) {
   if (fract(patro.y * 3.) < .36) diffuseColor.rgb = vec3(.87,.774,.62);
 } else if (patro.x < -7.5) {
-  // Prut nesmí být užší než pixel, jinak se zábradlí z dálky rozpadne na čárky. Ještě dál je z něj jen rastr.
+  // Prut nesmí být užší než pixel, jinak se zábradlí z dálky rozpadne na čárky. Ještě dál splyne se zdí za sebou
+  // do jedné barvy: rastr by pás vysoký pár pixelů také rozsekal.
   float prut=patro.y*7., naPrut=fwidth(prut);
-  if (naPrut>.6 ? mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),3.)>.5 : fract(prut)>max(.18,naPrut*1.1)) discard;
+  if (naPrut>.6) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.29,.26),mix(.34,.72,smoothstep(.6,1.7,naPrut)));
+  else if (fract(prut)>max(.18,naPrut*1.1)) discard;
 } else if (patro.x < -6.5) {
   diffuseColor.rgb *= .79 + .29*noise2(vec2(patro.y*79.,misto.y*3.1));
   if (fract(patro.y * 4.2) < .045) diffuseColor.rgb *= .55;

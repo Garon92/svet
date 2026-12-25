@@ -1,7 +1,8 @@
-import { DIL, omez } from './prostor.js?v=423d6fd3';
-import { sousedniZastavba, sirsiZastavba, typLouky } from './skladba.js?v=423d6fd3';
-import { HRISTE, LOUKA, PARK, ZAHRADA, zelen as zelenBarvy } from './puda.js?v=423d6fd3';
-import { zahon } from './osev.js?v=423d6fd3';
+import { DIL, omez } from './prostor.js?v=ee586d93';
+import { sousedniZastavba, sirsiZastavba, typLouky } from './skladba.js?v=ee586d93';
+import { HRISTE, LOUKA, PARK, ZAHRADA, zelen as zelenBarvy } from './puda.js?v=ee586d93';
+import { zahon } from './osev.js?v=ee586d93';
+import { vlaha } from './klima.js?v=ee586d93';
 
 // Kde a jaká tráva roste. Pracovní vlákno pro každý podrobný díl vyrobí mapu po metru
 // a stébla podle ní osadí až grafická karta (trava.js). Na bod připadají čtyři bajty:
@@ -14,14 +15,6 @@ export const DILKU = 48, VRCH = 2.6, BLOK = 8;
 export const DRUH = { travnik: 1, louka: 2, step: 3, rakos: 4, les: 5, tundra: 6, obili: 7, poust: 8, ryze: 9, kukurice: 10, slunecnice: 11 };
 const N = DIL, DOSAH = 127 / DILKU;
 
-// Kolik z možného výparu pokryjí srážky. Výpar podle Holdridge (1967): 58,93 mm ročně na
-// stupeň průměru, do kterého se mráz počítá jako nula. Pod čtvrtinou je poušť, do tří
-// čtvrtin step a savana, od jedné výš louka zůstane zelená většinu roku.
-export function vlaha(podnebi) {
-  if (!podnebi) return 1;
-  const t = (omez(podnebi.leden, 0, 30) + omez(podnebi.cervenec, 0, 30)) / 2;
-  return podnebi.srazky / (58.93 * Math.max(3, t));
-}
 // Jak silně letecký snímek srovnat s hnědou zemí: 1 v poušti a polopoušti, 0 tam, kde
 // srážky pokryjí aspoň 60 % možného výparu.
 export function suchoKraje(podnebi) {

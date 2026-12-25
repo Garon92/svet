@@ -66,9 +66,21 @@ sepsali ručně a hranice pozemků hra odhaduje, viz [Zdi a ploty kolem domů](p
 
 [Podíly štítů a valeb ve 200 zemích](../assets/planeta/strechy-zeme.js) vycházejí ze značek `roof:shape`
 v OpenStreetMap, © přispěvatelé, ODbL. Součty za země poskytuje
-[taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 25. 12. 2026. Sklony v 11 zemích jsme
-změřili na domech, u kterých mapa uvádí výšku střechy. Komíny a vikýře jsou odhad, viz
+[taginfo pro výřezy Geofabrik](https://taginfo.geofabrik.de/), staženo 25. 12. 2026. Podíl plochých střech je u zemí
+s málo nebo jednostranně zapsanými domy odhad. Komíny a vikýře jsou odhad všude, viz
 [Střechy, komíny a vikýře](planeta-strechy.md).
+
+Sklony a pravidlo pro plochou, nebo šikmou střechu jsme naladili na leteckém laseru z 25. 12. 2026. Hra si tahle data
+nestahuje, obsahuje jen výsledná čísla:
+
+| Země | Data | Licence |
+|---|---|---|
+| Francie | [LiDAR HD, model povrchu](https://www.data.gouv.fr/datasets/mns-lidar-hd/), IGN | Licence Ouverte 2.0 |
+| Nizozemsko | [AHN4 DSM](https://data.overheid.nl/dataset/36461-actueel-hoogtebestand-nederland-dsm--ahn4-), Rijkswaterstaat | CC0 |
+| Norsko | [Nasjonal høydemodell](https://hoydedata.no/), Kartverket | CC BY 4.0 |
+| Švýcarsko | [swissSURFACE3D Raster](https://www.swisstopo.admin.ch/en/height-model-swisssurface3d-raster), swisstopo | volné užití s uvedením zdroje |
+| Česko | [DMP OK](https://ags.cuzk.gov.cz/arcgis2/rest/services/dmp/ImageServer), ČÚZK | CC BY 4.0 |
+| Spojené státy | [3DEP](https://www.usgs.gov/3d-elevation-program), USGS | bez autorských práv |
 
 ### Vjezdy k domům
 

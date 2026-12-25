@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import { DIL } from '../assets/planeta/prostor.js';
-import { BLOK, DILKU, DRUH, VRCH, mapaTravy, prirodniTrava, travaMista, vlaha, vzdalenosti, vzrustPoli } from '../assets/planeta/mapa-travy.js';
+import { BLOK, DILKU, DRUH, VRCH, mapaTravy, prirodniTrava, travaMista, vzdalenosti, vzrustPoli } from '../assets/planeta/mapa-travy.js';
+import { vlaha } from '../assets/planeta/klima.js';
 import { NEJVIC, UROVNE, dosahTravy, hustotaStebel, poleStebel, poleVZaberu, rozdelPole } from '../assets/planeta/trava.js';
 import { Frustum, Matrix4, PerspectiveCamera, Vector3 } from '../assets/vendor/three-187/three.module.js';
 import { trsPodrostu } from '../assets/planeta/podrost.js';

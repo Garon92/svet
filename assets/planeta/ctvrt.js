@@ -1,10 +1,10 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=423d6fd3';
-import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=423d6fd3';
-import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=423d6fd3';
-import { podilObchodu, druhDomu } from './mistni-raz.js?v=423d6fd3';
-import { radovaCihla } from './stavivo-kraje.js?v=423d6fd3';
+import { omez, generator } from './prostor.js?v=ee586d93';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=ee586d93';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=ee586d93';
+import { podilObchodu, druhDomu } from './mistni-raz.js?v=ee586d93';
+import { radovaCihla } from './stavivo-kraje.js?v=ee586d93';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -179,7 +179,8 @@ export function sklonStrechy(arch, lokalni, profil, v, kostra) {
   if (arch===typ.palac) return .87;
   if (arch===typ.bungalov) return profil.valba<.2 ? .15 : .8;
   if (arch===typ.zdeny) return .83;
-  if (arch===typ.sklo || arch===typ.hala) return 0;
+  if (arch===typ.sklo) return 0;
+  if (arch===typ.hala) return .5;
   if (arch===typ.dvorec) return .85;
   if (arch===typ.kancelare || arch===typ.skola || arch===typ.pavlac) s*=.31;
   if (arch===typ.bytovy || arch===typ.letovisko || arch===typ.obchod) s*=.18;

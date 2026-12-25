@@ -1,5 +1,5 @@
-import { staraTovarna, stara, nova, zdena } from './sloh.js?v=423d6fd3';
-import { podSklem } from './sklenik.js?v=423d6fd3';
+import { staraTovarna, stara, nova, zdena } from './sloh.js?v=ee586d93';
+import { podSklem } from './sklenik.js?v=ee586d93';
 export { zdena };
 // Stěny, které mají v UV skutečné metry nad zemí a v každém vrcholu výšku a číslo stavby.
 export const vMetrech=k=>k===zed.svetlik || k===zed.kabina || k===zed.terminal || k===zed.hangar;

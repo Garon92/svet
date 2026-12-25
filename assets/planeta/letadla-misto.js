@@ -1,10 +1,10 @@
 // Která letadla na letišti stojí. Místo, směr a velikost jsou z leteckého snímku, sousední
 // svět převezme už nalezená, aby se při přeletu nic nepohnulo ani nepřebarvilo.
-import { spojDrahy } from './letiste.js?v=423d6fd3';
-import { letadlaNaSnimku } from './letadla-snimek.js?v=423d6fd3';
-import { TYPY, dotykaSe, naLetadle, smerLetadla } from './letadlo-tvar.js?v=423d6fd3';
-import { stopyLetadel, zahladLetadla } from './letadla-stopy.js?v=423d6fd3';
-import { uvnitr, vPlose } from './prostor.js?v=423d6fd3';
+import { spojDrahy } from './letiste.js?v=ee586d93';
+import { letadlaNaSnimku } from './letadla-snimek.js?v=ee586d93';
+import { TYPY, dotykaSe, naLetadle, smerLetadla } from './letadlo-tvar.js?v=ee586d93';
+import { stopyLetadel, zahladLetadla } from './letadla-stopy.js?v=ee586d93';
+import { uvnitr, vPlose } from './prostor.js?v=ee586d93';
 
 const SVET = 1024;
 

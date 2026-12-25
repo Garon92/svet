@@ -1,12 +1,12 @@
 // Kresba letiště v dlaždicích světa: povrch drah, barva na nich, červené cedule,
 // větrné rukávy a návěstidla. Co kde leží, připraví letiste.js.
-import { rozdelPruh } from './domy.js?v=423d6fd3';
+import { rozdelPruh } from './domy.js?v=ee586d93';
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { znackyDrah, tahy, druhPlochy, jeZpevnena, DRAHA, POJEZD, STOJANKA } from './letiste.js?v=423d6fd3';
-import { TYPY, naLetadle, dotykaSe, jeSoukrome } from './letadlo-tvar.js?v=423d6fd3';
-import { uvnitr } from './prostor.js?v=423d6fd3';
-import { kresliMost, kresliChodbu } from './nastupni-mosty.js?v=423d6fd3';
-import { rozmistiTechniku, kresliVuz, VOZY } from './letistni-technika.js?v=423d6fd3';
+import { znackyDrah, tahy, druhPlochy, jeZpevnena, DRAHA, POJEZD, STOJANKA } from './letiste.js?v=ee586d93';
+import { TYPY, naLetadle, dotykaSe, jeSoukrome } from './letadlo-tvar.js?v=ee586d93';
+import { uvnitr } from './prostor.js?v=ee586d93';
+import { kresliMost, kresliChodbu } from './nastupni-mosty.js?v=ee586d93';
+import { rozmistiTechniku, kresliVuz, VOZY } from './letistni-technika.js?v=ee586d93';
 
 const vzd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const ZLUTA = 0xe0ae2c, CERVENA = 0xb3241d, BILA = 0xf1f1ec;

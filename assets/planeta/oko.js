@@ -2,7 +2,7 @@
 // fotoaparát zvykne, a na slunci se zase vrátí. Kolik stínu je v záběru, odhadne pár paprsků
 // ve výškové mapě města (vyskova-mapa.js) i s korunami stromů. Mosty ani auta v ní nejsou.
 import * as T from '../vendor/three-187/three.module.js';
-import { korunaZabalene, vyskaZabalene } from './vyskova-mapa.js?v=423d6fd3';
+import { korunaZabalene, vyskaZabalene } from './vyskova-mapa.js?v=ee586d93';
 
 // Co je dál než tolik metrů, o jasu záběru rozhoduje málo.
 const DOHLED = 150;
