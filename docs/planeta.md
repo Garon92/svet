@@ -1,6 +1,6 @@
 # Živá planeta
 
-[Spustit výpravu do Ria](https://garon92.github.io/svet/?akce=zivaPlaneta) · [Atlas](../README.md) · [Podklady a licence](planeta-zdroje.md) · [Online výřezy](planeta-online.md)
+[Spustit výpravu do Ria](https://garon.cz/svet/?akce=zivaPlaneta) · [Atlas](../README.md) · [Podklady a licence](planeta-zdroje.md) · [Online výřezy](planeta-online.md)
 
 ## První výprava
 

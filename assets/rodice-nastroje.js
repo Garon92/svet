@@ -201,7 +201,7 @@ h1{font-size:44px;margin:0;color:#1c5d99}.mala{font-size:17px;margin:0;color:#55
 // Připomenutí do kalendáře (J086): týdně se opakující událost „Glóbus“ ve zvolené dny a čas – soubor .ics
 // si rodič otevře v kalendáři telefonu nebo počítače (prohlížeč sám bez aplikace připomínat neumí). Čas je místní.
 export const DNY_ICS = [['MO', 'Po'], ['TU', 'Út'], ['WE', 'St'], ['TH', 'Čt'], ['FR', 'Pá'], ['SA', 'So'], ['SU', 'Ne']];
-export function icsPripominky({ dny = ['MO', 'WE', 'FR'], cas = '17:00', minut = 15, od = new Date(), adresa = 'https://garon92.github.io/svet/' } = {}) {
+export function icsPripominky({ dny = ['MO', 'WE', 'FR'], cas = '17:00', minut = 15, od = new Date(), adresa = 'https://garon.cz/svet/' } = {}) {
   const [hod, min] = cas.split(':').map(Number);
   const dva = (n) => String(n).padStart(2, '0');
   const den = (d) => `${d.getFullYear()}${dva(d.getMonth() + 1)}${dva(d.getDate())}`;

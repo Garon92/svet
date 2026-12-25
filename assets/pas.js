@@ -332,7 +332,7 @@ export class Pas {
       g.textAlign = 'left';
       g.fillText(new Date().toLocaleDateString('cs-CZ'), 140, H - 130);
       g.textAlign = 'right';
-      g.fillText('garon92.github.io/svet', W - 140, H - 130);
+      g.fillText('garon.cz/svet', W - 140, H - 130);
     };
     const stav = h('p', { class: 'poznamka' });
     jmeno.addEventListener('input', kresli);

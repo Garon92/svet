@@ -950,6 +950,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (/\/mapy\/.+\.(png|pdf)$/.test(url.pathname)) return; // velké tiskové soubory se neukládají
+  if (url.pathname.includes('/svet/sluzba/')) return; // živá data (letadla, webkamery, písně) vždy ze sítě
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const ulozeny = await c.match(req);
     if (ulozeny) return ulozeny;

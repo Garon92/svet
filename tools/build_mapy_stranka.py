@@ -20,7 +20,7 @@ from pathlib import Path
 KOREN = Path(__file__).resolve().parent.parent
 KATALOG = KOREN / 'mapy' / 'katalog.json'
 VYSTUP = KOREN / 'mapy' / 'index.html'
-ADRESA = 'https://garon92.github.io/svet/'
+ADRESA = 'https://garon.cz/svet/'
 
 NADPIS = 'Mapy k tisku: slepé, vlajkové a přírodní mapy zdarma'
 POPIS = ('Slepé a obrysové mapy světadílů, celého světa a Česka na A4 v PDF i PNG a velké přírodní, vlajkové '

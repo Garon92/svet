@@ -281,7 +281,7 @@ export class Tisk {
     ctx.fillStyle = '#7a7a7a';
     ctx.font = '400 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Glóbus – atlas světa česky · garon92.github.io/svet · data Natural Earth, OpenStreetMap', OKRAJ, A.h - OKRAJ - PATA / 2 + 8);
+    ctx.fillText('Glóbus – atlas světa česky · garon.cz/svet · data Natural Earth, OpenStreetMap', OKRAJ, A.h - OKRAJ - PATA / 2 + 8);
     if (volby.barvy === 'cernobile') naSedou(ctx);
     return { polozky };
   }

@@ -48,7 +48,7 @@ OKRAJ = round(6 / 25.4 * DPI)      # 71 px = 6 mm: blíž ke kraji papíru podst
 SS = 2                             # vykreslení ve 2× rozlišení a zmenšení = vyhlazené hrany
 MAX_ANGLE = 150                    # body dál než 150° od středu zobrazení jsou na odvrácené straně
 VERZE = 2
-ADRESA = 'garon.cz/mapy'           # krátká adresa stránky Mapy k tisku, vede na garon92.github.io/svet/mapy/
+ADRESA = 'garon.cz/mapy'           # krátká adresa stránky Mapy k tisku, vede na garon.cz/svet/mapy/
 ADRESA_PT = 6.5                    # výška písma v bodech (asi 2 mm); šířka textu v Helvetice je 6,56násobek
 MIN_PLOCHA = 2500e6                # m²: menší ostrov výřez neurčuje (Azory, Kanárské ostrovy…), leda je na něm hlavní město
 VYNECHAT = {

@@ -29,7 +29,7 @@ v [`tools/render_slepe_mapy.py`](../tools/render_slepe_mapy.py).
 
 ## Stránka Mapy k tisku
 
-[`mapy/index.html`](../mapy/index.html) (na webu `https://garon92.github.io/svet/mapy/`) je obyčejná stránka bez
+[`mapy/index.html`](../mapy/index.html) (na webu `https://garon.cz/svet/mapy/`) je obyčejná stránka bez
 JavaScriptu se všemi mapami z katalogu: po oblastech, s náhledem, názvem, druhem a formátem a s přímými odkazy na PDF
 a PNG. Je pro vyhledávače a pro každého, kdo chce mapy rovnou vytisknout; tlačítko vede zpátky na mapy ke stažení
 v glóbu (`?akce=stahovani`). Ručně se needituje – vytváří ji [`tools/build_mapy_stranka.py`](../tools/build_mapy_stranka.py)

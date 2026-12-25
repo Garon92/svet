@@ -107,7 +107,7 @@ export function nastavOffline(api) {
     const b = e.currentTarget;
     const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
     if (!reg?.active) {
-      api.oznam('Uložit do zařízení jde jen na webu garon92.github.io/svet.', 6000);
+      api.oznam('Uložit do zařízení jde jen na webu garon.cz/svet.', 6000);
       return;
     }
     zapis(KLIC, 1);

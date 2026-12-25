@@ -2,9 +2,9 @@
 
 Interaktivní 3D atlas s českými názvy. Na glóbu můžeš hledat místa, zapínat mapové vrstvy, hrát zeměpisné kvízy a stáhnout si mapy k tisku.
 
-**[Otevřít atlas](https://garon92.github.io/svet/)** · [Katalog funkcí](docs/funkce.md) · [Mapy ke stažení](https://garon92.github.io/svet/?akce=stahovani) · [Mapy k tisku na jedné stránce](https://garon92.github.io/svet/mapy/)
+**[Otevřít atlas](https://garon.cz/svet/)** · [Katalog funkcí](docs/funkce.md) · [Mapy ke stažení](https://garon.cz/svet/?akce=stahovani) · [Mapy k tisku na jedné stránce](https://garon.cz/svet/mapy/)
 
-**[Živá planeta](https://garon92.github.io/svet/?akce=zivaPlaneta)** přidává výpravy s jetpackem. Vydej se na sedm fotografických výprav od pláže v Riu po vrchol Everestu. Přibliž mapu, namiř značku na místo a stiskni **Přistát tady**. Při dalším přiblížení přistaneš automaticky. Při letu se postupně načítá další krajina. [Ovládání a vývoj hry](docs/planeta.md) · [Původ dat](docs/planeta-zdroje.md)
+**[Živá planeta](https://garon.cz/svet/?akce=zivaPlaneta)** přidává výpravy s jetpackem. Vydej se na sedm fotografických výprav od pláže v Riu po vrchol Everestu. Přibliž mapu, namiř značku na místo a stiskni **Přistát tady**. Při dalším přiblížení přistaneš automaticky. Při letu se postupně načítá další krajina. [Ovládání a vývoj hry](docs/planeta.md) · [Původ dat](docs/planeta-zdroje.md)
 
 ## Práce s projektem
 

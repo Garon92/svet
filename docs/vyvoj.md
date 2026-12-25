@@ -67,7 +67,8 @@ Soubory webu najdeš v [assets/](../assets/).
 
 [Cloudflare Worker](../tools/sluzba/) na to, co prohlížeč sám nesmí: název písně z vysílání rádií
 (`/pisen`), skutečná letadla v okolí (`/letadla`, adsb.fi) a webkamery (`/kamery`, Windy Webcams API – klíč uloží `tools/sluzba/klic-windy.sh`, jen jako tajemství
-Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresa
+Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Na garon.cz/svet se ptá přes
+`garon.cz/svet/sluzba/`, data ze služby tam předává garon.cz. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresa
 je v `assets/sluzba.js` (`SLUZBA`; po uložení klíče Windy i `KAMERY = true`). Bez služby (prázdné `SLUZBA`) glóbus funguje
 dál – letadla jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo. Bezplatný Worker má limit 100 000 dotazů
 denně (pak do půlnoci UTC neodpovídá, nic se neplatí) – Glóbus se proto ptá šetrně: Teď hraje po změně písničky až kousek
@@ -87,7 +88,8 @@ Statický web tvoří `index.html`, `assets/`, `data/` a `mapy/`. Před zveřejn
 - **WebKit**, který používá i Safari na iPadu, spustí [kratší test](../tools/test_webkit.cjs). Při chybě ho jednou zopakuje.
 - **Příprava balíčku** ověří dokumentaci, emoji a bodové vrstvy. Skript `tools/verze.py` přidá k odkazům verzi podle obsahu a aktualizuje soubory pro offline režim v `sw.js`. Prohlížeč tak použije soubory ze stejné verze webu.
 
-GitHub Pages nasadí balíček po úspěchu všech kontrol. Novější push může zrušit rozběhnutou kontrolu starší verze. Zveřejňování má vlastní frontu. V souhrnu běhu najdeš časy kroků od nejpomalejšího. Pokud část selže, přiloží snímek obrazovky.
+GitHub Pages nasadí balíček po úspěchu všech kontrol. Adresa webu je garon.cz/svet: garon.cz podává stejné soubory z GitHub Pages, nová
+verze je tam hned. Novější push může zrušit rozběhnutou kontrolu starší verze. Zveřejňování má vlastní frontu. V souhrnu běhu najdeš časy kroků od nejpomalejšího. Pokud část selže, přiloží snímek obrazovky.
 
 ### Co pokrývá test webu
 
