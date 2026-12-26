@@ -17,14 +17,14 @@
 //    služby se drží 12 hodin, prohlížeč si odpověď nechá 6 hodin.
 //  • GET /kamery/svet?z=cz  →  totéž pro jeden stát (dvoupísmenný kód) – glóbus si ho řekne, když se přiblížíš nad stát.
 //
-// Nic neukládá a nic neloguje. Odpověď smí číst jen Glóbus (garon92.github.io) a jeho testovací verze na tomhle počítači.
+// Nic neukládá a nic neloguje. Odpověď smí číst jen Glóbus (garon.cz a garon92.github.io) a jeho testovací verze na tomhle počítači.
 // Nasazení (jednou): cd tools/sluzba && npx wrangler deploy – adresu pak zapsat do assets/sluzba.js (SLUZBA).
 // Zkouška na počítači: npx wrangler dev – a pak http://localhost:8787/pisen?u=https://…
 import { connect } from 'cloudflare:sockets';
 
 const UA = 'AtlasSvetaGlobus/1.0 (static educational website)';
 // Číst odpověď smí jen Glóbus (a jeho testovací verze na tomhle počítači).
-const PUVODY = [/^https:\/\/garon92\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const PUVODY = [/^https:\/\/garon\.cz$/, /^https:\/\/garon92\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const LIMIT_CASU = 9000; // déle se nečeká – rádio asi nevysílá
 const LIMIT_ZVUKU = 400_000; // nejvýš tolik bajtů zvuku do bloku metadat (rádia ho posílají po 8–64 kB)
 const LIMIT_HLAVICEK = 16_384;

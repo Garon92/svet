@@ -67,11 +67,10 @@ Soubory webu najdeš v [assets/](../assets/).
 
 [Cloudflare Worker](../tools/sluzba/) na to, co prohlížeč sám nesmí: název písně z vysílání rádií
 (`/pisen`), skutečná letadla v okolí (`/letadla`, adsb.fi) a webkamery (`/kamery`, Windy Webcams API – klíč uloží `tools/sluzba/klic-windy.sh`, jen jako tajemství
-Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Na garon.cz/svet se ptá přes
-`garon.cz/svet/sluzba/`, data ze služby tam předává garon.cz. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresa
+Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus (garon.cz a garon92.github.io), nic neukládá. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresa
 je v `assets/sluzba.js` (`SLUZBA`; po uložení klíče Windy i `KAMERY = true`). Bez služby (prázdné `SLUZBA`) glóbus funguje
 dál – letadla jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo. Bezplatný Worker má limit 100 000 dotazů
-denně (pak do půlnoci UTC neodpovídá, nic se neplatí) – Glóbus se proto ptá šetrně: Teď hraje po změně písničky až kousek
+denně, společný pro celý účet Cloudflaru (pak do půlnoci UTC neodpovídá, nic se neplatí) – Glóbus se proto ptá šetrně: Teď hraje po změně písničky až kousek
 před jejím koncem (délka z katalogu iTunes), u rádia bez názvů písní a na skryté stránce řidčeji; letadla jednou za 20 s
 (bez doteku mapy jednou za minutu, posun v už načteném okruhu se neptá); webkamery stejnou oblast čtvrt hodiny nehledají.
 
