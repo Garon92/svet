@@ -398,6 +398,33 @@ export class Souboj {
     return orez;
   }
 
+  // Rychlé starty: hotová hra na jedno klepnutí (jména a zvířátka hráčů zůstanou).
+  rychleStarty() {
+    const n = this.nastaveni;
+    const clovek = (i) => ({ ...n.mista[i], typ: 'clovek', avatar: n.mista[i]?.avatar || AVATARY[i] });
+    return [
+      ['⚡', 'Rychlá hra', 'Kraje Česka, ty a počítač', { mapa: 'cesko', delka: 'kratka', obtiznost: 'lehky', mista: [clovek(0), { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] }],
+      ['👨‍👩‍👧', 'Ve dvou', 'Evropa, dva hráči a počítač', { mapa: 'evropa', delka: 'stredni', obtiznost: 'stredni', mista: [clovek(0), clovek(1), { typ: 'pc' }, { typ: 'nikdo' }] }],
+      ['🌍', 'Velký souboj', 'Celý svět, ty a dva počítače', { mapa: 'svet', delka: 'dlouha', obtiznost: 'stredni', mista: [clovek(0), { typ: 'pc' }, { typ: 'pc' }, { typ: 'nikdo' }] }],
+    ];
+  }
+
+  // Nová hra podle nastavení, nebo podle rychlého startu.
+  novaHra(preset = null) {
+    if (preset) Object.assign(this.nastaveni, preset);
+    this.uloz();
+    // Před úplně první hrou krátká ukázka pravidel (E001) – pak už ne.
+    if (!navodVidel()) return this.ukazNavod(() => this.start());
+    return this.start();
+  }
+
+  // Odkaz rovnou do hry (?akce=souboj&hned=1): Rychlá hra bez nastavování. Kdo má rozehráno, dostane nejdřív
+  // nabídku pokračovat – ta je v nastavení nahoře a rychlé starty hned pod ní.
+  rychlaHra() {
+    this.otevri();
+    if (!this.ulozeneHry().length) this.novaHra(this.rychleStarty()[0][3]);
+  }
+
   ukazNastaveni(zprava = null) {
     const n = this.nastaveni;
     const m = MAPY_SOUBOJE[n.mapa];
@@ -455,22 +482,10 @@ export class Souboj {
     const kol = n.delka === 'mapa' ? Math.ceil(POCTY[n.mapa] / hracu) + 4 : DELKA[n.delka][1];
     const minut = Math.max(5, Math.round((kol * hracu * 24) / 60));
     const maPc = n.mista.some((x) => x.typ === 'pc');
-    // Rychlý start: hotová hra na jedno klepnutí (jména a zvířátka hráčů zůstanou).
-    const clovek = (i) => ({ ...n.mista[i], typ: 'clovek', avatar: n.mista[i]?.avatar || AVATARY[i] });
-    const rychle = [
-      ['⚡', 'Rychlá hra', 'Kraje Česka, ty a počítač', { mapa: 'cesko', delka: 'kratka', obtiznost: 'lehky', mista: [clovek(0), { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] }],
-      ['👨‍👩‍👧', 'Ve dvou', 'Evropa, dva hráči a počítač', { mapa: 'evropa', delka: 'stredni', obtiznost: 'stredni', mista: [clovek(0), clovek(1), { typ: 'pc' }, { typ: 'nikdo' }] }],
-      ['🌍', 'Velký souboj', 'Celý svět, ty a dva počítače', { mapa: 'svet', delka: 'dlouha', obtiznost: 'stredni', mista: [clovek(0), { typ: 'pc' }, { typ: 'pc' }, { typ: 'nikdo' }] }],
-    ];
+    const rychle = this.rychleStarty();
     // Nová hra přes rozehranou: nejdřív se zeptat (rozehraná by se smazala).
     const nova = (preset = null) => {
-      const spust = () => {
-        if (preset) Object.assign(n, preset);
-        this.uloz();
-        // Před úplně první hrou krátká ukázka pravidel (E001) – pak už ne.
-        if (!navodVidel()) return this.ukazNavod(() => this.start());
-        return this.start();
-      };
+      const spust = () => this.novaHra(preset);
       const box = this.panel.querySelector('.souboj-pokracovat');
       // Rozehrané hry zůstanou uložené – jen když už jsou tři, při uložení nové se smaže ta nejstarší.
       if (ulozene.length < MAX_ULOZENYCH || !box) return spust();

@@ -2064,6 +2064,9 @@ body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj
 
 /* Dnes večer na obloze a vesmírné nástroje (dialogy). */
 .dialog-nebe, .dialog-nastroj { width: min(760px, calc(100vw - 24px)); }
+/* List k tisku otevřený odkazem: celý papír A4 zmenšený na šířku okna (tisk-kraje.js, ukazList). */
+.tisk-papir { margin-top: 14px; box-sizing: border-box; overflow: hidden; background: #fff; border-radius: 6px; }
+.tisk-nahled { display: block; border: 0; background: #fff; color-scheme: light; transform-origin: 0 0; pointer-events: none; }
 .nebe-obsah, .nastroj-obsah { padding: 4px 22px 22px; max-height: min(72vh, 760px); overflow-y: auto; overscroll-behavior: contain; }
 .nebe-cast { margin: 4px 0 14px; }
 .nebe-cast h3 { margin: 10px 0 6px; font-size: calc(16px * var(--pismo)); }

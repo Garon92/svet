@@ -598,6 +598,8 @@ const UVITANI = (() => {
     return true;
   } catch { return false; }
 })();
+// Kdo přišel odkazem na konkrétní věc (hra, výprava, stát…), dostane rovnou ji. Uvítání by leželo přes ni, počká na příště.
+const Z_ODKAZU = /[?&](akce|vyprava|lekce|stat|kraj|vyzva|mapa|pas|pripojit|prehled|otazky|vysledek)=/.test(location.search);
 const stav = {
   podklad: PODKLADY[ulozene.podklad] ? ulozene.podklad : 'satelit',
   vrstvy: {}, info: {}, katalog: null, vybrany: null, vybranyKraj: null, hover: null, hoverKraj: null, detail: false,
@@ -8731,7 +8733,7 @@ infoP.then(() => {
   // Klidný start: nic samo nevyskočí – žádný průvodce ani okno Co je nového (novinky jsou v nápovědě).
   // Jen na novém zařízení jedna nabídka prohlídky (jde přeskočit) a vracejícímu se návštěvníkovi krátké oznámení
   // o dnešním svátku, které samo zmizí.
-  if (UVITANI) setTimeout(ukazUvitani, 1200);
+  if (UVITANI && !Z_ODKAZU) setTimeout(ukazUvitani, 1200);
   const text = NAVRAT ? svatekKOznameni() || '' : '';
   if (text) setTimeout(() => oznam(text, text.length > 80 ? 7500 : 5000), 2500);
   setTimeout(() => jidla().catch(() => {}), 3000);
@@ -9657,9 +9659,17 @@ Promise.all([infoP, mapaPripravena]).then(() => {
     else oznam('🤔 Lekci z odkazu jsem nenašel – odkaz je možná neúplný.', 6000);
   } else if (q.get('akce')) {
     // ?akce=kviz, ?akce=souboj… – zkratky aplikace (manifest) a odkazy na hru. Skrytá témata se neotevřou.
+    // S &hned=1 začne kvíz rovnou první otázkou a Souboj Rychlou hrou, bez nastavování (zastávky tras na garon.cz).
     const klic = q.get('akce');
-    if (Object.prototype.hasOwnProperty.call(AKCE, klic) && !skrytaAkce(klic)) AKCE[klic]();
-    else oznam('🤔 Tohle z odkazu tu nemám – odkaz je možná neúplný.', 6000);
+    const hned = q.has('hned');
+    if (!Object.prototype.hasOwnProperty.call(AKCE, klic) || skrytaAkce(klic)) oznam('🤔 Tohle z odkazu tu nemám – odkaz je možná neúplný.', 6000);
+    else if (hned && klic === 'souboj') nactiSouboj().then((s) => s?.rychlaHra()).catch(() => {});
+    else {
+      // List k tisku se z odkazu nejdřív ukáže a vytiskne se až tlačítkem (tisk-kraje.js, ukazList).
+      window.globus.nahledTisku = /^tisk[A-Z]/.test(klic);
+      Promise.resolve(AKCE[klic]()).catch(() => {}).then(() => { window.globus.nahledTisku = false; });
+      if (hned && kviz.otevreny) kviz.start();
+    }
   } else if (q.get('vyprava')) {
     const v = VYPRAVY.find((x) => x.id === q.get('vyprava'));
     if (v && vypravy) {

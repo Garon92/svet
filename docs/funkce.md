@@ -108,6 +108,9 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   *🔗 Poslat lekci kamarádovi*.
 - **Odkaz na hru:** `?akce=kviz`, `?akce=souboj`, `?akce=den`… otevře rovnou kvíz, Souboj nebo otázku dne (klíče jako
   dlaždice v nabídce; skrytá témata se neotevřou). Stejné odkazy používají zkratky nainstalované aplikace (manifest).
+  S `&hned=1` začne kvíz rovnou první otázkou a Souboj o mapu Rychlou hrou, bez nastavování (`?akce=kvizZvuky&hned=1`,
+  `?akce=souboj&hned=1`). List k tisku (`?akce=tiskGlobusu`, `?akce=tiskMapyPokladu`…) se z odkazu nejdřív ukáže a vytiskne
+  se až tlačítkem. Uvítání pro nové zařízení na odkaz nevyskočí, počká na příští otevření.
 
 ## Přístupnost, hlas a čtení
 

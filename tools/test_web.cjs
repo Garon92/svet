@@ -488,6 +488,13 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         await p.keyboard.press('Escape');
         const u9 = await stavUvitani();
         ocekavej(fokusNaAno && !u9.je && u9.ulozeno === 'hotovo' && !u9.prohlidka, `Esc v nabídce ji přeskočí (${JSON.stringify({ fokusNaAno, je: u9.je, ulozeno: u9.ulozeno })})`);
+        // Odkaz na konkrétní věc otevře rovnou ji: nabídka na ni nepoleze a počká na další otevření.
+        await p.evaluate(() => localStorage.setItem('globus-uvitani', 'ceka'));
+        await p.goto(`${ADRESA}/?akce=krmeniZvirat`, OTEVRI);
+        await otevri(false);
+        const u10 = await stavUvitani();
+        const zOdkazu = await p.evaluate(() => document.querySelector('dialog[open] h2')?.textContent || '');
+        ocekavej(!u10.je && u10.ulozeno === 'ceka' && /Krmení zvířat/.test(zOdkazu), `odkaz: rovnou jeho obsah bez uvítání (${JSON.stringify({ je: u10.je, ulozeno: u10.ulozeno, zOdkazu })})`);
         // Prohlídka spuštěná jinudy (hlas, hledání) nabídku taky vyřídí.
         await p.evaluate(() => localStorage.setItem('globus-uvitani', 'ceka'));
         await p.reload(OTEVRI);
@@ -12901,6 +12908,33 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await page.waitForFunction(() => /Státní symboly/.test(document.querySelector('#skola:not([hidden])')?.textContent || ''), null, { timeout: 90_000 });
     await page.goto(`${ADRESA}/?akce=nesmysl#pohled=2.5/48/15`, OTEVRI);
     await page.waitForFunction(() => /z\sodkazu tu nemám/.test(document.getElementById('oznameni')?.textContent || ''), null, { timeout: 90_000 });
+    // Zastávky tras na garon.cz: s &hned=1 začne kvíz rovnou první otázkou a Souboj Rychlou hrou, bez nastavování.
+    await page.goto(`${ADRESA}/?akce=kvizZvuky&hned=1#pohled=2.5/48/15`, OTEVRI);
+    await page.waitForSelector('#kviz:not([hidden]) .kviz-hlava', { timeout: 90_000 });
+    ocekavej(await page.evaluate(() => window.globus.kviz.nastaveni.tema === 'zvuky' && !!document.querySelector('#kviz audio') && !document.querySelector('#kviz .kviz-hned')),
+      'odkaz s &hned=1 otevře rovnou první otázku kvízu');
+    await klikni(page, '#kviz > .zavrit');
+    await page.evaluate(() => { for (const k of ['globus-souboj-hra', 'globus-souboj-navod']) localStorage.removeItem(k); });
+    await page.goto(`${ADRESA}/?akce=souboj&hned=1#pohled=2.5/48/15`, OTEVRI);
+    await page.waitForSelector('#souboj:not([hidden]) .souboj-navod-hrat', { timeout: 90_000 });
+    await klikni(page, '#souboj .souboj-navod-hrat');
+    await page.waitForFunction(() => window.globus.souboj?.hra?.mapa === 'cesko' && window.globus.souboj.hra.hraci.length === 2, null, { timeout: 60_000 });
+    ocekavej(await page.evaluate(() => !document.querySelector('#souboj .souboj-rychla')), 'odkaz s &hned=1 rozehraje Souboj o mapu na krajích Česka');
+    await page.evaluate(() => window.globus.souboj.zavri({ ulozit: false }));
+    // List k tisku se z odkazu nejdřív ukáže celý na šířku okna, do tisku jde až tlačítkem.
+    await page.goto(`${ADRESA}/?akce=tiskMapyPokladu#pohled=2.5/48/15`, OTEVRI);
+    await page.waitForFunction(() => document.querySelector('dialog.tisk-list[open] iframe')?.style.transform, null, { timeout: 90_000 });
+    const list = await page.evaluate(() => {
+      const d = document.querySelector('dialog.tisk-list');
+      const [papir, ram] = ['.tisk-papir', 'iframe'].map((v) => d.querySelector(v).getBoundingClientRect());
+      return { nadpis: d.querySelector('iframe').contentDocument.querySelector('h1').textContent, tiskne: !!document.querySelector('iframe.tisk-ramec'),
+        vejdeSe: ram.left >= papir.left && ram.right <= papir.right + 1 && ram.bottom <= papir.bottom + 1 && papir.height - ram.height < 90 };
+    });
+    ocekavej(/Mapa pokladu/.test(list.nadpis) && !list.tiskne && list.vejdeSe, `list k tisku z odkazu se nejdřív ukáže (${JSON.stringify(list)})`);
+    await klikni(page, 'dialog.tisk-list .tlacitko-start');
+    await page.waitForSelector('iframe.tisk-ramec', { state: 'attached', timeout: 10_000 });
+    await klikni(page, 'dialog.tisk-list .zavrit');
+    await page.waitForFunction(() => !document.querySelector('dialog.tisk-list') && !window.globus.nahledTisku, null, { timeout: 10_000 });
     await page.goto(`${ADRESA}/?stat=FRA#pohled=2.5/48/15`, OTEVRI);
     await page.waitForFunction(() => document.querySelector('#info:not([hidden]) h2')?.textContent.includes('Francie'), null, { timeout: 90_000 });
     krok('odkaz s pasem z jiného zařízení');

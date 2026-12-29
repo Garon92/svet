@@ -1,4 +1,6 @@
 // Slepá mapa krajů Česka k vybarvení (na tisk): obrysy krajů s čísly, seznam krajů a úkoly k vybarvení.
+import { h } from './dom.js?v=0e2abc97';
+
 // „1 milion“, „3 miliony“, „12 milionů“, „1,5 milionu“ (tisk se načítá bez dalších modulů).
 const milionu = (m) => { const x = Math.round(m * 10) / 10; const t = String(x).replace('.', ','); return `${t} ${!Number.isInteger(x) ? 'milionu' : x === 1 ? 'milion' : x <= 4 ? 'miliony' : 'milionů'}`; };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -663,8 +665,40 @@ h1{font-size:22px;margin:0 0 1mm}.uvod{font-size:12.5px;color:#444;margin:0 0 3m
 ${ukoly}<p class="pata">Glóbus – atlas světa česky</p></body></html>`;
 }
 
+// List z odkazu (?akce=tisk…, třeba ze zastávky trasy na garon.cz). Okno tisku otevřené samo od sebe by po zavření
+// nechalo jen glóbus a v mobilu se bez klepnutí otevřít nemusí. List se proto nejdřív ukáže a tiskne se až tlačítkem.
+export function ukazList(html) {
+  const nazev = /<title>([^<]*)/.exec(html)?.[1] || 'List k tisku';
+  const strana = /@page ?\{[^}]*landscape/.test(html) ? 297 : 210;
+  const okraj = Number(/@page ?\{[^}]*margin: ?(\d+)/.exec(html)?.[1] || 0);
+  const sirka = ((strana - 2 * okraj) * 96) / 25.4; // z milimetrů na obrazovkové body
+  const ram = h('iframe', { class: 'tisk-nahled', title: `Náhled: ${nazev}`, tabindex: '-1', srcdoc: html, style: `width:${sirka}px` });
+  const papir = h('div', { class: 'tisk-papir', style: `padding:${(100 * okraj) / strana}%` }, ram);
+  const zmensi = () => {
+    const vyska = ram.contentDocument?.documentElement?.scrollHeight;
+    if (!vyska || !papir.clientWidth) return;
+    const k = (papir.clientWidth * (1 - (2 * okraj) / strana)) / sirka;
+    ram.style.height = `${vyska}px`;
+    ram.style.transform = `scale(${k})`;
+    ram.style.marginBottom = `${vyska * (k - 1)}px`; // zmenšený rámec si jinak drží původní výšku
+  };
+  const d = h('dialog', { class: 'dialog dialog-nastroj tisk-list', 'aria-labelledby': 'tisk-list-nadpis' },
+    h('div', { class: 'dialog-hlava' },
+      h('div', {}, h('h2', { id: 'tisk-list-nadpis' }, `🖨️ ${nazev}`), h('p', {}, 'Vytiskni ho na papír A4, nebo ho ulož jako PDF.')),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+    h('div', { class: 'nastroj-obsah' },
+      h('button', { type: 'button', class: 'tlacitko-start', onclick: () => tiskniHtml(html) }, '🖨️ Vytisknout'), papir));
+  ram.addEventListener('load', zmensi);
+  window.addEventListener('resize', zmensi);
+  d.addEventListener('close', () => { window.removeEventListener('resize', zmensi); d.remove(); });
+  document.body.append(d);
+  d.showModal();
+  return ram;
+}
+
 // Obecný tisk hotového HTML (A4) přes skrytý rámec – použijí ho i jiné moduly (pracovní list výpravy).
 export function tiskniHtml(html) {
+  if (window.globus?.nahledTisku) return ukazList(html);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');

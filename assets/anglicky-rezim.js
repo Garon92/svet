@@ -358,7 +358,7 @@ export const SLOVNIK = {
   '🌳 Kdo žije v jaké krajině?': '🌳 Who lives in which landscape?', '⛰️ Nejvyšší hory států': "⛰️ Countries' highest mountains",
   '🏜️ Pouště a pralesy': '🏜️ Deserts and rainforests', '👋 Jak se zdraví ve světě?': '👋 How do people say hello?',
   '🌍 Odkud je to? Oblečení, domy, tance': '🌍 Where is it from? Clothes, houses, dances', '⏳ Co bylo dřív?': '⏳ What came first?',
-  '🧭 Objevitelé': '🧭 Explorers', '🤔 Pravda, nebo lež?': '🤔 True or false?', '🖨️ Vytisknout na papír': '🖨️ Print on paper', '🌍 Státy': '🌍 Countries',
+  '🧭 Objevitelé': '🧭 Explorers', '🤔 Pravda, nebo lež?': '🤔 True or false?', '🖨️ Vytisknout na papír': '🖨️ Print on paper', '🖨️ Vytisknout': '🖨️ Print', 'Vytiskni ho na papír A4, nebo ho ulož jako PDF.': 'Print it on A4 paper or save it as a PDF.', '🌍 Státy': '🌍 Countries',
   '🦁 Zvířata světa': '🦁 World animals', '🐾 Zvířata': '🐾 Animals', '🇨🇿 Česko': '🇨🇿 Czechia', 'Největší státy světa': "The world's largest countries",
   '✔ Hotovo': '✔ Done', '↩ Vrátit poslední': '↩ Undo last', 'Ukončit souboj': 'End the battle',
   '📍 Přidat místo kliknutím do mapy': '📍 Add a place by clicking the map', 'Glóbus – celá mapa': 'Globe – whole map',
