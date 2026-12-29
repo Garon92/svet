@@ -20,27 +20,30 @@ export function vzdalenostKm([la1, lo1], [la2, lo2]) {
 }
 export const dobaLetu = (km) => km / 850 + 0.5;
 
-// Kolik minut je pásmo před UTC v daný okamžik (bere v úvahu letní čas).
-function posunMinut(tz, okamzik) {
+// Místní datum a čas v pásmu jako celé minuty (bere v úvahu letní čas).
+function mistniMinuty(tz, okamzik) {
   const casti = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
     .formatToParts(okamzik).filter((p) => p.type !== 'literal').map((p) => [p.type, Number(p.value)]));
-  return (Date.UTC(casti.year, casti.month - 1, casti.day, casti.hour, casti.minute) - okamzik.getTime()) / 60000;
+  return Date.UTC(casti.year, casti.month - 1, casti.day, casti.hour, casti.minute) / 60000;
 }
+// Kolik minut je pásmo před UTC. Vteřiny se zahazují na obou stranách, jinak by rozdíl nevyšel na celé minuty.
+const posunMinut = (tz, okamzik) => mistniMinuty(tz, okamzik) - Math.floor(okamzik.getTime() / 60000);
 
 /** Spočítá přílet: odlet v hodina:minuta místního času odletového města (dnes). */
 export function spocitejLet(z, kam, hodina, minuta) {
   const ted = new Date();
-  // Odlet dnes v zadaný místní čas odletového města.
-  const odletUtc = new Date(Date.UTC(ted.getUTCFullYear(), ted.getUTCMonth(), ted.getUTCDate(), hodina, minuta) - posunMinut(z[3], ted) * 60000);
+  // Odlet dnes v zadaný místní čas; „dnes“ podle kalendáře odletového města, na druhém konci světa může být jiný den.
+  const pulnoc = Math.floor(mistniMinuty(z[3], ted) / 1440) * 1440;
+  const odletUtc = new Date((pulnoc + hodina * 60 + minuta - posunMinut(z[3], ted)) * 60000);
   const km = vzdalenostKm([z[1], z[2]], [kam[1], kam[2]]);
-  const hodin = dobaLetu(km);
-  const prilet = new Date(odletUtc.getTime() + hodin * 3600000);
+  const minut = Math.round(dobaLetu(km) * 60);
+  const prilet = new Date(odletUtc.getTime() + minut * 60000);
   const rozdil = (posunMinut(kam[3], prilet) - posunMinut(z[3], odletUtc)) / 60;
   const fmt = (d, tz) => d.toLocaleString('cs-CZ', { timeZone: tz, weekday: 'long', hour: '2-digit', minute: '2-digit' });
   const denOdlet = new Intl.DateTimeFormat('en-CA', { timeZone: z[3] }).format(odletUtc);
   const denPrilet = new Intl.DateTimeFormat('en-CA', { timeZone: kam[3] }).format(prilet);
   const posunDne = Math.round((Date.parse(denPrilet) - Date.parse(denOdlet)) / 86400000);
-  return { km, hodin, odlet: fmt(odletUtc, z[3]), prilet: fmt(prilet, kam[3]), rozdil, posunDne };
+  return { km, minut, odlet: fmt(odletUtc, z[3]), prilet: fmt(prilet, kam[3]), rozdil, posunDne };
 }
 
 export function otevriLetovyCas() {
@@ -60,8 +63,10 @@ export function otevriLetovyCas() {
     const k = MESTA_CASU[kam.value];
     if (z === k) { vysledek.textContent = 'Vyber dvě různá města.'; return; }
     const r = spocitejLet(z, k, hh, mm);
-    const rozdil = r.rozdil === 0 ? 'mají stejný čas' : `mají o ${Math.abs(r.rozdil).toString().replace('.', ',')} ${Math.abs(r.rozdil) === 1 ? 'hodinu' : Math.abs(r.rozdil) < 5 ? 'hodiny' : 'hodin'} ${r.rozdil > 0 ? 'víc' : 'míň'}`;
-    const text = `✈️ Let ${z[0]} → ${k[0]} je dlouhý asi ${Math.round(r.km / 100) * 100} km a trvá asi ${Math.floor(r.hodin)} h ${Math.round((r.hodin % 1) * 60)} min. Odlet: ${r.odlet} (${z[0]}). Přílet: ${r.prilet} místního času${r.posunDne > 0 ? ` – to už je další den!` : r.posunDne < 0 ? ' – ještě předchozího dne!' : ''}. V ${k[0] === 'Praha' ? 'Praze' : 'cíli'} ${rozdil} než v ${z[0] === 'Praha' ? 'Praze' : 'místě odletu'}.`;
+    const o = Math.abs(r.rozdil);
+    const slovo = o === 1 ? 'hodinu' : o < 5 || !Number.isInteger(o) ? 'hodiny' : 'hodin';
+    const rozdil = o === 0 ? 'mají stejný čas jako' : `mají o ${String(o).replace('.', ',')} ${slovo} ${r.rozdil > 0 ? 'víc' : 'míň'} než`;
+    const text = `✈️ Let ${z[0]} → ${k[0]} je dlouhý asi ${Math.round(r.km / 100) * 100} km a trvá asi ${Math.floor(r.minut / 60)} h ${r.minut % 60} min. Odlet: ${r.odlet} (${z[0]}). Přílet: ${r.prilet} místního času${r.posunDne > 0 ? ' – to už je další den!' : r.posunDne < 0 ? ' – ještě předchozího dne!' : '.'} V ${k[0] === 'Praha' ? 'Praze' : 'cíli'} ${rozdil} v ${z[0] === 'Praha' ? 'Praze' : 'místě odletu'}.`;
     vysledek.textContent = text;
     ctiSam(text, { zpozdeni: 200 });
   };

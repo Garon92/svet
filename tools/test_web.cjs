@@ -7309,6 +7309,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         return v;
       });
       ocekavej(/Praha → Tokio/.test(let1.tokio) && /Přílet/.test(let1.tokio) && /Los Angeles/.test(let1.la), `let přes časová pásma (${let1.tokio.slice(0, 80)})`);
+      ocekavej(/V cíli mají o [78] hodin víc než v Praze\.$/.test(let1.tokio) && /V cíli mají o [89] hodin míň než v Praze\.$/.test(let1.la), `rozdíl časových pásem je v celých hodinách (${let1.tokio.slice(-45)} / ${let1.la.slice(-45)})`);
 
       // Kam o víkendu (H037): domov v Brně, předpověď podvržená (celý týden prší) – první skupina tipů je pod střechu.
       const dnyTydne = await page.evaluate(() => [...Array(9)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() + i - 1);
