@@ -15,6 +15,11 @@ do místa uprostřed mapy. Ze vzdáleného pohledu a z přímého odkazu přista
 Klepni na název místa nahoře a vyber si fotografickou výpravu. Ke každé splněné
 výpravě přibude fajfka. Fotku si prohlédneš v cestovatelském deníku.
 
+Nevíš, kde jsi? Vrať se tlačítkem **Glóbus** nebo klávesou Esc. Mapa se přesune
+nad místo, kam cesta vedla. Značka **Přistát tady** leží přímo na něm a žlutý
+trojúhelník ukazuje směr posledního pohledu. Mapa se oddálí tak, aby zůstalo vidět
+i místo, kde cesta začala. Klepnutím na žlutou tečku se dozvíš, co tu je.
+
 | Místo | Co stojí za to zkusit |
 | --- | --- |
 | Praia Vermelha, Brazílie | Vzlétnout alespoň 80 m nad pláž v Riu, vyfotit pobřeží a sledovat lanovku. |
@@ -57,7 +62,7 @@ vysvětluje panel **Data**.
 | Přesun k blízkému chodníku nebo pěšině | U | Název místa → Přejít na ulici |
 | Zvýraznění původu dat | M | Ovládání → M nebo Data → Zvýraznit původ v krajině |
 | Co pochází z mapy, návod | I, H | Data, Ovládání |
-| Návrat | Esc | Glóbus |
+| Návrat na glóbus nad místo, kde právě jsi | Esc | Glóbus |
 
 **Ovládání** otevřeš otazníkem nebo klávesou H. Přímo v něm můžeš zvolit třeba M.
 K osobnímu autu nebo dodávce přijď po zemi na šest metrů. Pokud mezi vámi stojí plot,
@@ -112,6 +117,12 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   souřadnice a natočení mapy. Vyhledání, programový přelet a načtení uloženého pohledu
   hru automaticky nespouštějí. Po návratu se automatika obnoví až při oddálení pod 18.
   Po zavření nabídky křížkem je potřeba oddálit pod 11.
+- Při zavření předá hra atlasu poslední polohu a směr pohledu. Atlas na místo položí
+  šipku a přeletí nad něj. Přiblížení volí `zoomNavratu` podle vzdálenosti od středu, ze kterého
+  se přistávalo. Nikdy není menší než pro zobrazení značky. Bez internetu stačí 5, protože
+  záložní mapa má jména jen z dálky. Za 85. rovnoběžkou se ukáže celý glóbus. Karta
+  Vybrané místo se přepíše pro nové místo. Kvíz, mapa minulosti a další rozdělaná práce zůstanou
+  beze změny. Hlídá to [test návratu](../tools/test_planeta_navrat.cjs).
 - [Atlas](../assets/app.js) zůstává v MapLibre. Akce `zivaPlaneta` načítá
   [hru](../assets/planeta/hra.js), [ovládání](../assets/planeta/panel.js), CSS a lokální Three.js
   až po spuštění. Týká se jí rodičovské skrytí her. Zákaz internetu vypíná tvorbu nového výřezu.
@@ -300,6 +311,9 @@ node tools/test_planeta_offline.cjs
 node tools/test_planeta_pristani.cjs
 DOTYK=1 node tools/test_planeta_pristani.cjs
 WEBKIT=1 node tools/test_planeta_pristani.cjs
+node tools/test_planeta_navrat.cjs
+USPORA=1 node tools/test_planeta_navrat.cjs
+WEBKIT=1 node tools/test_planeta_navrat.cjs telefon
 node tools/test_planeta_letecky.cjs
 node tools/test_planeta_sestup.cjs
 ```

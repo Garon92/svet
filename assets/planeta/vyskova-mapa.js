@@ -1,7 +1,7 @@
 // Výšková mapa města po metru: terén a na něm střechy i se sklonem. Podle ní hra počítá
 // dlouhé stíny (dlouhe-stiny.js) a zastínění ulic (horizont.js).
-import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=4c448ced';
-import { svahyKrovu } from './strechy.js?v=4c448ced';
+import { bodySedla, svahySedla, vyskaStitu } from './prostor.js?v=fd36928f';
+import { svahyKrovu } from './strechy.js?v=fd36928f';
 
 // Půl strany mapy v metrech, stejně daleko sahá i samotná krajina.
 export const PUL = 1280;

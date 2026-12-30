@@ -1,8 +1,8 @@
 // Pokud nelze spolehlivě spojit jednotlivé otvory, můžeme ještě
 // porovnat velké plochy ve stejné rovině. Vzdálenost vzorků i rozměry
 // buněk jsou v metrech. Žádné rozhodnutí o počtu nebo poloze oken.
-import { promitni, jas } from './foto-rovina.js?v=4c448ced';
-import { omez } from './prostor.js?v=4c448ced';
+import { promitni, jas } from './foto-rovina.js?v=fd36928f';
+import { omez } from './prostor.js?v=fd36928f';
 
 const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
 const rgb=(r,g,b)=>Math.round(r)<<16|Math.round(g)<<8|Math.round(b);

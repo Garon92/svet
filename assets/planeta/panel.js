@@ -1,8 +1,8 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu, zdrojVysek } from './podklady.js?v=4c448ced';
-import { ORTOFOTA } from './ortofota.js?v=4c448ced';
-import { evidence } from './evidence.js?v=4c448ced';
-import { rozplyn } from './rozplyn.js?v=4c448ced';
+import { stavPodkladu, zdrojVysek } from './podklady.js?v=fd36928f';
+import { ORTOFOTA } from './ortofota.js?v=fd36928f';
+import { evidence } from './evidence.js?v=fd36928f';
+import { rozplyn } from './rozplyn.js?v=fd36928f';
 const JEMNOST = 3; // bodů minimapy na jedno políčko terénu (8 m)
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
@@ -32,7 +32,7 @@ const tl = (j, popis, text = '', znak = j) => `<button type="button" class="zp-$
 export function panel(d, akce, misto, hrat, signal) {
   d.innerHTML = `<canvas class="zp-svet" tabindex="0" aria-label="Živá planeta, pohled do krajiny"></canvas>
     <div class="zp-horni">
-      ${tl('zpet', 'Zpět na glóbus', 'Glóbus')}
+      ${tl('zpet', 'Zpět na glóbus, ukáže, kde jsi (Esc)', 'Glóbus')}
       <button type="button" data-zp="mista" class="zp-misto" title="Vybrat místo">
         ${ikona('misto')}<span><small>Živá planeta</small><strong></strong></span>${ikona('sipka')}
       </button>

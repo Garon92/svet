@@ -1,7 +1,7 @@
 // Původní krátké vzorky. Vznikají lokálně z šumu, mechanických pulzů a
 // rezonancí, bez mikrofonu, nahrávek řeči a stahování zvukových souborů.
-import { generator } from './prostor.js?v=4c448ced';
-import { najednou } from './po-kouscich.js?v=4c448ced';
+import { generator } from './prostor.js?v=fd36928f';
+import { najednou } from './po-kouscich.js?v=fd36928f';
 const f=24000;
 // Výpočet trvá přes padesát milisekund, a proto jde po kouscích ještě před prvním stiskem klávesy.
 let hotova, prace;

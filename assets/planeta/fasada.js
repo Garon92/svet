@@ -1,16 +1,16 @@
-import { kresbaObrubniku } from './znaceni.js?v=4c448ced';
-import { povrchStrechy } from './krytina.js?v=4c448ced';
-import { okno } from './okna.js?v=4c448ced';
-import { rozmery } from './ctvrt.js?v=4c448ced';
-import { parapetKod } from './parapet.js?v=4c448ced';
-import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=4c448ced';
-import { kresbaDveri } from './dvere.js?v=4c448ced';
-import { zdivo } from './ornament.js?v=4c448ced';
-import { kresbaChodniku } from './dlazba.js?v=4c448ced';
-import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=4c448ced';
-import { kresbaSypke } from './sypke-cesty.js?v=4c448ced';
-import { kresbaPlotu } from './plot-kresba.js?v=4c448ced';
-import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=4c448ced';
+import { kresbaObrubniku } from './znaceni.js?v=fd36928f';
+import { povrchStrechy } from './krytina.js?v=fd36928f';
+import { okno } from './okna.js?v=fd36928f';
+import { rozmery } from './ctvrt.js?v=fd36928f';
+import { parapetKod } from './parapet.js?v=fd36928f';
+import { MALA_SIRKA, MALA_VYSKA } from './slepa-pole.js?v=fd36928f';
+import { kresbaDveri } from './dvere.js?v=fd36928f';
+import { zdivo } from './ornament.js?v=fd36928f';
+import { kresbaChodniku } from './dlazba.js?v=fd36928f';
+import { metryZdi, razZdi, doplnkyZdi } from './mistni-raz.js?v=fd36928f';
+import { kresbaSypke } from './sypke-cesty.js?v=fd36928f';
+import { kresbaPlotu } from './plot-kresba.js?v=fd36928f';
+import { otvorBalkonu, predekBalkonu, dalkaBalkonu } from './balkony.js?v=fd36928f';
 
 const c = v => Number.isInteger(v) ? v+'.' : String(v);
 // Kolik pixelu kryje vodorovný pás u stropní desky (podíl patra, záporný leží pod stropem)

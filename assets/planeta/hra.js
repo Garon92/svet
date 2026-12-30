@@ -1,35 +1,35 @@
-import { napoveda } from './ovladani.js?v=4c448ced';
-import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=4c448ced';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=4c448ced';
+import { napoveda } from './ovladani.js?v=fd36928f';
+import { stavPodkladu, vyskyPobliz, popisDomu, zdrojVysek, ODKAZ_VYSEK } from './podklady.js?v=fd36928f';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=fd36928f';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=4c448ced';
-import { nastup, pobliz } from './rizeni.js?v=4c448ced';
-import { interier } from './kabina.js?v=4c448ced';
-import { modelRidice } from './zivot-ridic.js?v=4c448ced';
-import { zaZady } from './zivot-modely.js?v=4c448ced';
-import { zdrojeModelu } from './zivot-nahrada.js?v=4c448ced';
-import { panel } from './panel.js?v=4c448ced';
-import { mapaPuvodu } from './puvod.js?v=4c448ced';
-import { srazky } from './srazky.js?v=4c448ced';
-import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=4c448ced';
-import { muzeSnezit } from './snih.js?v=4c448ced';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=4c448ced';
-import { ozvuceni } from './zvuky.js?v=4c448ced';
-import { zacatek } from './cesta.js?v=4c448ced';
-import { proud } from './proud.js?v=4c448ced';
-import { letecky } from './letecky.js?v=4c448ced';
-import { ORTOFOTA } from './ortofota.js?v=4c448ced';
-import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=4c448ced';
-import { sestup, DOBA } from './sestup.js?v=4c448ced';
-import { shadery } from './shadery.js?v=4c448ced';
-import { presnaHloubka } from './presna-hloubka.js?v=4c448ced';
-import { rozliseni, JEMNE, plynulost } from './rozliseni.js?v=4c448ced';
-import { vytvorCestovatele } from './cestovatel.js?v=4c448ced';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=4c448ced';
-import { polarniNazev } from './ulice.js?v=4c448ced';
-import { evidence } from './evidence.js?v=4c448ced';
+import { tipNaZvire } from './zivot.js?v=fd36928f';
+import { nastup, pobliz } from './rizeni.js?v=fd36928f';
+import { interier } from './kabina.js?v=fd36928f';
+import { modelRidice } from './zivot-ridic.js?v=fd36928f';
+import { zaZady } from './zivot-modely.js?v=fd36928f';
+import { zdrojeModelu } from './zivot-nahrada.js?v=fd36928f';
+import { panel } from './panel.js?v=fd36928f';
+import { mapaPuvodu } from './puvod.js?v=fd36928f';
+import { srazky } from './srazky.js?v=fd36928f';
+import { pocasiVMiste, obdobi, sezona } from './obdobi.js?v=fd36928f';
+import { muzeSnezit } from './snih.js?v=fd36928f';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=fd36928f';
+import { ozvuceni } from './zvuky.js?v=fd36928f';
+import { zacatek } from './cesta.js?v=fd36928f';
+import { proud } from './proud.js?v=fd36928f';
+import { letecky } from './letecky.js?v=fd36928f';
+import { ORTOFOTA } from './ortofota.js?v=fd36928f';
+import { mekkaSvetla, okrajStinu, stinLicem } from './opar.js?v=fd36928f';
+import { sestup, DOBA } from './sestup.js?v=fd36928f';
+import { shadery } from './shadery.js?v=fd36928f';
+import { presnaHloubka } from './presna-hloubka.js?v=fd36928f';
+import { rozliseni, JEMNE, plynulost } from './rozliseni.js?v=fd36928f';
+import { vytvorCestovatele } from './cestovatel.js?v=fd36928f';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=fd36928f';
+import { polarniNazev } from './ulice.js?v=fd36928f';
+import { evidence } from './evidence.js?v=fd36928f';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=4c448ced';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=fd36928f';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -73,7 +73,7 @@ export function otevri(api) {
     vuz.dispose(); vuz.geometry.dispose(); vuz.material.dispose(); vuz.customDepthMaterial?.dispose();
     vuz=ridic=null;
   }
-  let prvni, dalekohled, uvod, klesani, zGlobu, cekani = 0, ulozeni = false;
+  let prvni, dalekohled, uvod, klesani, zGlobu, cekani = 0, ulozeni = false, naposled;
   const ui = panel(d, akce, prvniMisto, () => pripraveno, signal);
   // Do prvního snímku hry zůstává pod ukazatelem načítání poslední obraz glóbu.
   const { zaber } = api;
@@ -163,6 +163,7 @@ export function otevri(api) {
   }
   const zmerenySnih = () => stav.obdobi === 'ted' && stav.mereni?.sneh >= .015 && stav.lezi > .05;
   function zrusVypravu() {
+    if (fyzika) naposled = { bod: doMapy(data.origin, fyzika.p.x, fyzika.p.z), smer: fyzika.p.smer };
     meteo?.abort();
     snehove?.abort();
     clearTimeout(dlouho);
@@ -209,6 +210,7 @@ export function otevri(api) {
     grafika?.forceContextLoss();
     d.remove();
     css.remove();
+    if (naposled) api.navrat?.(naposled);
   }, { once: true });
   function spust(m) {
     zrusVypravu();

@@ -1082,6 +1082,9 @@ button.ja-obal { pointer-events: auto; border: 0; padding: 0; background: none; 
 .ja-tecka { width: 18px; height: 18px; border-radius: 50%; background: #3b82f6; border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); animation: ja 1.8s ease-out infinite; }
 @keyframes ja { 70% { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
 @media (prefers-reduced-motion: reduce) { .ja-tecka { animation: none; } }
+/* Kde skončila cesta Živou planetou. Tečka se vejde do značky Přistát tady, trojúhelník vně ukazuje směr posledního pohledu. */
+.ja-sipka { width: 64px; height: 64px; margin: -14px; filter: drop-shadow(0 1px 2px #001c3299);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-32 -32 64 64' fill='%23ffc94d' stroke='%2310243b' stroke-width='3' stroke-linejoin='round'%3E%3Cg paint-order='stroke'%3E%3Cpath d='M0-29 8-16Q0-20-8-16Z'/%3E%3Ccircle r='7'/%3E%3C/g%3E%3C/svg%3E"); }
 
 /* ------------------------------------------------------------------ rodinný kvíz */
 .kviz-jmena { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 4px; }
@@ -4034,3 +4037,5 @@ body:has(> .info:not([hidden]), #vysledky:not([hidden]), .cas-panel:not([hidden]
 .pristani-volby button:hover { filter: brightness(1.13); }
 .pristani-volby button:focus-visible { outline: 3px solid white; }
 @media (max-height: 460px) { .pristani-volby { top: 28px; } }
+/* Nad otevřenou kartou je na telefonu málo místa, tlačítko by pod ni zajelo. */
+@media (max-width: 899px) and (min-height: 461px) { body.info-otevrene .pristani-volby { top: 58px; } }

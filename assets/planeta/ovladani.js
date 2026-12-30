@@ -48,6 +48,6 @@ export function napoveda(obsah,prvek,puvod,spust) {
   pohled('B','Dalekohled','','dalekohled');
   pohled('C','Skrýt nebo vrátit panely','Vrátíš je i okem v rohu.','cisty');
   pohled('H','Ovládání','Tuhle nabídku otevřeš i otazníkem nahoře.');
-  pohled('Esc','Zavřít nabídku','Ve hře se vrátíš na glóbus.');
+  pohled('Esc','Zavřít nabídku','Ve hře se vrátíš na glóbus nad místo, kde právě jsi.');
   obsah.append(prvek('small','Další krajina se připravuje cestou. Bez internetu může chybět podrobná mapa.'));
 }

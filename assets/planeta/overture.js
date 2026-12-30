@@ -1,13 +1,13 @@
 // Výchozí vrstvou je OpenFreeMap s doplňkovými údaji OSM a VIDA.
 // Prohlížení konkrétního vydání Overture je pouze pro místní vývoj.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=4c448ced';
-import { vyberSektory, plocha } from './zastavba.js?v=4c448ced';
-import { metry, meze } from './prostor.js?v=4c448ced';
-import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=4c448ced';
-import { budovyVIDA, doplnVIDA } from './vida.js?v=4c448ced';
-import { najdi } from './oblasti.js?v=4c448ced';
-import { lhuta } from './sit.js?v=4c448ced';
+import { archiv } from './archiv.js?v=fd36928f';
+import { vyberSektory, plocha } from './zastavba.js?v=fd36928f';
+import { metry, meze } from './prostor.js?v=fd36928f';
+import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=fd36928f';
+import { budovyVIDA, doplnVIDA } from './vida.js?v=fd36928f';
+import { najdi } from './oblasti.js?v=fd36928f';
+import { lhuta } from './sit.js?v=fd36928f';
 
 export const VYDANI = '2026-12-16.0';
 const URL_BUDOV = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/' + VYDANI + '/buildings.pmtiles';

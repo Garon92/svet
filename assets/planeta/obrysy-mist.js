@@ -1,8 +1,8 @@
 // Jediný objekt může mít v OSM půdorys i desítky výškových dílů.
 // Tenké vodorovné řezy okružní konstrukce nevykreslujeme jako byty.
-import { meze, vBudove, omez } from './prostor.js?v=4c448ced';
-import { plocha } from './zastavba.js?v=4c448ced';
-import { osy } from './sport.js?v=4c448ced';
+import { meze, vBudove, omez } from './prostor.js?v=fd36928f';
+import { plocha } from './zastavba.js?v=fd36928f';
+import { osy } from './sport.js?v=fd36928f';
 
 const vlastni=new Set(['kolo','kolotoc','benzin','majak','stanek','volnyPad','atrakce']);
 const vzd=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

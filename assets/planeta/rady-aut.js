@@ -1,5 +1,5 @@
-import { generator, omez } from './prostor.js?v=4c448ced';
-import { podilyUlic } from './ulice-kraje.js?v=4c448ced';
+import { generator, omez } from './prostor.js?v=fd36928f';
+import { podilyUlic } from './ulice-kraje.js?v=fd36928f';
 
 // Řady stojících aut u obrubníku. Kolik jich v ulici bývá, vyšlo z 253 úseků ulic v 84 čtvrtích
 // spočítaných na leteckých snímcích (docs/planeta-ulice.md): rozhoduje šířka vozovky, hustota

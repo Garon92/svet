@@ -1,4 +1,4 @@
-import { steny, usekTunelu } from './tunely.js?v=4c448ced';
+import { steny, usekTunelu } from './tunely.js?v=fd36928f';
 
 // Vyřízneme jen vnitřek tunelu. Každý dotčený trojúhelník rozstřihneme
 // v rovinách příčného řezu. Zachováme orientaci, barvu, normálu i UV.

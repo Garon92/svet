@@ -1,7 +1,7 @@
 // Skutečnou hladinu tvoří stovky vln různých délek a směrů naráz. Pár pravidelných vln by se
 // z výšky křížilo do mřížky. Tady se vlny sečtou předem do dlaždice, která na sebe navazuje.
 // Nese sklon hladiny ve dvou směrech a její výšku, shader ji čte ve dvou velikostech.
-import { generator } from './prostor.js?v=4c448ced';
+import { generator } from './prostor.js?v=fd36928f';
 
 export const N = 256;
 // Nejsilnější vlny se do dlaždice vejdou pětkrát, nejkratší šedesátkrát.

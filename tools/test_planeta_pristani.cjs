@@ -27,9 +27,13 @@ const assert = require('node:assert/strict');
     for (const i of [0, 1]) assert.ok(Math.abs(m.origin[i] - stred[i]) < 1e-6);
     assert.ok(!m.zaloha && m.x === 0 && m.z === 0);
     console.log(await stranka.innerText('.zp-misto strong'), m.origin, m.fps, 'FPS');
+    // Kdo se nehnul z místa, najde glóbus přesně tak, jak ho opustil. Návrat po letu hlídá test_planeta_navrat.cjs.
+    const pohled = () => stranka.evaluate(() => [...window.globus.map.getCenter().toArray(), window.globus.map.getZoom()]);
+    const pred = await pohled();
     await proved('.zp-horni .zp-zpet');
     await zp.waitFor({ state: 'detached' });
     await videt(true);
+    assert.deepEqual(await pohled(), pred);
   };
   try {
     await stranka.goto((process.env.PLANETA_URL || 'http://127.0.0.1:8000/') + '?test=1', { waitUntil: 'domcontentloaded' });

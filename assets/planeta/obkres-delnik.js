@@ -1,5 +1,5 @@
 // Pomocné vlákno pro obkreslení střech v jednom díle výřezu.
-import { obkresli } from './obkres-strech.js?v=4c448ced';
+import { obkresli } from './obkres-strech.js?v=fd36928f';
 
 self.onmessage = ({ data }) => {
   try { postMessage(obkresli(data)); }

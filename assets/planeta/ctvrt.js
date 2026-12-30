@@ -1,10 +1,10 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez, generator } from './prostor.js?v=4c448ced';
-import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=4c448ced';
-import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=4c448ced';
-import { podilObchodu, druhDomu } from './mistni-raz.js?v=4c448ced';
-import { radovaCihla } from './stavivo-kraje.js?v=4c448ced';
+import { omez, generator } from './prostor.js?v=fd36928f';
+import { zed, trida, zdena, honosna, jeSin, jeSklo } from './ucel.js?v=fd36928f';
+import { bytovyDum, verejnyDum, znamaStavba, jeHrazdeny, doba, znak } from './sloh.js?v=fd36928f';
+import { podilObchodu, druhDomu } from './mistni-raz.js?v=fd36928f';
+import { radovaCihla } from './stavivo-kraje.js?v=fd36928f';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,

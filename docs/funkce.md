@@ -748,7 +748,8 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 
 - **[Živá planeta](planeta.md)** je v Objevuj → Svět a lidé i v kartě Co je tady? pod tlačítkem Přistát tady.
   Projdi se, vzlétni s jetpackem, přibliž si krajinu dalekohledem a vyfoť ji do deníku.
-  Tlačítko Data ukáže, co pochází z mapy a co hra doplnila.
+  Tlačítko Data ukáže, co pochází z mapy a co hra doplnila. Tlačítko Glóbus tě vrátí na mapu
+  přímo nad místo, kde právě jsi.
 
 - **Plánovač cesty „Letíme do…“** (tlačítko Cesta): jak daleko to je, jak dlouho se letí, časový posun, počasí teď,
   jak tam bývá v kterém měsíci a co si zabalit – a čára letu na glóbu.

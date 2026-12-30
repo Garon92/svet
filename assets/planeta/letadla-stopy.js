@@ -1,7 +1,7 @@
 // Kde ve hře stojí letadlo, tam ho letecký snímek ukazuje také, i s jeho stínem. Na zemi by
 // zůstalo namalované vedle modelu. Z fotky proto zmizí a místo něj se doplní barva okolí.
-import { TYPY, pudorys } from './letadlo-tvar.js?v=4c448ced';
-import { omez, uvnitr } from './prostor.js?v=4c448ced';
+import { TYPY, pudorys } from './letadlo-tvar.js?v=fd36928f';
+import { omez, uvnitr } from './prostor.js?v=fd36928f';
 
 const jas = (d, i) => .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
 const vKridle = (x, o, [nabeh, sip, uTrupu, naKonci], [pul, , , od], e) => {

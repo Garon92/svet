@@ -1,6 +1,16 @@
 // Nabídka je součástí atlasu. Three.js a podklady hry se načtou až při přistání.
 export const ZOOM_PRISTANI = 12;
 const SESTUP = 19;
+const metruNaBod = (sirka, zoom) => 40075016.686 * Math.cos(sirka * Math.PI / 180) / (512 * 2 ** zoom);
+// Přiblížení glóbu po návratu ze hry. Nové místo je uprostřed a odkud se přistávalo, to zůstane
+// ve výřezu také. Značka musí být vidět. Mapa bez internetu ale zblízka žádná jména nemá, tam
+// stačí šipka a obrys státu. Pól podrobná mapa nemá vůbec, ten je vidět jen na celém glóbu.
+// Blíž než na 1,5 by ho mapa nechala nad horním okrajem okna.
+export function zoomNavratu(zoom, metru, sirka, strana, online = true) {
+  if (Math.abs(sirka) > 85.05) return 1.5;
+  const obe = Math.log2(metruNaBod(sirka, 0) * strana / 3 / Math.max(1, metru));
+  return Math.max(online ? ZOOM_PRISTANI + .02 : 5, Math.min(zoom, obe));
+}
 export function pristani(map, povoleno, otevri) {
   const panel = document.getElementById('pristani');
   const start = panel.querySelector('button');
@@ -31,7 +41,7 @@ export function pristani(map, povoleno, otevri) {
     Object.assign(kopie, { width: platno.width, height: platno.height });
     kopie.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     const udaje = {
-      metru: 40075016.686 * Math.cos(stred.lat * Math.PI / 180) / (512 * 2 ** map.getZoom()),
+      metru: metruNaBod(stred.lat, map.getZoom()),
       posun: [r.left + bod.x - innerWidth / 2, r.top + bod.y - innerHeight / 2],
       zdroje: document.querySelector('.maplibregl-ctrl-attrib-inner')?.textContent || '',
     };
