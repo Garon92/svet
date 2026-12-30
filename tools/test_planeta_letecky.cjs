@@ -37,7 +37,8 @@ async function kreslic(b) {
       return btoa(s);
     };
   });
-  return u => p.evaluate(u => window.kresli(u), u).then(v => Buffer.from(v, 'base64'));
+  // O dlaždici vyžádanou těsně před koncem testu už nikdo nestojí, zavřený prohlížeč proto není chyba.
+  return u => p.evaluate(u => window.kresli(u), u).then(v => Buffer.from(v, 'base64'), e => { if (p.isClosed()) return Buffer.alloc(0); throw e; });
 }
 const jpeg = { contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } };
 
