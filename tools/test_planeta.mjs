@@ -82,16 +82,19 @@ test('Chůze, běh diagonálně, skok bez druhého odrazu ve vzduchu a dosednut�
   blizko(hra.p.y, 2);
 });
 
-test('Zeď zastaví běžce i letce, stoupání umožní přelet a přistání na střeše', () => {
+test('Zeď zastaví běžce, letce vynese jetpack nad ni a na střeše jde přistát', () => {
   const zed = dum([[5, -25], [11, -25], [11, 25], [5, 25]], 20);
   const hra = pohyb(zkusebni([zed]), [0, 0], 90, assert.fail);
   postup(hra, 2, 0, 1, 0, true);
   assert.ok(hra.p.x > 4 && hra.p.x < 5);
   hra.jetpack();
-  postup(hra, 2, 0, 1, 0, true);
-  assert.ok(hra.p.x < 5 && hra.p.leti && hra.p.y > 11);
-  postup(hra, 1, 0, 0, 1);
-  postup(hra, .1, 0, 1);
+  postup(hra, .2, 0, 1);
+  assert.ok(hra.p.x < 5 && hra.p.leti && hra.p.y < 20);
+  // Ani cestou nahoru nesmí projít zdí.
+  for (let i = 0; i < 240 && hra.p.x < 8; i++) {
+    postup(hra, 1 / 60, 0, 1);
+    assert.ok(hra.p.x < 5 || hra.p.y >= 20, `Hráč je ve zdi, x=${hra.p.x}, y=${hra.p.y}`);
+  }
   assert.ok(hra.p.x > 5 && hra.p.x < 11);
   hra.jetpack();
   assert.ok(hra.p.pristava);
@@ -105,8 +108,12 @@ test('Let 120 m/s neprojde úzkou zdí mezi snímky ani při zpomalení vykreslo
     const zed = dum([[.45, -25], [.65, -25], [.65, 25], [.45, 25]], 21);
     const hra = pohyb(zkusebni([zed]), [0, 0], 0, assert.fail);
     hra.jetpack();
-    postup(hra, 1, 1, 0, 0, true, fps);
-    assert.ok(hra.p.x < .45, `Při ${fps} FPS je hráč za zdí na x=${hra.p.x}`);
+    // Dál smí, teprve když ho jetpack vynese nad zeď.
+    for (let i = 0; i < fps; i++) {
+      postup(hra, 1 / fps, 1, 0, 0, true, fps);
+      assert.ok(hra.p.x < .45 || hra.p.y >= 21, `Při ${fps} FPS je hráč za zdí na x=${hra.p.x}, y=${hra.p.y}`);
+      if (i < .2 * fps) assert.ok(hra.p.x < .45);
+    }
   }
 });
 
