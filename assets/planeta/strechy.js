@@ -1,7 +1,7 @@
 // Nepravidelné půdorysy, věže a báně. Souřadnice jsou [x,z,výška nad okapem].
 // Jediná síť pro vykreslení, pohyb i vrstvu původu. Po zániku domu se uvolní.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { krov, stityKrovu, hrebenKrovu } from './krov.js?v=d7b2d24b';
+import { krov, stityKrovu, hrebenKrovu } from './krov.js?v=4c448ced';
 
 const ulozene = new WeakMap();
 // Rozvržený krov se počítá z obrysu a uložených voleb. Při stavbě domu ho čte víc míst za sebou,

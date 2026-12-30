@@ -1,4 +1,4 @@
-import { bodTunelu, STROP, TLOUSTKA } from './tunely.js?v=d7b2d24b';
+import { bodTunelu, STROP, TLOUSTKA } from './tunely.js?v=4c448ced';
 
 // Příčný řez v metrech. Vnější plášť kryje i místa, kde výškopis
 // nezachytil strop štoly. Úsek náleží právě jedné čtvrti.

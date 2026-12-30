@@ -1,6 +1,6 @@
 // Jediný seznam pro obraz i sluch. Neukládáme kopie scén ani polohy po odchodu.
 // Hráč si zvuk zapíná sám. Seznam nezakládá AudioContext.
-import { omez } from './prostor.js?v=d7b2d24b';
+import { omez } from './prostor.js?v=4c448ced';
 const okoli = new WeakMap();
 export const poslouchej = data => okoli.get(data);
 export function zvukovaScena(data, budova, teren) {

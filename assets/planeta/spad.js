@@ -1,5 +1,5 @@
-import { omez, povrch } from './prostor.js?v=d7b2d24b';
-import { upravBreh } from './brehy.js?v=d7b2d24b';
+import { omez, povrch } from './prostor.js?v=4c448ced';
+import { upravBreh } from './brehy.js?v=4c448ced';
 
 // Větší skok hladiny mezi sousedními uzly u vodopádu nespojujeme, v metrech.
 const ZLOM = 3.4;

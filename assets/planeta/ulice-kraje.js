@@ -1,5 +1,5 @@
-import { losBodu } from './prostor.js?v=d7b2d24b';
-import { ULICE_ZEMI } from './ulice-zeme.js?v=d7b2d24b';
+import { losBodu } from './prostor.js?v=4c448ced';
+import { ULICE_ZEMI } from './ulice-zeme.js?v=4c448ced';
 
 // Povrch ulic, u kterých ho mapa neuvádí. Rozhodují sousední ulice se známým povrchem, a kde
 // žádné nejsou, podíl nezpevněných ulic v zemi a hustota zástavby: v centrech bývá asfalt i tam,

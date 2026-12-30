@@ -2,14 +2,14 @@
 // co nese a jaké je počasí, určuje dál hra v zivot.js. Tady se k člověku vybere postava
 // a oblečení, spočítá se jeho póza ze zachyceného pohybu a nakreslí se i s věcmi v rukou.
 // Autory postav a pohybů uvádí docs/planeta-zivot.md.
-import { omez } from './prostor.js?v=d7b2d24b';
-import { snezi } from './zivot-teplota.js?v=d7b2d24b';
-import { destniky } from './zivot-lide.js?v=d7b2d24b';
-import { zaZady } from './zivot-modely.js?v=d7b2d24b';
-import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=d7b2d24b';
-import * as K from './zivot-kostra.js?v=d7b2d24b';
-import { rekvizity, zmizeniOsoby, DESTNIK, KUFR } from './zivot-rekvizity.js?v=d7b2d24b';
-import { svetlaUlice, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu, pridejSvetla } from './zivot-svetlo.js?v=d7b2d24b';
+import { omez } from './prostor.js?v=4c448ced';
+import { snezi } from './zivot-teplota.js?v=4c448ced';
+import { destniky } from './zivot-lide.js?v=4c448ced';
+import { zaZady } from './zivot-modely.js?v=4c448ced';
+import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=4c448ced';
+import * as K from './zivot-kostra.js?v=4c448ced';
+import { rekvizity, zmizeniOsoby, DESTNIK, KUFR } from './zivot-rekvizity.js?v=4c448ced';
+import { svetlaUlice, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu, pridejSvetla } from './zivot-svetlo.js?v=4c448ced';
 
 // Oblasti povrchu z převodu, poslední dvě se doplní až tady.
 const HLAVA=0, RUCE=1, PAZE=2, NOHY=3, VLAS=4, VRCH=5, SPODEK=6, BOTA=7, CEPICE=10, BATOH=11, KULICH=12;
@@ -442,13 +442,18 @@ function sitPostavy(T,a,daleko,pocet,svetla,kosti,sklad) {
   return sit;
 }
 
-// Vzor pro kompilaci programů mimo snímek.
+// Vzor pro přípravu shaderů: trojúhelník se stejnými vstupy jako skutečná postava a taška.
+// Balík s postavami k němu není potřeba.
 export function vzoryLidi(T,svetla=svetlaUlice(T)) {
+  const tvar={ix:new Uint16Array([0,1,2]),p:new Float32Array(9),n:new Float32Array(9),uv:new Float32Array(6),klouby:new Uint16Array(12),vahy:new Uint8Array(6)};
+  const textura=new T.DataTexture(new Uint8Array(4),1,1);
+  textura.needsUpdate=true;
+  const clovek={jm:'vzor',barvy:{},mira:{lebka:{stred:[0,0,0],osy:[1,1,1],lem:0}},urovne:[tvar],textura};
   const kosti={value:new T.DataTexture(new Float32Array(4*SIRKA),SIRKA,1,T.RGBAFormat,T.FloatType)};
   kosti.value.needsUpdate=true;
-  const obal=new T.Group(), veci=rekvizity(T,obal,{pocet:1,svetla});
+  const obal=new T.Group(), veci=rekvizity(T,obal,{pocet:2,svetla});
   veci.pridej('taska',new T.Matrix4(),new T.Matrix4(),[1,1,1]);
-  const sit=sitPostavy(T,postava('daniel'),false,1,svetla,kosti,new Map());
+  const sit=sitPostavy(T,clovek,false,2,svetla,kosti,new Map());
   sit.count=1;
   return [sit,veci.site.taska];
 }

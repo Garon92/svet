@@ -1,11 +1,11 @@
 // Zdi, ploty a živé ploty kolem domů. Hranice pozemků odhadne pozemky.js, druh plotu zvyklosti
 // země (ploty-zeme.js). Každý plot má do ulice branku nebo vrata, aby se k domu dalo dojít.
-import { generator, klicMista, omez, uvnitr } from './prostor.js?v=d7b2d24b';
-import { typ } from './ctvrt.js?v=d7b2d24b';
-import { podilyUlic } from './ulice-kraje.js?v=d7b2d24b';
-import { rozdelPozemky } from './pozemky.js?v=d7b2d24b';
-import { zvykPlotu, vyberPlot, druhyPlotu } from './ploty-zeme.js?v=d7b2d24b';
-import { vjezdyDomu, PRICKA } from './vjezdy.js?v=d7b2d24b';
+import { generator, klicMista, omez, uvnitr } from './prostor.js?v=4c448ced';
+import { typ } from './ctvrt.js?v=4c448ced';
+import { podilyUlic } from './ulice-kraje.js?v=4c448ced';
+import { rozdelPozemky } from './pozemky.js?v=4c448ced';
+import { zvykPlotu, vyberPlot, druhyPlotu } from './ploty-zeme.js?v=4c448ced';
+import { vjezdyDomu, PRICKA } from './vjezdy.js?v=4c448ced';
 
 const DIL = 256, KUS = 5, U_ZDI = .55, ZATKA = 1.7;
 const rodinne = new Set([typ.omitka, typ.cihla, typ.drevo, typ.veranda, typ.hlineny, typ.posuvne, typ.radovy, typ.vila,

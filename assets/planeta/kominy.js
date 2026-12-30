@@ -1,8 +1,8 @@
 // Komíny na šikmých střechách. Mapa je zná jen výjimečně, proto jejich podíl, místo a podobu
 // určují zvyky země (odhad). Britský stojí na hřebeni u společné zdi a nese řadu nástavců,
 // český vyrůstá uvnitř střechy kousek od hřebene, italský je malý, omítnutý a má stříšku.
-import { hrebenDomu } from './strechy.js?v=d7b2d24b';
-import { typ } from './ctvrt.js?v=d7b2d24b';
+import { hrebenDomu } from './strechy.js?v=4c448ced';
+import { typ } from './ctvrt.js?v=4c448ced';
 
 // Podíl domů s komínem a jeho druh: p = u zdi s řadou nástavců, z = u zdi se dvěma nástavci, k = u štítu,
 // c = cihlový uvnitř střechy, o = omítnutý nebo oplechovaný, m = malý se stříškou.

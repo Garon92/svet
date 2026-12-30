@@ -19,7 +19,7 @@ const autori={
 export const zdrojeModelu=stav=>Object.keys(autori).filter(jm=>stav?.[jm]==='hotovo').map(jm=>[autori[jm],seznam]);
 
 // Úsporný režim a šetření daty zůstávají u kreslených tvarů.
-function povoleno() {
+export function povoleno() {
   return !globalThis.document?.documentElement.classList.contains('uspora') && !globalThis.navigator?.connection?.saveData;
 }
 const volno=()=>new Promise(r=>globalThis.requestIdleCallback ? requestIdleCallback(r,{timeout:240}) : setTimeout(r,20));

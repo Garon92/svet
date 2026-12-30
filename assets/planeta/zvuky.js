@@ -1,10 +1,11 @@
 // Posluchač se otáčí s hráčem. Kontext otevírá ovládání výpravy.
-import { generator, omez } from './prostor.js?v=d7b2d24b';
-import { delkaKroku } from './kroky.js?v=d7b2d24b';
-import { pokryv, povrchCesty } from './meritko.js?v=d7b2d24b';
-import { banka } from './zvuk-vlny.js?v=d7b2d24b';
-import { amazonie } from './zivot-zvirata.js?v=d7b2d24b';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=d7b2d24b';
+import { generator, omez } from './prostor.js?v=4c448ced';
+import { delkaKroku } from './kroky.js?v=4c448ced';
+import { pokryv, povrchCesty } from './meritko.js?v=4c448ced';
+import { banka, pripravBanku } from './zvuk-vlny.js?v=4c448ced';
+import { chvili } from './po-kouscich.js?v=4c448ced';
+import { amazonie } from './zivot-zvirata.js?v=4c448ced';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=4c448ced';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);
@@ -27,7 +28,7 @@ function prostor(ctx, hlavni) {
 }
 
 function krajina(ctx) {
-  const vzorky=banka(ctx), nahoda=generator('zvuky vypravy');
+  const vzorky=banka(), nahoda=generator('zvuky vypravy');
   const hlavni=ctx.createGain(), {vstup,ozvena}=prostor(ctx,hlavni);
   hlavni.gain.value=.42;
   hlavni.connect(ctx.destination);
@@ -374,7 +375,11 @@ function krajina(ctx) {
 }
 
 export function ozvuceni() {
-  let ctx, scena, pauza=false, hlas=1;
+  let ctx, scena, pauza=false, hlas=1, pripraveno=!window.AudioBuffer;
+  // Kousek přípravy vzorků mezi dvěma snímky.
+  function priprav(ms) {
+    if(!pripraveno) pripraveno=chvili(pripravBanku(),ms);
+  }
   function zapni() {
     if(ctx) return true;
     const Audio=window.AudioContext || window.webkitAudioContext;
@@ -405,5 +410,5 @@ export function ozvuceni() {
     if(Number.isFinite(v)){hlas=sat(v);scena?.hlasitost(hlas)}
     return hlas;
   }
-  return { zapni, zrus, krok, hlasitost, zapnuto:()=>!!ctx };
+  return { priprav, zapni, zrus, krok, hlasitost, zapnuto:()=>!!ctx };
 }

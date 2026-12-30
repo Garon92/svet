@@ -1,32 +1,34 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch, klicMista } from './prostor.js?v=d7b2d24b';
-import { namesti, ruch } from './zivot-okoli.js?v=d7b2d24b';
-import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=d7b2d24b';
-import { riditelnaAuta } from './zivot-ridic.js?v=d7b2d24b';
-import { lode } from './zivot-lode.js?v=d7b2d24b';
-import { motorizace } from './ulice-kraje.js?v=d7b2d24b';
-import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=d7b2d24b';
-import { povrchArealu } from './chodniky.js?v=d7b2d24b';
-import { hloubkaVody } from './spad.js?v=d7b2d24b';
-import { mistaStani } from './zivot-parkovani.js?v=d7b2d24b';
-import { stojiciAuta } from './zivot-stojici.js?v=d7b2d24b';
-import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=d7b2d24b';
-import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=d7b2d24b';
-import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=d7b2d24b';
-import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=d7b2d24b';
-import { pohybUlice } from './zivot-chodci.js?v=d7b2d24b';
-import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky, pasUlice, vPasu, pasChodce } from './zivot-trasy.js?v=d7b2d24b';
-import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=d7b2d24b';
-import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=d7b2d24b';
-import { kontaktniStiny } from './zivot-stiny.js?v=d7b2d24b';
-import { modelZivota } from './zivot-modely.js?v=d7b2d24b';
-import { vetve } from './zivot-vetve.js?v=d7b2d24b';
-import { venci, prochazka } from './zivot-pes.js?v=d7b2d24b';
-import { nahrada } from './zivot-nahrada.js?v=d7b2d24b';
-import { najednou } from './po-kouscich.js?v=d7b2d24b';
-import { osvetli as svetloUlice } from './zivot-svetlo.js?v=d7b2d24b';
-import { letadla } from './letadla.js?v=d7b2d24b';
+import { generator, indexBudov, omez, povrch, klicMista } from './prostor.js?v=4c448ced';
+import { namesti, ruch } from './zivot-okoli.js?v=4c448ced';
+import { uVyloh, spolecnost, doprovod } from './zivot-setkani.js?v=4c448ced';
+import { riditelnaAuta } from './zivot-ridic.js?v=4c448ced';
+import { lode } from './zivot-lode.js?v=4c448ced';
+import { motorizace } from './ulice-kraje.js?v=4c448ced';
+import { vozy, vyberVozu, vozidloUlice, vlastnostiVozu, puvodVozu } from './zivot-vozy.js?v=4c448ced';
+import { povrchArealu } from './chodniky.js?v=4c448ced';
+import { hloubkaVody } from './spad.js?v=4c448ced';
+import { mistaStani } from './zivot-parkovani.js?v=4c448ced';
+import { stojiciAuta } from './zivot-stojici.js?v=4c448ced';
+import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=4c448ced';
+import { lideNaPlazi, popisPlaze, koupani, vlnky, naMole } from './zivot-plaz.js?v=4c448ced';
+import { postavCloveka, teplotaProOdev, paletaMista } from './zivot-lide.js?v=4c448ced';
+import { zastavky, linka, jizdaLinky, nastup, vystup } from './zivot-linky.js?v=4c448ced';
+import { pohybUlice } from './zivot-chodci.js?v=4c448ced';
+import { spojTrasy, prujezdnost, poChodniku, presUlici, kZastavce, vyhlidky, pasUlice, vPasu, pasChodce } from './zivot-trasy.js?v=4c448ced';
+import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=4c448ced';
+import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=4c448ced';
+import { kontaktniStiny } from './zivot-stiny.js?v=4c448ced';
+import { modelZivota } from './zivot-modely.js?v=4c448ced';
+import { vetve } from './zivot-vetve.js?v=4c448ced';
+import { venci, prochazka } from './zivot-pes.js?v=4c448ced';
+import { nahrada, povoleno } from './zivot-nahrada.js?v=4c448ced';
+import * as vozyModely from './zivot-vozy-modely.js?v=4c448ced';
+import * as lideModely from './zivot-lide-modely.js?v=4c448ced';
+import { najednou } from './po-kouscich.js?v=4c448ced';
+import { osvetli as svetloUlice } from './zivot-svetlo.js?v=4c448ced';
+import { letadla } from './letadla.js?v=4c448ced';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],
@@ -488,12 +490,12 @@ export function* zivotPoKouscich(T, scena, data, lokalita, uspora) {
   let vozyZModelu=null, postavy=null, svetla, stojanka;
   const skladVozu=new Map(), mistaAut=mistaStani(data,teren,budova,vlevo,intenzita,motory);
   const nove=nahrada(T,scena,{auta:{
-    nacti:()=>import('./zivot-vozy-modely.js?v=d7b2d24b').then(async m=>{ await m.nactiVozy(); return m; }),
+    nacti:async()=>{ await vozyModely.nactiVozy(); return vozyModely; },
     tvary:(m,volno)=>m.pripravTvary([...vozidla(),...vzorekAut()].map(o=>({...o,druh:o.druh||o.typ})),stat,volno),
-    vzory:m=>[m.vuzZModelu(T,{typ:'auto',druh:'sedan',podoba:m.podobaVozu('sedan',0),pocet:1,cas,noc,vlevo,stat,svetla})],
+    vzory:m=>[m.vzorVozu(T,{cas,noc,svetla})],
     vymen:vymenAuta,
   },lide:{
-    nacti:()=>import('./zivot-lide-modely.js?v=d7b2d24b').then(async m=>{ await m.nactiLidi(); return m; }),
+    nacti:async()=>{ await lideModely.nactiLidi(); return lideModely; },
     tvary:(m,volno)=>m.pripravLidi(volno),
     vzory:m=>m.vzoryLidi(T,svetla),
     nahraj:(m,grafika,volno)=>m.nahraj(grafika,volno,T),
@@ -819,6 +821,11 @@ export function* zivotPoKouscich(T, scena, data, lokalita, uspora) {
     sit.material.dispose();
     sit.customDepthMaterial?.dispose();
   }
+  // Po jednom od každého druhu shaderu, i když tady nikdo takový není. Hráč ho potká jinde.
+  function vzory() {
+    return [...['cesta','auto:sedan','kolo','kachna'].map(klic=>vyrobSit(klic,false,2)),
+      ...(uspora || !povoleno() ? [] : [vozyModely.vzorVozu(T,{cas,noc,svetla}),...lideModely.vzoryLidi(T,svetla)])];
+  }
   function zrus() {
     nove.zrus();
     postavy?.zrus();
@@ -850,5 +857,5 @@ export function* zivotPoKouscich(T, scena, data, lokalita, uspora) {
       stojici.vloz({typ:'stani',stoji:true,auto:true,dvur:true,trasa:{plaz:true,vozovka:true,w:6.7,ruch:0},x,z,dx,dz,ujeto:0,krok:0,velikost:1,barva,pricny});
     }
   }
-  return { krok, zrus, kontakt, uhniPlotu:stojici.uhniPlotu, dvur, osvetli, predem:nove.predem, auta:auta.api, modely:nove.stav };
+  return { krok, zrus, vzory, uklid, kontakt, uhniPlotu:stojici.uhniPlotu, dvur, osvetli, predem:nove.predem, auta:auta.api, modely:nove.stav };
 }

@@ -1,13 +1,13 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { pametFotografii } from './foto-pamet.js?v=d7b2d24b';
-import { krajina } from './krajina.js?v=d7b2d24b';
-import { pohyb } from './pohyb.js?v=d7b2d24b';
-import { DIL, vBudove } from './prostor.js?v=d7b2d24b';
-import { soused, mistniBod, predpoved, prenes, prechod, zmerRychlost, doKraje, stropKeKraji, vyrovnejTempo, NEJRYCHLEJI } from './cesta.js?v=d7b2d24b';
-import { POSTAVA } from './meritko.js?v=d7b2d24b';
-import { chvili, najednou } from './po-kouscich.js?v=d7b2d24b';
+import { pametFotografii } from './foto-pamet.js?v=4c448ced';
+import { krajina } from './krajina.js?v=4c448ced';
+import { pohyb } from './pohyb.js?v=4c448ced';
+import { DIL, vBudove } from './prostor.js?v=4c448ced';
+import { soused, mistniBod, predpoved, prenes, prechod, zmerRychlost, doKraje, stropKeKraji, vyrovnejTempo, NEJRYCHLEJI } from './cesta.js?v=4c448ced';
+import { POSTAVA } from './meritko.js?v=4c448ced';
+import { chvili, najednou } from './po-kouscich.js?v=4c448ced';
 // Kdo je blíž než šest vteřin od kraje, nečeká na díly, které před sebou neuvidí.
 const SPECH = 6;
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.

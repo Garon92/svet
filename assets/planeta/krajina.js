@@ -1,35 +1,35 @@
-import { prekazky } from './prekazky.js?v=d7b2d24b';
-import { predejPorost } from './porost-souseda.js?v=d7b2d24b';
-import { PORADI_STROMU, rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=d7b2d24b';
-import { detaily } from './podrost.js?v=d7b2d24b';
-import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=d7b2d24b';
-import { materialyListi } from './listi.js?v=d7b2d24b';
-import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=d7b2d24b';
-import { snimkyDruhu } from './koruny-zdalky.js?v=d7b2d24b';
-import { holaKoruna } from './hole-koruny.js?v=d7b2d24b';
-import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=d7b2d24b';
-import { prizpusobeni } from './oko.js?v=d7b2d24b';
-import { druhStromu } from './skladba.js?v=d7b2d24b';
-import { obzor } from './obzor.js?v=d7b2d24b';
-import { zivotPoKouscich } from './zivot.js?v=d7b2d24b';
-import { pobrezi } from './pobrezi.js?v=d7b2d24b';
-import { zareLamp } from './osvetleni.js?v=d7b2d24b';
-import { dratyNadUlici } from './dratovi.js?v=d7b2d24b';
-import { atrakce } from './atrakce.js?v=d7b2d24b';
-import { tramvaje } from './tramvaj.js?v=d7b2d24b';
-import { lanovka } from './lanovka.js?v=d7b2d24b';
+import { prekazky } from './prekazky.js?v=4c448ced';
+import { predejPorost } from './porost-souseda.js?v=4c448ced';
+import { PORADI_STROMU, rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=4c448ced';
+import { detaily } from './podrost.js?v=4c448ced';
+import { podStromy, prusvitKorun, sousedniKoruny } from './vegetace.js?v=4c448ced';
+import { materialyListi } from './listi.js?v=4c448ced';
+import { blizkeKoruny, cervenyPodzim, jeKer, korunaZblizka } from './koruny-zblizka.js?v=4c448ced';
+import { snimkyDruhu } from './koruny-zdalky.js?v=4c448ced';
+import { holaKoruna } from './hole-koruny.js?v=4c448ced';
+import { dlouheStiny, korunaShora } from './dlouhe-stiny.js?v=4c448ced';
+import { prizpusobeni } from './oko.js?v=4c448ced';
+import { druhStromu } from './skladba.js?v=4c448ced';
+import { obzor } from './obzor.js?v=4c448ced';
+import { zivotPoKouscich } from './zivot.js?v=4c448ced';
+import { pobrezi } from './pobrezi.js?v=4c448ced';
+import { zareLamp } from './osvetleni.js?v=4c448ced';
+import { dratyNadUlici } from './dratovi.js?v=4c448ced';
+import { atrakce } from './atrakce.js?v=4c448ced';
+import { tramvaje } from './tramvaj.js?v=4c448ced';
+import { lanovka } from './lanovka.js?v=4c448ced';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit, stinStaveb } from './povrchy.js?v=d7b2d24b';
-import { sOparem } from './opar.js?v=d7b2d24b';
-import { postavPamatky } from './pamatky.js?v=d7b2d24b';
-import { postavModel } from './pamatky-modely.js?v=d7b2d24b';
-import { materialSvatyn } from './svatyne-kresba.js?v=d7b2d24b';
-import { DIL, klic } from './prostor.js?v=d7b2d24b';
-import { povrchCesty } from './meritko.js?v=d7b2d24b';
-import { travnik } from './trava.js?v=d7b2d24b';
+import { materialPovrchu, strom, osvit, stinStaveb } from './povrchy.js?v=4c448ced';
+import { sOparem } from './opar.js?v=4c448ced';
+import { postavPamatky } from './pamatky.js?v=4c448ced';
+import { postavModel } from './pamatky-modely.js?v=4c448ced';
+import { materialSvatyn } from './svatyne-kresba.js?v=4c448ced';
+import { DIL, klic } from './prostor.js?v=4c448ced';
+import { povrchCesty } from './meritko.js?v=4c448ced';
+import { travnik } from './trava.js?v=4c448ced';
 
-import { ovzdusi } from './ovzdusi.js?v=d7b2d24b';
-import { vodopady } from './vodopady-kresba.js?v=d7b2d24b';
+import { ovzdusi } from './ovzdusi.js?v=4c448ced';
+import { vodopady } from './vodopady-kresba.js?v=4c448ced';
 
 function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material) {
   const geo = new T.BufferGeometry();
@@ -45,6 +45,9 @@ function sit({ body, barvy, normaly, pole, uv, poradi, naklon, stena }, material
   m.receiveShadow = true;
   return m;
 }
+
+// Dům z jediného trojúhelníku. Na přípravu shaderů stačí, jen musí mít stejné vstupy jako skutečný díl.
+const trojuhelnik = () => ({ body: new Float32Array(9), barvy: new Float32Array(9), normaly: new Float32Array(9), uv: new Float32Array(6), poradi: new Uint8Array(12), naklon: new Int16Array(6) });
 
 // Generátor: mezi kousky stavby běží dnešní svět dál, viz po-kouscich.js.
 export function* krajina(s, worker, zaklad, lokalita, uspora, letecky, grafika, bod, porostSouseda) {
@@ -419,6 +422,35 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
         if (r < 300 || vpred > -DIL) n++;
       }
       return n;
+    },
+    // Po jednom kusu z toho, co tady možná není, ale hráč to potká cestou: dům, plot, svatyně, strom,
+    // drát, auto a člověk. Hra je jednou nakreslí stranou, viz shadery.js.
+    vzory() {
+      const obyvatel = obyvatele.vzory(), draty = new T.Group(), drat = dratyNadUlici(T, draty, new Float32Array([0, 0, 0, 1, 0, 0, 1, .01]), sOparem, vzduch.uniformy);
+      const site = [domy, domy, svatyne].map(m => sit(trojuhelnik(), m)), vlastni = [...site];
+      // Ovocný strom na zimu opadá všude na světě, má tedy i holou podobu.
+      const typ = 3, d = strom_(typ);
+      okoliBot.vzor();
+      for (const s of site) s.castShadow = true;
+      site[1].customDepthMaterial = stinDomu;
+      site[2].geometry.setAttribute('vzor', new T.BufferAttribute(new Float32Array(9), 3));
+      for (const jmeno of ['uv', 'poradi', 'naklon']) site[2].geometry.deleteAttribute(jmeno);
+      doZimy(typ, d);
+      // Karta zvlášť překládá shader pro síť s jediným kusem a zvlášť pro víc kusů. Osamělý strom na dílu není vzácný.
+      for (const { material, stin } of [d.listi, d.hola].filter(Boolean)) for (const kusu of [1, 2]) {
+        const s = new T.InstancedMesh(d.karta, material, kusu);
+        s.setColorAt(0, new T.Color());
+        s.castShadow = true;
+        s.customDepthMaterial = stin;
+        site.push(s);
+      }
+      const podStromem = new T.Group();
+      podrost.pridej(podStromem, new Float32Array([0, 0, 0, 1, 0, typ, .5]));
+      return { site: [...site, draty, podStromem, ...obyvatel], uklid() {
+        for (const s of [...vlastni, ...podStromem.children]) s.geometry.dispose();
+        for (const s of obyvatel) obyvatele.uklid(s);
+        drat?.zrus();
+      } };
     },
     porost: (x, z, detail) => predejPorost(kresli.get(klic(x, z)), oblast.get(klic(x, z)), zaklad.data.oblast, x, z, detail),
     zrus() {

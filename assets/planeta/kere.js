@@ -2,9 +2,9 @@
 // i nízkou zeleň. Část jejích nízkých hodnot ale leží na střechách a autech, proto musí
 // souhlasit i letecký snímek a místo nesmí být dům ani okraj vysoké koruny.
 // Kde podrobná mapa není, vysadíme jen záhony u zdí obytných domů. To je odhad.
-import { DIL, generator, losBodu, omez } from './prostor.js?v=d7b2d24b';
-import { zelen } from './puda.js?v=d7b2d24b';
-import { vlaha } from './klima.js?v=d7b2d24b';
+import { DIL, generator, losBodu, omez } from './prostor.js?v=4c448ced';
+import { zelen } from './puda.js?v=4c448ced';
+import { vlaha } from './klima.js?v=4c448ced';
 
 export const STALEZELENY=20, OPADAVY=21;
 // Síť musí beze zbytku pokrýt vzdálenost sousedních světů, 1024 m.

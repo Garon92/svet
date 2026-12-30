@@ -39,8 +39,10 @@ exports.zpristupni = src => {
       }
       svet.krok(model.position, kamera.position,`)
     .replace('    if (!(snimky++ % 3)) {', `    window.poSnimku?.({scena, kamera, pocatek, data, platno:ui.platno, T, merit});
-    if (!(snimky++ % 3)) {`);
-  assert(s.includes('window.shora=') && s.includes('window.pohledShora') && s.includes('window.poSnimku'), 'Test neodpovídá hra.js.');
+    if (!(snimky++ % 3)) {`)
+    // Hra výpis překladače nečte, čekala by na kartu. V testu ho potřebujeme.
+    .replace('checkShaderErrors = false', 'checkShaderErrors = true');
+  assert(s.includes('checkShaderErrors = true') && s.includes('window.shora=') && s.includes('window.pohledShora') && s.includes('window.poSnimku'), 'Test neodpovídá hra.js.');
   return s;
 };
 

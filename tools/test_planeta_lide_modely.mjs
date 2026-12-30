@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { otevriBalik } from '../assets/planeta/zivot-balik.js';
 import * as K from '../assets/planeta/zivot-kostra.js';
-import { cinnosti, otepleni, postava, postavy, postavyKrajiny, pohybyLidi, tonPleti, vlozLidi, vyberPostavu } from '../assets/planeta/zivot-lide-modely.js';
+import { cinnosti, otepleni, postava, postavy, postavyKrajiny, pohybyLidi, tonPleti, vlozLidi, vyberPostavu, vzoryLidi } from '../assets/planeta/zivot-lide-modely.js';
 import { rekvizity } from '../assets/planeta/zivot-rekvizity.js';
 import { zivot } from '../assets/planeta/zivot.js';
 import { meze } from '../assets/planeta/prostor.js';
@@ -398,6 +398,27 @@ test('Předmět v ruce se u kamery ztratí zároveň se svým majitelem',()=>{
   assert.match(readFileSync(new URL('../assets/planeta/zivot-lide-modely.js',import.meta.url),'utf8'),/,zmizeniOsoby\(vztah,zZady\)\);/);
   veci.zrus();
 });
+test('Vzory pro přípravu shaderů mají stejné vstupy jako skutečná postava a její taška',()=>{
+  const vstupy=sit=>Object.entries(sit.geometry.attributes).map(([jm,a])=>[jm,a.array.constructor.name,a.itemSize,a.normalized,!!a.isInstancedBufferAttribute]).sort();
+  const lide=postavyKrajiny(T,new T.Group(),{popisDruhu:{id:'cesta'}}), veci=rekvizity(T,new T.Group(),{pocet:3,svetla:{}});
+  prazdneObrazky();
+  lide.zacni(1);
+  assert.ok(lide.postav({typ:'cesta',barva:.3,x:0,z:0,dx:1,dz:0,krok:1,rychlost:1.3,velikost:1,dalka:20,ujeto:0},{t:1,y:0,povrch:()=>0,teplota:18,objev:{id:'cesta'}}));
+  lide.umisti(new T.Matrix4());
+  veci.pridej('taska',new T.Matrix4(),new T.Matrix4(),[1,1,1]);
+  const vzory=vzoryLidi(T);
+  for(const [i,skutecna] of [[...lide.site.values()][0],veci.site.taska].entries()) {
+    const vzor=vzory[i];
+    assert.deepEqual(vstupy(vzor),vstupy(skutecna));
+    assert.equal(vzor.material.customProgramCacheKey(),skutecna.material.customProgramCacheKey());
+    assert.deepEqual([vzor.castShadow,vzor.receiveShadow,!!vzor.instanceColor],[skutecna.castShadow,skutecna.receiveShadow,!!skutecna.instanceColor]);
+    // Síť s místem pro jediný kus překládá karta jinak než síť pro víc kusů.
+    assert.ok(vzor.instanceMatrix.count>1 && vzor.count===1);
+  }
+  lide.zrus();
+  veci.zrus();
+});
+
 test('Kdo se do textury póz nevejde, zmizí celý a místo po odešlém se uvolní',()=>{
   const scena=new T.Group(), postavyZde=postavyKrajiny(T,scena,{uspora:true,popisDruhu:{id:'cesta'}});
   // Úsporný režim má 72 řádků, lidí je sto.

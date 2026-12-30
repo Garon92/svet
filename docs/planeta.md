@@ -388,6 +388,17 @@ přistání, návrat přes nabídku, výběr bodu na mapě a ukončení workeru.
 6. Úsporný režim kreslí nejvýš 30 snímků za vteřinu a hra to měla za pomalý počítač. Obraz proto během půl minuty
    zmenšila na 859 × 490 bodů, ubrala podrobnosti a už je nevrátila. Teď se plynulost poměřuje se stropem
    (`plynulost()` v `rozliseni.js`) a na stejném počítači zůstává 1481 × 844 bodů při 30 snímcích.
+7. Krátká zadrhnutí dělala hlavně grafická karta. Shader dopřeloží, až když s ním poprvé kreslí, takže první dům,
+   strom nebo auto za letu zastavily obraz na desetiny vteřiny, někdy i na víc než vteřinu. Hra teď všechno nakreslí
+   už pod úvodním obrázkem do jediného bodu (`zahrej` v `shadery.js`) a přidá vzorky věcí, které na místě nejsou
+   a hráč je potká cestou (`vzory` v `krajina.js` a `zivot.js`). Cíl musí mít stejný formát barev, počet vzorků
+   i šablonu jako obrazovka a vzorek stejné vstupy a aspoň dva kusy. Jinak ho karta přeloží znovu.
+8. Zvuky se počítají po kouscích už cestou k zemi, první stisk klávesy na ně nečeká. Výpis překladače shaderů je
+   vypnutý, protože čekal na celou frontu karty. Zkušební záběry (`tools/planeta-zaber.cjs`) ho zapínají.
+9. Každá změna velikosti obrazu ho na několik snímků zastaví. Hra proto začne na velikosti, kterou zařízení zvládlo
+   minule (`planeta.obraz`), jediné pomalé vteřiny si nevšímá a zvětšuje nejraději, když hráč stojí.
+10. Studený let na M1 Pro v úsporném režimu: Praha měla čtyři mezery nad 50 ms, nejdelší 1,2 sekundy, teď žádnou.
+    V Tokiu, Nairobi, Zermattu a Riu nebyla také žádná, v Dubaji jediná, 167 ms.
 
 ### Měřítko a skutečné okolí při přistání
 

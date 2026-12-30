@@ -84,13 +84,51 @@ test('Nahrání do karty kreslí stranou jen jednu část se světly a nic po so
   s.nahraj(strom, scena);
   assert.equal(deni.length, 2);
 });
+test('Pod úvodním obrázkem se nakreslí i schované a prázdné věci se vzorky a pak je všechno jako dřív', () => {
+  const { grafika, deni } = karta(), s = shadery(grafika, new T.PerspectiveCamera());
+  const scena = new T.Scene(), svet = new T.Group(), dum = new T.Mesh(), skryty = new T.Mesh(), vzor = new T.Mesh();
+  const auta = new T.InstancedMesh(new T.BufferGeometry(), new T.MeshBasicMaterial(), 5), trava = new T.Mesh(new T.InstancedBufferGeometry());
+  auta.count = trava.geometry.instanceCount = 0;
+  skryty.visible = false;
+  scena.add(svet.add(dum, skryty, auta, trava));
+  const stav = () => [skryty.visible, dum.frustumCulled, auta.count, trava.geometry.instanceCount, !!vzor.parent, scena.children.length,
+    grafika.getRenderTarget()?.width, grafika.info.autoReset, grafika.shadowMap.autoUpdate];
+  const puvodni = stav();
+  let kresleno;
+  grafika.render = function () { kresleno = stav(); if (this.vada) throw new Error('vada'); };
+  s.zahrej(scena, [vzor]);
+  assert.deepEqual(kresleno, [true, false, 1, 1, true, 2, 1, false, true], 'kreslí se úplně všechno, i se stíny');
+  assert.deepEqual(stav(), puvodni);
+  assert.ok(deni.length === 1 && deni[0][0] === 'preklad' && deni[0][1] === scena, 'překlad se zadá najednou pro celou scénu');
+  grafika.vada = true;
+  assert.throws(() => s.zahrej(scena, [vzor]), /vada/);
+  assert.deepEqual(stav(), puvodni);
+});
 test('Odraz na vodě má shadery obrazovky a jas hry po něm zůstane', () => {
-  const grafika = { outputColorSpace: 'srgb', toneMappingExposure: 1.3 }, cil = stejneShadery({ texture: {} }, grafika);
-  assert.ok(cil.isXRRenderTarget && cil.texture.colorSpace === 'srgb' && cil.texture.internalFormat === 'RGBA8');
+  const grafika = { outputColorSpace: 'srgb', toneMappingExposure: 1.3, capabilities: { samples: 4 } }, cil = stejneShadery({ texture: {} }, grafika);
+  assert.ok(cil.isXRRenderTarget && cil.texture.colorSpace === 'srgb');
+  // Jiný formát nebo počet vzorků než obrazovka znamená druhý překlad všeho a zastavený obraz.
+  assert.deepEqual([cil.texture.format, cil.texture.internalFormat, cil.samples], [T.RGBFormat, 'RGB8', 4]);
   let jas;
   bezUpravySvetel(grafika, () => { jas = grafika.toneMappingExposure; });
   assert.ok(jas < 0);
   assert.equal(grafika.toneMappingExposure, 1.3);
   assert.throws(() => bezUpravySvetel(grafika, () => { throw new Error('vada'); }), /vada/);
   assert.equal(grafika.toneMappingExposure, 1.3);
+});
+
+test('Zvuky hry se spočítají po malých kouscích a vyjdou stejně jako najednou', async () => {
+  globalThis.AudioBuffer = class { constructor({ length, sampleRate }) { this.pole = new Float32Array(length); this.f = sampleRate; } getChannelData() { return this.pole; } };
+  try {
+    const [poKouscich, najednouVse] = await Promise.all(['a', 'b'].map(k => import(`../assets/planeta/zvuk-vlny.js?${k}`)));
+    let kousku = 1;
+    for (const p = poKouscich.pripravBanku(); !p.next().done;) kousku++;
+    const a = poKouscich.banka(), b = najednouVse.banka();
+    assert.equal(najednouVse.banka(), b, 'podruhé se nic nepočítá');
+    const vsechny = v => Object.values(v).flatMap(x => x.pole ? [x] : vsechny(x)), [x, y] = [vsechny(a), vsechny(b)];
+    assert.ok(x.length > 15 && x.length === y.length);
+    x.forEach((v, i) => assert.ok(v.f === 24000 && v.pole.length === y[i].pole.length && v.pole.every((h, j) => h === y[i].pole[j]) && v.pole.some(h => h), `zvuk ${i}`));
+    const vzorku = x.reduce((n, v) => n + v.pole.length, 0);
+    assert.ok(kousku > vzorku / 12000, `${kousku} kousků na ${vzorku} vzorků`);
+  } finally { delete globalThis.AudioBuffer; }
 });

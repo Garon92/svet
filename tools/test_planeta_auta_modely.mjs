@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import * as T from '../assets/vendor/three-187/three.module.js';
 import { otevriBalik, rozdily, rozdily8, indexy, normaly } from '../assets/planeta/zivot-balik.js';
-import { podobaVozu, pripravTvary, tvarVozu, vlozBalik, vuzZModelu } from '../assets/planeta/zivot-vozy-modely.js';
+import { podobaVozu, pripravTvary, tvarVozu, vlozBalik, vuzZModelu, vzorVozu } from '../assets/planeta/zivot-vozy-modely.js';
 import { vozy } from '../assets/planeta/zivot-vozy.js';
 import { nahrada, model, zdrojeModelu } from '../assets/planeta/zivot-nahrada.js';
 
@@ -164,6 +164,20 @@ test('Síť vozu má stejné vstupy jako kreslená, vrcholy sdílí a tabulka od
   let kolik=0;
   await pripravTvary([{druh:'suv',barva:.2,stari:4},{druh:'male',barva:.2,stari:4}],'CZE',async()=>++kolik<3);
   assert.equal(kolik,3);
+  vlozBalik(null);
+});
+
+test('Vzor pro přípravu shaderů má stejné vstupy jako skutečné auto a balík k němu není potřeba',()=>{
+  const vstupy=sit=>Object.entries(sit.geometry.attributes).map(([jm,a])=>[jm,a.array.constructor.name,a.itemSize,a.normalized,!!a.isInstancedBufferAttribute]).sort();
+  const okoli={cas:{value:0},noc:{value:0}};
+  vlozBalik(null);
+  const vzor=vzorVozu(T,okoli);
+  vlozBalik(balik);
+  const auto=vuzZModelu(T,{typ:'auto',druh:'sedan',podoba:podobaVozu('sedan',.3),pocet:9,...okoli});
+  assert.deepEqual(vstupy(vzor),vstupy(auto));
+  assert.equal(vzor.material.customProgramCacheKey(),auto.material.customProgramCacheKey());
+  // Síť s místem pro jediný kus překládá karta jinak než síť pro víc kusů.
+  assert.ok(vzor.instanceMatrix.count>1 && vzor.castShadow===auto.castShadow && vzor.receiveShadow===auto.receiveShadow);
   vlozBalik(null);
 });
 

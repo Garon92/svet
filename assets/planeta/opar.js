@@ -3,7 +3,8 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=d7b2d24b';
+import { RGBFormat } from '../vendor/three-187/three.module.js';
+import { vzduchKod } from './obloha.js?v=4c448ced';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -136,10 +137,15 @@ export function mekkaSvetla(T,grafika) {
 // Obraz stranou od obrazovky, třeba odraz na vodě, potřebuje v three.js každý shader podruhé.
 // Překlad domů a země trvá čtvrt vteřiny i déle a hra se na tu dobu zastaví. Takový obraz
 // proto dostane stejné shadery jako obrazovka a jen místo jasu znamení, ať barvy neupravují.
+// Karta si navíc každý shader překládá zvlášť pro jiný formát a počet vzorků cíle, u domů
+// i přes vteřinu. Obrazovka bez průhlednosti je RGB8 a cíl musí být na chlup stejný.
 export function stejneShadery(cil,grafika) {
   cil.isXRRenderTarget = true;
+  cil.samples = grafika.capabilities?.samples || 0;
   cil.texture.colorSpace = grafika.outputColorSpace;
-  cil.texture.internalFormat = 'RGBA8';
+  cil.texture.format = RGBFormat;
+  cil.texture.internalFormat = 'RGB8';
+  cil.stencilBuffer = true;
   return cil;
 }
 export function bezUpravySvetel(grafika,kresli) {

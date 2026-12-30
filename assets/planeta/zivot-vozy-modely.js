@@ -1,10 +1,10 @@
 // Auta se skutečnými tvary z balíku data/planeta/vozy.bin. Rozměry, kola, světla,
 // lak i řízení zůstávají podle tabulky v zivot-vozy.js, mění se jen síť a materiál.
 // Autory modelů uvádí docs/planeta-zivot.md. Značky a nápisy odstranil už převod.
-import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=d7b2d24b';
-import { vozy, tabulka } from './zivot-vozy.js?v=d7b2d24b';
-import { sedadla, parametrySkla, lakVozu } from './zivot-modely.js?v=d7b2d24b';
-import { svetlaUlice, svetlaRidice, pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=d7b2d24b';
+import { stahniBalik, rozdily, rozdily8, indexy, normaly } from './zivot-balik.js?v=4c448ced';
+import { vozy, tabulka } from './zivot-vozy.js?v=4c448ced';
+import { sedadla, parametrySkla, lakVozu } from './zivot-modely.js?v=4c448ced';
+import { svetlaUlice, svetlaRidice, pridejSvetla, srovnejPocatek, ulice, uliceVrcholu, ztlumUlici, stinBezPruhu } from './zivot-svetlo.js?v=4c448ced';
 
 // [tvar v balíku, nejnižší a nejvyšší stáří]. Starší auta tak vypadají starší.
 const podoby={
@@ -460,8 +460,8 @@ function material(T,{cas,noc,svetla,misto,obalka,kabina,kolo,jede,dohled}) {
 
 // Síť se stejnými vstupy jako kreslená: matice, fáze kol, stáří, znak a provoz.
 // Sklad drží vrcholy společné pro jedoucí a zaparkovaná auta jedné krajiny.
-export function vuzZModelu(T,{typ,druh,podoba,pocet,cas,noc,vlevo,stat,daleko=false,dohled=1e6,svetla=svetlaUlice(T),sklad}) {
-  const v=tvarVozu(druh,podoba,daleko,stat);
+export function vuzZModelu(T,{typ,druh,podoba,pocet,cas,noc,vlevo,stat,daleko=false,dohled=1e6,svetla=svetlaUlice(T),sklad,tvar}) {
+  const v=tvar || tvarVozu(druh,podoba,daleko,stat);
   let data=sklad?.get(v);
   if(!data) {
     data={index:new T.BufferAttribute(v.index,1),
@@ -499,6 +499,11 @@ export function vuzZModelu(T,{typ,druh,podoba,pocet,cas,noc,vlevo,stat,daleko=fa
   Object.assign(sit.userData,{podoba,polomerKola:v.r,kolo});
   return sit;
 }
+
+// Trojúhelník se stejnými vstupy, jako má skutečné auto. Na přípravu shaderů stačí a balík k němu není potřeba.
+const trojuhelnik={index:new Uint16Array([0,1,2]),position:new Float32Array(9),normal:new Int8Array(12),color:new Uint8Array(12),
+  kloub:new Float32Array(12),povrchZ:new Uint8Array(3),rozmery:[1,1,1],kabina:[0,0,0,0,0],pomer:1,r:1};
+export const vzorVozu=(T,{cas,noc,svetla})=>vuzZModelu(T,{typ:'auto',druh:'sedan',pocet:2,cas,noc,svetla,tvar:trojuhelnik});
 
 // Auto pod řidičem. Kola se otáčejí podle skutečného poloměru modelu a osvětlení
 // se po přejezdu do sousedního výřezu vezme z nové krajiny.

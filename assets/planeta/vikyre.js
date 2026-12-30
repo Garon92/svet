@@ -1,8 +1,8 @@
 // Vikýře a střešní okna nad krovem. Kolik domů je má a jak vypadají, je odhad podle zvyků země:
 // v Nizozemsku široký plochý vikýř, v Německu a Alpách sedlový nebo pultový, ve Skandinávii a na jihu vzácnost.
-import { svahyKrovu } from './strechy.js?v=d7b2d24b';
-import { typ } from './ctvrt.js?v=d7b2d24b';
-import { vikyr } from './krytina.js?v=d7b2d24b';
+import { svahyKrovu } from './strechy.js?v=4c448ced';
+import { typ } from './ctvrt.js?v=4c448ced';
+import { vikyr } from './krytina.js?v=4c448ced';
 
 // Druh a procenta domů s vikýřem a se střešními okny. p = plochý široký, s = sedlový, c = pultový.
 const zvyky = new Map([

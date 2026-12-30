@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=d7b2d24b';
-import { generator } from './prostor.js?v=d7b2d24b';
-import { lezici } from './snih.js?v=d7b2d24b';
+import { tropickeRostliny } from './dzungle.js?v=4c448ced';
+import { generator } from './prostor.js?v=4c448ced';
+import { lezici } from './snih.js?v=4c448ced';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -311,7 +311,8 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru, zemP
       sit.castShadow=uroven>1;
     }
   }
-  return {krok,obnov(){spinave=true;},zrus(){
+  // Prázdná síť bylin. Hra ji nakreslí stranou, ať je shader hotový dřív, než k nějakým dojdeš.
+  return {krok,vzor(){priprav(4).setColorAt(0,barva);},obnov(){spinave=true;},zrus(){
     for(const sit of skupiny.values()){sit.removeFromParent();sit.dispose();sit.geometry.dispose();}
     material.dispose();
   }};
