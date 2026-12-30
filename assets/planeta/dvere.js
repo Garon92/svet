@@ -1,10 +1,10 @@
 // Vchodové dveře podle země a druhu domu. V Londýně mají jedno křídlo a světlík, v Tokiu hladký plech
 // se svislým madlem, v Káhiře mříž s mléčným sklem, v Pekingu bezpečnostní plech a v Timbuktu prkna
 // s cvočky. Mapa o dveřích mlčí, podíly i barvy podle zemí jsou odhad.
-import { typ } from './ctvrt.js?v=433f4177';
-import { generator, omez } from './prostor.js?v=433f4177';
-import { stara } from './sloh.js?v=433f4177';
-import { svepomoc } from './slepa-pole.js?v=433f4177';
+import { typ } from './ctvrt.js?v=d7b2d24b';
+import { generator, omez } from './prostor.js?v=d7b2d24b';
+import { stara } from './sloh.js?v=d7b2d24b';
+import { svepomoc } from './slepa-pole.js?v=d7b2d24b';
 
 // Nula nechá dvoukřídlé evropské dveře s kazetami (fasada.js).
 export const KAZETOVE = 0, KRIDLO = 1, HLADKE = 2, MRIZOVE = 3, PRKENNE = 4, PLECHOVE = 5, PANCEROVE = 6, OTEVRENE = 7, GARAZOVE = 8;

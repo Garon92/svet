@@ -1,6 +1,6 @@
 // Velká čínská zeď u Mu-tchien-jü. Osa hradby a věže pocházejí z OpenStreetMap,
 // výšku ochozu dopočítáme z terénu. Model staví pamatky-modely.js.
-import { zMapy, povrch, omez, meze } from './prostor.js?v=433f4177';
+import { zMapy, povrch, omez, meze } from './prostor.js?v=d7b2d24b';
 
 // Souřadnice jsou v miliontinách stupně od věží průsmyku Čeng-kuan-tchaj.
 const STRED = [116.565769, 40.430185];

@@ -3,15 +3,15 @@
 // pro každý zdroj a na zařízení si nenecháváme adresy ani jména. Jméno
 // si pamatujeme jen u vodopádů.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove, zMapy } from './prostor.js?v=433f4177';
-import { atributyBudovy, plocha } from './zastavba.js?v=433f4177';
-import { regionOSM, servery } from './osm-budovy.js?v=433f4177';
-import { najdi } from './oblasti.js?v=433f4177';
-import { nacti } from './snimky.js?v=433f4177';
-import { zarizeni, pripojMista } from './mista-data.js?v=433f4177';
-import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=433f4177';
-import { jmenoMista, omezVybaveni } from './ulice.js?v=433f4177';
-import { lhuta } from './sit.js?v=433f4177';
+import { metry, meze, vBudove, zMapy } from './prostor.js?v=d7b2d24b';
+import { atributyBudovy, plocha } from './zastavba.js?v=d7b2d24b';
+import { regionOSM, servery } from './osm-budovy.js?v=d7b2d24b';
+import { najdi } from './oblasti.js?v=d7b2d24b';
+import { nacti } from './snimky.js?v=d7b2d24b';
+import { zarizeni, pripojMista } from './mista-data.js?v=d7b2d24b';
+import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=d7b2d24b';
+import { jmenoMista, omezVybaveni } from './ulice.js?v=d7b2d24b';
+import { lhuta } from './sit.js?v=d7b2d24b';
 
 const sport=new Set(['pitch','track','stadium','sports_centre','sports_hall','ice_rink','playground','tennis','marina']);
 const hranice=new Set(['school','kindergarten','industrial','cemetery','allotments','garden','orchard']);

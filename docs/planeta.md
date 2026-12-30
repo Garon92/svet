@@ -381,6 +381,13 @@ přistání, návrat přes nabídku, výběr bodu na mapě a ukončení workeru.
 4. Zbylá krátká zadrhnutí dělala při měření grafická karta. Plně ji zabíraly výpočty jiného programu a snímek
    na ni čekal až vteřinu. Než budeš měřit plynulost, podívej se, kolik karty je volné:
    `ioreg -r -d 1 -w 0 -c IOAccelerator | grep -o '"Device Utilization %"=[0-9]*'`.
+5. Hráč potom upřesnil, že stojí jen hlavní obraz, zvuk i minimapa jedou dál a pomůže až obnovení stránky. Dělo se
+   to v úsporném režimu. Ten ve stylech vypíná všechny animace, takže kopie obrazu, kterou hra při přeletu do
+   dalšího výřezu pokládá přes plátno, nikdy nezmizela a hra pod ní běžela dál. Kopii teď vždycky odstraní
+   i časovač (`rozplyn.js`). Každou další věc, která čeká na konec animace, zkoušej i v úsporném režimu.
+6. Úsporný režim kreslí nejvýš 30 snímků za vteřinu a hra to měla za pomalý počítač. Obraz proto během půl minuty
+   zmenšila na 859 × 490 bodů, ubrala podrobnosti a už je nevrátila. Teď se plynulost poměřuje se stropem
+   (`plynulost()` v `rozliseni.js`) a na stejném počítači zůstává 1481 × 844 bodů při 30 snímcích.
 
 ### Měřítko a skutečné okolí při přistání
 

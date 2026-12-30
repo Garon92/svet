@@ -1,4 +1,4 @@
-import { stinKod } from './stin-kod.js?v=433f4177';
+import { stinKod } from './stin-kod.js?v=d7b2d24b';
 
 // Výšky v lokálních souřadnicích, 2,5 m na vzorek. Zastiňují ulici rozptýleným světlem
 // a kreslí odrazy, stíny od slunce počítá z podrobnější mapy dlouhe-stiny.js.

@@ -2,7 +2,7 @@
 // vytíženém počítači i několik vteřin, a hra se na tu dobu zastaví. Další svět proto dostane
 // hotové překlady od toho dnešního a zbytek se přeloží na pozadí, než do něj hráč vletí.
 import * as T from '../vendor/three-187/three.module.js';
-import { stejneShadery } from './opar.js?v=433f4177';
+import { stejneShadery } from './opar.js?v=d7b2d24b';
 
 // Tolik různých shaderů hra za celou výpravu nepotká, je to jen pojistka.
 const NEJVYS = 200;

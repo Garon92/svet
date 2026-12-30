@@ -1,7 +1,7 @@
 // Průchody domy a městské hradby celého světa. Soubory sestavuje tools/build_planeta_zdi.py
 // z OpenStreetMap a leží přímo u hry, takže nezávisí na serverech dobrovolníků.
-import { uzemi } from './zdi-uzemi.js?v=433f4177';
-import { zMapy } from './prostor.js?v=433f4177';
+import { uzemi } from './zdi-uzemi.js?v=d7b2d24b';
+import { zMapy } from './prostor.js?v=d7b2d24b';
 
 const KROK=3e-6, MEZ=1290;
 // Bez šířky v mapě: pěšina, schody, vjezd do dvora, ulice

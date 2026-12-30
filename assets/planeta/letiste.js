@@ -1,10 +1,10 @@
 // Letiště. Osy drah, pojezdové dráhy, odbavovací plochy a východy k letadlům jsou z mapy,
 // šířka dráhy a její práh z leteckého snímku. Podrobnosti v docs/planeta-letiste.md.
 import { clipPolyline, clipPolygon, classifyRings } from '../vendor/vektor/vektor.js';
-import { omez } from './prostor.js?v=433f4177';
-import { SEKANA } from './puda.js?v=433f4177';
-import { ASFALT, BETON } from './dlazba.js?v=433f4177';
-import { podelCary, vypln } from './letadla-snimek.js?v=433f4177';
+import { omez } from './prostor.js?v=d7b2d24b';
+import { SEKANA } from './puda.js?v=d7b2d24b';
+import { ASFALT, BETON } from './dlazba.js?v=d7b2d24b';
+import { podelCary, vypln } from './letadla-snimek.js?v=d7b2d24b';
 
 const R = 1280;
 export const PLOCHA = 102;

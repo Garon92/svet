@@ -7619,6 +7619,18 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         return v;
       });
       ocekavej(balonky.pocet === 5 && /Kde je vlajka/.test(balonky.otazka || '') && /Správně/.test(balonky.zprava || ''), `balónky s vlajkami (${JSON.stringify(balonky)})`);
+      // Úsporný režim ve stylech vypíná všechny animace. Balónky pak stojí v ploše, jinak by zůstaly schované pod ní.
+      const balonkyUsporne = await page.evaluate(() => {
+        localStorage.setItem('globus-uspora', '1');
+        document.documentElement.classList.add('uspora');
+        window.globus.minihry.balonky({ info: window.globus.kviz.api.info(), vek: '8-10' });
+        const okno = document.getElementById('minihry'), plocha = okno.querySelector('.balonky-plocha').getBoundingClientRect();
+        const videt = [...okno.querySelectorAll('.balonek')].map((b) => b.getBoundingClientRect()).filter((r) => r.top >= plocha.top && r.bottom <= plocha.bottom).length;
+        localStorage.removeItem('globus-uspora');
+        document.documentElement.classList.remove('uspora');
+        return videt;
+      });
+      ocekavej(balonkyUsporne === 5, `balónky v úsporném režimu jsou vidět (${balonkyUsporne} z 5)`);
       const odhadLidi = await page.evaluate(() => {
         const m = window.globus.minihry;
         const info = window.globus.kviz.api.info();

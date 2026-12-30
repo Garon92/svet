@@ -3,9 +3,9 @@
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
 // Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
 // (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
-import { h, ostrejsiNahled, popisekFotky, souborCommons, sTvarem, vMilionech } from './dom.js?v=433f4177';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=433f4177';
-import { oslava, zvuk } from './efekty.js?v=433f4177';
+import { h, ostrejsiNahled, popisekFotky, souborCommons, sTvarem, vMilionech } from './dom.js?v=d7b2d24b';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=d7b2d24b';
+import { oslava, usporny, zvuk } from './efekty.js?v=d7b2d24b';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
@@ -44,13 +44,13 @@ const vlajka = (s) => (s.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${
 
 // ------------------------------------------------------------------ Balónky s vlajkami
 // Balónky s vlajkami stoupají vzhůru – klepni na ten se zadanou vlajkou, než uletí. 10 kol, každé o kousek rychlejší;
-// mladší děti mají méně balónků a jen velké státy. Bez animací (omezený pohyb) balónky stojí a čeká se na klepnutí.
+// mladší děti mají méně balónků a jen velké státy. Bez animací (omezený pohyb, úsporný režim) balónky stojí a čeká se na klepnutí.
 const KLIC_BALONKY = 'globus-balonky';
 export function balonky({ info, vek }) {
   const g = ++generace;
   const pool = staty(info, vek === '5-7' ? 15e6 : 3e6);
   const KOL = 10;
-  const klid = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci');
+  const klid = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci') || usporny();
   let kolo = 0;
   let body = 0;
   const nejlepsi = Number((() => { try { return localStorage.getItem(KLIC_BALONKY); } catch { return 0; } })()) || 0;

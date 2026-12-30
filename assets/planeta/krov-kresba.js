@@ -1,10 +1,10 @@
 // Krov zblízka i z dálky: zeď nad okapem ve stejném zdivu jako stěna pod ní, okna ve štítech,
 // žlaby, podbití a kraje štítů. Samotné svahy kreslí domy.js ze stejné sítě, po které se chodí.
-import { osazeni } from './ctvrt.js?v=433f4177';
-import { krovDomu, sklonKrovu } from './strechy.js?v=433f4177';
-import { stenyKrovu, okrajeKrovu } from './krov.js?v=433f4177';
-import { poleSteny } from './pruceli.js?v=433f4177';
-import { BEZ_OKEN, svepomoc } from './slepa-pole.js?v=433f4177';
+import { osazeni } from './ctvrt.js?v=d7b2d24b';
+import { krovDomu, sklonKrovu } from './strechy.js?v=d7b2d24b';
+import { stenyKrovu, okrajeKrovu } from './krov.js?v=d7b2d24b';
+import { poleSteny } from './pruceli.js?v=d7b2d24b';
+import { BEZ_OKEN, svepomoc } from './slepa-pole.js?v=d7b2d24b';
 
 // Zeď nad okapem. zdi = stěny tak, jak se nakreslily, podle pořadí hran. Plná zeď pokračuje svým
 // zdivem, zeď s okny průčelím bez oken.

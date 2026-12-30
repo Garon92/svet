@@ -130,10 +130,7 @@
 @media (max-height:450px) and (min-width:500px) {
   #zp .zp-nastroje { height:46px; padding:1px }
 }
-#zp .zp-prolnout { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; animation:zp-prolinani .38s ease-out forwards }
-@keyframes zp-prolinani { to { opacity:0 } }
-
-#zp .zp-srazky { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#zp :is(.zp-prolnout, .zp-srazky) { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
 #zp .zp-den { margin-left:auto; font-variant-numeric:tabular-nums }
 #zp .zp-den svg { color:var(--slunce) }
 #zp .zp-mereni { margin-left:0 }

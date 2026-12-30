@@ -4,6 +4,10 @@
 const NEJMENE = .58, KROK = .11, KLID = 3, PAUZA = 25;
 export const JEMNE = 1.43;
 
+// Úsporný režim kreslí nejvýš třicetkrát za vteřinu. Bez přepočtu by hra i rychlý počítač měla za pomalý,
+// obraz i podrobnosti by pořád ubírala a už nikdy nevrátila.
+export const plynulost = (fps, uspora) => !uspora ? fps : fps >= 27 ? 60 : fps >= 20 ? 40 : fps;
+
 export function rozliseni(strop = 1) {
   let meritko = 1, klid = 0, pomalu = 0, pauza = 0;
   return {

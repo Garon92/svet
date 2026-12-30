@@ -1,7 +1,8 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu, zdrojVysek } from './podklady.js?v=433f4177';
-import { ORTOFOTA } from './ortofota.js?v=433f4177';
-import { evidence } from './evidence.js?v=433f4177';
+import { stavPodkladu, zdrojVysek } from './podklady.js?v=d7b2d24b';
+import { ORTOFOTA } from './ortofota.js?v=d7b2d24b';
+import { evidence } from './evidence.js?v=d7b2d24b';
+import { rozplyn } from './rozplyn.js?v=d7b2d24b';
 const JEMNOST = 3; // bodů minimapy na jedno políčko terénu (8 m)
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
@@ -245,6 +246,7 @@ export function panel(d, akce, misto, hrat, signal) {
       obraz.style.transformOrigin = `calc(50% + ${x}px) calc(50% + ${y}px)`;
       obraz.style.transition = `transform ${doba}s cubic-bezier(.45,0,.7,1), opacity .36s linear ${Math.max(0, doba - .16)}s`;
       obraz.addEventListener('transitionend', (e) => { if (e.propertyName === 'opacity') obraz.remove(); });
+      setTimeout(() => obraz.remove(), 1000 * doba + 1500);
       // Přechod začne až po prvním zobrazení hry pod obrazem.
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (doba) obraz.style.transform = `scale(${zvetseni})`;
@@ -259,7 +261,7 @@ export function panel(d, akce, misto, hrat, signal) {
       vrstva.height = platno.height;
       vrstva.getContext('2d').drawImage(platno, 0, 0);
       platno.after(vrstva);
-      vrstva.addEventListener('animationend', () => vrstva.remove(), { once: true });
+      rozplyn(vrstva, 380);
     },
     hotovo(zaklad, m) {
       $('misto strong').textContent = m.nazev;

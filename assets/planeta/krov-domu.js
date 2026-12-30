@@ -1,9 +1,9 @@
 // Jaká střecha patří na obyčejný dům: plochá, nebo šikmá, štít nebo valba, sklon, přesah a směr hřebene.
 // Tvar z toho spočítá krov.js. Značka v mapě má přednost, jinak rozhodují zvyky země.
-import { generator, klicMista, omez } from './prostor.js?v=433f4177';
-import { vlaha } from './klima.js?v=433f4177';
-import { STRECHY_ZEMI } from './strechy-zeme.js?v=433f4177';
-import { typ } from './ctvrt.js?v=433f4177';
+import { generator, klicMista, omez } from './prostor.js?v=d7b2d24b';
+import { vlaha } from './klima.js?v=d7b2d24b';
+import { STRECHY_ZEMI } from './strechy-zeme.js?v=d7b2d24b';
+import { typ } from './ctvrt.js?v=d7b2d24b';
 
 const RAD = Math.PI / 180;
 const stity = new Map(STRECHY_ZEMI.split(';').map(r => [r.slice(0, 3), r.slice(3).split(',').map(v => v / 100)]));

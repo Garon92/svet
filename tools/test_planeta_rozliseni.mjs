@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from './tvrzeni.mjs';
-import { rozliseni, JEMNE } from '../assets/planeta/rozliseni.js';
+import { plynulost, rozliseni, JEMNE } from '../assets/planeta/rozliseni.js';
 
 test('Bez jemného obrazu se rozlišení řídí stejně jako dřív', () => {
   const r = rozliseni();
@@ -43,4 +43,16 @@ test('Zásek vrátí jemný obraz rovnou pod základ', () => {
   for (let s = 0; s < 12; s++) r.vterina(60);
   r.vterina(20);
   assert.ok(Math.abs(r.meritko - .88) < 1e-9);
+});
+
+test('Úsporný režim se stropem 30 snímků za vteřinu nemá rychlý počítač za pomalý', () => {
+  const r = rozliseni();
+  // Tři pomalejší vteřiny po přistání obraz zmenší, dalších třicet se ale vrací na plnou velikost.
+  for (const fps of [12, 15, 18]) r.vterina(plynulost(fps, true));
+  assert.ok(r.meritko < .7);
+  for (let s = 0; s < 30; s++) r.vterina(plynulost(27 + s % 4, true));
+  assert.equal(r.meritko, 1);
+  for (const fps of [20, 23, 26]) assert.equal(r.vterina(plynulost(fps, true)), false, 'mezi 20 a 27 se nic nemění');
+  assert.equal(r.vterina(plynulost(19, true)), true, 'pod 20 je to opravdu pomalé');
+  for (const fps of [5, 26, 30, 60, 120]) assert.equal(plynulost(fps, false), fps);
 });

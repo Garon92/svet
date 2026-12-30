@@ -2,7 +2,7 @@
 // Anglii z prken, v Arménii z tufu. Podíly vycházejí ze značek building:material
 // v OpenStreetMap (taginfo.geofabrik.de, ODbL) a jsou opravené tam, kde mapaři zapisují
 // konstrukci schovanou pod omítkou. Hranice krajů i barvy jsou odhad.
-import { generator, metry } from './prostor.js?v=433f4177';
+import { generator, metry } from './prostor.js?v=d7b2d24b';
 
 // Procenta domů: režná cihla, prkna, kámen, případně kámen na činžácích, školách a úřadech. Zbytek má omítku.
 const zeme = `
