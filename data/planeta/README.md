@@ -10,9 +10,9 @@ jsou uložené v `povrchy.bin` a dostupné i v režimu bez internetu.
 
 | Výřez ke stažení | Budovy | Z toho s výškou v mapě | Úseky cest | Velikost po gzip |
 | --- | ---: | ---: | ---: | ---: |
-| [Praia Vermelha, Rio de Janeiro](https://garon92.github.io/svet/data/planeta/rio.json) | 1 023 | 420 | 772 | 195 KiB |
-| [Fort Kochi, Indie](https://garon92.github.io/svet/data/planeta/kochi.json) | 5 073 | 11 | 666 | 223 KiB |
-| [Jezero Naivasha, Keňa](https://garon92.github.io/svet/data/planeta/naivasha.json) | 1 047 | 0 | 123 | 130 KiB |
+| [Praia Vermelha, Rio de Janeiro](https://garon.cz/svet/data/planeta/rio.json) | 1 023 | 420 | 772 | 195 KiB |
+| [Fort Kochi, Indie](https://garon.cz/svet/data/planeta/kochi.json) | 5 073 | 11 | 666 | 223 KiB |
+| [Jezero Naivasha, Keňa](https://garon.cz/svet/data/planeta/naivasha.json) | 1 047 | 0 | 123 | 130 KiB |
 
 Počty platí pro celý výřez včetně okraje. Velikosti vycházejí z místní komprese gzip.
 Rozsah přenosu záleží na webovém serveru a mezipaměti.
