@@ -214,6 +214,15 @@ test('Výměna začne až po přistání, proběhne jednou na začátku snímku 
     assert.equal(soused.stav.dobra,'hotovo');
     assert.equal(deni.filter(d=>d==='nacti dobra').length,1);
     soused.zrus();
+    // Za letu vymění už při stavbě, v dalším kousku práce, a první krok na to nečeká.
+    const predem=nahrada(T,z.scena,{dobra:vrstva('dobra')}), prace=predem.predem(), vymen=()=>deni.filter(d=>d==='vymen dobra').length, pred=vymen();
+    prace.next();
+    assert.equal(vymen(),pred);
+    assert.ok(prace.next().done);
+    assert.equal(predem.stav.dobra,'hotovo');
+    predem.krok(false);
+    assert.equal(vymen(),pred+1);
+    predem.zrus();
   } finally { n.zrus(); z.konec(); }
 });
 

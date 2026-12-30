@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=0e2abc97';
-import { podilyUlic } from './ulice-kraje.js?v=0e2abc97';
+import { omez } from './prostor.js?v=433f4177';
+import { podilyUlic } from './ulice-kraje.js?v=433f4177';
 
 // Šířka vozovky od obrubníku k obrubníku, tedy i s místem pro stojící auta. Mapa ji uvádí jen
 // výjimečně. Pravidlo vyšlo z 278 úseků ulic v 84 čtvrtích změřených na leteckých snímcích

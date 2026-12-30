@@ -1,8 +1,8 @@
 // Stojící auta se nehýbou, a tak mají vlastní vrstvu. Výška, sklon a stín se spočítají jednou a pole pro
 // grafiku se přeskládají, jen když hráč popojde nebo se otočí. V ulici jich proto může být několik set.
-import { omez } from './prostor.js?v=0e2abc97';
-import { kontaktniStiny } from './zivot-stiny.js?v=0e2abc97';
-import { zavazi } from './zivot-parkovani.js?v=0e2abc97';
+import { omez } from './prostor.js?v=433f4177';
+import { kontaktniStiny } from './zivot-stiny.js?v=433f4177';
+import { zavazi } from './zivot-parkovani.js?v=433f4177';
 
 const B = 64, VJEZD = 16, klic = (x, z, b) => Math.floor(x / b) * 65536 + Math.floor(z / b);
 

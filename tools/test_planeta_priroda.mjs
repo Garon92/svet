@@ -85,17 +85,23 @@ test('Liány, kapradiny i kořeny mají normály a omezenou geometrii',()=>{
 
 test('Odebrání dlaždice uvolní kmen i u hrany sousední buňky, listí neblokuje',()=>{
   const d={...rovina(),oblast:{stromy:['listnac','smrk'],dalsiStromy:{22:'ker'}}},k=prekazky(d);
-  const hra=pohyb(d,[0,0],90,assert.fail);
+  // Kmen hráč oběhne, prázdným místem proběhne rovně. Vrací, jak blízko středu se dostal.
+  const probehni=()=>{
+    const {p,krok}=pohyb(d,[0,0],90,assert.fail);
+    let nejbliz=Infinity;
+    for(let i=0;i<90;i++){ krok(1/60,0,1,0,true); nejbliz=Math.min(nejbliz,Math.hypot(p.x-7.99,p.z)); }
+    assert.ok(p.x>11,p.x);
+    return nejbliz;
+  };
   k.pridej('0,0',[1,3,0,1,0,22,.1, 7.99,2.73,0,1,0,0,.7]);
   assert.equal(k.naraz(1,0,3),false);
   assert.equal(k.naraz(8.17,0,3),true);
   assert.equal(k.naraz(8.17,0,13),false);
   assert.equal(k.naraz(8.2,0,3,.26,8.15,0),false);
-  hra.krok(3,0,1,0,true);
-  assert.ok(hra.p.x>7 && hra.p.x<7.6);
+  assert.ok(probehni()>=k.sloup(8.17,0,3).r+.26);
   k.odeber('0,0');
-  hra.krok(1,0,1,0,true);
-  assert.ok(hra.p.x>10);
+  assert.equal(k.sloup(8.17,0,3),undefined);
+  assert.ok(probehni()<.1);
 });
 
 test('Výška mostu se plynule spojí na hraně dvou dlaždic, chodec i doprava jsou na téže vozovce',()=>{

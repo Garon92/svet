@@ -27,7 +27,7 @@ const {chromium,webkit}=require('playwright');
      return {stav:a.context.state,rms:Math.sqrt(x.reduce((s,z)=>s+z*z,0)/x.length)}
    }
    window.requestAnimationFrame=function(fn){
-     if(fn.name!=='krok'||!String(fn).includes('grafika.render('))return orig.call(this,fn);
+     if(fn.name!=='krok'||!String(fn).includes('kresliSnimek('))return orig.call(this,fn);
      return orig.call(this,t=>{
        if(!window.sledovat)return fn(t);
        const g=document.querySelector('.zp-svet');if(!g)return fn(t);

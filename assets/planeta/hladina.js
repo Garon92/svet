@@ -1,7 +1,8 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { barvaVody } from './letecky-kresba.js?v=0e2abc97';
-import { barvaSnehu } from './snih.js?v=0e2abc97';
-import { POMER, ROZSAH } from './vlnobiti.js?v=0e2abc97';
+import { barvaVody } from './letecky-kresba.js?v=433f4177';
+import { bezUpravySvetel, stejneShadery } from './opar.js?v=433f4177';
+import { barvaSnehu } from './snih.js?v=433f4177';
+import { POMER, ROZSAH } from './vlnobiti.js?v=433f4177';
 
 // Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
 export function hladina() {
@@ -285,7 +286,7 @@ export function odrazy(voda, nebe, uniformy) {
     const w = Math.max(1, Math.round((uspora ? 240 : 384) * Math.min(1, kamera.aspect)));
     const h = Math.max(1, Math.round(w / kamera.aspect));
     if (!plocha) {
-      plocha = new T.WebGLRenderTarget(w, h, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
+      plocha = stejneShadery(new T.WebGLRenderTarget(w, h, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), grafika);
       uniformy.zrcadlo.value = plocha.texture;
     }
     const sila = 1 - T.MathUtils.smoothstep(y, 145, 235);
@@ -322,7 +323,7 @@ export function odrazy(voda, nebe, uniformy) {
       nebe.position.y *= -1;
       grafika.shadowMap.autoUpdate = grafika.info.autoReset = false;
       grafika.setRenderTarget(plocha);
-      grafika.render(scena, zrcadlo);
+      bezUpravySvetel(grafika, () => grafika.render(scena, zrcadlo));
       uniformy.zrcadlit.value = Math.min(sila, uniformy.zrcadlit.value + .047);
     } finally {
       grafika.setRenderTarget(cil);

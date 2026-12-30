@@ -1,11 +1,11 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=0e2abc97';
-import { zaklad, obloha } from './obloha.js?v=0e2abc97';
-import { sitToku } from './spad.js?v=0e2abc97';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=0e2abc97';
-import { podilKod, HUSTOTA } from './opar.js?v=0e2abc97';
-import { lezi } from './snih.js?v=0e2abc97';
-import { N, rozbehVody, vlnobiti } from './vlnobiti.js?v=0e2abc97';
+import { generator } from './prostor.js?v=433f4177';
+import { zaklad, obloha } from './obloha.js?v=433f4177';
+import { sitToku } from './spad.js?v=433f4177';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=433f4177';
+import { podilKod, HUSTOTA } from './opar.js?v=433f4177';
+import { lezi } from './snih.js?v=433f4177';
+import { N, rozbehVody, vlnobiti } from './vlnobiti.js?v=433f4177';
 
 function sum() {
   const gen = generator('obloha');
@@ -190,9 +190,12 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
       uniformy.zamrz.value.set(jezera,slana,Math.max(lezi(stav.pokryvka),stav.snih ? stav.voda : 0),mraz);
       uniformy.svitLedu.value.setFromColor(barva.copy(svetlo.color).multiplyScalar(Math.abs(sun.y)*svetlo.intensity/Math.PI)
         .add(vysokeNebe.copy(okolni.color).multiplyScalar(okolni.intensity/Math.PI)));
-      svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
-      // Z výšky by se stíny z malého čtverce kolem hráče objevovaly a mizely.
-      svetlo.shadow.intensity = 1-T.MathUtils.smoothstep(nadZemi,55,120);
+      // Z výšky by se stíny z malého čtverce kolem hráče objevovaly a mizely. Za soumraku a pod
+      // mraky žádné nejsou. Přepnout castShadow by znamenalo přeložit znovu shadery celé krajiny
+      // a hra by se na tu dobu zastavila. Stín proto jen zeslábne na nulu a mapa se nekreslí.
+      const stin = mraky < .84 && Math.abs(sun.y) > .06 ? 1-T.MathUtils.smoothstep(nadZemi,55,120) : 0;
+      svetlo.shadow.intensity = stin;
+      svetlo.shadow.autoUpdate = stin > 0 || !svetlo.shadow.map;
       nebe.position.copy(kamera);
       // Směr světla oblohy bere Three.js ze skutečné polohy. Po posunu
       // počátku by místo shora svítilo vodorovně z místa přistání.
@@ -201,7 +204,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero, snimek) {
       // Kotva stínové mapy se v rovině kolmé na světlo posouvá
       // po celých texelech. U drobného pohybu tak neskáčou hrany stínů.
       const cil=svetlo.target.position.copy(p);
-      if(svetlo.castShadow){
+      if(stin){
         osaZ.copy(sun).multiplyScalar(sun.y<0?-1:1);
         osaX.crossVectors(svetlo.up,osaZ).normalize();
         osaY.crossVectors(osaZ,osaX);

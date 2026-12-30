@@ -1,5 +1,5 @@
 // Slepá mapa krajů Česka k vybarvení (na tisk): obrysy krajů s čísly, seznam krajů a úkoly k vybarvení.
-import { h } from './dom.js?v=0e2abc97';
+import { h } from './dom.js?v=433f4177';
 
 // „1 milion“, „3 miliony“, „12 milionů“, „1,5 milionu“ (tisk se načítá bez dalších modulů).
 const milionu = (m) => { const x = Math.round(m * 10) / 10; const t = String(x).replace('.', ','); return `${t} ${!Number.isInteger(x) ? 'milionu' : x === 1 ? 'milion' : x <= 4 ? 'miliony' : 'milionů'}`; };

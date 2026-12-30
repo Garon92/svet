@@ -27,7 +27,8 @@ výpravě přibude fajfka. Fotku si prohlédneš v cestovatelském deníku.
 
 První tři místa mají připravené podrobné mapy. Při cestě dál se na pozadí připraví
 [sousední oblast](planeta-online.md). Stačí pokračovat stejným směrem, pěšky nebo ve vzduchu.
-Při pomalém připojení se postava může na okamžik zastavit. Na přechodu mezi dvěma zdroji
+Když se oblast chystá déle, třeba na pomalém připojení, let i chůze před hranicí plynule zpomalí.
+Na přechodu mezi dvěma zdroji
 se může změnit tvar břehu, barva porostu, výška pod hráčem i počet domů.
 
 Volba **Uložit do zařízení → Mapy a data** přidá i přehled celé Země včetně obou pólů.
@@ -126,6 +127,8 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   [Pohyb](../assets/planeta/pohyb.js) rozkládá snímek na kroky do 10 cm i při letu 120 m/s.
   Budovy a terén zůstávají pevné i během změny detailu. Zblízka mají kmeny stromů kolizi.
   Větve, drobné dekorace a lana zůstávají průchozí. Mapa místy slučuje domy a nerozlišuje úrovně vozovek.
+  Kmen nebo sloup přesně v cestě hráč obejde. Kdo při letu narazí na zeď nebo sráz a míří dál dopředu, toho po čtvrt
+  vteřině vynese jetpack nahoru. Dřív tam zůstal viset, protože se po přistání letí rovně na sever a do strany ho nic neposunulo.
 - [Krajina](../assets/planeta/krajina.js) používá Three.js a WebGL 2, sloučené stěny, okna
   vykreslená shaderem, instancované stromy, stínovou mapu, mlhu, pohyb listí a vodu s pěnou podle
   hloubky. [Lanovka](../assets/planeta/lanovka.js) a [pobřežní motivy](../assets/planeta/pobrezi.js)
@@ -169,8 +172,10 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   ulice ve stínu domů šedé a ponuré. Kolik stínu je vidět, odhadne šestkrát za vteřinu 30 paprsků ve výškové mapě města
   i s korunami stromů. V olistěném lese se proto obraz rozjasní. Mezi holými stromy také, z výšky ale ne, tam jsou vidět osvětlené vršky.
   Zesvětlování začíná, když je ve stínu polovina záběru. V noci a pod mraky se jas nemění.
-- [Příprava souseda](../assets/planeta/proud.js) začíná podle toho, kde hráč při dnešní rychlosti bude za 8 sekund.
-  Chodec se blíží k výměně až od 560 m, při letu 29 m/s se soused chystá od 330 m a při 120 m/s hned. Z možných
+- [Příprava souseda](../assets/planeta/proud.js) začíná podle toho, kde hráč při dnešní rychlosti bude, než soused
+  vznikne, nejmíň ale za 8 sekund. Kolik času příprava na tomhle počítači a připojení zabere, si hra měří: první odhad
+  dá přistání, každý další soused ho zpřesní.
+  Chodec se blíží k výměně až od 560 m, při letu 29 m/s se soused chystá nejpozději od 330 m a při 120 m/s hned. Z možných
   sousedů vyhraje ten, ve kterém hráč nejdéle vydrží, šikmo a rychle tedy svět přes roh. Rozestavěný soused zůstane
   ještě 20 sekund, i když hráč odbočí. Druhý worker načítá souběžně, obě scény používají jeden renderer.
   Až jsou připravené i okolní díly, [převod souřadnic](../assets/planeta/cesta.js) předá
@@ -180,6 +185,17 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   hráčem končilo po 430 metrech a stíny i podrobné údaje o domech tam už nesahaly. Krátké prolnutí lze
   vypnout omezením animací. Opuštěný svět se uvolní až půl sekundy po výměně. Nový od něj převezme
   přeložené shadery, jinak by se obraz na třetinu sekundy zastavil.
+- Hráč nemá na hranici čekat. Dokud soused není hotový, [strop rychlosti](../assets/planeta/cesta.js) ho přibrzdí tak,
+  aby tam doletěl právě včas. Víc než 600 metrů před ní zůstává rychlý let aspoň na 60 m/s. Kdo je od hranice
+  méně než 6 sekund, tomu stačí díly vepředu a hned kolem něj, zbytek se dokreslí po výměně. Na slabším počítači
+  se soused rovnou chystá v nižším detailu.
+- Soused vzniká [po kouscích mezi snímky](../assets/planeta/po-kouscich.js), v jednom nejvýš 12 ms. Překlad
+  [shaderů](../assets/planeta/shadery.js) běží na pozadí a každá hotová část světa se jednou nakreslí stranou do obrázku
+  1 × 1 pixel, takže ji karta má ještě před výměnou. Odraz na vodě a stíny proto používají stejné varianty shaderů jako
+  obrazovka. Dřív se tohle všechno sešlo v jediném snímku a obraz při letu stál i několik sekund.
+- Když worker umlkne, pošle vadná data nebo část světa nejde postavit, zahodí se jen soused a za 5,5 sekundy vznikne nový.
+  Jeden špatný snímek hra přeskočí. Po dvaceti za sebou postaví krajinu znovu na stejném místě, a kdyby se to do půl
+  minuty opakovalo, nabídne návrat na glóbus.
 - Po výměně má kolem hráče zůstat všechno, kde bylo. Veškerá náhoda se proto odvíjí
   od [místa na Zemi](../assets/planeta/prostor.js), ne od středu výřezu ani od pořadí v mapě: podle ní stojí lampy, sloupy
   s dráty, zaparkovaná auta, keře i zvířata. Stromy, keře a byliny blízko hráče [převezme nový svět](../assets/planeta/porost-souseda.js)
@@ -244,7 +260,7 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
 | --- | --- |
 | Dostupnost | Cíl do 5–10 s od vstupu na dobrém připojení. Čas ve hře se měří od žádosti o výřez po první vykreslení. |
 | Data | Jeden lokální výřez do 1,5 MB, do 256 KiB po gzip. Online do 1,2 MB reliéfu a 12 MB vektorů po rozbalení. |
-| Geometrie | 321 × 321 bodů terénu, krok 8 m. Jeden díl měří 256 × 256 m. Nejvýše tři požadavky na díly na jeden worker. Při přeletu běží nejvýše dva workery. |
+| Geometrie | 321 × 321 bodů terénu, krok 8 m. Jeden díl měří 256 × 256 m. Nejvýše tři požadavky na díly na jeden worker, během stavby souseda devět. Při přeletu běží nejvýše dva workery. |
 | Detail | Tři stupně s dosahem detailu 208, 258 a 335 m od středu dílu. Okolí do 740, 920 a 1 160 m. Na hranicích zůstává detail blízko hráče. Přepočet okruhu po 64 m, snížení po třech pomalých intervalech, obnova po devíti rychlých. |
 | Grafika | Cíl 60 FPS při 1080p na M1 Pro, 30 FPS na tabletu. Přibližně 2,25 milionu pixelů, při úspoře 1,25 milionu. Pod 26 FPS se snižuje rozlišení. Stínová mapa 2 048² pro 64 × 64 m kolem hráče, při úspoře žádná. Dlouhé stíny 1 536² po metru, při úspoře 768² po dvou metrech. |
 | Sledování | V panelu Data jsou FPS, počet snímků nad 50 ms, volání rendereru a počet připravených dílů. Pro testy je na dialogu `mereni` také počet trojúhelníků, geometrií, textur a velikost JS haldy, pokud ji prohlížeč zpřístupňuje. |
@@ -350,6 +366,21 @@ přistání, návrat přes nabídku, výběr bodu na mapě a ukončení workeru.
 3. Porovnali jsme denní i večerní odrazy na pobřeží Ria a na jezeře Naivasha.
    V Chromiu a WebKitu jsme kontrolovali také rostliny, bouřkovou oblohu a přechody
    počasí. Mobilní ovládání jsme ověřovali v emulaci.
+
+**30. 12. 2026 · Let, který se nezastaví**
+
+1. Hráč hlásil, že se svět při létání zasekl. Od první verze přibylo do krajiny hodně práce, takže další
+   výřez nestihl vzniknout, než k němu hráč doletěl. Na rychlém letu stál u hranice až polovinu času
+   a obraz se při stavbě a překladu shaderů zastavil i na 15 sekund.
+2. Starou a novou verzi jsme pouštěli současně na stejné trase, 45 sekund na M1 Pro, který vytěžovaly i jiné programy.
+   V Praze stál hráč bez pohybu 11 sekund a nejdelší práce hlavního vlákna trvala 8,4 sekundy, teď 0 a 0,6 sekundy.
+   V Chicagu to bylo 24 sekund u hranice a 0,86 sekundy, teď 0 a 0,22. V Tokiu 22 sekund a 0,95, teď 0 a 0,15.
+   Ve Vídni jsme na 150 sekund se zatáčkami napočítali 12 výměn, bez jediného čekání.
+3. V Riu a v Nairobi zůstal hráč viset na kmeni a na zdi, i když mířil dál dopředu, a to v obou starších verzích.
+   Při nízkém letu na čtyři světové strany stál v Nairobi 5,4 až 5,8 sekundy ze šesti, teď 0,9 až 1,3.
+4. Zbylá krátká zadrhnutí dělala při měření grafická karta. Plně ji zabíraly výpočty jiného programu a snímek
+   na ni čekal až vteřinu. Než budeš měřit plynulost, podívej se, kolik karty je volné:
+   `ioreg -r -d 1 -w 0 -c IOAccelerator | grep -o '"Device Utilization %"=[0-9]*'`.
 
 ### Měřítko a skutečné okolí při přistání
 

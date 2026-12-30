@@ -1,5 +1,5 @@
-import { pohon } from './pohon.js?v=0e2abc97';
-import { MEZ, omez } from './prostor.js?v=0e2abc97';
+import { pohon } from './pohon.js?v=433f4177';
+import { MEZ, omez } from './prostor.js?v=433f4177';
 
 // Vše v metrech. Vpravo je (cos, sin), příď míří (sin, −cos).
 // Nástup i výstup kontrolují celou cestu mezi chodcem a autem.
@@ -98,14 +98,14 @@ export function nastup(fyzika,auta,vuz=pobliz(fyzika,auta)) {
     return true;
   }
 
-  function krok({p,zem},auta,dt,bok,plyn,brzda,rychle) {
+  function krok({p,zem},auta,dt,bok,plyn,brzda,rychle,nejvic=Infinity) {
     bok=omez(bok,-1,1); plyn=omez(plyn,-1,1);
     const kolem=auta.okoli(p,9);
     const n=Math.ceil(dt*120), t=dt/n;
     for(let i=0;i<n;i++) {
       const proti=plyn*v<0;
       brzdi=Number(!!brzda||proti);
-      const cil=brzda?0:plyn*(plyn<0?7:rychle?34:20);
+      const cil=brzda?0:omez(plyn*(plyn<0?7:rychle?34:20),-nejvic,nejvic);
       const sklonPoSmeru=Math.sin(sklon)*Math.sign(v||plyn);
       const dv=t*(brzda?14:proti?9:plyn?Math.max(.82,motor.akcelerace-8*sklonPoSmeru):
         Math.max(.22,1.55+.088*Math.abs(v)+7*sklonPoSmeru));

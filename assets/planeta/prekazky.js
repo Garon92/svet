@@ -1,9 +1,9 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
-import { druhStromu, silaKmene } from './skladba.js?v=0e2abc97';
-import { kolizePlotu } from './oploceni.js?v=0e2abc97';
-import { kolizeLetadla } from './letadlo-tvar.js?v=0e2abc97';
-import { povrch } from './prostor.js?v=0e2abc97';
+import { druhStromu, silaKmene } from './skladba.js?v=433f4177';
+import { kolizePlotu } from './oploceni.js?v=433f4177';
+import { kolizeLetadla } from './letadlo-tvar.js?v=433f4177';
+import { povrch } from './prostor.js?v=433f4177';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 
@@ -96,6 +96,16 @@ export function prekazky(data){
     }
     return false;
   }
+  // Strom nebo sloup, o který by se hráč v daném místě opřel.
+  function sloup(x,z,y,r=.265){
+    let nej, mezera=r;
+    for(const p of okoli.get(bunka(x,z)) || []) {
+      const d=Math.hypot(x-p.x,z-p.z)-p.r;
+      if(d>mezera || y>p.y+p.h || y<p.y-1.6) continue;
+      mezera=d; nej=p;
+    }
+    return nej;
+  }
   // Hřad v podrostu může vyrůstat pouze z načteného stromu. Smazáním
   // dlaždice zmizí i možnost usadit na takový kmen nové zvíře.
   function kmen(x,z,dosah=5) {
@@ -112,7 +122,7 @@ export function prekazky(data){
       }
     return vybrany;
   }
-  const vystup={pridej,odeber,ploty,naraz,kmen};
+  const vystup={pridej,odeber,ploty,naraz,sloup,kmen};
   Object.defineProperty(data,kmeny,{value:vystup});
   return vystup;
 }

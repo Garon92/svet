@@ -1,11 +1,11 @@
-import { uvnitrTunelu } from './tunely.js?v=0e2abc97';
-import { hloubkaVody } from './spad.js?v=0e2abc97';
-import { povrchArealu } from './chodniky.js?v=0e2abc97';
-import { prekazky } from './prekazky.js?v=0e2abc97';
-import { kolizePamatek } from './pamatky.js?v=0e2abc97';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=0e2abc97';
-import { uMore } from './snih.js?v=0e2abc97';
-import { POSTAVA, povrchCesty } from './meritko.js?v=0e2abc97';
+import { uvnitrTunelu } from './tunely.js?v=433f4177';
+import { hloubkaVody } from './spad.js?v=433f4177';
+import { povrchArealu } from './chodniky.js?v=433f4177';
+import { prekazky } from './prekazky.js?v=433f4177';
+import { kolizePamatek } from './pamatky.js?v=433f4177';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=433f4177';
+import { uMore } from './snih.js?v=433f4177';
+import { POSTAVA, povrchCesty } from './meritko.js?v=433f4177';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
@@ -39,7 +39,7 @@ export function pohyb(data, start, smer, zprava, pocasi) {
   };
   zem.nadVodou=nadVodou;
   zem.zabradli=cesta.zabradli;
-  const prekazka=prekazky(data).naraz;
+  const {naraz:prekazka,sloup}=prekazky(data);
   zem.naraz=tunel?(x,z,y,r=.265,odX,odZ)=>{
     const t=tunel(x,z,y,r);
     if(t && y<t.vrch-.07)return t.bok> -r;
@@ -50,7 +50,7 @@ export function pohyb(data, start, smer, zprava, pocasi) {
   const vyskaStartu=Math.max(teren(...start),cesta.most(...start),data.start?.y ?? -Infinity);
   const p = { x: start[0], z: start[1], y: zem(...start, vyskaStartu), vy: 0, rychlost: 0,
     smer: smer * Math.PI / 180, sklon: -.075, leti: false, stoji: true, pristava: false, vyska: 0 };
-  let vzlet = 0, predHranou = false, poucen = false;
+  let vzlet = 0, uZdi = 0, predHranou = false, poucen = false;
   function zapni() {
     p.leti = true;
     p.stoji = p.pristava = false;
@@ -66,34 +66,52 @@ export function pohyb(data, start, smer, zprava, pocasi) {
   function skok() {
     if (p.stoji) { p.vy = POSTAVA.odraz; p.stoji = false; }
   }
-  function krok(dt, smerX, smerZ, stoupani, rychle) {
+  // Vejde se hráč o kousek dál? „u“ a „v“ ukazují směr kroku.
+  function volno(x, z, u, v) {
+    if(zem.naraz(x,z,p.y,.265,p.x,p.z) || cesta.zabradli(x,z,p.y,p.x,p.z)) return false;
+    const h = zem(x, z, p.y);
+    const pred = Math.max(budova(x+u*.28,z+v*.28,p.y),
+      budova(x+u*.18-v*.18,z+v*.18+u*.18,p.y),budova(x+u*.18+v*.18,z+v*.18-u*.18,p.y));
+    // Ke stěně památky blíž než na délku chodidla nejde, schody nevadí.
+    if (stavby(x+u*.28,z+v*.28,p.y) > p.y + .9) return false;
+    if ((pred > p.y + .16 && !(tunel?.(x,z,p.y)?.strop>p.y)) || h > p.y + (p.leti ? 1 : .24)) return false;
+    if (Math.max(h,p.y) + 1.81 > nadHlavou(x,z,p.y)+1e-6) return false;
+    if (!p.leti && nadVodou(x,z,h)) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }
+    return true;
+  }
+  // Strom nebo sloup přesně v cestě hráč obejde. Po přistání se míří rovně na sever, do strany ho
+  // nic neposouvá, a tak by u kmene zůstal stát, i když jde pořád dál.
+  function obejdi(dx, dz) {
+    const q = sloup(p.x + dx, p.z + dz, p.y);
+    if (!q) return;
+    const a = p.x - q.x, b = p.z - q.z, r = Math.hypot(a, b) || 1;
+    const s = (a * dz - b * dx < 0 ? -1 : 1) / r, u = -b * s, v = a * s, d = Math.hypot(dx, dz);
+    const x = omez(p.x + u * d, -MEZ, MEZ), z = omez(p.z + v * d, -MEZ, MEZ);
+    if (volno(x, z, u, v)) { p.x = x; p.z = z; }
+  }
+  // Nejvyšší rychlost brzdí hráče před krajem světa, dokud se další teprve chystá.
+  function krok(dt, smerX, smerZ, stoupani, rychle, nejvic = Infinity) {
     if (!(dt > 0)) return;
     if (stoupani) { p.pristava = false; vzlet = -Infinity; }
-    const rychlost = p.leti ? (rychle ? POSTAVA.rychlyLet : POSTAVA.let) : rychle ? POSTAVA.beh : POSTAVA.chuze;
+    const rychlost = Math.min(nejvic, p.leti ? (rychle ? POSTAVA.rychlyLet : POSTAVA.let) : rychle ? POSTAVA.beh : POSTAVA.chuze);
     const k = rychlost / Math.max(1, Math.hypot(smerX, smerZ));
     const dx = (Math.cos(p.smer) * smerX + Math.sin(p.smer) * smerZ) * k;
     const dz = (Math.sin(p.smer) * smerX - Math.cos(p.smer) * smerZ) * k;
     const puvodniX = p.x, puvodniZ = p.z;
+    // U zdi nebo srázu se let nezastaví, jetpack hráče za chvilku sám vynese nahoru.
+    if (uZdi > .25) stoupani ||= 1;
     // Maximálně 10 cm za podkrok při nejrychlejším letu.
     const n = Math.max(1, Math.ceil(dt * Math.max(100, 10 * rychlost))), t = dt / n;
     for (let i = 0; i < n; i++) {
+      const odX = p.x, odZ = p.z;
       for (const osa of ['x', 'z']) {
         const d = (osa === 'x' ? dx : dz) * t;
         if (!d) continue;
         const cil = omez(p[osa] + d, -MEZ, MEZ);
         const x = osa === 'x' ? cil : p.x, z = osa === 'z' ? cil : p.z;
-        if(zem.naraz(x,z,p.y,.265,p.x,p.z) || cesta.zabradli(x,z,p.y,p.x,p.z)) continue;
-        const h = zem(x, z, p.y);
-        const u=osa==='x'?Math.sign(d):0, v=osa==='z'?Math.sign(d):0;
-        const pred = Math.max(budova(x+u*.28,z+v*.28,p.y),
-          budova(x+u*.18-v*.18,z+v*.18+u*.18,p.y),budova(x+u*.18+v*.18,z+v*.18-u*.18,p.y));
-        // Ke stěně památky blíž než na délku chodidla nejde, schody nevadí.
-        if (stavby(x+u*.28,z+v*.28,p.y) > p.y + .9) continue;
-        if ((pred > p.y + .16 && !(tunel?.(x,z,p.y)?.strop>p.y)) || h > p.y + (p.leti ? 1 : .24)) continue;
-        if (Math.max(h,p.y) + 1.81 > nadHlavou(x,z,p.y)+1e-6) continue;
-        if (!p.leti && nadVodou(x,z,h)) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }
-        p[osa] = cil;
+        if (volno(x, z, osa === 'x' ? Math.sign(d) : 0, osa === 'z' ? Math.sign(d) : 0)) p[osa] = cil;
       }
+      if (Math.hypot(p.x - odX, p.z - odZ) < .3 * Math.hypot(dx, dz) * t) obejdi(dx * t, dz * t);
       const h = zem(p.x, p.z, p.y);
       const voda = nadVodou(p.x,p.z,h);
       // Led pod nohama může zmizet, třeba když hráč přepne zimu na léto.
@@ -130,6 +148,7 @@ export function pohyb(data, start, smer, zprava, pocasi) {
     if (uKraje && !predHranou) zprava('Chvilku počkej, připravujeme další krajinu.');
     predHranou = uKraje;
     p.rychlost = Math.hypot(p.x - puvodniX, p.z - puvodniZ) / dt;
+    uZdi = p.leti && !p.pristava && !uKraje && p.rychlost < .15 * Math.hypot(dx, dz) ? uZdi + dt : 0;
   }
   return { p, zem, strop: nadHlavou, krok, skok, jetpack, pokracuj() { vzlet = -Infinity; } };
 }

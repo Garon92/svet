@@ -3,7 +3,7 @@
 // proto splynou s nebem za nimi a proti slunci je krajina světlejší.
 // Podíl oparu roste zpočátku pomalu, od dvou kilometrů rovnoměrně. Výš nad
 // zemí je vzduch čistší. Stejný výpočet ověřuje tools/test_planeta_ovzdusi.mjs.
-import { vzduchKod } from './obloha.js?v=0e2abc97';
+import { vzduchKod } from './obloha.js?v=433f4177';
 
 export const VRSTVA = 1500, TECNA = 2000;
 export const HUSTOTA = { jasno:.000187, bezHor:.0003, zatazeno:.0004, mlha:.0067 };
@@ -114,6 +114,12 @@ export function stinLicem(T) {
 export function mekkaSvetla(T,grafika) {
   T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(
     'vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping( vec3 color ) {
+  // Odraz na vodě ukládá světlo ještě před úpravou. Další krok shaderu ho převede na barvy
+  // obrazovky, opačná křivka tu ten převod předem zruší.
+  if(toneMappingExposure<0.){
+    color=clamp(color,0.,1.);
+    return mix(pow((color+.055)/1.055,vec3(2.4000384)),color/12.92,lessThanEqual(color,vec3(.04045)));
+  }
   color*=toneMappingExposure;
   float v=max(color.r,max(color.g,color.b));
   if(v>.7){
@@ -125,4 +131,19 @@ export function mekkaSvetla(T,grafika) {
   return max(vec3(0.),color+zrnko*.0065*sqrt(color));
 }`);
   grafika.toneMapping = T.CustomToneMapping;
+}
+
+// Obraz stranou od obrazovky, třeba odraz na vodě, potřebuje v three.js každý shader podruhé.
+// Překlad domů a země trvá čtvrt vteřiny i déle a hra se na tu dobu zastaví. Takový obraz
+// proto dostane stejné shadery jako obrazovka a jen místo jasu znamení, ať barvy neupravují.
+export function stejneShadery(cil,grafika) {
+  cil.isXRRenderTarget = true;
+  cil.texture.colorSpace = grafika.outputColorSpace;
+  cil.texture.internalFormat = 'RGBA8';
+  return cil;
+}
+export function bezUpravySvetel(grafika,kresli) {
+  const jas = grafika.toneMappingExposure;
+  grafika.toneMappingExposure = -1;
+  try { kresli(); } finally { grafika.toneMappingExposure = jas; }
 }

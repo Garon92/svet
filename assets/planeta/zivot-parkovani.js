@@ -1,7 +1,7 @@
 // Kde v ulici a na parkovišti stojí auta. Řady u obrubníku určil rady-aut.js, tady z nich vzniknou
 // jednotlivá stání. Předem vyřadíme křižovatky, přechody, zastávky a svahy, kde by vozu viselo kolo.
-import { generator, omez, klicMista } from './prostor.js?v=0e2abc97';
-import { pokryv } from './meritko.js?v=0e2abc97';
+import { generator, omez, klicMista } from './prostor.js?v=433f4177';
+import { pokryv } from './meritko.js?v=433f4177';
 
 // Auto v podélné řadě zabere i s mezerou šest metrů, kolmo k obrubníku 2,65 a šikmo 2,95.
 const PODELNE = 6.1, KOLME = 2.65, SIKME = 2.95, USEK = 96, B = 24;

@@ -71,8 +71,17 @@ export function nahrada(T,scena,vrstvy) {
     sit.geometry.dispose();
     sit.material.dispose();
   }
+  function dosad(jm) {
+    stav[jm]='hotovo';
+    stav[jm+'Ms']=Math.round((globalThis.performance?.now() ?? 0)-prichod);
+    vrstvy[jm].vymen(hotove[jm]);
+  }
   return {
     stav,
+    // Sousední svět má auta a lidi hotové, ještě než do něj hráč vletí.
+    *predem() {
+      for(const jm of Object.keys(vrstvy)) if(stav[jm]==='pripraveno') { yield; dosad(jm); }
+    },
     // Klid nastane, když je vykreslená celá krajina kolem místa přistání.
     krok(klid) {
       const ted=globalThis.performance?.now() ?? 0;
@@ -86,11 +95,7 @@ export function nahrada(T,scena,vrstvy) {
           stav.chyba=String(e?.message || e);
         });
       }
-      for(const jm of Object.keys(vrstvy)) if(stav[jm]==='pripraveno') {
-        stav[jm]='hotovo';
-        stav[jm+'Ms']=Math.round(ted-prichod);
-        vrstvy[jm].vymen(hotove[jm]);
-      }
+      for(const jm of Object.keys(vrstvy)) if(stav[jm]==='pripraveno') dosad(jm);
     },
     zrus() {
       zruseno=true;

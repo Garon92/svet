@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from './tvrzeni.mjs';
 import { doMapy, zMapy } from '../assets/planeta/prostor.js';
-import { zacatek, soused, mistniBod, predpoved, zmerRychlost, prenes, prechod } from '../assets/planeta/cesta.js';
+import { zacatek, soused, mistniBod, predpoved, zmerRychlost, prenes, prechod, stropKeKraji, vyrovnejTempo, NEJRYCHLEJI } from '../assets/planeta/cesta.js';
 import { pohyb } from '../assets/planeta/pohyb.js';
 
 const blizko = (a, b) => assert.ok(Math.abs(a - b) < 1e-5, [a, b].join(' × '));
@@ -58,6 +58,11 @@ test('Přechod hranice mapy v podchodu pokračuje pod střechou, i při vzletu',
   blizko(f.p.y,5);
   f.krok(1,0,1,0,false);
   blizko(f.p.rychlost,1.42);
+  // Strop rychlosti před krajem světa platí pro chůzi i let, bez něj se nic nemění.
+  f.krok(.05,0,1,0,true,3);
+  blizko(f.p.rychlost,3);
+  f.krok(.05,0,1,0,true,50);
+  blizko(f.p.rychlost,8.4);
   prenes(m,{...a, leti:true, stoji:false, y:76},n,f,-70);
   assert.ok(f.p.leti && f.p.y >= 6 && f.p.y+1.8 < 8);
   f.krok(.05,0,0,1,false);
@@ -66,11 +71,20 @@ test('Přechod hranice mapy v podchodu pokračuje pod střechou, i při vzletu',
 
 // Let po dráze „kudy“ (rychlost v čase), sousední svět se chystá „nacitani“ sekund. Pravidla jsou
 // stejná jako v proud.js, jen bez krajiny.
-function let_(kudy, doba, nacitani, origin = [14.4, 50.1]) {
-  const dt = .05, ven = { nacteno: 0, vymen: 0, zmareno: 0, kraj: 0, mista: [], vraceni: 0 };
-  let m = zacatek({ id: 'online', origin }), p = { x: 0, z: 0 }, dalsi = null, odkud = null;
+// S „odhadem“ hráče před krajem brzdí, jako když se další svět chystá pomalu.
+function let_(kudy, doba, nacitani, origin = [14.4, 50.1], odhad = 0) {
+  const dt = .05, ven = { nacteno: 0, vymen: 0, zmareno: 0, kraj: 0, mista: [], vraceni: 0, tempo: [], draha: 0 };
+  let m = zacatek({ id: 'online', origin }), p = { x: 0, z: 0 }, dalsi = null, odkud = null, strop = NEJRYCHLEJI;
+  const zbyva = t => kraj => !dalsi || !prechod(m, kraj, dalsi.m) ? odhad : Math.max(0, dalsi.hotovo - t);
   for (let t = 0; t < doba; t += dt) {
-    const v = kudy(t);
+    let v = kudy(t);
+    if (odhad) {
+      const r = Math.hypot(...v), smer = v.map(q => q / r);
+      strop = vyrovnejTempo(strop, stropKeKraji(p, smer, zbyva(t)), dt);
+      v = smer.map(q => q * Math.min(r, strop));
+      ven.tempo.push(Math.min(r, strop));
+      ven.draha += Math.min(r, strop) * dt;
+    }
     p = { x: p.x + v[0] * dt, z: p.z + v[1] * dt };
     ven.kraj = Math.max(ven.kraj, Math.abs(p.x), Math.abs(p.z));
     if (dalsi && t >= dalsi.hotovo && prechod(m, p, dalsi.m)) {
@@ -82,8 +96,8 @@ function let_(kudy, doba, nacitani, origin = [14.4, 50.1]) {
       assert.notEqual(soused(m, p)?.mrizka.join(), odkud, 'Hned po výměně se hra nesmí vracet');
       continue;
     }
-    const cil = soused(m, p, v);
-    if (!cil || dalsi && (dalsi.m.mrizka.join() === cil.mrizka.join() || prechod(m, predpoved(p, v), dalsi.m))) continue;
+    const cil = soused(m, p, v, odhad || undefined);
+    if (!cil || dalsi && (dalsi.m.mrizka.join() === cil.mrizka.join() || prechod(m, predpoved(p, v, odhad || undefined), dalsi.m))) continue;
     if (dalsi) ven.zmareno++;
     dalsi = { m: cil, hotovo: t + nacitani };
     ven.nacteno++;
@@ -100,6 +114,36 @@ test('Při letu kterýmkoli směrem se svět vymění včas', () => {
       assert.ok(l.nacteno <= l.vymen + 2 && l.zmareno <= 1, `${rychlost} m/s, ${u}°: načteno ${l.nacteno}, výměn ${l.vymen}`);
       assert.equal(l.vraceni, 0);
     }
+});
+test('Když se další svět chystá pomalu, hráč zpomalí a na kraji nestojí', () => {
+  // Dřív narazil na kraj a čekal. Na vytíženém počítači se svět při letu chystal i půl minuty.
+  for (const [rychlost, nacitani, nejmin] of [[120, 6, 119], [120, 10, 60], [120, 14, 30], [120, 25, 8], [120, 40, 4], [29, 20, 28.9], [29, 30, 3], [29, 45, 3], [20, 20, 19.9], [1.42, 40, 1.4]])
+    for (let u = 0; u < 360; u += 15) {
+      const smer = u * Math.PI / 180, popis = `${rychlost} m/s, ${u}°, příprava ${nacitani} s`;
+      const l = let_(() => [rychlost * Math.cos(smer), rychlost * Math.sin(smer)], Math.min(4000 / rychlost, 900) + 6 * nacitani, nacitani, undefined, nacitani);
+      assert.ok(l.vymen >= (rychlost < 2 ? 1 : 2), `${popis}: jen ${l.vymen} výměn`);
+      assert.ok(l.kraj <= 998, `${popis}: ${l.kraj} m od středu`);
+      const pomalu = Math.min(...l.tempo);
+      assert.ok(pomalu >= nejmin, `${popis}: nejpomaleji ${pomalu.toFixed(1)} m/s`);
+      assert.ok(l.tempo.filter(q => q < Math.min(5, .9 * rychlost)).length < .01 * l.tempo.length, `${popis}: skoro stál`);
+    }
+});
+test('Zpomalení je plynulé a daleko od kraje hráče nebrzdí', () => {
+  const p = { x: 0, z: 0 }, dopredu = [1, 0];
+  assert.equal(stropKeKraji(p, dopredu, () => 0), Infinity);
+  assert.equal(stropKeKraji(p, dopredu, () => 5), 198);
+  // Kilometr od kraje zůstane rychlý let rychlý, i kdyby příprava měla trvat minutu.
+  assert.equal(stropKeKraji(p, dopredu, () => 60), 60);
+  assert.ok(stropKeKraji({ x: 960, z: 0 }, dopredu, () => 20) < 3);
+  assert.ok(stropKeKraji({ x: 960, z: 0 }, [-1, 0], () => 20) >= 60);
+  // Šikmo rozhoduje bližší kraj a místo, kde na něj hráč narazí.
+  let kde;
+  stropKeKraji({ x: 200, z: -700 }, [.6, -.8], kraj => { kde = kraj; return 9; });
+  assert.ok(Math.abs(kde.x - 425) < 1e-6 && Math.abs(kde.z + 1000) < 1e-6, JSON.stringify(kde));
+  let v = 120;
+  for (let i = 0; i < 60; i++) { const w = vyrovnejTempo(v, 10, 1 / 60); assert.ok(v - w <= 1.2 && w >= 10); v = w; }
+  assert.ok(v < 51);
+  assert.equal(vyrovnejTempo(150, Infinity, 9), NEJRYCHLEJI);
 });
 test('Přecházení sem a tam přes hranici svět pokaždé nemění', () => {
   // Kolem hranice ve 512 metrech, 80 metrů na obě strany.

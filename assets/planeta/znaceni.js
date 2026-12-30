@@ -1,6 +1,6 @@
 // Čáry na vozovce a nátěr obrubníků podle země. Zvyklosti zemí jsou odhad, mapa je neuvádí.
-import { jizdniPas } from './rady-aut.js?v=0e2abc97';
-import { podilyUlic } from './ulice-kraje.js?v=0e2abc97';
+import { jizdniPas } from './rady-aut.js?v=433f4177';
+import { podilyUlic } from './ulice-kraje.js?v=433f4177';
 
 const zeme = s => new Set(s.split(' '));
 // Žlutá odděluje protisměry skoro v celé Americe, v Norsku a ve východní Asii, jinde bílá.

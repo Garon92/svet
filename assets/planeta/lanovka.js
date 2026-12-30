@@ -1,7 +1,7 @@
-import { model } from './dily.js?v=0e2abc97';
-import { objev } from './objevy.js?v=0e2abc97';
+import { model } from './dily.js?v=433f4177';
+import { objev } from './objevy.js?v=433f4177';
 // Trasy jsou z OSM. Výšku lana, průvěs, vzhled i jízdní řád odhadujeme.
-import { indexBudov, povrch } from './prostor.js?v=0e2abc97';
+import { indexBudov, povrch } from './prostor.js?v=433f4177';
 
 function kabina(kvadr) {
   const ram = 0x20354a, kremova = 0xfff1cf;

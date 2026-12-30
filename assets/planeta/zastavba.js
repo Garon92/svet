@@ -1,23 +1,23 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=0e2abc97';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=433f4177';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator, vBudove } from './prostor.js?v=0e2abc97';
-import { bezOmitky } from './mistni-raz.js?v=0e2abc97';
-import { lzeZastresit } from './domy.js?v=0e2abc97';
-import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=0e2abc97';
-import { sikmyPrurez, ulozKrov } from './strechy.js?v=0e2abc97';
-import { krov } from './krov.js?v=0e2abc97';
-import { volbaKrovu, maSikmou } from './krov-domu.js?v=0e2abc97';
-import { podSklem, vyskaSkleniku } from './sklenik.js?v=0e2abc97';
-import { oznacUcel } from './stavby-popisy.js?v=0e2abc97';
-import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=0e2abc97';
-import { barvyCelku, jadraVezaku } from './odskoky.js?v=0e2abc97';
-import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=0e2abc97';
-import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=0e2abc97';
-import { kodOken } from './okna-zeme.js?v=0e2abc97';
-import { barvaZMapy } from './barvy-mapy.js?v=0e2abc97';
-import { jeKulna, vzhledKulny } from './kulny.js?v=0e2abc97';
-import { obkladDomu } from './stavivo-kraje.js?v=0e2abc97';
-import { druhStavby, smisenyDum, rokStavby, stavivo, tvarStrechy } from './znacky-domu.js?v=0e2abc97';
+import { meze, omez, generator, vBudove } from './prostor.js?v=433f4177';
+import { bezOmitky } from './mistni-raz.js?v=433f4177';
+import { lzeZastresit } from './domy.js?v=433f4177';
+import { zed, rozlis, odhadPrvku, jeReprezentacni, trida } from './ucel.js?v=433f4177';
+import { sikmyPrurez, ulozKrov } from './strechy.js?v=433f4177';
+import { krov } from './krov.js?v=433f4177';
+import { volbaKrovu, maSikmou } from './krov-domu.js?v=433f4177';
+import { podSklem, vyskaSkleniku } from './sklenik.js?v=433f4177';
+import { oznacUcel } from './stavby-popisy.js?v=433f4177';
+import { porovnani, vedlejsi, mezOdhadu, pomerRastru } from './podobne-domy.js?v=433f4177';
+import { barvyCelku, jadraVezaku } from './odskoky.js?v=433f4177';
+import { jePristresek, vyskaPristresku, postavPristresek } from './pristresky.js?v=433f4177';
+import { znakyPruceli, stara, jeHrazdeny, prostyUstav } from './sloh.js?v=433f4177';
+import { kodOken } from './okna-zeme.js?v=433f4177';
+import { barvaZMapy } from './barvy-mapy.js?v=433f4177';
+import { jeKulna, vzhledKulny } from './kulny.js?v=433f4177';
+import { obkladDomu } from './stavivo-kraje.js?v=433f4177';
+import { druhStavby, smisenyDum, rokStavby, stavivo, tvarStrechy } from './znacky-domu.js?v=433f4177';
 
 function cislo(h, max) {
   if(typeof h==='number') return h>0 && h<max ? h : 0;

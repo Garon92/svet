@@ -24,6 +24,19 @@ function jed(r,f,a,sekundy,bok,plyn,brzda=false,boost=false,fps=60){
   for(let i=0;i<Math.round(sekundy*fps);i++)r.krok(f,a,1/fps,bok,plyn,brzda,boost);
 }
 
+test('Před krajem krajiny auto plynule zpomalí, dokud se další chystá',()=>{
+  const {p,fyzika:f,auta:a}=ulice(), r=nastup(f,a), jedS=(sekundy,nejvic)=>{for(let i=0;i<sekundy*60;i++)r.krok(f,a,1/60,0,1,false,true,nejvic);};
+  jedS(4,Infinity);
+  const naplno=p.rychlost;
+  assert.ok(naplno>12,naplno);
+  jedS(.1,5);
+  assert.ok(p.rychlost>naplno-3 && p.rychlost<naplno,'neškubne');
+  jedS(9,5);
+  assert.ok(Math.abs(p.rychlost-5)<.01,p.rychlost);
+  jedS(4,Infinity);
+  assert.ok(p.rychlost>12);
+});
+
 test('Řidič má stejný vůz při rozjezdu, brzdění, couvání, parkování a návratu',()=>{
   const {p,fyzika:f,auta:a,vuz}=ulice();
   assert.equal(pobliz(f,a),vuz);
